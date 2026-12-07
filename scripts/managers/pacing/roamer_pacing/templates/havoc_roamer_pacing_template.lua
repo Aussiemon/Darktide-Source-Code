@@ -47,8 +47,10 @@ local default_packs = {
 }
 local roamer_pacing_template = {
 	chance_of_encampment = 0,
+	min_members_in_patrol = 1,
 	name = "havoc_roamers",
 	num_encampment_blocked_zones = 30,
+	num_patrols_per_zone = 4,
 	spawn_distance = 75,
 	start_zone_index = 2,
 	zone_length = 10,

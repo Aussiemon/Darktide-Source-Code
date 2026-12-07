@@ -78,10 +78,16 @@ local settings = {
 		zealot = {
 			slot_unarmed = "content/items/weapons/player/melee/unarmed_hub_human",
 		},
+		dauntless = {
+			slot_unarmed = "content/items/weapons/player/melee/unarmed_hub_human",
+		},
 	},
 	afk_check = {
 		include_menu_activity = true,
 		location = "hub",
+	},
+	flying_navigation = {
+		enable = false,
 	},
 }
 

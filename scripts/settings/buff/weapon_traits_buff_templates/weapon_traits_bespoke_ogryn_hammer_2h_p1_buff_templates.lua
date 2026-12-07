@@ -41,15 +41,16 @@ templates.weapon_trait_bespoke_ogryn_hammer_2h_p1_toughness_on_hit_based_on_char
 		[proc_events.on_wield] = 1,
 	},
 	check_proc_func = ConditionalFunctions.is_item_slot_wielded,
+	specific_check_proc_funcs = {
+		[proc_events.on_hit] = function (params, template_data, template_context)
+			return CheckProcFunctions.on_item_match(params, template_data, template_context) and CheckProcFunctions.on_melee_hit(params, template_data, template_context) and template_data.num_windup_procs > 0
+		end,
+	},
 	specific_proc_func = {
 		on_windup_trigger = function (params, template_data, template_context)
 			template_data.num_windup_procs = (template_data.num_windup_procs or 0) + 1
 		end,
 		on_hit = function (params, template_data, template_context)
-			if not CheckProcFunctions.on_item_match(params, template_data, template_context) then
-				return
-			end
-
 			local num_windup_procs = template_data.num_windup_procs or 0
 
 			template_data.toughness_regain_multiplier = math.min(num_windup_procs, 3)

@@ -667,6 +667,14 @@ function _update_progress_bar(unit, breed, blackboard, scratchpad, action_data, 
 	local health_extension = scratchpad.health_extension
 
 	health_extension:set_health_instant(wanted_health)
+
+	local is_full_speed = scratchpad.speed == "full"
+
+	if scratchpad.networked_full_speed ~= is_full_speed then
+		GameSession.set_game_object_field(scratchpad.game_session, scratchpad.game_object_id, "ritual_full_speed", is_full_speed)
+
+		scratchpad.networked_full_speed = is_full_speed
+	end
 end
 
 function _setup_progress_bar(unit, breed, blackboard, scratchpad, action_data, t)
@@ -678,6 +686,9 @@ function _setup_progress_bar(unit, breed, blackboard, scratchpad, action_data, t
 	boss_extension:start_boss_encounter()
 	Managers.state.game_session:send_rpc_clients("rpc_start_boss_encounter", game_object_id)
 
+	scratchpad.game_session = Managers.state.game_session:game_session()
+	scratchpad.game_object_id = game_object_id
+	scratchpad.networked_full_speed = nil
 	scratchpad.max_health = health_extension:max_health()
 	scratchpad.to_damage = scratchpad.max_health - (scratchpad.max_health - (scratchpad.max_health - 1))
 

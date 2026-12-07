@@ -5,6 +5,7 @@ local MainMenuLoader = require("scripts/loading/loaders/main_menu_loader")
 local Popups = require("scripts/utilities/ui/popups")
 local PrivilegesManager = require("scripts/managers/privileges/privileges_manager")
 local Promise = require("scripts/foundation/utilities/promise")
+local PromiseContainer = require("scripts/utilities/ui/promise_container")
 local SigninLoader = require("scripts/loading/loaders/signin_loader")
 local StateMainMenu = require("scripts/game_states/game/state_main_menu")
 local SteamOfflineError = require("scripts/managers/error/errors/steam_offline_error")
@@ -74,6 +75,7 @@ StateTitle.on_enter = function (self, parent, params, creation_context)
 	self._queue_update_time = 0
 	self._queue_changed = false
 	self._state = STATES.idle
+	self._promise_container = PromiseContainer:new()
 
 	if self._is_booting and not self:_check_start_requirements(true) then
 		return
@@ -110,6 +112,14 @@ StateTitle.on_enter = function (self, parent, params, creation_context)
 	end
 
 	TaskbarFlash.flash_window()
+end
+
+StateTitle.on_exit = function (self)
+	self._promise_container:destroy()
+end
+
+StateTitle.destroy = function (self)
+	self._promise_container:destroy()
 end
 
 StateTitle._set_state = function (self, state)
@@ -234,6 +244,9 @@ StateTitle._legal_verification = function (self)
 					end)
 				end,
 			}
+
+			local alive_handle = self._promise_container:alive_handle()
+
 			options[#options + 1] = {
 				close_on_pressed = true,
 				hotkey = "back",
@@ -241,7 +254,7 @@ StateTitle._legal_verification = function (self)
 				callback = function ()
 					if IS_WINDOWS then
 						Application.quit()
-					else
+					elseif alive_handle.is_alive then
 						self:_reset_state()
 					end
 				end,
@@ -290,6 +303,9 @@ StateTitle._legal_verification = function (self)
 					end)
 				end,
 			}
+
+			local alive_handle = self._promise_container:alive_handle()
+
 			options[#options + 1] = {
 				close_on_pressed = true,
 				hotkey = "back",
@@ -297,7 +313,7 @@ StateTitle._legal_verification = function (self)
 				callback = function ()
 					if IS_WINDOWS then
 						Application.quit()
-					else
+					elseif alive_handle.is_alive then
 						self:_reset_state()
 					end
 				end,
@@ -372,16 +388,23 @@ StateTitle._verify_name = function (self)
 end
 
 StateTitle._on_error = function (self)
+	local alive_handle = self._promise_container:alive_handle()
+
 	self:_set_state(STATES.error)
 
 	if _should_skip(false) then
 		Promise.delay(DevParameters.delay_between_login_attempts):next(function ()
 			Managers.error:clear_errors()
-			self:_reset_state()
+
+			if alive_handle.is_alive then
+				self:_reset_state()
+			end
 		end)
 	else
 		Managers.error:show_errors():next(function ()
-			self:_reset_state()
+			if alive_handle.is_alive then
+				self:_reset_state()
+			end
 		end)
 	end
 end
@@ -650,12 +673,13 @@ StateTitle._signin = function (self)
 
 		main_menu_loader:start_loading()
 
+		local next_state_params = self._next_state_params
+
+		next_state_params.main_menu_loader = main_menu_loader
+
 		local account_slots_promise = Managers.backend.interfaces.account:get()
 
 		account_slots_promise:next(function (account_data)
-			local next_state_params = self._next_state_params
-
-			next_state_params.main_menu_loader = main_menu_loader
 			next_state_params.profiles = profiles
 			next_state_params.gear = gear
 			next_state_params.selected_profile = selected_profile

@@ -5,6 +5,7 @@ require("scripts/extension_systems/behavior/nodes/bt_node")
 local Animation = require("scripts/utilities/animation")
 local AttackSettings = require("scripts/settings/damage/attack_settings")
 local Blackboard = require("scripts/extension_systems/blackboard/utilities/blackboard")
+local BuffSettings = require("scripts/settings/buff/buff_settings")
 local Dodge = require("scripts/extension_systems/character_state_machine/character_states/utilities/dodge")
 local EffectTemplates = require("scripts/settings/fx/effect_templates")
 local HitScan = require("scripts/utilities/attack/hit_scan")
@@ -336,6 +337,30 @@ BtShootLiquidBeamAction._update_aiming = function (self, unit, t, dt, scratchpad
 	return false
 end
 
+local function _handle_procs(unit, scratchpad)
+	local breed = scratchpad.breed
+
+	if breed.name ~= "chaos_beast_of_nurgle" then
+		return
+	end
+
+	local buff_extension = ScriptUnit.has_extension(unit, "buff_system")
+
+	if not buff_extension then
+		return
+	end
+
+	local param_table = buff_extension:request_proc_event_param_table()
+
+	if not param_table then
+		return
+	end
+
+	param_table.target_unit = scratchpad.perception_component.target_unit
+
+	buff_extension:add_proc_event(BuffSettings.proc_events.on_beast_of_nurgle_vomit, param_table)
+end
+
 local FIRST_SHOOT_TIMING = 0
 
 BtShootLiquidBeamAction._start_shooting = function (self, unit, t, scratchpad, action_data)
@@ -374,6 +399,8 @@ BtShootLiquidBeamAction._start_shooting = function (self, unit, t, scratchpad, a
 	if scratchpad.count_num_attacks then
 		scratchpad.statistics_component.num_attacks_done = scratchpad.statistics_component.num_attacks_done + 1
 	end
+
+	_handle_procs(unit, scratchpad)
 end
 
 local AIM_DOT_THRESHOLD = 0
@@ -483,13 +510,16 @@ BtShootLiquidBeamAction._update_shooting_liquid_beam = function (self, unit, t, 
 		local liquid_position = end_position + Vector3.up() * 0.5
 		local nav_world = scratchpad.nav_world
 		local liquid_area_template = action_data.liquid_area_template
-		local allow_liquid_unit_creation = true
-		local liquid_paint_brush_size = action_data.liquid_paint_brush_size
-		local not_on_other_liquids = true
-		local source_unit = unit
-		local source_side = side and side:name()
 
-		LiquidArea.paint(liquid_paint_id, max_liquid_paint_distance, liquid_position, nav_world, liquid_area_template, allow_liquid_unit_creation, liquid_paint_brush_size, not_on_other_liquids, source_unit, nil, source_side)
+		if liquid_area_template then
+			local allow_liquid_unit_creation = true
+			local liquid_paint_brush_size = action_data.liquid_paint_brush_size
+			local not_on_other_liquids = true
+			local source_unit = unit
+			local source_side = side and side:name()
+
+			LiquidArea.paint(liquid_paint_id, max_liquid_paint_distance, liquid_position, nav_world, liquid_area_template, allow_liquid_unit_creation, liquid_paint_brush_size, not_on_other_liquids, source_unit, nil, source_side)
+		end
 
 		if action_data.push_minions_radius then
 			MinionAttack.push_friendly_minions(unit, scratchpad, action_data, t, end_position)
@@ -706,7 +736,7 @@ BtShootLiquidBeamAction._shoot_sphere_cast = function (self, unit, t, shoot_posi
 				if is_enemy then
 					local buff_extension = ScriptUnit.extension(hit_unit, "buff_system")
 
-					buff_extension:add_internally_controlled_buff(on_hit_buff, t)
+					buff_extension:add_internally_controlled_buff(on_hit_buff, t, "owner_unit", unit)
 				end
 
 				if scratchpad.count_num_liquid_hits then
@@ -823,6 +853,8 @@ BtShootLiquidBeamAction._stop_liquid_beam = function (self, unit, scratchpad, bl
 
 	if scratchpad.liquid_paint_id then
 		LiquidArea.stop_paint(scratchpad.liquid_paint_id)
+
+		scratchpad.liquid_paint_id = nil
 	end
 end
 

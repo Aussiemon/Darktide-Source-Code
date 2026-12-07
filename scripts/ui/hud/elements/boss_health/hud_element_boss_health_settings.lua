@@ -17,6 +17,28 @@ local hud_element_boss_health_settings = {
 		305,
 		8,
 	},
+	size_extra = {
+		math.floor(228.75),
+		math.floor(6),
+	},
+	ritual_bar_color_slow = {
+		255,
+		154,
+		205,
+		50,
+	},
+	ritual_bar_color_fast = {
+		255,
+		190,
+		60,
+		235,
+	},
+	boss_bar_color_default = {
+		255,
+		255,
+		0,
+		0,
+	},
 }
 
 return settings("HudElementBossHealthSettings", hud_element_boss_health_settings)

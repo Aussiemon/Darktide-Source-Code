@@ -6,12 +6,14 @@ local MinionUnitDataExtension = class("MinionUnitDataExtension")
 local CLIENT_RPCS = {
 	"rpc_destroy_hit_zone",
 }
+local ACTOR_INDEX_TO_RAGDOLL_ACTOR_NAME_BY_BREED_NAME = {}
 local NODE_TO_BIND_POSE_BY_BREED_NAME = {}
 
 MinionUnitDataExtension.init = function (self, extension_init_context, unit, extension_init_data, game_object_data_or_game_session, nil_or_game_object_id)
 	local is_server = extension_init_context.is_server
 
 	self._is_server = is_server
+	self._unit = unit
 
 	local breed = extension_init_data.breed
 
@@ -61,6 +63,24 @@ MinionUnitDataExtension.init = function (self, extension_init_context, unit, ext
 	end
 
 	self._node_to_bind_pose = node_to_bind_pose
+
+	if not DEDICATED_SERVER then
+		local node_index_to_ragdoll_actor_name = ACTOR_INDEX_TO_RAGDOLL_ACTOR_NAME_BY_BREED_NAME[breed_name]
+
+		if not node_index_to_ragdoll_actor_name and breed.actors_to_ragdoll_actors then
+			node_index_to_ragdoll_actor_name = {}
+
+			for actor_name, ragdoll_actor_name in pairs(breed.actors_to_ragdoll_actors) do
+				local actor_index = Unit.find_actor(unit, actor_name)
+
+				node_index_to_ragdoll_actor_name[actor_index] = ragdoll_actor_name
+			end
+
+			ACTOR_INDEX_TO_RAGDOLL_ACTOR_NAME_BY_BREED_NAME[breed_name] = node_index_to_ragdoll_actor_name
+		end
+
+		self._node_index_to_ragdoll_actor_name = node_index_to_ragdoll_actor_name
+	end
 
 	if not is_server then
 		local network_event_delegate = extension_init_context.network_event_delegate
@@ -174,6 +194,10 @@ end
 
 MinionUnitDataExtension.hit_zone_actors = function (self, hit_zone_name)
 	return self._hit_zone_actors_lookup[hit_zone_name]
+end
+
+MinionUnitDataExtension.ragdoll_actor_name_from_actor_index = function (self, actor_index)
+	return self._node_index_to_ragdoll_actor_name[actor_index] or nil
 end
 
 MinionUnitDataExtension.set_owned_by_death_manager = function (self, owned)

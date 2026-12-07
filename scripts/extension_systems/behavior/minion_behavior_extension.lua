@@ -20,10 +20,8 @@ MinionBehaviorExtension.init = function (self, extension_init_context, unit, ext
 	local world, physics_world = extension_init_context.world, extension_init_context.physics_world
 	local selected_attack_names_or_nil = extension_init_data.selected_attack_names
 	local owner_unit_or_nil = extension_init_data.owner_unit
-	local group_target = extension_init_data.group_target
-	local owning_auto_event_id = extension_init_data.owning_auto_event_id
 
-	self:_init_blackboard_components(blackboard, breed, unit, world, physics_world, game_session, selected_attack_names_or_nil, owner_unit_or_nil, group_target, owning_auto_event_id)
+	self:_init_blackboard_components(blackboard, breed, unit, world, physics_world, game_session, selected_attack_names_or_nil, owner_unit_or_nil, extension_init_data)
 
 	local behavior_tree_name = extension_init_data.behavior_tree_name
 
@@ -55,7 +53,7 @@ MinionBehaviorExtension.set_brain_enabled = function (self, is_enabled)
 	self._brain:set_active(is_enabled)
 end
 
-MinionBehaviorExtension._init_blackboard_components = function (self, blackboard, breed, unit, world, physics_world, game_session, optional_selected_attack_names, optional_owner_unit, group_target, owning_auto_event_id)
+MinionBehaviorExtension._init_blackboard_components = function (self, blackboard, breed, unit, world, physics_world, game_session, optional_selected_attack_names, optional_owner_unit, extension_init_data)
 	local spawn_component = Blackboard.write_component(blackboard, "spawn")
 
 	spawn_component.unit = unit
@@ -72,8 +70,8 @@ MinionBehaviorExtension._init_blackboard_components = function (self, blackboard
 	if Blackboard.has_component(blackboard, "group_data") then
 		local group_data_component = Blackboard.write_component(blackboard, "group_data")
 
-		group_data_component.group_target = group_target
-		group_data_component.owning_auto_event_id = owning_auto_event_id or ""
+		group_data_component.group_target = extension_init_data.group_target
+		group_data_component.owning_auto_event_id = extension_init_data.owning_auto_event_id or ""
 	end
 
 	if Blackboard.has_component(blackboard, "weapon_malfunction") then
@@ -83,6 +81,14 @@ MinionBehaviorExtension._init_blackboard_components = function (self, blackboard
 		weapon_malfunction_component.refresh_malfunctioning_time = false
 		weapon_malfunction_component.malfunctioning_time = 0
 		weapon_malfunction_component.malfunction_buff_id = -1
+	end
+
+	if Blackboard.has_component(blackboard, "catapulted") then
+		local catapulted_component = Blackboard.write_component(blackboard, "catapulted")
+
+		catapulted_component.is_catapulted = false
+
+		catapulted_component.velocity:store(Vector3.zero())
 	end
 
 	if Blackboard.has_component(blackboard, "vortex_grabbed") then

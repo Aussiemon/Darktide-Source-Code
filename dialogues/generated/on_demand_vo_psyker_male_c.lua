@@ -663,7 +663,36 @@ local on_demand_vo_psyker_male_c = {
 		},
 		randomize_indexes = {},
 	},
-	smart_tag_vo_enemy_houndmaster = {
+	smart_tag_vo_enemy_fallback = {
+		randomize_indexes_n = 0,
+		sound_events_n = 6,
+		sound_events = {
+			"loc_psyker_male_c__com_wheel_vo_enemy_over_here_01",
+			"loc_psyker_male_c__com_wheel_vo_enemy_over_here_02",
+			"loc_psyker_male_c__com_wheel_vo_enemy_over_here_03",
+			"loc_psyker_male_c__com_wheel_vo_enemy_over_here_04",
+			"loc_psyker_male_c__com_wheel_vo_enemy_over_here_05",
+			"loc_psyker_male_c__com_wheel_vo_enemy_over_here_06",
+		},
+		sound_events_duration = {
+			0.864063,
+			0.779781,
+			0.855125,
+			0.928448,
+			0.484208,
+			0.501021,
+		},
+		sound_event_weights = {
+			0.1666667,
+			0.1666667,
+			0.1666667,
+			0.1666667,
+			0.1666667,
+			0.1666667,
+		},
+		randomize_indexes = {},
+	},
+	smart_tag_vo_enemy_houndmaster_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 4,
 		sound_events = {
@@ -714,7 +743,7 @@ local on_demand_vo_psyker_male_c = {
 		},
 		randomize_indexes = {},
 	},
-	smart_tag_vo_enemy_plasma = {
+	smart_tag_vo_enemy_plasma_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 2,
 		sound_events = {
@@ -928,6 +957,29 @@ local on_demand_vo_psyker_male_c = {
 			0.928594,
 			0.990271,
 			1.147813,
+		},
+		randomize_indexes = {},
+	},
+	smart_tag_vo_pickup_fallback = {
+		randomize_indexes_n = 0,
+		sound_events_n = 4,
+		sound_events = {
+			"loc_psyker_male_c__com_wheel_vo_take_this_a_01",
+			"loc_psyker_male_c__com_wheel_vo_take_this_a_02",
+			"loc_psyker_male_c__com_wheel_vo_take_this_a_03",
+			"loc_psyker_male_c__com_wheel_vo_take_this_a_04",
+		},
+		sound_events_duration = {
+			1.29851,
+			1.249719,
+			1.856073,
+			1.716292,
+		},
+		sound_event_weights = {
+			0.25,
+			0.25,
+			0.25,
+			0.25,
 		},
 		randomize_indexes = {},
 	},

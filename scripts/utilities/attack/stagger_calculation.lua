@@ -70,7 +70,7 @@ function _calculate_stagger_strength(damage_profile, target_settings, power_leve
 	local stagger_strength_range = max - min
 	local charged_power_level = PowerLevel.scale_by_charge_level(power_level, charge_level, damage_profile.charge_level_scaler)
 	local stagger_power_level, scaled_power_level = DamageProfile.power_distribution_from_power_level(charged_power_level, "impact", damage_profile, target_settings, is_critical_strike, dropoff_scalar, armor_type, lerp_values, attacker_stat_buffs, attack_type, hit_weakspot, attacker_unit_or_nil, target_unit_or_nil)
-	local stagger_buff_modifier = _calculate_stagger_buffs(attack_type, target_stat_buffs, attacker_stat_buffs, armor_type, hit_weakspot, is_critical_strike)
+	local stagger_buff_modifier = _calculate_stagger_buffs(damage_profile, attack_type, target_stat_buffs, attacker_stat_buffs, armor_type, hit_weakspot, is_critical_strike)
 
 	stagger_power_level = stagger_power_level * stagger_buff_modifier
 
@@ -115,7 +115,7 @@ function _stagger_reduction(damage_profile, breed, is_finesse_hit, stagger_reduc
 		stagger_reduction = stagger_reduction * 0.5
 	end
 
-	local stagger_reduction_buff_modifier = _calculate_stagger_reduction_buffs(attacker_stat_buffs, hit_weakspot, is_burning)
+	local stagger_reduction_buff_modifier = _calculate_stagger_reduction_buffs(attack_type, attacker_stat_buffs, hit_weakspot, is_burning)
 
 	stagger_reduction = stagger_reduction * stagger_reduction_buff_modifier
 
@@ -187,7 +187,7 @@ function _calculate_stagger_length_scale(impact_modifier)
 	return length_scale
 end
 
-function _calculate_stagger_buffs(attack_type, target_stat_buffs, attacker_stat_buffs, armor_type, hit_weakspot, is_critical_strike)
+function _calculate_stagger_buffs(damage_profile, attack_type, target_stat_buffs, attacker_stat_buffs, armor_type, hit_weakspot, is_critical_strike)
 	local attacker_impact_modifier = attacker_stat_buffs.impact_modifier or 1
 	local target_impact_modifier = target_stat_buffs.impact_modifier or 1
 	local attacker_melee_impact_modifier = attack_type == attack_types.melee and attacker_stat_buffs.melee_impact_modifier or 1
@@ -197,16 +197,20 @@ function _calculate_stagger_buffs(attack_type, target_stat_buffs, attacker_stat_
 	local attacker_shout_impact_modifier = attack_type == attack_types.shout and attacker_stat_buffs.shout_impact_modifier or 1
 	local attacker_melee_weakspot_impact_modifier = attack_type == attack_types.melee and hit_weakspot and attacker_stat_buffs.melee_weakspot_impact_modifier or 1
 	local attacker_super_armor_crit_impact_modifier = armor_type == armor_types.super_armor and is_critical_strike and attacker_stat_buffs.super_armor_crit_impact_modifier or 1
-	local num_modifiers = 9
-	local modifier = attacker_impact_modifier + target_impact_modifier + attacker_melee_impact_modifier + attacker_push_impact_modifier + attacker_ranged_impact_modifier + attacker_explosion_impact_modifier + attacker_shout_impact_modifier + attacker_melee_weakspot_impact_modifier + attacker_super_armor_crit_impact_modifier - (num_modifiers - 1)
+	local damage_profile_armor_impact_stat_buff = damage_profile.armor_stat_buffs_impact and damage_profile.armor_stat_buffs_impact[armor_type] or nil
+	local attacker_damage_profile_armor_impact_modifier = damage_profile_armor_impact_stat_buff and attacker_stat_buffs[damage_profile_armor_impact_stat_buff] or 1
+	local num_modifiers = 10
+	local modifier = attacker_impact_modifier + target_impact_modifier + attacker_melee_impact_modifier + attacker_push_impact_modifier + attacker_ranged_impact_modifier + attacker_explosion_impact_modifier + attacker_shout_impact_modifier + attacker_melee_weakspot_impact_modifier + attacker_super_armor_crit_impact_modifier + attacker_damage_profile_armor_impact_modifier - (num_modifiers - 1)
 
 	return modifier
 end
 
-function _calculate_stagger_reduction_buffs(attacker_stat_buffs, hit_weakspot, is_burning)
+function _calculate_stagger_reduction_buffs(attack_type, attacker_stat_buffs, hit_weakspot, is_burning)
+	local is_melee_attack = attack_type == attack_types.melee
 	local weakspot_modifier = hit_weakspot and attacker_stat_buffs.stagger_weakspot_reduction_modifier or 1
 	local burning_modifier = is_burning and attacker_stat_buffs.stagger_burning_reduction_modifier or 1
-	local modifier = weakspot_modifier * burning_modifier
+	local burning_modifier_melee = is_melee_attack and is_burning and attacker_stat_buffs.melee_stagger_burning_reduction_modifier or 1
+	local modifier = weakspot_modifier * burning_modifier * burning_modifier_melee
 
 	return modifier
 end

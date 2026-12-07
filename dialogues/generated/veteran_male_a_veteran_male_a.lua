@@ -1629,6 +1629,28 @@ local veteran_male_a_veteran_male_a = {
 		},
 		randomize_indexes = {},
 	},
+	oval_bonding_conversation_confidential_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_veteran_male_a__oval_bonding_conversation_confidential_a_01",
+		},
+		sound_events_duration = {
+			[1] = 3.191104,
+		},
+		randomize_indexes = {},
+	},
+	oval_bonding_conversation_confidential_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_veteran_male_a__oval_bonding_conversation_confidential_c_01",
+		},
+		sound_events_duration = {
+			[1] = 0.79175,
+		},
+		randomize_indexes = {},
+	},
 	oval_bonding_conversation_drills_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,

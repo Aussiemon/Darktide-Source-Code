@@ -62,6 +62,30 @@ Assist.update = function (self, dt, t)
 						interactor_buff_extension:add_proc_event("on_player_assist_done", param_table)
 					end
 				end
+
+				local side_extension = ScriptUnit.has_extension(self._unit, "side_system")
+				local side = side_extension and side_extension.side
+
+				if side then
+					local player_units = side.valid_player_units
+
+					for i = 1, #player_units do
+						local player_unit = player_units[i]
+						local player_buff_extension = ScriptUnit.has_extension(player_unit, "buff_system")
+
+						if player_buff_extension then
+							local param_table = player_buff_extension:request_proc_event_param_table()
+
+							if param_table then
+								param_table.interactor_unit = interactor_unit
+								param_table.assisted_unit = self._unit
+								param_table.assist_type = assist_type
+
+								player_buff_extension:add_proc_event("on_ally_assist_done", param_table)
+							end
+						end
+					end
+				end
 			end
 		end
 	end
@@ -187,6 +211,10 @@ Assist._synchronize_interaction_duration = function (self)
 end
 
 Assist._update_force_assist = function (self, dt)
+	if not self._is_server then
+		return false
+	end
+
 	if self._force_assist_timer <= CharacterStateAssistSettings.force_assist_duration then
 		self._force_assist_timer = self._force_assist_timer + dt
 

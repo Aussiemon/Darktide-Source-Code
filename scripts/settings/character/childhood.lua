@@ -1,6 +1,7 @@
 ﻿-- chunkname: @scripts/settings/character/childhood.lua
 
 local CHILDHOOD_CRYPTIC = require("scripts/settings/character/childhood_cryptic")
+local CHILDHOOD_DAUNTLESS = require("scripts/settings/character/childhood_dauntless")
 local childhood_options = {
 	{
 		description = "loc_character_childhood_01_description",
@@ -482,6 +483,7 @@ local childhood_options = {
 }
 
 table.append(childhood_options, CHILDHOOD_CRYPTIC)
+table.append(childhood_options, CHILDHOOD_DAUNTLESS)
 
 local childhood_option_by_id = {}
 

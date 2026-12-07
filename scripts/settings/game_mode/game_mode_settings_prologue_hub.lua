@@ -78,6 +78,12 @@ local settings = {
 		zealot = {
 			slot_unarmed = "content/items/weapons/player/melee/unarmed_hub_human",
 		},
+		dauntless = {
+			slot_unarmed = "content/items/weapons/player/melee/unarmed_hub_human",
+		},
+	},
+	flying_navigation = {
+		enable = false,
 	},
 }
 

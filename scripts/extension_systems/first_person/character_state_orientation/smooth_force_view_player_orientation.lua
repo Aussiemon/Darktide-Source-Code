@@ -66,9 +66,21 @@ SmoothForceViewPlayerOrientation.pre_update = function (self, main_t, main_dt, i
 	local stick_to_position = SweepStickyness.stick_to_position(action_sweep_component)
 	local player_position = Unit.world_position(first_person_unit, 1)
 	local stuck_direction = Vector3.normalize(stick_to_position - player_position)
+	local sticky_start_orientation = action_sweep_component.sticky_start_orientation
+	local start_look_direction = Quaternion.forward(sticky_start_orientation)
+	local start_look_right_direction = Quaternion.right(sticky_start_orientation)
 	local stuck_dir_x, stuck_dir_y, stuck_dir_z = stuck_direction.x, stuck_direction.y, stuck_direction.z
 	local wanted_pitch = math.mod_two_pi(math.asin(stuck_dir_z))
 	local wanted_yaw = math.mod_two_pi(math.atan2(stuck_dir_y, stuck_dir_x) - HALF_PI)
+
+	if hit_stickyness_settings and hit_stickyness_settings.force_view_yaw_constraint_radians then
+		local start_look_dir_x, start_look_dir_y = start_look_direction.x, start_look_direction.y
+		local starting_yaw = math.atan2(start_look_dir_y, start_look_dir_x) - HALF_PI
+		local starting_yaw_mod = math.mod_two_pi(starting_yaw)
+
+		wanted_yaw = Orientation.clamp_from_origin(wanted_yaw, 0, starting_yaw_mod, hit_stickyness_settings.force_view_yaw_constraint_radians * 2)
+	end
+
 	local look_delta_x, look_delta_y = look_delta.x, look_delta.y
 	local yaw = Orientation.clamp_from_origin(orientation.yaw, look_delta_x, wanted_yaw, CONSTRAINT)
 	local pitch = Orientation.clamp_from_origin(orientation.pitch, -look_delta_y, wanted_pitch, CONSTRAINT)
@@ -88,6 +100,20 @@ SmoothForceViewPlayerOrientation.pre_update = function (self, main_t, main_dt, i
 	end
 
 	local yaw_nudge_speed, pitch_nudge_speed = MAX_NUDGE_PER_SEC, MAX_NUDGE_PER_SEC
+
+	if hit_stickyness_settings then
+		local forward_to_stuck_dot = Vector3.dot(start_look_direction, stuck_direction)
+		local is_sticky_direction_towards_attack_direction = math.sign(Vector3.dot(start_look_right_direction, stuck_direction)) == math.sign(Vector3.dot(start_look_right_direction, action_sweep_component.attack_direction))
+
+		if forward_to_stuck_dot < 0.85 and hit_stickyness_settings.towards_attack_direction_yaw_nudge_speed_multiplier and is_sticky_direction_towards_attack_direction then
+			yaw_nudge_speed = yaw_nudge_speed * hit_stickyness_settings.towards_attack_direction_yaw_nudge_speed_multiplier
+		elseif forward_to_stuck_dot < 0.85 and hit_stickyness_settings.opposite_attack_direction_yaw_nudge_speed_multiplier and not is_sticky_direction_towards_attack_direction then
+			yaw_nudge_speed = yaw_nudge_speed * hit_stickyness_settings.opposite_attack_direction_yaw_nudge_speed_multiplier
+		elseif hit_stickyness_settings.yaw_nudge_speed_multiplier then
+			yaw_nudge_speed = yaw_nudge_speed * hit_stickyness_settings.yaw_nudge_speed_multiplier
+		end
+	end
+
 	local yaw_p = math.max(math.ilerp_no_clamp(NUDGE_MIN, NUDGE_MAX, math.abs(delta_yaw)), 0)
 	local yaw_nudge = math.sign(delta_yaw) * yaw_nudge_speed * main_dt * math.ease_out_exp(yaw_p)
 	local nudged_yaw = (new_yaw + yaw_nudge) % PI_2

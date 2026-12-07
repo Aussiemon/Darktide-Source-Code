@@ -1,6 +1,6 @@
 ﻿-- chunkname: @scripts/settings/achievements/achievement_categories.lua
 
-local AchievementCategoriesInterface = {
+local ACHIEVEMENT_CATEGORIES_INTERFACE = {
 	"name",
 	"display_name",
 	"parent_name",
@@ -18,7 +18,7 @@ local function _add_category(name, loc_key, optional_parent_name)
 		sort_index = sort_index,
 	}
 
-	table.make_strict_with_interface(achievement_categories[name], "AchievementCategories[" .. name .. "]", AchievementCategoriesInterface)
+	table.make_strict_with_interface(achievement_categories[name], string.format("AchievementCategories[%s]", name), ACHIEVEMENT_CATEGORIES_INTERFACE)
 end
 
 _add_category("account", "loc_achievement_category_account_label")
@@ -50,6 +50,10 @@ _add_category("cryptic", "loc_class_cryptic_title")
 _add_category("cryptic_progression", "loc_class_progression_title", "cryptic")
 _add_category("cryptic_challenges", "loc_achievement_category_class_feats_label", "cryptic")
 _add_category("cryptic_abilites", "loc_class_abilities_title", "cryptic")
+_add_category("dauntless", "loc_class_dauntless_title")
+_add_category("dauntless_progression", "loc_class_progression_title", "dauntless")
+_add_category("dauntless_challenges", "loc_achievement_category_class_feats_label", "dauntless")
+_add_category("dauntless_abilites", "loc_class_abilities_title", "dauntless")
 _add_category("tactical", "loc_achievement_category_tactical_label")
 _add_category("offensive", "loc_achievement_category_offensive_label", "tactical")
 _add_category("defensive", "loc_achievement_category_defensive_label", "tactical")

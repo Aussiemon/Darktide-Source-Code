@@ -16,6 +16,7 @@ local icon_size = {
 	64,
 	64,
 }
+local enemy_icon = "content/ui/materials/hud/tagging/tag_enemy"
 
 template.default_visual_type = "default"
 template.using_smart_tag_system = true
@@ -60,7 +61,7 @@ local template_visual_definitions = {
 		},
 		textures = {
 			arrow = "content/ui/materials/hud/interactions/frames/direction",
-			icon = "content/ui/materials/hud/interactions/icons/enemy",
+			icon = enemy_icon,
 		},
 	},
 	passive = {
@@ -141,8 +142,8 @@ template.create_widget_defintion = function (template, scenegraph_id)
 		{
 			pass_type = "texture",
 			style_id = "icon",
-			value = "content/ui/materials/hud/interactions/icons/enemy",
 			value_id = "icon",
+			value = enemy_icon,
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -229,7 +230,7 @@ template.create_widget_defintion = function (template, scenegraph_id)
 				color = Color.ui_hud_red_light(255, true),
 			},
 			visibility_function = function (content, style)
-				return content.is_clamped
+				return content.is_clamped and not content.hide_cluster_arrow
 			end,
 			change_function = function (content, style)
 				style.angle = content.angle
@@ -265,7 +266,11 @@ template.create_widget_defintion = function (template, scenegraph_id)
 				},
 			},
 			visibility_function = function (content, style)
-				return content.distance >= 5 and (content.is_hovered or content.is_clamped)
+				if content.hide_cluster_label then
+					return false
+				end
+
+				return content.distance >= 5 and (content.is_hovered or content.is_clamped or content.cluster_hovered)
 			end,
 			change_function = function (content, style)
 				return
@@ -310,6 +315,9 @@ template.update_function = function (parent, ui_renderer, widget, marker, templa
 
 	local spawn_progress_timer = content.spawn_progress_timer
 	local is_hovered = data.is_hovered
+
+	content.cluster_hovered = data.cluster_hovered
+
 	local anim_hover_speed = 3
 
 	if anim_hover_speed then
@@ -376,7 +384,10 @@ template.update_function = function (parent, ui_renderer, widget, marker, templa
 
 	content.text = distance > 1 and distance_text or ""
 	data.distance_text = distance_text
-	marker.ignore_scale = content.is_clamped or is_hovered
+
+	local cluster_hovered = data.cluster_hovered
+
+	marker.ignore_scale = content.is_clamped or is_hovered or cluster_hovered
 	content.is_hovered = is_hovered
 
 	return animating

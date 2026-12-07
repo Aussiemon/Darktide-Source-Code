@@ -301,6 +301,51 @@ TextUtilities.format_currency = function (value)
 	return formatted_string
 end
 
+local NUMBER_ABBREVIATIONS = {
+	{
+		suffix = "T",
+		value = 1000000000000,
+	},
+	{
+		suffix = "B",
+		value = 1000000000,
+	},
+	{
+		suffix = "M",
+		value = 1000000,
+	},
+	{
+		suffix = "K",
+		value = 1000,
+	},
+}
+
+TextUtilities.abbreviate_number = function (value, optional_decimals)
+	local decimals = optional_decimals or 1
+	local abs_value = math.abs(value)
+
+	for i = 1, #NUMBER_ABBREVIATIONS do
+		local abbreviation = NUMBER_ABBREVIATIONS[i]
+		local abbreviation_value = abbreviation.value
+
+		if abbreviation_value <= abs_value then
+			local multiplier = 10^decimals
+			local truncated = math.floor(abs_value / (abbreviation_value / multiplier)) / multiplier
+			local formatted = string.format("%." .. decimals .. "f", truncated)
+
+			if decimals > 0 then
+				formatted = formatted:gsub("0+$", ""):gsub("%.$", "")
+			end
+
+			local sign = value < 0 and "-" or ""
+
+			return sign .. formatted .. abbreviation.suffix
+		end
+	end
+
+	return tostring(value)
+end
+
 TextUtilities.text_size = function (ui_renderer, text, style, optional_size, use_max_extents)
 	local calculated_size
 

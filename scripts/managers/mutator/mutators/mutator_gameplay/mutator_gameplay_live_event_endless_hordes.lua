@@ -8,7 +8,10 @@ local MutatorGameplayLiveEventEndlessHordes = class("MutatorGameplayLiveEventEnd
 
 MutatorGameplayLiveEventEndlessHordes.init = function (self, owner, settings, triggered_by_level)
 	MutatorGameplayLiveEventEndlessHordes.super.init(self, owner, settings, triggered_by_level)
-	Managers.state.pacing:set_auto_event_template("live_event_endless_hordes_auto_event_template")
+
+	local auto_event_template_name = settings.auto_event_template_name or "live_event_endless_hordes_auto_event_template"
+
+	Managers.state.pacing:set_auto_event_template(auto_event_template_name)
 end
 
 MutatorGameplayLiveEventEndlessHordes.update = function (self, dt, t)

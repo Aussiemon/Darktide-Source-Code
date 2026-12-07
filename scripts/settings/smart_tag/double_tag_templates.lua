@@ -12,5 +12,6 @@ end
 
 _create_entry("scripts/settings/smart_tag/double_tag/adamant_double_tag_templates")
 _create_entry("scripts/settings/smart_tag/double_tag/cryptic_double_tag_templates")
+_create_entry("scripts/settings/smart_tag/double_tag/dauntless_double_tag_templates")
 
 return settings("DoubleTagTemplates", templates)

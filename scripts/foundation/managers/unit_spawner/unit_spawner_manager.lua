@@ -20,7 +20,8 @@ UnitSpawnerManager.DELETION_STATES = DELETION_STATES
 
 local NUM_ESTIMATED_TEMPLATE_UNITS = 256
 local CLIENT_RPCS = {
-	"rpc_is_fully_hot_join_synced",
+	"rpc_hot_join_sync_complete",
+	"rpc_unit_sync_complete",
 	"rpc_hot_join_sync_dynamic_spawned_level",
 	"rpc_hot_join_sync_next_level_unit_index",
 	"rpc_hot_join_sync_deterministic_block",
@@ -38,7 +39,10 @@ local function _log_debug(...)
 	Log.debug("UnitSpawnerManager", ...)
 end
 
-UnitSpawnerManager.init = function (self, world, extension_manager, is_server, unit_templates, game_session, level_name, network_event_delegate)
+UnitSpawnerManager.init = function (self, world, extension_manager, game_session_manager, is_server, unit_templates, level_name, network_event_delegate)
+	local game_session = game_session_manager:game_session()
+
+	self._game_session_manager = game_session_manager
 	self._world = world
 	self._extension_manager = extension_manager
 	self._is_server = is_server
@@ -46,6 +50,8 @@ UnitSpawnerManager.init = function (self, world, extension_manager, is_server, u
 	self._runtime_loaded_levels = {}
 	self._deletion_queue = GrowQueue:new()
 	self._addition_queue = GrowQueue:new()
+	self._units_awaiting_sync = {}
+	self._destroy_listeners_by_unit = {}
 	self._num_deleted_units = 0
 	self._deletion_state = DELETION_STATES.default
 	self._temp_units_list = {}
@@ -59,7 +65,7 @@ UnitSpawnerManager.init = function (self, world, extension_manager, is_server, u
 	self._unit_template_network_lookup = self:_build_network_lookup(self._unit_templates)
 
 	if game_session then
-		self.is_fully_hot_join_synced = is_server and true or false
+		self._is_hot_join_sync_complete = is_server and true or false
 
 		network_event_delegate:register_session_events(self, unpack(CLIENT_RPCS))
 
@@ -263,7 +269,7 @@ end
 UnitSpawnerManager.register_dynamic_level_spawned_units_client = function (self, level, units, server_level_id, extra_sub_levels)
 	local level_data
 
-	if self.is_fully_hot_join_synced then
+	if self._is_hot_join_sync_complete then
 		level_data = {
 			is_dynamic = true,
 			is_spawned = false,
@@ -286,7 +292,7 @@ UnitSpawnerManager.register_dynamic_level_spawned_units_client = function (self,
 	level_data.sub_levels = _assign_sub_level_ids(server_level_id, level, extra_sub_levels)
 	self._last_level_id = server_level_id
 
-	if self.is_fully_hot_join_synced then
+	if self._is_hot_join_sync_complete then
 		self:_register_spawned_units(level, units, server_level_id)
 	else
 		self:_register_spawned_units(level, units, server_level_id, level_data.start_index)
@@ -440,8 +446,13 @@ UnitSpawnerManager.destroy = function (self)
 		self._network_event_delegate = nil
 	end
 
-	self._unit_destroy_listeners = nil
 	self._extension_manager = nil
+	self._game_session_manager = nil
+
+	self._addition_queue:clear()
+
+	self._units_awaiting_sync = nil
+	self._destroy_listeners_by_unit = nil
 end
 
 UnitSpawnerManager.set_gameobject_to_unit_creator_function = function (self, func)
@@ -458,7 +469,7 @@ UnitSpawnerManager.commit_and_remove_pending_units = function (self)
 end
 
 UnitSpawnerManager._add_pending_extensions = function (self)
-	if not self.is_fully_hot_join_synced then
+	if not self._is_hot_join_sync_complete then
 		return 0
 	end
 
@@ -493,6 +504,8 @@ UnitSpawnerManager.mark_for_deletion = function (self, unit)
 
 		return
 	end
+
+	self._units_awaiting_sync[unit] = nil
 
 	local deletion_state = self._deletion_state
 
@@ -578,7 +591,7 @@ end
 UnitSpawnerManager._create_unit_extensions = function (self, world, unit, extension_init_function, extension_unit_spawned_function_or_nil, game_object_data_or_session, ...)
 	local any_extensions_added = self._extension_manager:add_unit_extensions_from_template(world, unit, extension_init_function, extension_unit_spawned_function_or_nil, self._unit_template_context, game_object_data_or_session, ...)
 
-	if any_extensions_added then
+	if any_extensions_added and not self._units_awaiting_sync[unit] then
 		self._addition_queue:push_back(unit)
 	end
 end
@@ -698,6 +711,13 @@ UnitSpawnerManager._add_network_unit = function (self, unit, game_object_id, is_
 	self._game_object_ids[unit] = game_object_id
 	self._network_units[game_object_id] = unit
 	self._husk_units[unit] = is_husk
+
+	if is_husk then
+		local unit_template = self._unit_template_by_unit[unit]
+		local awaiting_unit_sync = not self._is_server and self._is_hot_join_sync_complete and unit_template.requires_unit_sync
+
+		self._units_awaiting_sync[unit] = awaiting_unit_sync or nil
+	end
 end
 
 UnitSpawnerManager._remove_network_unit = function (self, unit)
@@ -706,6 +726,7 @@ UnitSpawnerManager._remove_network_unit = function (self, unit)
 	self._game_object_ids[unit] = nil
 	self._network_units[game_object_id] = nil
 	self._husk_units[unit] = nil
+	self._units_awaiting_sync[unit] = nil
 end
 
 UnitSpawnerManager.make_network_unit_local_unit = function (self, unit)
@@ -734,6 +755,10 @@ UnitSpawnerManager.spawn_network_unit = function (self, unit_or_item_name, unit_
 		self:_add_network_unit(unit, game_object_id, false)
 		self._extension_manager:on_unit_id_resolved(unit, false, game_object_id)
 		self._extension_manager:sync_unit_extensions(unit, game_session, game_object_id)
+
+		if unit_template.requires_unit_sync then
+			self._game_session_manager:send_rpc_clients("rpc_unit_sync_complete", game_object_id)
+		end
 	end
 
 	return unit, game_object_id
@@ -782,6 +807,9 @@ UnitSpawnerManager._world_delete_units = function (self, units_list, num_units)
 	for i = 1, num_units do
 		local unit = units_list[i]
 		local unit_is_alive = Unit_alive(unit)
+
+		self:_consume_destroy_listeners(unit)
+
 		local game_object_id_to_remove = self:game_object_id(unit)
 
 		if game_object_id_to_remove then
@@ -875,14 +903,73 @@ UnitSpawnerManager.destroy_game_object_unit = function (self, game_object_id, ow
 	self:mark_for_deletion(unit)
 end
 
-UnitSpawnerManager.rpc_is_fully_hot_join_synced = function (self, sender, channel_id)
-	_log_info("%s : rpc_is_fully_hot_join_synced", sender)
+UnitSpawnerManager.rpc_hot_join_sync_complete = function (self, sender, channel_id)
+	_log_info("%s : rpc_hot_join_sync_complete", sender)
 
-	self.is_fully_hot_join_synced = true
+	self._is_hot_join_sync_complete = true
 end
 
-UnitSpawnerManager.fully_hot_join_synced = function (self)
-	return self.is_fully_hot_join_synced
+UnitSpawnerManager.rpc_unit_sync_complete = function (self, channel_id, game_object_id)
+	local unit = self._network_units[game_object_id]
+
+	if unit and self._units_awaiting_sync[unit] then
+		self._units_awaiting_sync[unit] = nil
+
+		self._addition_queue:push_back(unit)
+	end
+end
+
+UnitSpawnerManager.is_hot_join_sync_complete = function (self)
+	return self._is_hot_join_sync_complete
+end
+
+UnitSpawnerManager.add_destroy_listener = function (self, unit, cb)
+	local destroy_listeners = self._destroy_listeners_by_unit[unit]
+
+	if not destroy_listeners then
+		destroy_listeners = {}
+		self._destroy_listeners_by_unit[unit] = destroy_listeners
+	end
+
+	table.insert(destroy_listeners, cb)
+
+	return cb
+end
+
+UnitSpawnerManager.remove_destroy_listener = function (self, unit, cb)
+	local destroy_listeners = self._destroy_listeners_by_unit[unit]
+
+	if destroy_listeners then
+		for i = #destroy_listeners, 1, -1 do
+			if destroy_listeners[i] == cb then
+				table.remove(destroy_listeners, i)
+
+				break
+			end
+		end
+
+		if #destroy_listeners == 0 then
+			self._destroy_listeners_by_unit[unit] = nil
+		end
+	end
+end
+
+UnitSpawnerManager._consume_destroy_listeners = function (self, unit)
+	local listeners = self._destroy_listeners_by_unit[unit]
+
+	if listeners then
+		for i = #listeners, 1, -1 do
+			local cb = listeners[i]
+
+			listeners[i] = nil
+
+			if cb then
+				cb(unit)
+			end
+		end
+
+		self._destroy_listeners_by_unit[unit] = nil
+	end
 end
 
 return UnitSpawnerManager

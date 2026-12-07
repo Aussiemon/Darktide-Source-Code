@@ -18,7 +18,6 @@ local default_circumstance = {
 BaseExpeditionsLiveEventTemplate["<ID>"] = table.clone(default_circumstance)
 BaseExpeditionsLiveEventTemplate["<ID>_sand_twister"] = table.add_missing(ExpeditionsCircumstanceTemplates.spawn_sand_vortex, table.clone(default_circumstance))
 BaseExpeditionsLiveEventTemplate["<ID>_necro_flies"] = table.add_missing(ExpeditionsCircumstanceTemplates.circ_exp_nurgle_flies, table.clone(default_circumstance))
-BaseExpeditionsLiveEventTemplate["<ID>_tox_gas"] = table.add_missing(ExpeditionsCircumstanceTemplates.expedition_toxic_gas, table.clone(default_circumstance))
 BaseExpeditionsLiveEventTemplate["<ID>_lightning"] = table.add_missing(ExpeditionsCircumstanceTemplates.lightning_storm, table.clone(default_circumstance))
 
 return BaseExpeditionsLiveEventTemplate

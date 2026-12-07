@@ -1,12 +1,12 @@
 ﻿-- chunkname: @scripts/ui/views/class_selection_view/class_selection_view.lua
 
+local CharacterSettings = require("scripts/settings/character/character_settings")
 local CharacterSheet = require("scripts/utilities/character_sheet")
 local ClassSelectionViewSettings = require("scripts/ui/views/class_selection_view/class_selection_view_settings")
 local ClassSelectionViewTestify = GameParameters.testify and require("scripts/ui/views/class_selection_view/class_selection_view_testify")
 local ContentBlueprints = require("scripts/ui/views/class_selection_view/class_selection_view_blueprints")
 local Definitions = require("scripts/ui/views/class_selection_view/class_selection_view_definitions")
 local DLCUtils = require("scripts/utilities/dlc_utils")
-local ItemUtils = require("scripts/utilities/items")
 local LoadingStateData = require("scripts/ui/loading_state_data")
 local MasterItems = require("scripts/backend/master_items")
 local Promise = require("scripts/foundation/utilities/promise")
@@ -426,10 +426,10 @@ ClassSelectionView._handle_input = function (self, input_service)
 		if new_selection_index then
 			local target_option = self._archetype_options[new_selection_index]
 
-			for i = 1, #self._archetype_options_widgets do
-				local widget = self._archetype_options_widgets[i]
+			for ii = 1, #self._archetype_options_widgets do
+				local widget = self._archetype_options_widgets[ii]
 
-				widget.content.hotspot.is_focused = i == new_selection_index
+				widget.content.hotspot.is_focused = ii == new_selection_index
 			end
 
 			self:_on_archetype_pressed(target_option)
@@ -444,7 +444,7 @@ end
 ClassSelectionView._create_archetype_option_widgets = function (self)
 	self:_destroy_archetype_option_widgets()
 
-	local archetype_option_frame_definition = Definitions.archetype_option_frame_definition
+	local archetype_option_frame_definitions = Definitions.archetype_option_frame_definitions
 	local archetype_option_definition = Definitions.archetype_option_definition
 	local archetype_selection_definition = Definitions.archetype_selection_definition
 	local frame_widgets = {}
@@ -461,13 +461,12 @@ ClassSelectionView._create_archetype_option_widgets = function (self)
 	local max_frame_width = 0
 	local options_data = {}
 
-	for i = 1, num_options do
-		local option = options[i]
+	for ii = 1, num_options do
 		local frame_data
 
-		if i == 1 then
+		if ii == 1 then
 			frame_data = ClassSelectionViewSettings.archetype_frames_textures.left
-		elseif i == num_options then
+		elseif ii == num_options then
 			frame_data = ClassSelectionViewSettings.archetype_frames_textures.right
 		else
 			local random_value = math.random(1, 3)
@@ -478,13 +477,10 @@ ClassSelectionView._create_archetype_option_widgets = function (self)
 		max_frame_height = math.max(frame_data.size[2], max_frame_height)
 		min_frame_width = math.min(frame_data.size[1], min_frame_width)
 		max_frame_width = math.max(frame_data.size[1], max_frame_width)
-
-		local data = {
+		options_data[#options_data + 1] = {
 			frame = frame_data,
-			option = option,
+			option = options[ii],
 		}
-
-		options_data[#options_data + 1] = data
 	end
 
 	local start_margin = max_frame_width - min_frame_width
@@ -492,12 +488,14 @@ ClassSelectionView._create_archetype_option_widgets = function (self)
 	local archetypes_total_size = (min_frame_width + spacing) * num_options - spacing
 	local size_ratio = archetypes_total_size and archetypes_total_size > 0 and archetype_info_width / archetypes_total_size or 1
 	local start_offset_x = 0
+	local num_options_data = #options_data
 
-	for i = 1, #options_data do
-		local option = options_data[i].option
-		local frame_data = options_data[i].frame
-		local frame_name = "archetype_option_frame_" .. i
-		local frame_widget = self:_create_widget(frame_name, archetype_option_frame_definition)
+	for ii = 1, num_options_data do
+		local option = options_data[ii].option
+		local frame_data = options_data[ii].frame
+		local frame_name = "archetype_option_frame_" .. ii
+		local definition = ii == 1 and archetype_option_frame_definitions.left or ii == num_options_data and archetype_option_frame_definitions.right or archetype_option_frame_definitions.mid
+		local frame_widget = self:_create_widget(frame_name, definition)
 		local frame_content = frame_widget.content
 		local frame_style = frame_widget.style
 		local frame_size = {
@@ -525,7 +523,7 @@ ClassSelectionView._create_archetype_option_widgets = function (self)
 		frame_widgets[#frame_widgets + 1] = frame_widget
 		start_offset_x = start_offset_x + frame_widget.content.size[1] + spacing
 
-		local icon_name = "archetype_option_icon_" .. i
+		local icon_name = "archetype_option_icon_" .. ii
 		local icon_widget = self:_create_widget(icon_name, archetype_option_definition)
 
 		icon_widget.content.size = icon_size
@@ -941,23 +939,60 @@ ClassSelectionView._create_archetype_abilities_info = function (self)
 
 		CharacterSheet.class_loadout(profile, base_class_loadout, force_base_talents)
 
+		local backstory_field_to_options = CharacterSettings.backstory_field_to_options
+		local backstory_talents = {}
+
+		for _, options in pairs(backstory_field_to_options) do
+			for _, option in pairs(options) do
+				local visibility = table.safe_get(option, "visibility", "archetypes")
+				local visible = not visibility or table.contains(visibility, archetype.name)
+
+				if visible and option.select_talents then
+					for talent_name, talent_data in pairs(option.select_talents) do
+						if talent_data.target_slot then
+							local talent = archetype.talents[talent_name]
+
+							backstory_talents[#backstory_talents + 1] = talent
+						end
+					end
+				end
+			end
+		end
+
+		table.sort(backstory_talents, function (a, b)
+			return a.name < b.name
+		end)
+
+		for _, talent in ipairs(backstory_talents) do
+			nodes_to_present[#nodes_to_present + 1] = {
+				widget_type = "talent_info",
+				type = archetype.name == "dauntless" and "ability_choice" or "ability",
+				talent = talent,
+				icon = talent.large_icon,
+			}
+		end
+
 		local ability_talent = base_class_loadout.ability.talent
 
-		nodes_to_present[#nodes_to_present + 1] = {
-			type = "ability",
-			widget_type = "talent_info",
-			talent = ability_talent,
-			icon = base_class_loadout.ability.icon,
-		}
+		if not ability_talent.is_dummy_ability then
+			nodes_to_present[#nodes_to_present + 1] = {
+				widget_type = "talent_info",
+				type = archetype.name == "dauntless" and "ability_choice" or "ability",
+				talent = ability_talent,
+				icon = base_class_loadout.ability.icon,
+			}
+		end
 
 		local blitz_talent = base_class_loadout.blitz.talent
 
-		nodes_to_present[#nodes_to_present + 1] = {
-			type = "tactical",
-			widget_type = "talent_info",
-			talent = blitz_talent,
-			icon = base_class_loadout.blitz.icon,
-		}
+		if not blitz_talent.is_dummy_ability then
+			nodes_to_present[#nodes_to_present + 1] = {
+				widget_type = "talent_info",
+				type = archetype.name == "dauntless" and "ability_choice" or "tactical",
+				talent = blitz_talent,
+				icon = base_class_loadout.blitz.icon,
+			}
+		end
 
 		local aura_talent = base_class_loadout.aura.talent
 
@@ -990,7 +1025,7 @@ ClassSelectionView._create_archetype_abilities_info = function (self)
 			local b_talent = b.talent
 
 			if has_same_sort_order and a_talent and b_talent then
-				return Localize(a_talent.display_name) < Localize(b_talent.display_name)
+				return Localize(a_talent.display_name or "") < Localize(b_talent.display_name or "")
 			end
 
 			return (a_type_settings and a_type_settings.sort_order or math.huge) < (b_type_settings and b_type_settings.sort_order or math.huge)

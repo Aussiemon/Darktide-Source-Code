@@ -18,7 +18,7 @@ burning_settings.buff_effects = {
 						material_emission = true,
 						orphaned_policy = "destroy",
 						particle_effect = "content/fx/particles/enemies/buff_burning",
-						stop_type = "stop",
+						stop_type = "destroy",
 					},
 					sfx = {
 						looping_wwise_start_event = "wwise/events/weapon/play_enemy_on_fire",
@@ -151,8 +151,50 @@ burning_settings.buff_effects = {
 				},
 			},
 		},
+		melting = {
+			node_effects_priotity = minion_effects_priorities.ailment_effects + 1,
+			ailment_effect = ailment_effects.melting,
+			node_effects = {
+				{
+					node_name = "j_spine",
+					vfx = {
+						material_emission = true,
+						orphaned_policy = "destroy",
+						particle_effect = "content/fx/particles/enemies/buff_melting",
+						stop_type = "destroy",
+					},
+					sfx = {
+						looping_wwise_start_event = "wwise/events/weapon/play_enemy_on_fire",
+						looping_wwise_stop_event = "wwise/events/weapon/stop_enemy_on_fire",
+					},
+				},
+			},
+		},
 		phosphor = {
 			ailment_effect = ailment_effects.phosphor,
+		},
+		holy = {
+			ailment_effect = ailment_effects.holy,
+			node_effects_priority = minion_effects_priorities.ailment_effects,
+			node_effects = {
+				{
+					node_name = "j_hips",
+					vfx = {
+						material_emission = true,
+						orphaned_policy = "destroy",
+						particle_effect = "content/fx/particles/abilities/dauntless/dauntless_sanctification_material_emission",
+						stop_type = "destroy",
+					},
+				},
+				{
+					node_name = "j_spine",
+					vfx = {
+						orphaned_policy = "destroy",
+						particle_effect = "content/fx/particles/abilities/dauntless/dauntless_sanctification",
+						stop_type = "stop",
+					},
+				},
+			},
 		},
 	},
 }

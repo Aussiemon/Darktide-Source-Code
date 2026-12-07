@@ -343,6 +343,7 @@ player_plaque_offline_style.icon_background = {
 	color = Color.black(255, true),
 }
 player_plaque_offline_style.portrait = table.clone(player_plaque_style.portrait)
+player_plaque_offline_style.portrait.material_values.portrait_frame_texture = social_menu_roster_view_styles.default_frame_material
 player_plaque_offline_style.account_name = table.clone(UIFontSettings.body)
 
 local offline_account_name_style = player_plaque_offline_style.account_name

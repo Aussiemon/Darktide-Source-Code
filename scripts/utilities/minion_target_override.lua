@@ -1,13 +1,14 @@
 ﻿-- chunkname: @scripts/utilities/minion_target_override.lua
 
 local Blackboard = require("scripts/extension_systems/blackboard/utilities/blackboard")
+local MinionTargetSelection = require("scripts/utilities/minion_target_selection")
 local MinionTargetOverride = {}
 local vector3_distance_squared = Vector3.distance_squared
 
 MinionTargetOverride.check_for_target_overrides = function (unit, target_units, buff_extension)
-	local taunter_unit = buff_extension:owner_of_buff_with_id("taunted")
+	local forced_target_unit = MinionTargetSelection.forced_target_unit(buff_extension, target_units)
 
-	if target_units[taunter_unit] then
+	if forced_target_unit then
 		return target_units
 	end
 

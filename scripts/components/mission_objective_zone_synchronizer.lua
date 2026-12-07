@@ -10,8 +10,9 @@ MissionObjectiveZoneSynchronizer.init = function (self, unit)
 		local objective_name = self:get_data(unit, "objective_name")
 		local automatic_start = self:get_data(unit, "automatic_start")
 		local register_on_spawn = self:get_data(unit, "register_on_spawn")
+		local override_group_locality = self:get_data(unit, "override_objective_group_locality")
 
-		mission_objective_zone_synchronizer_extension:setup_from_component(num_zones_in_mission_objective, objective_name, automatic_start, register_on_spawn)
+		mission_objective_zone_synchronizer_extension:setup_from_component(num_zones_in_mission_objective, objective_name, automatic_start, register_on_spawn, override_group_locality)
 
 		self._mission_objective_zone_synchronizer_extension = mission_objective_zone_synchronizer_extension
 	end
@@ -55,6 +56,23 @@ MissionObjectiveZoneSynchronizer.component_data = {
 		ui_name = "Objective name",
 		ui_type = "text_box",
 		value = "default",
+	},
+	override_objective_group_locality = {
+		ui_name = "Override Objective Group Locality",
+		ui_type = "combo_box",
+		value = false,
+		options_keys = {
+			"No Override",
+			"Global",
+			"Level",
+			"Sublevel",
+		},
+		options_values = {
+			false,
+			"global",
+			"level",
+			"sub_level",
+		},
 	},
 	automatic_start = {
 		ui_name = "Auto start on mission start",

@@ -12,7 +12,6 @@ variations.chaos_ogryn_bulwark = table.enum("default_1", "default_2", "default_3
 variations.chaos_ogryn_executor = table.enum("default_1")
 variations.chaos_ogryn_gunner = table.enum("default_1", "default_2", "default_3", "default_4", "default_5", "default_6")
 variations.chaos_plague_ogryn = table.enum("default_1")
-variations.chaos_plague_ogryn_sprayer = table.enum("default_1")
 variations.chaos_beast_of_nurgle = table.enum("default_1")
 variations.chaos_daemonhost = table.enum("default_1")
 variations.chaos_poxwalker_bomber = table.enum("default_1")

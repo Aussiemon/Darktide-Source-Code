@@ -4,6 +4,8 @@ local class_definitions = require("scripts/ui/constant_elements/elements/softwar
 local ConstantElementBase = require("scripts/ui/constant_elements/constant_element_base")
 local ConstantElementSoftwareCursor = class("ConstantElementSoftwareCursor", "ConstantElementBase")
 
+ConstantElementSoftwareCursor.ignores_input_blocking = true
+
 ConstantElementSoftwareCursor.init = function (self, parent, draw_layer, start_scale, definitions)
 	ConstantElementSoftwareCursor.super.init(self, parent, draw_layer, start_scale, class_definitions)
 

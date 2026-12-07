@@ -83,6 +83,7 @@ BtDieAction.init_values = function (self, blackboard)
 	death_component.attack_direction:store(0, 0, 0)
 
 	death_component.hit_zone_name = ""
+	death_component.hit_actor_index = -1
 	death_component.is_dead = false
 	death_component.hit_during_death = false
 	death_component.damage_profile_name = ""
@@ -107,13 +108,15 @@ BtDieAction._set_dead = function (self, unit, scratchpad, breed, action_data, bl
 	local hit_zone_name = death_component.hit_zone_name
 	local damage_profile_name = death_component.damage_profile_name
 	local herding_template_name = death_component.herding_template_name
+	local hit_actor_index = death_component.hit_actor_index
+	local hit_actor_index_or_nil = hit_actor_index and hit_actor_index > 0 and hit_actor_index or nil
 	local do_ragdoll_push = scratchpad.do_ragdoll_push
 
 	if hit_zone_name == "shield" then
 		hit_zone_name = "torso"
 	end
 
-	MinionDeath.set_dead(unit, attack_direction, hit_zone_name, damage_profile_name, do_ragdoll_push, herding_template_name)
+	MinionDeath.set_dead(unit, attack_direction, hit_zone_name, damage_profile_name, do_ragdoll_push, herding_template_name, hit_actor_index_or_nil)
 
 	if scratchpad.instant_ragdoll and breed.has_direct_ragdoll_flow_event then
 		local fx_system = Managers.state.extension:system("fx_system")

@@ -4,10 +4,13 @@ local Definitions = require("scripts/ui/hud/elements/mission_speaker_popup/hud_e
 local DialogueBreedSettings = require("scripts/settings/dialogue/dialogue_breed_settings")
 local DialogueSpeakerVoiceSettings = require("scripts/settings/dialogue/dialogue_speaker_voice_settings")
 local HudElementMissionSpeakerPopupSettings = require("scripts/ui/hud/elements/mission_speaker_popup/hud_element_mission_speaker_popup_settings")
+local UIScenegraph = require("scripts/managers/ui/ui_scenegraph")
 local HudElementMissionSpeakerPopup = class("HudElementMissionSpeakerPopup", "HudElementBase")
 
-HudElementMissionSpeakerPopup.init = function (self, parent, draw_layer, start_scale)
+HudElementMissionSpeakerPopup.init = function (self, parent, draw_layer, start_scale, context)
 	HudElementMissionSpeakerPopup.super.init(self, parent, draw_layer, start_scale, Definitions)
+
+	self._align_below_objectives = context and context.align_below_objectives or false
 
 	local num_bars = HudElementMissionSpeakerPopupSettings.bar_amount
 	local bar_offset = HudElementMissionSpeakerPopupSettings.bar_offset
@@ -172,7 +175,37 @@ HudElementMissionSpeakerPopup._draw_widgets = function (self, dt, t, input_servi
 		return
 	end
 
+	if self._align_below_objectives then
+		self:_align_with_objectives(render_settings.scale)
+	end
+
 	HudElementMissionSpeakerPopup.super._draw_widgets(self, dt, t, input_service, ui_renderer, render_settings)
+end
+
+HudElementMissionSpeakerPopup._align_with_objectives = function (self, scale)
+	local objectives = self._parent:element("HudElementMissionObjectiveFeed")
+
+	if not objectives then
+		return
+	end
+
+	local right, bottom = objectives:bottom_right_position()
+	local world_position = self:scenegraph_world_position("background")
+	local position = self:scenegraph_position("background")
+	local size = self:scenegraph_size("background")
+	local frame = self._widgets_by_name.popup.style.frame
+	local title_widget = self._widgets_by_name.title_text
+	local title = title_widget.style[title_widget.passes[1].style_id]
+	local top_offset = math.min(title.offset[2], -frame.size_addition[2] / 2)
+	local x = position[1] + right - world_position[1] - size[1] - frame.offset[1]
+	local native_y = Definitions.scenegraph_definition.background.position[2]
+	local y = math.max(native_y, position[2] + bottom + 15 - world_position[2] - top_offset)
+
+	if x ~= position[1] or y ~= position[2] then
+		self:set_scenegraph_position("background", x, y)
+		UIScenegraph.update_scenegraph(self._ui_scenegraph, scale)
+		self:set_dirty()
+	end
 end
 
 return HudElementMissionSpeakerPopup

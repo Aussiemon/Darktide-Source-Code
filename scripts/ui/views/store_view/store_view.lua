@@ -54,6 +54,7 @@ local CATEGORY_LAYOUT = {
 		display_name = "loc_premium_store_category_title_dlc",
 		template = category_button,
 		sub_category_ids = {
+			"dauntless",
 			"cryptic",
 			"broker",
 			"adamant",
@@ -127,6 +128,15 @@ local STORE_LAYOUT = {
 		template = ButtonPassTemplates.terminal_tab_menu_with_divider_button,
 		end_template = ButtonPassTemplates.terminal_tab_menu_button,
 		require_archetype_ownership = Archetypes.cryptic,
+	},
+	{
+		display_name = "loc_premium_store_category_skins_title_dauntless",
+		id = "dauntless",
+		storefront = "premium_store_skins_dauntless",
+		telemetry_name = "dauntless",
+		template = ButtonPassTemplates.terminal_tab_menu_with_divider_button,
+		end_template = ButtonPassTemplates.terminal_tab_menu_button,
+		require_archetype_ownership = Archetypes.dauntless,
 	},
 }
 local STORE_LAYOUT_BY_ID = {}

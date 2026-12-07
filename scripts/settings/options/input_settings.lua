@@ -293,6 +293,13 @@ local settings_definitions = {
 		widget_type = "boolean",
 	},
 	{
+		display_name = "loc_settings_input_disable_non_forward_dodges",
+		id = "disable_non_forward_dodges",
+		save_location = "input_settings",
+		tooltip_text = "loc_settings_input_disable_non_forward_dodges_desc",
+		widget_type = "boolean",
+	},
+	{
 		display_name = "loc_settings_menu_group_mouse_settings",
 		group_name = "mouse_settings",
 		widget_type = "group_header",

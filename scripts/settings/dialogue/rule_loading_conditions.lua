@@ -121,6 +121,18 @@ local function _archetype_present(archetype)
 	return false
 end
 
+local function _any_archetypes_present(archetypes)
+	for _, archetype in ipairs(archetypes) do
+		local present = _archetype_present(archetype)
+
+		if present then
+			return true
+		end
+	end
+
+	return false
+end
+
 local function multiple_archetypes_present()
 	local players = Managers.player:players()
 	local same_archetype
@@ -208,6 +220,28 @@ RuleLoadingConditions.adamant = {
 	},
 }
 RuleLoadingConditions.broker = {
+	exclude_conditions = {
+		expeditions = function ()
+			return _game_mode_is("expedition")
+		end,
+	},
+	expeditions = {
+		"found_health_station",
+		"found_ammo",
+	},
+}
+RuleLoadingConditions.cryptic = {
+	exclude_conditions = {
+		expeditions = function ()
+			return _game_mode_is("expedition")
+		end,
+	},
+	expeditions = {
+		"found_health_station",
+		"found_ammo",
+	},
+}
+RuleLoadingConditions.dauntless = {
 	exclude_conditions = {
 		expeditions = function ()
 			return _game_mode_is("expedition")
@@ -664,6 +698,59 @@ RuleLoadingConditions.cryptic_d = {
 		"cryptic_bonding_conversation_bonus",
 	},
 }
+RuleLoadingConditions.dauntless_a = {
+	exclude_conditions = {
+		different_archetypes = function ()
+			return multiple_archetypes_present()
+		end,
+		not_has_dog = function ()
+			return _has_talent("adamant_disable_companion", "adamant_female_a")
+		end,
+	},
+	different_archetypes = {
+		"dauntless_bonding_conversation_27",
+	},
+	not_has_dog = {
+		"dauntless_a_adamant_bonding_conversation_11",
+	},
+}
+
+local original_classes = {
+	"ogryn",
+	"psyker",
+	"veteran",
+	"zealot",
+}
+
+RuleLoadingConditions.dauntless_b = {
+	exclude_conditions = {
+		expeditions = function ()
+			return _game_mode_is("expedition")
+		end,
+		no_rejects = function ()
+			return not _any_archetypes_present(original_classes)
+		end,
+	},
+	expeditions = {
+		"dauntless_b_psyker_bonding_conversation_17",
+		"dauntless_b_broker_bonding_conversation_30",
+	},
+	no_rejects = {
+		"dauntless_bonding_conversation_21",
+	},
+}
+RuleLoadingConditions.dauntless_c = {
+	exclude_conditions = {
+		expeditions = function ()
+			return _game_mode_is("expedition")
+		end,
+	},
+	expeditions = {
+		"dauntless_c_broker_bonding_conversation_08",
+		"dauntless_c_broker_bonding_conversation_30",
+		"dauntless_bonding_conversation_33",
+	},
+}
 RuleLoadingConditions.ogryn_a = {
 	exclude_conditions = {
 		expeditions = function ()
@@ -1007,7 +1094,7 @@ RuleLoadingConditions.zealot_male_c = {
 	},
 	pre_heresy = {
 		"pimlico_bonding_conversation_charge",
-		"adamant_female_b_zealot_bonding_conversation_29_a",
+		"adamant_female_b_zealot_bonding_conversation_29",
 	},
 	expeditions = {
 		"pimlico_bonding_conversation_bright",
@@ -1035,6 +1122,9 @@ local all_char_conditions = {
 		pre_resurgence = function ()
 			return not _all_completed_journey_step("journey_fm_resurgence")
 		end,
+		pre_archives = function ()
+			return not _all_completed_journey_step("journey_cm_archives")
+		end,
 		pre_core_research = function ()
 			return not _all_completed_journey_step("journey_core_research")
 		end,
@@ -1054,6 +1144,9 @@ local all_char_conditions = {
 	pre_habs = {
 		"oval_world_conversation_balta_nobles",
 		"pimlico_bonding_conversation_balta_nobles",
+	},
+	pre_archives = {
+		"pimlico_bonding_conversation_krak",
 	},
 	pre_resurgence = {
 		"bonding_conversation_waterloo_brahms",

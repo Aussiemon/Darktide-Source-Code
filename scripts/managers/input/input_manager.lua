@@ -656,6 +656,14 @@ InputManager.destroy = function (self)
 end
 
 InputManager.load_input_layout = function (self, layout_name)
+	if layout_name == "custom" then
+		local CustomControllerLayout = require("scripts/settings/input/custom_controller_layout")
+
+		CustomControllerLayout.apply()
+
+		return
+	end
+
 	local devices = {
 		{
 			"ps4_controller",

@@ -20,6 +20,7 @@ local buff_classes = {
 	special_rules_based_lerped_stat_buff = _require_buff_class("special_rules_based_lerped_stat_buff"),
 	stepped_range_buff = _require_buff_class("stepped_range_buff"),
 	stepped_stat_buff = _require_buff_class("stepped_stat_buff"),
+	synched_interval_buff = _require_buff_class("synched_interval_buff"),
 	timed_trigger_buff = _require_buff_class("timed_trigger_buff"),
 	weapon_trait_parent_proc_buff = _require_buff_class("weapon_trait_parent_proc_buff"),
 	weapon_trait_proc_conditional_switch_buff = _require_buff_class("weapon_trait_proc_conditional_switch_buff"),

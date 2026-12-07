@@ -9,10 +9,15 @@ local ScriptWorld = require("scripts/foundation/utilities/script_world")
 local OptionsViewSettings = require("scripts/ui/views/options_view/options_view_settings")
 local custom_settings_view_settings = require("scripts/ui/views/custom_settings_view/custom_settings_view_settings")
 local ViewElementInputLegend = require("scripts/ui/view_elements/view_element_input_legend/view_element_input_legend")
+local ViewElementKeybindPopup = require("scripts/ui/view_elements/view_element_keybind_popup/view_element_keybind_popup")
+local CustomControllerLayout = require("scripts/settings/input/custom_controller_layout")
+local Text = require("scripts/utilities/ui/text")
+local DefaultViewInputSettings = require("scripts/settings/input/default_view_input_settings")
 local settings_grid_width = custom_settings_view_settings.settings_grid_width
 local scrollbar_width = custom_settings_view_settings.scrollbar_width
 local grid_height_max = custom_settings_view_settings.grid_height
 local grid_blur_edge_size = custom_settings_view_settings.grid_blur_edge_size
+local keybind_grid_width = custom_settings_view_settings.keybind_grid_width
 local CustomSettingsView = class("CustomSettingsView", "BaseView")
 
 CustomSettingsView.init = function (self, settings, context)
@@ -30,8 +35,6 @@ CustomSettingsView.init = function (self, settings, context)
 	self._offscreen_viewport = nil
 	self._offscreen_viewport_name = nil
 	self._awaiting_input_release = false
-
-	self:_setup_offscreen_gui()
 end
 
 CustomSettingsView.on_enter = function (self)
@@ -40,6 +43,7 @@ CustomSettingsView.on_enter = function (self)
 	end
 
 	CustomSettingsView.super.on_enter(self)
+	self:_setup_offscreen_gui()
 
 	self._awaiting_input_release = true
 	self._open_input_released = nil
@@ -55,6 +59,16 @@ CustomSettingsView.on_exit = function (self)
 		self._input_legend_element = nil
 
 		self:_remove_element("input_legend")
+	end
+
+	if self:_handling_keybinding() then
+		self:close_keybind_popup()
+	end
+
+	if self._popup_id then
+		Managers.event:trigger("event_remove_ui_popup", self._popup_id)
+
+		self._popup_id = nil
 	end
 
 	if self._ui_offscreen_renderer then
@@ -115,6 +129,12 @@ end
 
 CustomSettingsView._setup_buttons_interactions = function (self)
 	self._widgets_by_name.next_button.content.hotspot.pressed_callback = callback(self, "_on_forward_pressed")
+
+	local reset_widget = self._widgets_by_name.reset_custom_controller
+
+	reset_widget.content.visible = false
+	reset_widget.content.hotspot.pressed_callback = callback(self, "cb_reset_custom_controller")
+	reset_widget.style.text.text_horizontal_alignment = "center"
 end
 
 CustomSettingsView._setup_input_legend = function (self)
@@ -143,6 +163,10 @@ CustomSettingsView.should_show_close_legend = function (self)
 		return false
 	end
 
+	if self:_handling_keybinding() or self._popup_id then
+		return false
+	end
+
 	return true
 end
 
@@ -153,11 +177,69 @@ CustomSettingsView.cb_on_back_pressed = function (self)
 		return
 	end
 
+	if self:_handling_keybinding() or self._popup_id then
+		return
+	end
+
 	if not self._can_exit_view then
 		return
 	end
 
 	Managers.ui:close_view(self.view_name)
+end
+
+CustomSettingsView._update_reset_button_text = function (self)
+	local reset_widget = self._widgets_by_name.reset_custom_controller
+
+	if not reset_widget or not reset_widget.content.visible then
+		return
+	end
+
+	reset_widget.content.text = Text.localize_with_button_hint("hotkey_menu_special_2", "loc_settings_menu_reset_to_default", nil, DefaultViewInputSettings.service_type, Localize("loc_input_legend_text_template"), true)
+end
+
+CustomSettingsView.cb_reset_custom_controller = function (self)
+	if self:_handling_keybinding() or self._popup_id then
+		return
+	end
+
+	local context = {
+		description_text = "loc_popup_description_settings_reset_default",
+		title_text = "loc_popup_header_settings_reset_default",
+		type = "warning",
+		options = {
+			{
+				close_on_pressed = true,
+				text = "loc_popup_button_settings_reset_default",
+				callback = function ()
+					local device_type = CustomControllerLayout.layout_device_type()
+
+					CustomControllerLayout.reset(device_type)
+
+					if Managers.telemetry_events then
+						Managers.telemetry_events:custom_controller_binding_reset(device_type)
+					end
+
+					CustomControllerLayout.apply()
+
+					self._popup_id = nil
+				end,
+			},
+			{
+				close_on_pressed = true,
+				hotkey = "back",
+				template_type = "terminal_button_small",
+				text = "loc_popup_button_cancel_settings_reset_default",
+				callback = function ()
+					self._popup_id = nil
+				end,
+			},
+		},
+	}
+
+	Managers.event:trigger("event_show_ui_popup", context, function (id)
+		self._popup_id = id
+	end)
 end
 
 CustomSettingsView._consume_held_open_input = function (self, input_service)
@@ -220,6 +302,10 @@ CustomSettingsView._change_settings_page = function (self, next_index)
 
 	self._current_index = next_index
 	title_widget.content.text = settings_title or ""
+
+	local hide_next_button = self._pages[next_index].hide_next_button
+
+	next_button_widget.content.visible = not hide_next_button
 	next_button_widget.content.original_text = self._current_index < #self._pages and Utf8.upper(Localize("loc_next")) or Utf8.upper(Localize("loc_confirm"))
 	page_number_widget.content.text = self._current_index .. " / " .. #self._pages
 	page_number_widget.content.visible = #self._pages > 3
@@ -305,6 +391,17 @@ CustomSettingsView._update_settings_widgets = function (self, dt, t, input_servi
 		end
 	end
 
+	local pinned_widget = self._pinned_controller_image_widget
+
+	if pinned_widget then
+		local template = ContentBlueprints[pinned_widget.type]
+		local update = template and template.update
+
+		if update then
+			update(self, pinned_widget, input_service, dt, t)
+		end
+	end
+
 	if selected_settings_widget and self._close_selected_setting then
 		self:_set_exclusive_focus_on_grid_widget(nil)
 
@@ -341,13 +438,34 @@ end
 CustomSettingsView.draw = function (self, dt, t, input_service, layer)
 	input_service = self:_consume_held_open_input(input_service)
 
+	if self:_handling_keybinding() or self._popup_id then
+		input_service = input_service:null_service()
+	end
+
 	if self._current_settings_widgets then
 		self:_draw_grid(dt, t, input_service)
 	end
 
 	local pass_input, pass_draw = CustomSettingsView.super.draw(self, dt, t, input_service, layer)
 
+	self:_draw_pinned_controller_image(dt, t, input_service)
+
 	return pass_input, pass_draw
+end
+
+CustomSettingsView._draw_pinned_controller_image = function (self, dt, t, input_service)
+	local widget = self._pinned_controller_image_widget
+
+	if not widget then
+		return
+	end
+
+	local render_settings = self._render_settings
+	local ui_renderer = self._ui_renderer
+
+	UIRenderer.begin_pass(ui_renderer, self._ui_scenegraph, input_service, dt, render_settings)
+	UIWidget.draw(widget, ui_renderer)
+	UIRenderer.end_pass(ui_renderer)
 end
 
 CustomSettingsView._draw_grid = function (self, dt, t, input_service)
@@ -461,6 +579,10 @@ CustomSettingsView.update = function (self, dt, t, input_service, layer)
 
 	input_service = self:_consume_held_open_input(input_service)
 
+	if self:_handling_keybinding() or self._popup_id then
+		input_service = input_service:null_service()
+	end
+
 	local grid = self._grid
 
 	if grid then
@@ -522,25 +644,41 @@ CustomSettingsView._setup_page_grid = function (self, config)
 		end
 	end
 
+	if self._pinned_controller_image_widget then
+		self:_unregister_widget_name(self._pinned_controller_image_widget.name)
+
+		self._pinned_controller_image_widget = nil
+	end
+
 	local widgets = {}
 	local widgets_by_id = {}
 	local alignment_widgets = {}
 	local callback_name = "cb_on_settings_pressed"
 	local changed_callback_name = "cb_on_settings_changed"
+	local pinned_controller_image_widget
 
 	for setting_index, setting in ipairs(config) do
 		local widget_suffix = "setting_" .. tostring(setting_index)
-		local widget, alignment_widget = self:_create_settings_widget_from_config(setting, widget_suffix, callback_name, changed_callback_name)
 
-		if widget then
-			widgets[#widgets + 1] = widget
-			alignment_widgets[#alignment_widgets + 1] = alignment_widget
+		if setting.widget_type == "controller_image" then
+			pinned_controller_image_widget = self:_create_settings_widget_from_config(setting, widget_suffix, callback_name, changed_callback_name, "controller_image")
 
-			if setting.id then
-				widgets_by_id[setting.id] = widget
+			if setting.id and pinned_controller_image_widget then
+				widgets_by_id[setting.id] = pinned_controller_image_widget
 			end
-		elseif alignment_widget then
-			alignment_widgets[#alignment_widgets + 1] = alignment_widget
+		else
+			local widget, alignment_widget = self:_create_settings_widget_from_config(setting, widget_suffix, callback_name, changed_callback_name)
+
+			if widget then
+				widgets[#widgets + 1] = widget
+				alignment_widgets[#alignment_widgets + 1] = alignment_widget
+
+				if setting.id then
+					widgets_by_id[setting.id] = widget
+				end
+			elseif alignment_widget then
+				alignment_widgets[#alignment_widgets + 1] = alignment_widget
+			end
 		end
 	end
 
@@ -548,6 +686,14 @@ CustomSettingsView._setup_page_grid = function (self, config)
 	local page = self._pages[self._current_index]
 
 	self._ui_scenegraph.grid_start.horizontal_alignment = page and page.grid_alignment or "center"
+	self._pinned_controller_image_widget = pinned_controller_image_widget
+
+	local split_layout = pinned_controller_image_widget ~= nil
+
+	if split_layout then
+		grid_width = keybind_grid_width
+		self._ui_scenegraph.grid_start.horizontal_alignment = "right"
+	end
 
 	local ui_scenegraph = self._ui_scenegraph
 	local direction = "down"
@@ -579,6 +725,15 @@ CustomSettingsView._setup_page_grid = function (self, config)
 
 	scrollbar_widget.content.visible = self._grid:can_scroll()
 	scrollbar_widget.content.using_custom_gamepad_navigation = true
+
+	local reset_widget = widgets_by_name.reset_custom_controller
+
+	if reset_widget then
+		reset_widget.content.visible = split_layout
+
+		self:_update_reset_button_text()
+	end
+
 	self._current_settings_widgets = widgets
 	self._current_settings_widgets_by_id = widgets_by_id
 
@@ -683,6 +838,18 @@ CustomSettingsView._create_settings_widget_from_config = function (self, config,
 end
 
 CustomSettingsView._handle_input = function (self, input_service, dt, t)
+	if self:_handling_keybinding() or self._popup_id then
+		return
+	end
+
+	local reset_widget = self._widgets_by_name.reset_custom_controller
+
+	if reset_widget and reset_widget.content.visible and input_service:get("hotkey_menu_special_2") then
+		self:cb_reset_custom_controller()
+
+		return
+	end
+
 	local selected_settings_widget = self._selected_settings_widget
 
 	if selected_settings_widget then
@@ -693,13 +860,18 @@ CustomSettingsView._handle_input = function (self, input_service, dt, t)
 		end
 
 		self._close_selected_setting = close_selected_setting
-	elseif not Managers.ui:using_cursor_navigation() and input_service:get("next") then
-		self:_on_forward_pressed()
+	elseif not Managers.ui:using_cursor_navigation() then
+		local page = self._pages[self._current_index]
+
+		if input_service:get("next") and (not page or not page.hide_next_button) then
+			self:_on_forward_pressed()
+		end
 	end
 end
 
 CustomSettingsView._on_navigation_input_changed = function (self)
 	CustomSettingsView.super._on_navigation_input_changed(self)
+	self:_update_reset_button_text()
 
 	local grid = self._grid
 
@@ -766,6 +938,70 @@ CustomSettingsView._enable_settings_overlay = function (self, enable)
 	if grid_mask_widget then
 		grid_mask_widget.offset[3] = enable and 90 or 0
 	end
+end
+
+CustomSettingsView.cb_on_settings_changed = function (self, widget, entry, option_id)
+	return
+end
+
+CustomSettingsView._handling_keybinding = function (self)
+	return self._keybind_popup
+end
+
+CustomSettingsView.show_keybind_popup = function (self, widget, entry)
+	if not self:_handling_keybinding() then
+		local layer = 100
+		local reference_name = "keybind_popup"
+
+		self._keybind_popup = self:_add_element(ViewElementKeybindPopup, reference_name, layer)
+
+		local keys_list = {}
+		local active_key_index
+		local settings = self._current_settings_widgets
+
+		if settings then
+			for i = 1, #settings do
+				local setting = settings[i].content.entry
+
+				if setting and setting.alias and setting.alias_name then
+					local new_index = #keys_list + 1
+
+					keys_list[new_index] = {
+						alias = setting.alias,
+						alias_name = setting.alias_name,
+						service_type = setting.service_type,
+						display_name = setting.display_name,
+						display_text = setting.display_text,
+						devices = setting.devices,
+					}
+
+					if setting.alias_name == entry.alias_name then
+						active_key_index = new_index
+					end
+				end
+			end
+		end
+
+		self._keybind_popup:setup_popup(keys_list, active_key_index, function (new_key)
+			if new_key then
+				entry.on_activated(new_key)
+			end
+
+			self:close_keybind_popup()
+		end, true)
+		self:set_can_exit(false)
+	end
+end
+
+CustomSettingsView.close_keybind_popup = function (self)
+	Managers.input:stop_key_watch()
+
+	local reference_name = "keybind_popup"
+
+	self._keybind_popup = nil
+
+	self:_remove_element(reference_name)
+	self:set_can_exit(true, true)
 end
 
 CustomSettingsView.set_exclusive_focus_on_grid_widget = function (self, widget_name)

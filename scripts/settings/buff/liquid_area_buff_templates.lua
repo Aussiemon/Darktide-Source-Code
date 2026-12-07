@@ -23,6 +23,9 @@ local damage_types = DamageSettings.damage_types
 local minion_burning_buff_effects = BurningSettings.buff_effects.minions
 local PLAYER_KNOCKED_DOWN_POWER_LEVEL_MULTIPLIER = 0.25
 local BOT_POWER_LEVEL_MULTIPLIER = 0.25
+local DEFAULT_POWER_LEVEL = PowerLevelSettings.default_power_level
+local PI = math.pi
+local PI_2 = PI * 2
 
 local function _scaled_damage_interval_function(template_data, template_context, template)
 	local unit = template_context.unit
@@ -250,6 +253,67 @@ templates.shock_trap_liquid_area = {
 				sfx = {
 					looping_wwise_start_event = "wwise/events/weapon/play_psyker_chain_lightning_hit",
 					looping_wwise_stop_event = "wwise/events/weapon/stop_psyker_chain_lightning_hit",
+				},
+			},
+		},
+	},
+}
+templates.leave_shock_trap_liquid_area = {
+	class_name = "interval_buff",
+	duration = 3,
+	max_stacks = 1,
+	max_stacks_cap = 1,
+	predicted = false,
+	refresh_duration_on_stack = true,
+	start_interval_on_apply = true,
+	start_with_frame_offset = true,
+	keywords = {
+		buff_keywords.electrocuted_shock_mine,
+	},
+	interval = {
+		0.3,
+		0.8,
+	},
+	start_func = function (template_data, template_context)
+		local unit = template_context.unit
+		local unit_data = ScriptUnit.has_extension(unit, "unit_data_system")
+		local breed = unit_data and unit_data:breed()
+		local is_poxwalker_bomber = breed and breed.tags and breed.name == "chaos_poxwalker_bomber"
+
+		template_data.is_poxwalker_bomber = is_poxwalker_bomber
+		template_data.start_time = FixedFrame.get_latest_fixed_time()
+	end,
+	interval_func = function (template_data, template_context, template, dt, t)
+		local is_server = template_context.is_server
+
+		if not is_server then
+			return
+		end
+
+		local unit = template_context.unit
+		local is_staggered_poxwalker_bomber = template_data.is_poxwalker_bomber and MinionState.is_staggered(unit)
+
+		if HEALTH_ALIVE[unit] and not is_staggered_poxwalker_bomber then
+			local damage_template = DamageProfileTemplates.shock_grenade_stun_interval
+			local owner_unit = template_context.owner_unit
+			local power_level = DEFAULT_POWER_LEVEL
+			local random_radians = math.random_range(0, PI_2)
+			local attack_direction = Vector3(math.sin(random_radians), math.cos(random_radians), 0)
+
+			attack_direction = Vector3.normalize(attack_direction)
+
+			Attack.execute(unit, damage_template, "power_level", power_level, "damage_type", damage_types.electrocution, "attack_type", attack_types.buff, "attacking_unit", HEALTH_ALIVE[owner_unit] and owner_unit, "attack_direction", attack_direction)
+		end
+	end,
+	minion_effects = {
+		node_effects = {
+			{
+				node_name = "j_spine",
+				vfx = {
+					material_emission = false,
+					orphaned_policy = "destroy",
+					particle_effect = "content/fx/particles/enemies/buff_stummed",
+					stop_type = "stop",
 				},
 			},
 		},
@@ -526,6 +590,32 @@ templates.renegade_flamer_in_fire_liquid = {
 		3.25,
 	},
 	minion_effects = minion_burning_buff_effects.fire,
+}
+templates.poxwalker_spewer_in_vomit = {
+	class_name = "buff",
+	hud_icon = "content/ui/textures/icons/buffs/hud/states_nurgle_slime_buff_hud",
+	is_negative = true,
+	max_stacks = 1,
+	predicted = false,
+	keywords = {
+		buff_keywords.zero_slide_friction,
+	},
+	forbidden_keywords = {
+		buff_keywords.beast_of_nurgle_liquid_immunity,
+	},
+	stat_buffs = {
+		[buff_stat_buffs.movement_speed] = -0.19999999999999996,
+		[buff_stat_buffs.dodge_speed_multiplier] = 0.8,
+	},
+	player_effects = {
+		looping_wwise_start_event = "wwise/events/player/play_player_vomit_enter",
+		looping_wwise_stop_event = "wwise/events/player/play_player_vomit_exit",
+		wwise_state = {
+			group = "swamped",
+			off_state = "none",
+			on_state = "on",
+		},
+	},
 }
 
 local PLAYER_SLIDING_IN_SLIME_POWER_LEVEL_MULTIPLIER = 1.25

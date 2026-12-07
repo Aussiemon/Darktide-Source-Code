@@ -190,6 +190,52 @@ local objectives_lookup = {
 		objective_id = "adamant_companion_targeting",
 		play_sound = true,
 	},
+	combat_ability_dauntless_whip = {
+		max_value = 3,
+		name = "loc_tutorial_dauntless_objective_whip",
+		objective_id = "combat_ability_dauntless_whip",
+		play_sound = true,
+	},
+	combat_ability_dauntless_holy_grenade = {
+		max_value = 10,
+		name = "loc_tutorial_dauntless_objective_holy_grenade",
+		objective_id = "combat_ability_dauntless_holy_grenade",
+		play_sound = true,
+		localization_context = function ()
+			return {
+				holy = Localize("loc_term_glossary_dauntless_holy_debuff"),
+			}
+		end,
+	},
+	combat_ability_dauntless_banner = {
+		max_value = 50,
+		name = "loc_tutorial_dauntless_objective_banner",
+		objective_id = "combat_ability_dauntless_banner",
+		play_sound = true,
+	},
+	combat_ability_dauntless_buff_drone = {
+		max_value = 10,
+		name = "loc_tutorial_dauntless_objective_buff_drone_02",
+		objective_id = "combat_ability_dauntless_buff_drone",
+		play_sound = true,
+		localization_context = function ()
+			return {
+				holy = Localize("loc_term_glossary_dauntless_holy_debuff"),
+			}
+		end,
+	},
+	combat_ability_dauntless_prayer = {
+		max_value = 1,
+		name = "loc_tutorial_dauntless_objective_prayer",
+		objective_id = "combat_ability_dauntless_prayer",
+		play_sound = true,
+	},
+	combat_ability_dauntless_syringe = {
+		max_value = 1,
+		name = "loc_tutorial_dauntless_objective_syringe",
+		objective_id = "combat_ability_dauntless_syringe",
+		play_sound = true,
+	},
 	attack_chain = {
 		max_value = 3,
 		name = "loc_melee_chain_objective",
@@ -221,6 +267,11 @@ local objectives_lookup = {
 	},
 	armor_objective_2 = {
 		max_value = 3,
+		name = "loc_armor_objective_2",
+		objective_id = "armor_objective_2",
+	},
+	armor_objective_3 = {
+		max_value = 36,
 		name = "loc_armor_objective_2",
 		objective_id = "armor_objective_2",
 	},

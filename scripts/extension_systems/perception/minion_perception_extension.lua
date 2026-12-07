@@ -203,7 +203,7 @@ MinionPerceptionExtension.immediate_line_of_sight_check = function (self, target
 	local distance = Vector3.length(vector)
 	local direction = Vector3.normalize(vector)
 	local line_of_sight_collision_filter = self._breed.line_of_sight_collision_filter
-	local hit = PhysicsWorld.raycast(self._physics_world, los_from_position, direction, distance, "all", "types", "both", "collision_filter", line_of_sight_collision_filter)
+	local hit = PhysicsWorld.raycast(self._physics_world, los_from_position, direction, distance, "any", "types", "both", "collision_filter", line_of_sight_collision_filter)
 
 	return not hit
 end
@@ -465,6 +465,10 @@ MinionPerceptionExtension.is_perception_disabled = function (self)
 	return self._is_perception_disabled
 end
 
+MinionPerceptionExtension.set_perception_disabled = function (self, value)
+	self._is_perception_disabled = value
+end
+
 MinionPerceptionExtension.force_new_target_attempt = function (self, optional_config)
 	self._force_new_target_attempt, self._force_new_target_attempt_config = true, optional_config
 end
@@ -592,7 +596,7 @@ MinionPerceptionExtension._line_of_sight_check = function (self, unit, target_un
 
 				self._num_running_raycasts = self._num_running_raycasts + 1
 			else
-				local hit = PhysicsWorld.raycast(self._physics_world, los_from_position, los_direction, los_distance, "all", "types", "both", "collision_filter", los_collision_filter)
+				local hit = PhysicsWorld.raycast(self._physics_world, los_from_position, los_direction, los_distance, "any", "types", "both", "collision_filter", los_collision_filter)
 
 				if hit then
 					return false
@@ -615,6 +619,8 @@ MinionPerceptionExtension.destroy = function (self)
 	local current_target_unit = perception_component.target_unit
 
 	if ALIVE[current_target_unit] then
+		AttackIntensity.remove_attacker_unit(current_target_unit, self._unit)
+
 		local is_monster = self._is_monster
 
 		if is_monster then
@@ -640,6 +646,14 @@ MinionPerceptionExtension._on_target_change = function (self, old_target_unit, n
 		if new_target_unit then
 			AttackIntensity.set_monster_attacker(new_target_unit, unit)
 		end
+	end
+
+	if old_target_unit and ALIVE[old_target_unit] then
+		AttackIntensity.remove_attacker_unit(old_target_unit, unit)
+	end
+
+	if new_target_unit then
+		AttackIntensity.add_attacker_unit(new_target_unit, unit)
 	end
 
 	local perception_component = self._perception_component

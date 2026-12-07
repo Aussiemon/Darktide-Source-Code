@@ -10,9 +10,6 @@ local ViewElementTabMenu = require("scripts/ui/view_elements/view_element_tab_me
 local RosterStyles = require("scripts/ui/views/social_menu_roster_view/social_menu_roster_view_styles")
 local SocialMenuSettings = require("scripts/ui/views/social_menu_view/social_menu_view_settings")
 local ColorUtilities = require("scripts/utilities/ui/colors")
-
-table.dump(RosterStyles.show_hint)
-
 local grid_mask_expansion = RosterStyles.roster_grid.mask_expansion
 local grid_margin = RosterStyles.grid_margin
 local grid_spacing = RosterStyles.grid_spacing

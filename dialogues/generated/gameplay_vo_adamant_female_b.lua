@@ -2925,7 +2925,7 @@ local gameplay_vo_adamant_female_b = {
 		},
 		randomize_indexes = {},
 	},
-	seen_enemy_houndmaster = {
+	seen_enemy_houndmaster_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 4,
 		sound_events = {

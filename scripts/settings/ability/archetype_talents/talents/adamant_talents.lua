@@ -40,7 +40,7 @@ local archetype_talents = {
 			format_values = {
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.adamant_shout.cooldown,
+					value = PlayerAbilities.adamant_shout.resource_cost_per_charge,
 				},
 				range = {
 					format_type = "number",
@@ -63,7 +63,7 @@ local archetype_talents = {
 			format_values = {
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.adamant_shout_improved.cooldown,
+					value = PlayerAbilities.adamant_shout_improved.resource_cost_per_charge,
 				},
 				talent_name = {
 					format_type = "loc_string",
@@ -94,7 +94,7 @@ local archetype_talents = {
 			format_values = {
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.adamant_charge.cooldown,
+					value = PlayerAbilities.adamant_charge.resource_cost_per_charge,
 				},
 				range = {
 					format_type = "number",
@@ -343,7 +343,6 @@ local archetype_talents = {
 		adamant_whistle = {
 			description = "loc_talent_ability_detonate_description",
 			display_name = "loc_talent_ability_detonate",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/veteran/veteran_blitz_frag_grenade",
 			name = "Base Order",
 			player_ability = {
@@ -377,7 +376,6 @@ local archetype_talents = {
 		adamant_grenade = {
 			description = "loc_talent_ability_adamant_grenade_description",
 			display_name = "loc_talent_ability_adamant_grenade",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/veteran/veteran_blitz_frag_grenade",
 			name = "Base adamant Grenade",
 			player_ability = {
@@ -403,7 +401,6 @@ local archetype_talents = {
 		adamant_grenade_improved = {
 			description = "loc_talent_ability_adamant_grenade_improved_description",
 			display_name = "loc_talent_ability_adamant_grenade_improved",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/veteran/veteran_blitz_frag_grenade",
 			name = "Base adamant Grenade",
 			player_ability = {
@@ -469,7 +466,6 @@ local archetype_talents = {
 		adamant_shock_mine = {
 			description = "loc_talent_ability_shock_mine_description",
 			display_name = "loc_talent_ability_shock_mine",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/veteran/veteran_blitz_frag_grenade",
 			name = "Shock Mine",
 			player_ability = {
@@ -662,6 +658,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "adamant_wield_speed_aura",
 				identifier = "adamant_aura",
+				is_aura = true,
 				priority = 1,
 			},
 			passive = {
@@ -687,6 +684,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "adamant_reload_speed_aura",
 				identifier = "adamant_aura",
+				is_aura = true,
 				priority = 1,
 			},
 			passive = {
@@ -712,6 +710,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "adamant_damage_vs_staggered_aura",
 				identifier = "adamant_aura",
+				is_aura = true,
 				priority = 1,
 			},
 			passive = {
@@ -737,6 +736,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "adamant_companion_aura_base",
 				identifier = "adamant_aura",
+				is_aura = true,
 				priority = 1,
 			},
 		},
@@ -767,6 +767,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "adamant_companion_aura",
 				identifier = "adamant_aura",
+				is_aura = true,
 				priority = 1,
 			},
 		},

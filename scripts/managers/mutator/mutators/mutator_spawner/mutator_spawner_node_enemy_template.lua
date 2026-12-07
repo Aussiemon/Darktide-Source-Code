@@ -12,6 +12,7 @@ MutatorSpawnerNodeEnemyTemplate.init = function (self, template)
 	self._enemy_placement_method = template.enemy_placement_method
 	self._composition = template.composition
 	self._force_horde = template.force_horde_on_spawn
+	self._placement_settings = template.placement_settings
 
 	local injection_template_settings = template.injection_template_settings
 
@@ -55,6 +56,9 @@ MutatorSpawnerNodeEnemyTemplate._do_spawn = function (self, spawn_position, ahea
 		position_offset = 4,
 		num_slots = #breed_data,
 	}
+
+	placement_settings = table.merge(placement_settings, self._placement_settings or {})
+
 	local spawn_locations = self._enemy_placement_method(nav_world, Vector3Box(spawn_position), placement_settings, nil, MutatorSpawnerNodeEnemyTemplate.super:placement_logic_functions())
 	local want_to_spawn = #breed_data
 

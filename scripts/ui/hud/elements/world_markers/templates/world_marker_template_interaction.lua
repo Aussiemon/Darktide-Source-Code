@@ -518,14 +518,14 @@ local function setup_marker_by_interaction_type(widget, marker, ui_interaction_t
 end
 
 template.get_smart_tag_id = function (marker)
-	local unit = marker.unit
 	local smart_tag_system = Managers.state.extension:system("smart_tag_system")
+	local tag = smart_tag_system:marker_tag(marker)
 
-	if smart_tag_system:is_unit_tagged(unit) then
-		local tag = smart_tag_system:unit_tag(unit)
-
-		return tag:id(), tag
+	if not tag then
+		return nil, nil
 	end
+
+	return tag:id(), tag
 end
 
 template.create_widget_defintion = function (self, scenegraph_id)

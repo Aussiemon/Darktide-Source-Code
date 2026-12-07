@@ -67,6 +67,39 @@ local ogryn_b_psyker_male_a = {
 		},
 		randomize_indexes = {},
 	},
+	bonding_conversation_hammersmith_weak_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_male_a__bonding_conversation_hammersmith_weak_b_01",
+		},
+		sound_events_duration = {
+			[1] = 3.30575,
+		},
+		randomize_indexes = {},
+	},
+	bonding_conversation_hammersmith_weak_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_male_a__bonding_conversation_hammersmith_weak_d_01",
+		},
+		sound_events_duration = {
+			[1] = 3.04375,
+		},
+		randomize_indexes = {},
+	},
+	bonding_conversation_metropolitan_civilised_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_male_a__bonding_conversation_metropolitan_civilised_b_02",
+		},
+		sound_events_duration = {
+			[1] = 12.42567,
+		},
+		randomize_indexes = {},
+	},
 	bonding_conversation_metropolitan_killing_spikeys_b = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,

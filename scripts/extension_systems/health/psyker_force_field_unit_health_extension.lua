@@ -208,6 +208,22 @@ PsykerForceFieldUnitHealthExtension.max_wounds = function (self)
 	return 1
 end
 
+PsykerForceFieldUnitHealthExtension.add_golden_health = function (self, amount)
+	return
+end
+
+PsykerForceFieldUnitHealthExtension.remove_golden_health = function (self, amount)
+	return 0
+end
+
+PsykerForceFieldUnitHealthExtension.max_golden_health = function (self)
+	return 0
+end
+
+PsykerForceFieldUnitHealthExtension.golden_health = function (self)
+	return 0
+end
+
 implements(PsykerForceFieldUnitHealthExtension, HealthExtensionInterface)
 
 return PsykerForceFieldUnitHealthExtension

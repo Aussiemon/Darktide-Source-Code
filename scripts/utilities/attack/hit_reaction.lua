@@ -269,10 +269,13 @@ function _interrupt_alternate_fire(unit_data_extension, target_weapon_template, 
 			end
 
 			if hard_stop_alternate_fire then
+				local inventory_component = unit_data_extension:read_component("inventory")
+				local wielded_slot = inventory_component.wielded_slot
+				local inventory_slot_component = wielded_slot and unit_data_extension:read_component(wielded_slot)
 				local peeking_component = unit_data_extension:write_component("peeking")
 				local first_person_extension = ScriptUnit.extension(attacked_unit, "first_person_system")
 
-				AlternateFire.stop(alternate_fire, peeking_component, first_person_extension, weapon_tweak_templates_component, animation_extension, target_weapon_template, attacked_unit, false)
+				AlternateFire.stop(inventory_slot_component, alternate_fire, peeking_component, first_person_extension, weapon_tweak_templates_component, animation_extension, target_weapon_template, attacked_unit, false)
 			end
 		end
 	end

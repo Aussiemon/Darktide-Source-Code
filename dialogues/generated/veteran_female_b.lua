@@ -16243,6 +16243,106 @@ return function ()
 		},
 	})
 	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "found_ammo_agnostic_low_on_ammo",
+		response = "found_ammo_agnostic_low_on_ammo",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"found_ammo_agnostic_low_on_ammo",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "found_health_booster_agnostic_low_on_health",
+		response = "found_health_booster_agnostic_low_on_health",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"found_health_booster_agnostic_low_on_health",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "friendly_fire_from_agnostic_to_veteran",
+		response = "friendly_fire_from_agnostic_to_veteran",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"friendly_fire_from_agnostic_to_veteran",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "knocked_down_multiple_times_agnostic",
+		response = "knocked_down_multiple_times_agnostic",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"knocked_down_multiple_times_agnostic",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
 		category = "conversations_prio_1",
 		database = "veteran_female_b",
 		name = "oval_bonding_conversation_comfortable_a",
@@ -19815,6 +19915,356 @@ return function ()
 			delay_vo = {
 				duration = 0.2,
 			},
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "player_death_agnostic",
+		response = "player_death_agnostic",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"player_death_agnostic",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "response_for_agnostic_cover_me",
+		response = "response_for_agnostic_cover_me",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"response_for_agnostic_cover_me",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "response_for_agnostic_critical_health",
+		response = "response_for_agnostic_critical_health",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"response_for_agnostic_critical_health",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "response_for_agnostic_disabled_by_chaos_hound",
+		response = "response_for_agnostic_disabled_by_chaos_hound",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"response_for_agnostic_disabled_by_chaos_hound",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "response_for_agnostic_disabled_by_enemy",
+		response = "response_for_agnostic_disabled_by_enemy",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"response_for_agnostic_disabled_by_enemy",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "response_for_agnostic_enemy_kill_monster",
+		response = "response_for_agnostic_enemy_kill_monster",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"response_for_agnostic_enemy_kill_monster",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "response_for_agnostic_knocked_down_3",
+		response = "response_for_agnostic_knocked_down_3",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"response_for_agnostic_knocked_down_3",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "response_for_agnostic_ledge_hanging",
+		response = "response_for_agnostic_ledge_hanging",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"response_for_agnostic_ledge_hanging",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "response_for_agnostic_seen_killstreak_veteran",
+		response = "response_for_agnostic_seen_killstreak_veteran",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"response_for_agnostic_seen_killstreak_veteran",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "response_for_agnostic_start_revive_veteran",
+		response = "response_for_agnostic_start_revive_veteran",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"response_for_agnostic_start_revive_veteran",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "response_for_friendly_fire_from_veteran_to_agnostic",
+		response = "response_for_friendly_fire_from_veteran_to_agnostic",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"response_for_friendly_fire_from_veteran_to_agnostic",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "response_for_pinned_by_enemies_agnostic",
+		response = "response_for_pinned_by_enemies_agnostic",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"response_for_pinned_by_enemies_agnostic",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "veteran_seen_killstreak_agnostic",
+		response = "veteran_seen_killstreak_agnostic",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"veteran_seen_killstreak_agnostic",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "player_prio_0",
+		database = "veteran_female_b",
+		name = "veteran_start_revive_agnostic",
+		response = "veteran_start_revive_agnostic",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"generic_mission_vo",
+			},
+			{
+				"query_context",
+				"trigger_id",
+				OP.EQ,
+				"veteran_start_revive_agnostic",
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
 		},
 	})
 end

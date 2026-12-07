@@ -183,15 +183,24 @@ local mission_templates = {
 					"explicator",
 					"tech_priest",
 					"pilot",
+					skip_voices = {
+						"tech_priest_b",
+					},
 				},
 				sergeant_a = {
 					"sergeant",
 					"tech_priest",
 					"pilot",
+					skip_voices = {
+						"tech_priest_b",
+					},
 				},
 				tech_priest_a = {
 					"tech_priest",
 					"pilot",
+					skip_voices = {
+						"tech_priest_b",
+					},
 				},
 				tech_priest_b = {
 					"tech_priest",

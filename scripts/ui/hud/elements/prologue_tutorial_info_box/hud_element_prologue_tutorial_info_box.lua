@@ -157,11 +157,17 @@ HudElementPrologueTutorialInfoBox._get_input_description_text = function (self, 
 			input_action = InputDevice.gamepad_active and input_action.controller or input_action.keyboard
 		end
 
+		local localization_context = action.localization_context
+
+		if type(localization_context) == "function" then
+			localization_context = localization_context(self._player)
+		end
+
 		local service_type = "Ingame"
 		local include_input_type = true
 		local end_of_line = #input_actions ~= 1 and "\n" or ""
 
-		input_description_text = input_description_text .. Text.localize_with_button_hint(input_action, description, nil, service_type, Localize("loc_input_legend_text_template"), include_input_type) .. end_of_line
+		input_description_text = input_description_text .. Text.localize_with_button_hint(input_action, description, localization_context, service_type, Localize("loc_input_legend_text_template"), include_input_type) .. end_of_line
 	end
 
 	return input_description_text
@@ -186,7 +192,7 @@ end
 HudElementPrologueTutorialInfoBox._set_objectives_info = function (self, info_data)
 	if info_data.objectives then
 		for i, objective in ipairs(info_data.objectives) do
-			self:_create_entry(objective.objective_id, objective.name, objective.max_value, i)
+			self:_create_entry(objective, i)
 
 			self._current_objectives[objective.objective_id] = objective
 
@@ -251,47 +257,42 @@ HudElementPrologueTutorialInfoBox._set_widget_size_from_content = function (self
 	local style = widget.style
 	local base_offset = 20
 	local base_width = 450
+	local ui_renderer = self._ui_renderer
 	local background_width = info_box_settings.info_box_background_size[1]
 	local description_width = info_box_settings.info_box_description_text_size[1]
 	local title_text_x_offset = 25
-	local title_text_default_size = style.title_text.size
 	local title_text_loc = Utf8.upper(Localize(title_text))
-	local title_text_width, title_text_height = self:_text_size(self._ui_renderer, title_text_loc, style.title_text, title_text_default_size)
+	local title_text_width, title_text_height = self:_text_size(ui_renderer, title_text_loc, style.title_text)
 	local total_title_text_width = title_text_x_offset + title_text_width + 45
-	local base_height = base_offset + title_text_height + 20
 
 	if total_title_text_width > base_width - title_text_x_offset then
 		background_width = total_title_text_width
 		description_width = total_title_text_width - 50
 	end
 
+	local total_height = base_offset
+
+	style.title_text.offset[2] = total_height
+	total_height = total_height + title_text_height
 	style.description_text.size[1] = description_width
 
-	local default_description_size = style.description_text.size
-	local _, text_height = self:_text_size(self._ui_renderer, description_loc_text, style.description_text, default_description_size)
-	local description_text_height = text_height
-	local total_height = base_height + description_text_height
+	local _, description_text_height = self:_text_size(ui_renderer, description_loc_text, style.description_text)
 
-	if input_description_text ~= "" then
-		local default_input_description_size = style.input_description_text.size
-		local _, input_text_height = self:_text_size(self._ui_renderer, input_description_text, style.input_description_text, default_input_description_size)
-		local input_description_text_height = input_text_height * 1.2
-		local input_description_width = info_box_settings.info_box_input_description_size[1]
+	description_text_height = description_text_height * 1.2
+	total_height = total_height + base_offset
+	style.description_text.offset[2] = total_height
+	total_height = total_height + description_text_height
 
-		style.input_description_text.size = {
-			input_description_width,
-			input_description_text_height,
-		}
+	if input_description_text and input_description_text ~= "" then
+		local _, input_description_text_height = self:_text_size(ui_renderer, input_description_text, style.input_description_text)
 
-		local offset_y = total_height + 35
-
-		style.input_description_text.offset[2] = offset_y
+		input_description_text_height = input_description_text_height * 1.2
+		total_height = total_height + base_offset
+		style.input_description_text.offset[2] = total_height
 		total_height = total_height + input_description_text_height
 	end
 
-	local height_adjust = 60
-
-	total_height = total_height + height_adjust
+	total_height = total_height + base_offset
 	self._info_box_height = total_height
 
 	self:_set_scenegraph_size("background", background_width, total_height)
@@ -330,14 +331,23 @@ HudElementPrologueTutorialInfoBox.event_player_add_objective_tracker = function 
 
 	local index = self._last_index and self._last_index + 1 or self:_get_first_available_slot()
 
-	self:_create_entry(objective.objective_id, objective.name, objective.max_value, index)
+	self:_create_entry(objective, index)
 
 	self._current_objectives[objective.objective_id] = objective
 
 	self:_start_animation("add_entry", self._entry_widgets[objective.objective_id])
 end
 
-HudElementPrologueTutorialInfoBox._create_entry = function (self, objective_id, name, max_value, index)
+HudElementPrologueTutorialInfoBox._create_entry = function (self, objective, index)
+	local objective_id = objective.objective_id
+	local name = objective.name
+	local max_value = objective.max_value
+	local localization_context = objective.localization_context
+
+	if type(localization_context) == "function" then
+		localization_context = localization_context(self._player)
+	end
+
 	local widget_name = objective_id
 	local scenegraph_id = "entry_pivot_" .. index
 	local y_offset = self._info_box_height + 25 + 60 * (index - 1)
@@ -354,12 +364,11 @@ HudElementPrologueTutorialInfoBox._create_entry = function (self, objective_id, 
 	local content = widget.content
 	local style = widget.style
 	local current_value = 0
-	local max_value = max_value
 	local counter_string = string.format(Localize("loc_objective_counter"), current_value, max_value)
 
 	content.counter_text = counter_string
 
-	local entry_text = Localize(name)
+	local entry_text = Localize(name, localization_context ~= nil, localization_context)
 
 	content.entry_text = entry_text
 
@@ -415,9 +424,9 @@ HudElementPrologueTutorialInfoBox.event_player_remove_objective = function (self
 	end
 
 	for i = 1, #self._current_objectives do
-		local objective = self._current_objectives[i]
+		local current_objective = self._current_objectives[i]
 
-		self:_create_entry(objective.objective_id, objective.name, objective.max_value, i)
+		self:_create_entry(current_objective, i)
 	end
 
 	self._last_index = #self._current_objectives

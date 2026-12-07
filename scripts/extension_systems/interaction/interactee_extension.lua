@@ -324,7 +324,7 @@ InteracteeExtension.display_start_event = function (self)
 	end
 
 	local override_context = self._override_contexts[active_interaction_type]
-	local should_display_start_event = override_context.display_start_event or false
+	local should_display_start_event = not not override_context.display_start_event
 
 	if self._display_start_event_override then
 		should_display_start_event = self._display_start_event_override

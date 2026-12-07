@@ -1,21 +1,12 @@
 ﻿-- chunkname: @scripts/utilities/expeditions/expedition_objectives_handler.lua
 
+local ExpeditionTags = require("scripts/utilities/expedition_tags")
+
 local function _log(...)
 	Log.info("ExpeditionObjectivesHandler", ...)
 end
 
-local RADIUS_BY_LEVEL_TAG = {
-	level_size_16 = 8,
-	level_size_32 = 16,
-	level_size_48 = 24,
-	level_size_64 = 32,
-}
-local MARGIN_BY_LEVEL_TAG = {
-	level_size_16 = 10,
-	level_size_32 = 10,
-	level_size_48 = 10,
-	level_size_64 = 10,
-}
+local MARGIN = 10
 local CLIENT_RPCS = {}
 local SERVER_RPCS = {}
 local ExpeditionObjectivesHandler = class("ExpeditionObjectivesHandler")
@@ -37,6 +28,9 @@ ExpeditionObjectivesHandler.init = function (self, expedition_template, is_serve
 
 	event_manager:register(self, "event_mission_objective_start", "event_mission_objective_start")
 	event_manager:register(self, "event_remove_mission_objective", "event_remove_mission_objective")
+
+	self._tracked_opportunity_progression = {}
+	self._last_time_progressed = -math.huge
 end
 
 ExpeditionObjectivesHandler.on_gameplay_init = function (self)
@@ -55,6 +49,11 @@ end
 
 ExpeditionObjectivesHandler.event_remove_mission_objective = function (self, objective)
 	self._expedition_level_data_by_objective[objective] = nil
+
+	if self._tracked_opportunity_progression[objective] then
+		self._tracked_opportunity_progression[objective] = nil
+		self._last_time_progressed = Managers.time:time("gameplay")
+	end
 end
 
 ExpeditionObjectivesHandler.event_mission_objective_start = function (self, objective, locally_added, on_add_callback)
@@ -63,6 +62,11 @@ ExpeditionObjectivesHandler.event_mission_objective_start = function (self, obje
 
 	if objective:use_hud() and self:_is_level_data_valid(level_data) then
 		self._expedition_level_data_by_objective[objective] = level_data
+	end
+
+	if level_data then
+		self._tracked_opportunity_progression[objective] = 0
+		self._last_time_progressed = Managers.time:time("gameplay")
 	end
 end
 
@@ -84,6 +88,17 @@ ExpeditionObjectivesHandler.hot_join_sync = function (self, channel_id)
 end
 
 ExpeditionObjectivesHandler.update = function (self, dt, t)
+	if self._is_server then
+		for objective, previous_progression in pairs(self._tracked_opportunity_progression) do
+			local progression = objective:progression()
+
+			if progression ~= previous_progression then
+				self._tracked_opportunity_progression[objective] = progression
+				self._last_time_progressed = Managers.time:time("gameplay")
+			end
+		end
+	end
+
 	local local_player = Managers.player:local_player(1)
 
 	if not local_player or not local_player:unit_is_alive() then
@@ -103,16 +118,16 @@ ExpeditionObjectivesHandler.update = function (self, dt, t)
 				local tags = level_data.tags
 
 				if tags then
-					local radius, margin = self:_get_first_available_radius_by_tags(tags)
+					local radius = ExpeditionTags.get_first_available_radius_by_tags(tags)
 
-					if radius and margin then
+					if radius then
 						local flattened_player_position = Vector3(player_position.x, player_position.y, 0)
 						local flattened_level_position = Vector3(position.x, position.y, 0)
 						local distance = Vector3.distance(flattened_level_position, flattened_player_position)
 
 						if not objective:use_hud() and distance < radius then
 							objective:set_use_ui(true)
-						elseif objective:use_hud() and distance > radius + margin then
+						elseif objective:use_hud() and distance > radius + MARGIN then
 							objective:set_use_ui(false)
 						end
 					end
@@ -120,6 +135,10 @@ ExpeditionObjectivesHandler.update = function (self, dt, t)
 			end
 		end
 	end
+end
+
+ExpeditionObjectivesHandler.last_time_progressed = function (self)
+	return self._last_time_progressed
 end
 
 ExpeditionObjectivesHandler.destroy = function (self)
@@ -133,16 +152,6 @@ ExpeditionObjectivesHandler.destroy = function (self)
 
 	event_manager:unregister(self, "event_mission_objective_start")
 	event_manager:unregister(self, "event_remove_mission_objective")
-end
-
-ExpeditionObjectivesHandler._get_first_available_radius_by_tags = function (self, tags)
-	for _, tag in ipairs(tags) do
-		local radius, margin = RADIUS_BY_LEVEL_TAG[tag], MARGIN_BY_LEVEL_TAG[tag] or 10
-
-		if radius then
-			return radius, margin
-		end
-	end
 end
 
 ExpeditionObjectivesHandler.level_data_by_level_id = function (self, level_id)

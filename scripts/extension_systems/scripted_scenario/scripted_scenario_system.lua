@@ -337,6 +337,7 @@ ScriptedScenarioSystem.on_level_enter = function (self)
 end
 
 ScriptedScenarioSystem.on_level_exit = function (self)
+	self._disable_spawned_minions_perception()
 	WwiseWorld.trigger_resource_event(self._wwise_world, TrainingGroundsSoundEvents.tg_level_exit)
 end
 
@@ -532,6 +533,25 @@ ScriptedScenarioSystem._stop_scenario = function (self, scenario, ignore_cleanup
 		end
 
 		table.clear(scenario_buffs)
+	end
+end
+
+ScriptedScenarioSystem._disable_spawned_minions_perception = function (self)
+	local minion_spawn_manager = Managers.state.minion_spawn
+
+	if not minion_spawn_manager then
+		return
+	end
+
+	local spawned_minions = minion_spawn_manager:spawned_minions()
+
+	for ii = 1, #spawned_minions do
+		local minion_unit = spawned_minions[ii]
+		local minion_perception_extension = HEALTH_ALIVE[minion_unit] and ScriptUnit.has_extension(minion_unit, "perception_system")
+
+		if minion_perception_extension then
+			minion_perception_extension:set_perception_disabled(true)
+		end
 	end
 end
 

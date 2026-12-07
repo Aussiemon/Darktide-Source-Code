@@ -560,9 +560,9 @@ SpecialsPacing._get_timer_reduction_multiplier = function (self, template, speci
 		local multiplier = math.random_range(multiplier_settings_indexed_by_resistance[1], multiplier_settings_indexed_by_resistance[2])
 
 		return multiplier
-	else
-		return 1
 	end
+
+	return 1
 end
 
 SpecialsPacing._spawn_special = function (self, specials_slot, side_id, target_side_id)

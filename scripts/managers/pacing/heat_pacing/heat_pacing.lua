@@ -1,5 +1,6 @@
 ﻿-- chunkname: @scripts/managers/pacing/heat_pacing/heat_pacing.lua
 
+local ExpeditionTags = require("scripts/utilities/expedition_tags")
 local LoadedDice = require("scripts/utilities/loaded_dice")
 local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
 local Vo = require("scripts/utilities/vo")
@@ -12,7 +13,7 @@ local SERVER_RPCS = {
 HeatPacing.init = function (self, template, world, side_id, target_side_id)
 	self._template = template
 	self._world = world
-	self._heat = 0
+	self._heat = nil
 	self._picked_up_units = {}
 	self._heat_drop_override = {}
 	self._player_heat = {}
@@ -73,14 +74,6 @@ HeatPacing.on_gameplay_post_init = function (self)
 	self._heat_stage_switch_order = heat_stage_switch_order
 	self._heat_stage_orders = heat_settings.heat_stage_orders
 
-	local next_stage_name = self._heat_stage_switch_order.next_stage
-	local next_stage_heat_settings = {
-		next_stage = next_stage_name,
-		threshold = self._heat_stages[next_stage_name].threshold,
-	}
-
-	self._next_stage_heat_settings = next_stage_heat_settings
-
 	local default_heat_decay_rate = Managers.state.difficulty:get_table_entry_by_challenge(heat_settings.heat_decay_rate)
 
 	self._default_heat_decay_rate = default_heat_decay_rate
@@ -92,23 +85,16 @@ HeatPacing.on_gameplay_post_init = function (self)
 	local lowest_decay_allowed = Managers.state.difficulty:get_table_entry_by_challenge(heat_settings.lowest_decay_allowed)
 
 	self._lowest_decay_allowed = lowest_decay_allowed
-
-	local heat_decay_update_frequency = heat_settings.heat_decay_update_frequency
-
-	self._heat_decay_update_frequency = heat_decay_update_frequency
-
-	local heat_lookups = heat_settings.heat_lookups
-
-	self._heat_lookups = heat_lookups
+	self._heat_decay_update_frequency = heat_settings.heat_decay_update_frequency
+	self._heat_lookups = heat_settings.heat_lookups
 	self._heat_stage_index = heat_settings.stage_index
 	self._required_time_at_stage = 0
-	self._heat_multiplier = heat_settings.heat_multiplier
 	self._allowed_heat_generating_spawn_types = heat_settings.allowed_heat_generating_spawn_types
 	self._trickle_horde_patrol_settings = heat_settings.trickle_patrol_settings
 
+	self:_set_heat(0)
 	self:set_trickle_horde_modifers()
-	Managers.state.pacing:set_horde_pacing_rate_modifier(self._current_stage_settings.horde_rate_multiplier)
-	Managers.state.pacing:set_horde_pacing_timer_modifier(self._current_stage_settings.horde_timer_multiplier)
+	Managers.state.pacing:set_horde_rate_modifier(self._current_stage_settings.horde_rate_multiplier)
 	Managers.state.pacing:update_only_injected_slots(true)
 	Managers.event:register(self, "monster_spawned", "_vo_monster_spawned")
 	Managers.event:register(self, "trickle_horde_spawned", "_vo_trickle_horde_spawned")
@@ -140,8 +126,7 @@ HeatPacing.suspend = function (self)
 	local pacing = Managers.state.pacing
 
 	pacing:update_only_injected_slots(false)
-	pacing:set_horde_pacing_rate_modifier(1)
-	pacing:set_horde_pacing_timer_modifier(1)
+	pacing:set_horde_rate_modifier(1)
 end
 
 HeatPacing.resume = function (self, template)
@@ -341,37 +326,19 @@ HeatPacing.update = function (self, dt, t, side_id, target_side_id)
 		self:_update_player_heat(dt, t)
 	end
 
-	if required_time_at_stage < t then
-		if not heat_delay_duration or heat_delay_duration and heat_delay_duration < t then
-			local new_heat = math.clamp(heat - dt * heat_decay_rate, 0, self._max_heat)
-			local stage_threshold = current_stage_settings.threshold
+	if required_time_at_stage < t and (not heat_delay_duration or heat_delay_duration and heat_delay_duration < t) then
+		local new_heat = math.clamp(heat - dt * heat_decay_rate, 0, self._max_heat)
+		local stage_threshold = current_stage_settings.threshold
 
-			if allowed_to_drop_stage then
-				self._heat = new_heat
-				self._is_decaying_heat = new_heat > 0 and heat_decay_rate ~= 0
-			elseif not allowed_to_drop_stage and stage_threshold <= new_heat then
-				self._heat = new_heat
-				self._is_decaying_heat = new_heat > 0 and heat_decay_rate ~= 0
-			end
+		if allowed_to_drop_stage then
+			self:_set_heat(new_heat)
+
+			self._is_decaying_heat = new_heat > 0 and heat_decay_rate ~= 0
+		elseif not allowed_to_drop_stage and stage_threshold <= new_heat then
+			self:_set_heat(new_heat)
+
+			self._is_decaying_heat = new_heat > 0 and heat_decay_rate ~= 0
 		end
-
-		self._is_decaying_heat = false
-	end
-
-	local next_stage_heat_settings = self._next_stage_heat_settings
-	local next_stage, back_stage, threshold = next_stage_heat_settings.next_stage, next_stage_heat_settings.back_stage, next_stage_heat_settings.threshold
-	local current_stage_name = self:current_stage_name()
-
-	if threshold <= heat and current_stage_name ~= next_stage then
-		self:_change_heat_condition(next_stage)
-		self:_trigger_vo("rise")
-	end
-
-	local stage_threshold = current_stage_settings.threshold
-
-	if heat < stage_threshold and back_stage then
-		self:_change_heat_condition(back_stage)
-		self:_trigger_vo("drop")
 	end
 
 	if self._queued_vo.reason then
@@ -395,25 +362,10 @@ HeatPacing._change_heat_condition = function (self, stage_name)
 
 	self._current_stage_settings = new_stage_settings
 	self._heat_stage_switch_order = self._heat_stage_orders[stage_name]
-
-	local heat_stage_switch_order = self._heat_stage_switch_order
-
 	self._current_stage_name = stage_name
 
-	if heat_stage_switch_order.back_stage then
-		self._next_stage_heat_settings.back_stage = self._heat_stage_switch_order.back_stage
-	else
-		self._next_stage_heat_settings.back_stage = nil
-	end
-
-	if heat_stage_switch_order.next_stage then
-		self._next_stage_heat_settings.next_stage = self._heat_stage_switch_order.next_stage
-		self._next_stage_heat_settings.threshold = self._heat_stages[self._next_stage_heat_settings.next_stage].threshold
-	end
-
 	Managers.state.pacing:update_only_injected_slots(new_stage_settings.specials_use_full_update)
-	Managers.state.pacing:set_horde_pacing_rate_modifier(self._current_stage_settings.horde_rate_multiplier)
-	Managers.state.pacing:set_horde_pacing_timer_modifier(self._current_stage_settings.horde_timer_multiplier)
+	Managers.state.pacing:set_horde_rate_modifier(self._current_stage_settings.horde_rate_multiplier)
 	self:set_trickle_horde_modifers()
 
 	local t = Managers.time:time("gameplay")
@@ -426,10 +378,6 @@ HeatPacing._add_heat_generating_player = function (self, heat, player_unit)
 	local current_player_heat = self._player_heat[player_unit] or 0
 
 	self._player_heat[player_unit] = math.min(current_player_heat + heat, self:max_heat())
-end
-
-HeatPacing.is_currently_decaying_heat = function (self)
-	return self._is_decaying_heat
 end
 
 HeatPacing.heat = function (self)
@@ -544,8 +492,6 @@ HeatPacing.set_trickle_horde_modifers = function (self)
 end
 
 HeatPacing.set_new_heat_stage = function (self, location_index)
-	self._current_location_index = location_index
-
 	local wanted_stage_name
 	local heat_stage_per_location = self._heat_lookups.heat_stage_per_location
 
@@ -576,42 +522,26 @@ HeatPacing._forced_heat_stage_swap = function (self, new_stage)
 
 	local new_stage_settings = self._heat_stages[new_stage]
 
-	self._heat = new_stage_settings.threshold
+	self:_set_heat(new_stage_settings.threshold)
 
-	self:_change_heat_condition(new_stage)
-
-	self._heat_graph_annotation = "Manuel Stage Swap"
 	self._heat_update_paused = nil
 end
 
-local RADIUS_BY_LEVEL_TAG = {
-	level_size_16 = 8,
-	level_size_32 = 16,
-	level_size_48 = 24,
-	level_size_64 = 32,
-}
-local MARGIN_BY_LEVEL_TAG = {
-	level_size_16 = 10,
-	level_size_32 = 10,
-	level_size_48 = 10,
-	level_size_64 = 10,
-}
-
-HeatPacing.add_heat_on_oppertunity = function (self, oppertunity_type, level, sub_type)
+HeatPacing.add_heat_from_event = function (self, type, level, sub_type)
 	if not self:active() then
 		return
 	end
 
 	local heat_lookups = self._heat_lookups
-	local oppertunities_lookup = heat_lookups.opportunities
-	local heat_value = oppertunities_lookup[oppertunity_type]
+	local oppertunities_lookup = heat_lookups.events
+	local heat_value = oppertunities_lookup[type]
 
 	if not heat_value then
 		return
 	end
 
-	self:_add_heat(heat_value, nil, "oppertunity")
-	self:_trigger_vo(oppertunity_type, sub_type)
+	self:_add_heat(heat_value, nil, type)
+	self:_trigger_vo(type, sub_type)
 
 	local template = self._template
 	local heat_settings = template.heat_settings
@@ -624,7 +554,7 @@ HeatPacing.add_heat_on_oppertunity = function (self, oppertunity_type, level, su
 		local tags = level_data.tags
 
 		if tags then
-			local radius, margin = self:_get_first_available_radius_by_tags(tags)
+			local radius = ExpeditionTags.get_first_available_radius_by_tags(tags)
 
 			if not radius then
 				return
@@ -641,20 +571,10 @@ HeatPacing.add_heat_on_oppertunity = function (self, oppertunity_type, level, su
 				local flattened_level_position = Vector3(position.x, position.y, 0)
 				local distance = Vector3.distance(flattened_level_position, flattened_player_position)
 
-				if distance < radius + margin then
+				if distance < radius + 10 then
 					self:_add_heat_generating_player(heat_value, target_unit)
 				end
 			end
-		end
-	end
-end
-
-HeatPacing._get_first_available_radius_by_tags = function (self, tags)
-	for _, tag in ipairs(tags) do
-		local radius, margin = RADIUS_BY_LEVEL_TAG[tag], MARGIN_BY_LEVEL_TAG[tag]
-
-		if radius then
-			return radius, margin
 		end
 	end
 end
@@ -667,6 +587,10 @@ HeatPacing.add_heat_by_type = function (self, lookup_type, unit, reason, optiona
 	local heat_lookups = self._heat_lookups
 	local lookup_table = heat_lookups[reason]
 	local heat_value = lookup_table[lookup_type]
+
+	if heat_value <= 0 then
+		return
+	end
 
 	self:_add_heat(heat_value, nil, reason)
 
@@ -715,18 +639,7 @@ HeatPacing.add_on_aggro_heat = function (self, heat_type, unit)
 end
 
 HeatPacing._add_heat = function (self, new_heat, optional_player_unit, reason)
-	local current_location_index = self._current_location_index or 1
-	local multiplier
-
-	if self._heat_multiplier[reason] then
-		local chosen_multipler_lookup = self._heat_multiplier[reason]
-
-		multiplier = chosen_multipler_lookup[math.min(#chosen_multipler_lookup, current_location_index)]
-	else
-		multiplier = 1
-	end
-
-	local heat = new_heat * multiplier
+	local heat = new_heat
 	local decay_heat_delay = self._decay_heat_delay
 
 	if decay_heat_delay then
@@ -735,8 +648,52 @@ HeatPacing._add_heat = function (self, new_heat, optional_player_unit, reason)
 		self._heat_delay_duration = t + decay_heat_delay
 	end
 
-	self._heat = math.min(self._heat + heat, self._max_heat)
-	self._heat_graph_annotation = reason
+	self:_set_heat(math.min(self._heat + heat, self._max_heat))
+end
+
+HeatPacing._set_heat = function (self, value)
+	if value == self._heat then
+		return
+	end
+
+	self._heat = value
+
+	local current_stage_name = self._current_stage_name
+	local current_stage_settings = self._current_stage_settings
+	local heat_stage_orders = self._heat_stage_orders
+	local heat_stages = self._heat_stages
+	local new_stage_name
+	local change = 0
+	local next_stage_name = heat_stage_orders[current_stage_name].next_stage
+	local next_threshold = next_stage_name and heat_stages[next_stage_name].threshold
+
+	while next_stage_name and next_threshold <= value do
+		new_stage_name = next_stage_name
+		current_stage_name = next_stage_name
+		next_stage_name = heat_stage_orders[next_stage_name].next_stage
+		next_threshold = next_stage_name and heat_stages[next_stage_name].threshold
+		change = change + 1
+	end
+
+	local back_stage_name = heat_stage_orders[current_stage_name].back_stage
+	local stage_threshold = heat_stages[current_stage_name].threshold
+
+	while back_stage_name and value < stage_threshold do
+		new_stage_name = back_stage_name
+		back_stage_name = heat_stage_orders[back_stage_name].back_stage
+		stage_threshold = heat_stages[back_stage_name].threshold
+		change = change - 1
+	end
+
+	if new_stage_name then
+		self:_change_heat_condition(new_stage_name)
+
+		if change > 0 then
+			self:_trigger_vo("rise")
+		else
+			self:_trigger_vo("drop")
+		end
+	end
 end
 
 HeatPacing.lower_heat_on_oppertunity = function (self, heat_reduction_type)
@@ -756,8 +713,7 @@ HeatPacing.lower_heat_on_oppertunity = function (self, heat_reduction_type)
 end
 
 HeatPacing._lower_heat = function (self, heat, reason)
-	self._heat = math.min(self._heat - heat, self._max_heat)
-	self._heat_graph_annotation = reason
+	self:_set_heat(math.min(self._heat - heat, self._max_heat))
 end
 
 HeatPacing.rpc_bind_to_callbacks = function (self, channel_id)
@@ -818,9 +774,9 @@ HeatPacing.heat_trickle_should_patrol = function (self)
 	local should_patrol
 	local trickle_horde_patrol_settings = self._trickle_horde_patrol_settings
 	local trickle_patrol_setting_indexed_by_resistance = Managers.state.difficulty:get_table_entry_by_resistance(trickle_horde_patrol_settings)
-	local chance_to_patrol = trickle_patrol_setting_indexed_by_resistance[self._current_stage_name]
+	local chance_to_aggro = trickle_patrol_setting_indexed_by_resistance[self._current_stage_name]
 
-	should_patrol = chance_to_patrol < math.random() and true or false
+	should_patrol = chance_to_aggro < math.random() and true or false
 
 	return should_patrol
 end
@@ -847,7 +803,7 @@ HeatPacing._trigger_vo = function (self, reason, sub_type)
 
 		local heat_stage = self._current_stage_name
 		local heat_lookups = self._heat_lookups
-		local opportunities_lookup = heat_lookups.opportunities
+		local opportunities_lookup = heat_lookups.events
 
 		if reason ~= "escape_event" and opportunities_lookup[reason] then
 			reason = "opportunity_started"

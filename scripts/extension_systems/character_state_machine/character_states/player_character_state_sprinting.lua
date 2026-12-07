@@ -84,11 +84,25 @@ PlayerCharacterStateSprinting.on_enter = function (self, unit, dt, t, previous_s
 
 	if wielded_slot ~= "none" then
 		local slot_type = slot_configuration[wielded_slot].slot_type
-		local ability_template = AbilityTemplate.current_ability_template(self._combat_ability_action_component)
-		local allowed_during_sprint = ability_template and ability_template.allowed_during_sprint
+		local ability_type = self._ability_extension:get_ability_type_from_slot(wielded_slot)
+		local equipped_abilities = self._ability_extension:equipped_abilities()
+		local ability = ability_type and equipped_abilities[ability_type]
 
-		if not allowed_during_sprint and slot_type == "ability" and wielded_slot ~= "slot_grenade_ability" then
-			PlayerUnitVisualLoadout.wield_previous_weapon_slot(inventory_component, unit, t)
+		if ability then
+			local is_wield_weapon_only_ability = ability and not ability.ability_template and not not ability.inventory_item_name or false
+			local target_ability_component = self._combat_ability_action_component
+
+			if ability_type == "grenade_ability" then
+				target_ability_component = self._grenade_ability_action_component
+			end
+
+			local ability_template = AbilityTemplate.current_ability_template(target_ability_component)
+			local allowed_during_sprint = ability_template and ability_template.allowed_during_sprint
+			local should_unwield_ability_slot = ability and not allowed_during_sprint and not is_wield_weapon_only_ability
+
+			if should_unwield_ability_slot then
+				PlayerUnitVisualLoadout.wield_previous_weapon_slot(inventory_component, unit, t)
+			end
 		end
 	end
 
@@ -235,7 +249,7 @@ PlayerCharacterStateSprinting._check_transition = function (self, unit, t, next_
 			next_state_params.was_sprinting = true
 
 			return "ledge_vaulting"
-		else
+		elseif self:_can_jump_in_move_direction(input_source) then
 			self._sprint_character_state_component.is_sprint_jumping = true
 
 			return "jumping"

@@ -36,8 +36,8 @@ HudElementWorldMarkers.init = function (self, parent, draw_layer, start_scale)
 
 	local marker_templates = HudElementWorldMarkersSettings.marker_templates
 
-	for i = 1, #marker_templates do
-		local template_path = marker_templates[i]
+	for ii = 1, #marker_templates do
+		local template_path = marker_templates[ii]
 		local template = require(template_path)
 		local name = template.name
 
@@ -58,8 +58,8 @@ end
 HudElementWorldMarkers.destroy = function (self, ui_renderer)
 	local markers = self._markers
 
-	for i = #markers, 1, -1 do
-		local marker = markers[i]
+	for ii = #markers, 1, -1 do
+		local marker = markers[ii]
 
 		self:_unregister_marker(marker)
 	end
@@ -364,6 +364,23 @@ HudElementWorldMarkers._calculate_markers = function (self, dt, t, input_service
 							y = y + pixel_offset[2]
 						end
 
+						local cluster_offset_x, cluster_offset_y = 0, 0
+						local marker_unit = marker.unit
+						local tag = marker_unit and marker.data and marker.data.tag_instance
+
+						if tag then
+							local marker_offset = tag:marker_offset():unbox()
+
+							cluster_offset_x = marker_offset.x * scale
+							cluster_offset_y = marker_offset.y * scale
+							marker.marker_offset_x = marker_offset.x
+							marker.marker_offset_y = marker_offset.y
+							marker.marker_size_multiplier = tag:marker_size_multiplier() or 1
+							marker.is_cluster_primary = tag:is_cluster_primary()
+							content.hide_cluster_label = not marker.is_cluster_primary
+							content.hide_cluster_arrow = not marker.is_cluster_primary
+						end
+
 						local screen_x, screen_y = self:_get_screen_offset(scale)
 
 						x = x - screen_x
@@ -379,6 +396,9 @@ HudElementWorldMarkers._calculate_markers = function (self, dt, t, input_service
 							x = clamped_x
 							y = clamped_y
 						end
+
+						x = x + cluster_offset_x
+						y = y + cluster_offset_y
 
 						if not is_clamped then
 							if is_behind then
@@ -410,16 +430,40 @@ HudElementWorldMarkers._calculate_markers = function (self, dt, t, input_service
 									draw = false
 								end
 							end
-						elseif is_clamped_left or is_clamped_right then
-							if is_clamped_left then
-								angle = 0
-							elseif is_clamped_right then
-								angle = math.pi
+						else
+							local direction = "right"
+
+							if is_clamped_left or is_clamped_right then
+								if is_clamped_left then
+									angle = 0
+								elseif is_clamped_right then
+									angle = math.pi
+									direction = "left"
+								end
+							elseif is_clamped_up then
+								angle = math.pi * 0.5
+								direction = "up"
+							elseif is_clamped_down then
+								angle = -math.pi * 0.5
+								direction = "down"
 							end
-						elseif is_clamped_up then
-							angle = math.pi * 0.5
-						elseif is_clamped_down then
-							angle = -math.pi * 0.5
+
+							if tag then
+								local arrow_offsets = tag:marker_arrow_offsets(direction)
+
+								if arrow_offsets then
+									local arrow_offset = arrow_offsets[direction]
+
+									if arrow_offset then
+										local cluster_arrow_offset_x, cluster_arrow_offset_y
+
+										cluster_arrow_offset_x = arrow_offset[1] * scale
+										cluster_arrow_offset_y = arrow_offset[2] * scale
+										marker.marker_arrow_offset_x = cluster_arrow_offset_x
+										marker.marker_arrow_offset_y = cluster_arrow_offset_y
+									end
+								end
+							end
 						end
 
 						content.is_inside_frustum = is_inside_frustum
@@ -524,6 +568,29 @@ HudElementWorldMarkers._draw_markers = function (self, dt, t, input_service, ui_
 						applied_scale = marker.scale * marker_size_multiplier
 
 						self:_apply_scale(widget, applied_scale)
+					end
+
+					if marker.is_cluster_primary then
+						local marker_offset_x = marker.marker_offset_x or 0
+						local marker_offset_y = marker.marker_offset_y or 0
+						local text_scale = applied_scale or 1
+						local text_style = widget.style.text
+						local default_offset = text_style and text_style.default_offset
+
+						if default_offset then
+							text_style.offset[1] = default_offset[1] * text_scale - marker_offset_x
+							text_style.offset[2] = default_offset[2] * text_scale - marker_offset_y
+						end
+
+						local arrow_style = widget.style.arrow
+
+						if arrow_style then
+							local marker_arrow_offset_x = marker.marker_arrow_offset_x or 0
+							local marker_arrow_offset_y = marker.marker_arrow_offset_y or 0
+
+							arrow_style.offset[1] = -marker_offset_x + marker_arrow_offset_x
+							arrow_style.offset[2] = -marker_offset_y + marker_arrow_offset_y
+						end
 					end
 
 					local alpha_multiplier = 1

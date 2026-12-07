@@ -34,7 +34,6 @@ local archetype_talents = {
 		ogryn_charge = {
 			description = "loc_ability_ogryn_charge_description_new",
 			display_name = "loc_ability_ogryn_charge",
-			hud_icon = "content/ui/materials/icons/abilities/default",
 			icon = "content/ui/textures/icons/talents/ogryn/ogryn_ability_bull_rush",
 			large_icon = "content/ui/textures/icons/talents/ogryn/ogryn_ability_bull_rush",
 			name = "Bull Rush - Charge forward, knocking enemies back. Grants movement speed and attack speed afterwards",
@@ -53,7 +52,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.ogryn_charge_increased_distance.cooldown,
+					value = PlayerAbilities.ogryn_charge_increased_distance.resource_cost_per_charge,
 				},
 			},
 			player_ability = {
@@ -73,7 +72,6 @@ local archetype_talents = {
 		ogryn_taunt_shout = {
 			description = "loc_ability_ogryn_taunt_shout_new_desc",
 			display_name = "loc_ability_ogryn_taunt_shout",
-			hud_icon = "content/ui/materials/icons/abilities/default",
 			large_icon = "content/ui/textures/icons/talents/ogryn_2/ogryn_2_combat",
 			name = "F-Ability - Stagger and Taunt surrounding enemies",
 			format_values = {
@@ -105,7 +103,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.ogryn_taunt_shout.cooldown,
+					value = PlayerAbilities.ogryn_taunt_shout.resource_cost_per_charge,
 				},
 			},
 			player_ability = {
@@ -200,7 +198,6 @@ local archetype_talents = {
 		ogryn_grenade_box = {
 			description = "loc_ability_ogryn_grenade_box_description",
 			display_name = "loc_ability_ogryn_grenade_box",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/ogryn/ogryn_blitz_big_box_of_hurt",
 			name = "G-Ability - Ogryn Grenade Box",
 			player_ability = {
@@ -210,7 +207,6 @@ local archetype_talents = {
 		ogryn_grenade_friend_rock = {
 			description = "loc_ability_ogryn_friend_rock_desc",
 			display_name = "loc_ability_ogryn_friend_rock",
-			hud_icon = "content/ui/textures/icons/abilities/hud/combat_ability_bonebreaker_hud",
 			icon = "content/ui/textures/icons/talents/ogryn_2/ogryn_2_tactical",
 			name = "G-Ability - Big Friendly Rock (B.F Rock)",
 			format_values = {
@@ -227,7 +223,7 @@ local archetype_talents = {
 				},
 				recharge = {
 					format_type = "number",
-					value = ogryn_grenade_friend_rock.cooldown,
+					value = ogryn_grenade_friend_rock.resource_cost_per_charge,
 				},
 				max_charges = {
 					format_type = "number",
@@ -255,7 +251,6 @@ local archetype_talents = {
 		ogryn_grenade_frag = {
 			description = "loc_ability_ogryn_grenade_demolition_instakill_desc",
 			display_name = "loc_ability_ogryn_grenade_demolition",
-			hud_icon = "content/ui/textures/icons/abilities/hud/combat_ability_bonebreaker_hud",
 			icon = "content/ui/textures/icons/talents/ogryn_2/ogryn_2_tactical",
 			name = "G-Ability - Demolition Frag Grenade (B.F Grenade)",
 			format_values = {
@@ -335,7 +330,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.ogryn_ranged_stance.cooldown,
+					value = PlayerAbilities.ogryn_ranged_stance.resource_cost_per_charge,
 				},
 				damage = {
 					format_type = "percentage",
@@ -467,7 +462,6 @@ local archetype_talents = {
 		ogryn_base_tank_passive = {
 			description = "loc_talent_ogryn_tank_passive_desc",
 			display_name = "loc_talent_ogryn_2_base_3",
-			hud_icon = "content/ui/materials/icons/abilities/default",
 			icon = "content/ui/textures/icons/talents/ogryn_2/ogryn_2_base_3",
 			name = "Tough skin - Reduces toughness damage taken by 50%. Reduces damage taken by 25%.",
 			format_values = {
@@ -504,8 +498,6 @@ local archetype_talents = {
 		},
 		ogryn_helping_hand = {
 			description = "loc_talent_bonebreaker_revive_uninterruptible_desc",
-			display_name = "loc_talent_bonebreaker_revive_uninterruptible",
-			hud_icon = "content/ui/materials/icons/abilities/default",
 			icon = "content/ui/textures/icons/talents/ogryn_2/ogryn_2_base_4",
 			name = "Helping Hand - Uninterruptible while reviving",
 			format_values = {},
@@ -517,7 +509,6 @@ local archetype_talents = {
 		ogryn_passive_heavy_hitter = {
 			description = "loc_talent_ogryn_passive_heavy_hitter_new_desc",
 			display_name = "loc_talent_ogryn_passive_heavy_hitter",
-			hud_icon = "content/ui/materials/icons/abilities/default",
 			icon = "content/ui/textures/icons/talents/ogryn_2/ogryn_2_base_4",
 			name = "Heavy Hitter - Heavy attacks grants damage for X seconds. Stacking.",
 			format_values = {
@@ -663,6 +654,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "ogryn_coherency_increased_melee_damage",
 				identifier = "ogryn_aura",
+				is_aura = true,
 				priority = 1,
 			},
 		},
@@ -685,6 +677,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "ogryn_melee_damage_coherency_improved",
 				identifier = "ogryn_aura",
+				is_aura = true,
 				priority = 2,
 			},
 		},
@@ -708,6 +701,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "ogryn_aura_increased_damage_vs_suppressed",
 				identifier = "ogryn_aura",
+				is_aura = true,
 				priority = 2,
 			},
 			passive = {
@@ -737,6 +731,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "ogryn_toughness_regen_aura",
 				identifier = "ogryn_aura",
+				is_aura = true,
 				priority = 2,
 			},
 		},
@@ -1420,7 +1415,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.ogryn_charge_increased_distance.cooldown,
+					value = PlayerAbilities.ogryn_charge_increased_distance.resource_cost_per_charge,
 				},
 				talent_name = {
 					format_type = "loc_string",

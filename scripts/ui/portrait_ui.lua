@@ -127,6 +127,14 @@ PortraitUI._spawn_profile = function (self, profile, render_context)
 
 	local spawn_position = Unit.world_position(self._spawn_point_unit, 1)
 	local spawn_rotation = Unit.world_rotation(self._spawn_point_unit, 1)
+	local camera_focus_slot_name = render_context and render_context.camera_focus_slot_name
+	local slot_item = camera_focus_slot_name and profile.loadout and profile.loadout[camera_focus_slot_name]
+	local optional_reset_rotation_on_preview = slot_item and slot_item.optional_reset_rotation_on_preview
+
+	if optional_reset_rotation_on_preview then
+		profile_spawner:set_character_rotation(0, true)
+	end
+
 	local optional_state_machine = render_context and render_context.state_machine
 	local optional_animation_event = render_context and render_context.animation_event
 	local optional_face_animation_event = render_context and render_context.face_animation_event
@@ -156,18 +164,26 @@ PortraitUI._spawn_profile = function (self, profile, render_context)
 	local body_size = breed.body_size or self._default_camera_settings_key
 	local camera_settings = self._body_size_camera_settings[body_size]
 	local camera_unit = camera_settings.camera_unit
+	local preview_camera = slot_item and slot_item.optional_preview_camera
+	local used_preview_camera = false
 
-	if render_context then
-		local camera_focus_slot_name = render_context.camera_focus_slot_name
+	if type(preview_camera) == "string" and preview_camera ~= "" then
+		local preview_camera_key = "slot_gear_" .. preview_camera
+		local preview_camera_settings = self:_camera_settings_for_gear_key(body_size, preview_camera_key)
 
-		if camera_focus_slot_name then
-			local camera_settings_by_item_slot = camera_settings.camera_settings_by_item_slot
-			local slot_camera_settings = camera_settings_by_item_slot[camera_focus_slot_name]
+		if preview_camera_settings then
+			camera_settings = preview_camera_settings
+			camera_unit = preview_camera_settings.camera_unit
+			used_preview_camera = true
+		end
+	end
 
-			if slot_camera_settings then
-				camera_settings = slot_camera_settings
-				camera_unit = slot_camera_settings.camera_unit
-			end
+	if not used_preview_camera and camera_focus_slot_name then
+		local slot_camera_settings = camera_settings.camera_settings_by_item_slot[camera_focus_slot_name]
+
+		if slot_camera_settings then
+			camera_settings = slot_camera_settings
+			camera_unit = slot_camera_settings.camera_unit
 		end
 	end
 
@@ -279,24 +295,34 @@ PortraitUI.event_register_ogryn_sized_character_portrait_camera = function (self
 	self:_store_camera_settings_by_body_size("ogryn_sized", camera_unit)
 end
 
+PortraitUI._camera_settings_for_gear_key = function (self, body_size, key_suffix)
+	local key = string.format("%s_%s", body_size, key_suffix)
+	local camera_unit = self:_get_unit_by_value_key("camera_gear_slot_name", key)
+
+	if not camera_unit then
+		return
+	end
+
+	local camera_position = Unit.world_position(camera_unit, 1)
+	local camera_rotation = Unit.world_rotation(camera_unit, 1)
+
+	return {
+		body_size = body_size,
+		camera_unit = camera_unit,
+		boxed_camera_start_position = Vector3.to_array(camera_position),
+		boxed_camera_start_rotation = QuaternionBox(camera_rotation),
+	}
+end
+
 PortraitUI._store_camera_settings_by_body_size = function (self, body_size, camera_unit)
 	local camera_settings_by_item_slot = {}
 
-	for slot_name, slot in pairs(ItemSlotSettings) do
-		local key = string.format("%s_%s", body_size, slot_name)
-		local slot_camera_unit = self:_get_unit_by_value_key("camera_gear_slot_name", key)
+	for slot_name, _ in pairs(ItemSlotSettings) do
+		local slot_camera_settings = self:_camera_settings_for_gear_key(body_size, slot_name)
 
-		if slot_camera_unit then
-			local slot_camera_position = Unit.world_position(slot_camera_unit, 1)
-			local slot_camera_rotation = Unit.world_rotation(slot_camera_unit, 1)
-
-			camera_settings_by_item_slot[slot_name] = {
-				body_size = body_size,
-				slot_name = slot_name,
-				camera_unit = slot_camera_unit,
-				boxed_camera_start_position = Vector3.to_array(slot_camera_position),
-				boxed_camera_start_rotation = QuaternionBox(slot_camera_rotation),
-			}
+		if slot_camera_settings then
+			slot_camera_settings.slot_name = slot_name
+			camera_settings_by_item_slot[slot_name] = slot_camera_settings
 		end
 	end
 

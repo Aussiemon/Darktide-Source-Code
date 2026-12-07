@@ -5,11 +5,24 @@ local PlayerUnitVisualLoadout = require("scripts/extension_systems/visual_loadou
 local MinigameClasses = require("scripts/settings/minigame/minigame_classes")
 local WeaponTemplate = require("scripts/utilities/weapon/weapon_template")
 local Vo = require("scripts/utilities/vo")
+local CLIENT_RPCS = {
+	"rpc_expedition_navigation_complete_level",
+	"rpc_expedition_navigation_show_level",
+	"rpc_expedition_navigation_set_slot_mark",
+	"rpc_expedition_navigation_clear_slot_mark",
+	"rpc_expedition_set_navigation_active",
+	"rpc_expedition_navigation_remove_exit",
+}
+local SERVER_RPCS = {
+	"rpc_expedition_navigation_set_slot_mark",
+	"rpc_expedition_navigation_clear_slot_mark",
+}
 local ExpeditionNavigationHandler = class("ExpeditionNavigationHandler")
 
-ExpeditionNavigationHandler.init = function (self, template, is_server, world)
+ExpeditionNavigationHandler.init = function (self, template, is_server, network_event_delegate, world)
 	self._template = template
 	self._is_server = is_server
+	self._network_event_delegate = network_event_delegate
 	self._auspex_map = template.auspex_map ~= false
 	self._is_active = false
 	self._registered_exits = {}
@@ -28,6 +41,12 @@ ExpeditionNavigationHandler.init = function (self, template, is_server, world)
 	event_manager:register(self, "expedition_mark_level_complete", "expedition_mark_level_complete")
 	event_manager:register(self, "expedition_show_level_on_map", "expedition_show_map")
 	event_manager:register(self, "expedition_hide_level_on_map", "expedition_hide_map")
+
+	if is_server then
+		network_event_delegate:register_session_events(self, unpack(SERVER_RPCS))
+	else
+		network_event_delegate:register_session_events(self, unpack(CLIENT_RPCS))
+	end
 
 	local minigame_class = MinigameClasses.expedition_map
 	local wwise_world = Wwise.wwise_world(world)
@@ -51,6 +70,68 @@ ExpeditionNavigationHandler.hot_join_sync = function (self, channel_id)
 	end
 
 	RPC.rpc_expedition_set_navigation_active(channel_id, self._is_active)
+end
+
+ExpeditionNavigationHandler.rpc_expedition_navigation_complete_level = function (self, channel_id, level_index)
+	self:expedition_mark_level_complete(level_index)
+end
+
+ExpeditionNavigationHandler.rpc_expedition_navigation_show_level = function (self, channel_id, level_index, show)
+	if show then
+		self:expedition_show_map(level_index)
+	else
+		self:expedition_hide_map(level_index)
+	end
+end
+
+local function _is_player_slot_on_channel_id(player_slot, channel_id)
+	local peer_players = Managers.player:players_at_peer(Network.peer_id(channel_id))
+
+	if not peer_players then
+		return false
+	end
+
+	for _, player in pairs(peer_players) do
+		local peer_player_slot = player.slot and player:slot()
+
+		if player_slot == peer_player_slot then
+			return true
+		end
+	end
+
+	return false
+end
+
+ExpeditionNavigationHandler.rpc_expedition_navigation_set_slot_mark = function (self, channel_id, player_slot, level_index)
+	if self._is_server then
+		if not _is_player_slot_on_channel_id(player_slot, channel_id) then
+			return
+		end
+
+		Managers.state.game_session:send_rpc_clients("rpc_expedition_navigation_set_slot_mark", player_slot, level_index)
+	end
+
+	self._player_slot_marked[player_slot] = level_index
+end
+
+ExpeditionNavigationHandler.rpc_expedition_navigation_clear_slot_mark = function (self, channel_id, player_slot)
+	if self._is_server then
+		if not _is_player_slot_on_channel_id(player_slot, channel_id) then
+			return
+		end
+
+		Managers.state.game_session:send_rpc_clients("rpc_expedition_navigation_clear_slot_mark", player_slot)
+	end
+
+	self._player_slot_marked[player_slot] = nil
+end
+
+ExpeditionNavigationHandler.rpc_expedition_set_navigation_active = function (self, channel_id, active)
+	self:set_active(active)
+end
+
+ExpeditionNavigationHandler.rpc_expedition_navigation_remove_exit = function (self, channel_id, level_index)
+	self:exit_level_removed(level_index)
 end
 
 ExpeditionNavigationHandler.reset = function (self, index)
@@ -92,50 +173,52 @@ ExpeditionNavigationHandler.destroy = function (self)
 	event_manager:unregister(self, "extraction_level_spawned")
 	event_manager:unregister(self, "opportunity_level_spawned")
 	event_manager:unregister(self, "expedition_mark_level_complete")
-	event_manager:unregister(self, "expedition_show_map")
-	event_manager:unregister(self, "expedition_hide_map")
+	event_manager:unregister(self, "expedition_show_level_on_map")
+	event_manager:unregister(self, "expedition_hide_level_on_map")
+
+	if self._is_server then
+		self._network_event_delegate:unregister_events(unpack(SERVER_RPCS))
+	else
+		self._network_event_delegate:unregister_events(unpack(CLIENT_RPCS))
+	end
 end
 
 local SLOT_NAME = "slot_device"
 local ITEM_NAME = "content/items/devices/auspex_map"
 
-ExpeditionNavigationHandler.server_update = function (self, dt, t)
-	if self._auspex_map then
-		local should_be_equipped = self._is_active
-		local item = MasterItems.get_item(ITEM_NAME)
-		local players = Managers.player:players()
+ExpeditionNavigationHandler.update = function (self, dt, t)
+	if self._is_server then
+		if self._auspex_map then
+			local should_be_equipped = self._is_active
+			local item = MasterItems.get_item(ITEM_NAME)
+			local players = Managers.player:players()
 
-		for _, player in pairs(players) do
-			local player_unit = player.player_unit
+			for _, player in pairs(players) do
+				local player_unit = player.player_unit
 
-			if player_unit then
-				local unit_data_extension = ScriptUnit.extension(player_unit, "unit_data_system")
-				local inventory_component = unit_data_extension:read_component("inventory")
-				local current_item_name = inventory_component[SLOT_NAME]
-				local is_equipped = current_item_name == ITEM_NAME
+				if player_unit then
+					local unit_data_extension = ScriptUnit.extension(player_unit, "unit_data_system")
+					local inventory_component = unit_data_extension:read_component("inventory")
+					local current_item_name = inventory_component[SLOT_NAME]
+					local is_equipped = current_item_name == ITEM_NAME
 
-				if should_be_equipped then
-					if not is_equipped and current_item_name == "not_equipped" then
-						PlayerUnitVisualLoadout.equip_item_to_slot(player_unit, item, SLOT_NAME, nil, t)
-					end
-				else
-					local wielded_slot = inventory_component.wielded_slot
+					if should_be_equipped then
+						if not is_equipped and current_item_name == "not_equipped" then
+							PlayerUnitVisualLoadout.equip_item_to_slot(player_unit, item, SLOT_NAME, nil, t)
+						end
+					elseif is_equipped then
+						local wielded_slot = inventory_component.wielded_slot
 
-					if wielded_slot == SLOT_NAME then
-						PlayerUnitVisualLoadout.wield_previous_weapon_slot(inventory_component, player_unit, t)
-					end
+						if wielded_slot == SLOT_NAME then
+							PlayerUnitVisualLoadout.wield_previous_weapon_slot(inventory_component, player_unit, t)
+						end
 
-					if is_equipped then
 						PlayerUnitVisualLoadout.unequip_item_from_slot(player_unit, SLOT_NAME, t)
 					end
 				end
 			end
 		end
-	end
-end
-
-ExpeditionNavigationHandler.update = function (self, dt, t)
-	if self._pulse_auspex_weapon then
+	elseif self._pulse_auspex_weapon then
 		if not self._pulse_auspex_weapon_hud_timer or t >= self._pulse_auspex_weapon_hud_timer then
 			self._pulse_auspex_weapon_hud_timer = t + 1.5
 
@@ -335,7 +418,7 @@ ExpeditionNavigationHandler.mark_level_by_player = function (self, level_index, 
 		return false
 	end
 
-	local player_slots, num_player_slots = self:player_slots_by_level_marked(level_index)
+	local player_slots, _ = self:player_slots_by_level_marked(level_index)
 
 	if player_slots[player_slot] then
 		self._player_slot_marked[player_slot] = nil
@@ -360,10 +443,6 @@ ExpeditionNavigationHandler.mark_level_by_player = function (self, level_index, 
 	end
 
 	return false
-end
-
-ExpeditionNavigationHandler.rpc_player_mark_level = function (self, player_slot, level_index)
-	self._player_slot_marked[player_slot] = level_index
 end
 
 return ExpeditionNavigationHandler

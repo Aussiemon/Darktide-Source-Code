@@ -232,7 +232,7 @@ HudElementInteraction._update_can_interact_target = function (self)
 		self._widgets_by_name.background.content.use_minimal_presentation = self._use_minimal_presentation
 		self._widgets_by_name.frame.content.use_minimal_presentation = self._use_minimal_presentation
 
-		self:_update_tag_input_information(interactee_unit)
+		self:_update_tag_input_information(marker)
 
 		if not show_block_ui then
 			self:_update_interaction_input_text(active_presentation_data.interactee_extension)
@@ -264,12 +264,12 @@ local function _get_input_text(alias_name, input_text_key, hold_required)
 	return Localize(input_type_string, true, input_action_localization_params)
 end
 
-HudElementInteraction._update_tag_input_information = function (self, interactee_unit)
+HudElementInteraction._update_tag_input_information = function (self, marker)
 	local parent = self._parent
 	local player = parent:player()
 	local player_unit = player.player_unit
 	local smart_tag_system = Managers.state.extension:system("smart_tag_system")
-	local tag = smart_tag_system:unit_tag(interactee_unit)
+	local tag = smart_tag_system:marker_tag(marker)
 	local input_text_tag = ""
 
 	if tag then
@@ -288,6 +288,7 @@ HudElementInteraction._update_tag_input_information = function (self, interactee
 			end
 		end
 	else
+		local interactee_unit = marker and marker.unit
 		local smart_tag_extension = interactee_unit and ScriptUnit.has_extension(interactee_unit, "smart_tag_system")
 
 		if smart_tag_extension and smart_tag_extension:can_tag(player_unit) then

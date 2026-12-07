@@ -502,9 +502,20 @@ XboxLiveUtils.get_entitlements = function ()
 
 		return Promise.until_value_is_true(function ()
 			local current_job = async_job_next_page or async_job
+			local status = XAsyncBlock.status(current_job)
 
-			if XAsyncBlock.status(current_job) == HRESULT.E_PENDING then
+			if status == HRESULT.E_PENDING then
 				return false
+			end
+
+			if status ~= HRESULT.S_OK then
+				XAsyncBlock.release_block(current_job)
+				Log.error("XboxLive", string.format("Failed to fetch entitlements, error_code=0x%x", status))
+
+				return {
+					success = false,
+					code = status,
+				}
 			end
 
 			if async_job_next_page then
@@ -575,9 +586,20 @@ XboxLiveUtils.get_associated_products = function ()
 
 		return Promise.until_value_is_true(function ()
 			local current_job = async_job_next_page or async_job
+			local status = XAsyncBlock.status(current_job)
 
-			if XAsyncBlock.status(current_job) == HRESULT.E_PENDING then
+			if status == HRESULT.E_PENDING then
 				return false
+			end
+
+			if status ~= HRESULT.S_OK then
+				XAsyncBlock.release_block(current_job)
+				Log.error("XboxLive", string.format("Failed to fetch associated products, error_code=0x%x", status))
+
+				return {
+					success = false,
+					code = status,
+				}
 			end
 
 			if async_job_next_page then

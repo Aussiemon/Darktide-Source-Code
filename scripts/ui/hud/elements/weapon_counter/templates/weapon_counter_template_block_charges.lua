@@ -7,6 +7,7 @@ local UIWidget = require("scripts/managers/ui/ui_widget")
 local slot_configuration = PlayerCharacterConstants.slot_configuration
 local MAX_BAR_MODIFIER = 0.8
 local MAX_NUM_BARS = 6
+local ARC_OUTLINE = 0.0027
 local UNFILLED_FILL_OPACITY = 0.95
 local FILLED_FILL_OPACITY = 1.3
 local UNFILLED_OUTLINE_COLOR = UIHudSettings.color_tint_main_2
@@ -248,6 +249,7 @@ weapon_counter_template_block_charges.create_widget_defintion = function (sceneg
 							1,
 							0,
 						},
+						arcOutline = ARC_OUTLINE,
 						fill_outline_opacity = {
 							FILLED_FILL_OPACITY,
 							1,
@@ -283,6 +285,7 @@ weapon_counter_template_block_charges.create_widget_defintion = function (sceneg
 						0,
 						1,
 					},
+					arcOutline = ARC_OUTLINE,
 					fill_outline_opacity = {
 						FILLED_FILL_OPACITY,
 						1,

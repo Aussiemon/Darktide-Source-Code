@@ -137,6 +137,22 @@ HuskHealthExtension.hit_mass = function (self)
 	return GameSession.game_object_field(self.game_session, self.game_object_id, "hit_mass")
 end
 
+HuskHealthExtension.add_golden_health = function (self, amount)
+	return
+end
+
+HuskHealthExtension.remove_golden_health = function (self, amount)
+	return 0
+end
+
+HuskHealthExtension.max_golden_health = function (self)
+	return 0
+end
+
+HuskHealthExtension.golden_health = function (self)
+	return 0
+end
+
 implements(HuskHealthExtension, HealthExtensionInterface)
 
 return HuskHealthExtension

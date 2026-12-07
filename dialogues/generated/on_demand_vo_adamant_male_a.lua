@@ -502,7 +502,27 @@ local on_demand_vo_adamant_male_a = {
 		},
 		randomize_indexes = {},
 	},
-	smart_tag_vo_enemy_houndmaster = {
+	smart_tag_vo_enemy_fallback = {
+		randomize_indexes_n = 0,
+		sound_events_n = 3,
+		sound_events = {
+			"loc_adamant_male_a__com_wheel_vo_enemy_over_here_01",
+			"loc_adamant_male_a__com_wheel_vo_enemy_over_here_03",
+			"loc_adamant_male_a__com_wheel_vo_enemy_over_here_05",
+		},
+		sound_events_duration = {
+			1.165094,
+			1.134896,
+			0.73726,
+		},
+		sound_event_weights = {
+			0.3333333,
+			0.3333333,
+			0.3333333,
+		},
+		randomize_indexes = {},
+	},
+	smart_tag_vo_enemy_houndmaster_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 4,
 		sound_events = {
@@ -549,7 +569,7 @@ local on_demand_vo_adamant_male_a = {
 		},
 		randomize_indexes = {},
 	},
-	smart_tag_vo_enemy_plasma = {
+	smart_tag_vo_enemy_plasma_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 2,
 		sound_events = {
@@ -724,6 +744,23 @@ local on_demand_vo_adamant_male_a = {
 			1.418771,
 			1.372844,
 			1.433542,
+		},
+		randomize_indexes = {},
+	},
+	smart_tag_vo_pickup_fallback = {
+		randomize_indexes_n = 0,
+		sound_events_n = 2,
+		sound_events = {
+			[1] = "loc_adamant_male_a__com_wheel_vo_location_attention_03",
+			[2] = "loc_adamant_male_a__com_wheel_vo_location_attention_05",
+		},
+		sound_events_duration = {
+			[1] = 0.929229,
+			[2] = 1.005021,
+		},
+		sound_event_weights = {
+			[1] = 0.5,
+			[2] = 0.5,
 		},
 		randomize_indexes = {},
 	},

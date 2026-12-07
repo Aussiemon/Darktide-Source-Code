@@ -6,7 +6,7 @@ local template = {
 	name = "ironsight",
 }
 
-template.create_widget_defintion = function (template, scenegraph_id)
+template.create_widget_defintion = function (self, scenegraph_id)
 	return UIWidget.create_definition({
 		Crosshair.hit_indicator_segment("top_left"),
 		Crosshair.hit_indicator_segment("bottom_left"),
@@ -19,11 +19,11 @@ template.create_widget_defintion = function (template, scenegraph_id)
 	}, scenegraph_id)
 end
 
-template.on_enter = function (widget, template, data)
+template.on_enter = function (widget, self, data)
 	return
 end
 
-template.update_function = function (parent, ui_renderer, widget, template, crosshair_settings, dt, t, draw_hit_indicator)
+template.update_function = function (parent, ui_renderer, widget, self, crosshair_settings, dt, t, draw_hit_indicator, show_dot_special_crosshair)
 	local style = widget.style
 	local hit_progress, hit_color, hit_weakspot = parent:hit_indicator()
 

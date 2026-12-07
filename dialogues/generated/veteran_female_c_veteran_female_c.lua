@@ -1013,6 +1013,28 @@ local veteran_female_c_veteran_female_c = {
 		},
 		randomize_indexes = {},
 	},
+	pimlico_bonding_conversation_cover_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_veteran_female_c__pimlico_bonding_conversation_cover_a_01",
+		},
+		sound_events_duration = {
+			[1] = 2.433188,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_cover_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_veteran_female_c__pimlico_bonding_conversation_cover_c_01",
+		},
+		sound_events_duration = {
+			[1] = 4.289073,
+		},
+		randomize_indexes = {},
+	},
 	pimlico_bonding_conversation_denial_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,
@@ -1076,6 +1098,28 @@ local veteran_female_c_veteran_female_c = {
 		},
 		sound_events_duration = {
 			[1] = 3.340583,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_moderation_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_veteran_female_c__pimlico_bonding_conversation_moderation_a_01",
+		},
+		sound_events_duration = {
+			[1] = 1.904198,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_moderation_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_veteran_female_c__pimlico_bonding_conversation_moderation_c_01",
+		},
+		sound_events_duration = {
+			[1] = 2.953583,
 		},
 		randomize_indexes = {},
 	},

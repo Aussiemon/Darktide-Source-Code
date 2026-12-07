@@ -9,7 +9,7 @@ local ArchetypeWarpChargeTemplates = require("scripts/settings/warp_charge/arche
 local UiSoundEvents = require("scripts/settings/ui/ui_sound_events")
 local archetype_data = {
 	archetype_background_large = "content/ui/materials/icons/classes/large/veteran",
-	archetype_badge = "content/ui/materials/icons/class_badges/veteran_01",
+	archetype_badge = "content/ui/textures/icons/class_badges/veteran_01",
 	archetype_description = "loc_class_veteran_description",
 	archetype_icon_large = "content/ui/materials/icons/classes/veteran",
 	archetype_icon_selection_large = "content/ui/materials/icons/classes/veteran_terminal",
@@ -25,12 +25,14 @@ local archetype_data = {
 	character_appearance_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_veteran",
 	character_creation_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_veteran",
 	companion_breed = nil,
-	companion_name_input = nil,
+	companion_name_limits = nil,
 	deluxe_dlc = nil,
+	golden_health = 0,
 	health = 150,
 	inventory_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/inventory/inventory_veteran",
 	knocked_down_health = 1000,
 	main_menu_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_veteran",
+	max_golden_health = 100,
 	mission_intro_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/mission_briefing/mission_briefing_veteran",
 	num_companions = 0,
 	portrait_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/portrait/portrait_veteran",
@@ -41,6 +43,13 @@ local archetype_data = {
 	specialization_talent_package_path = nil,
 	talent_layout_file_path = "scripts/ui/views/talent_builder_view/layouts/veteran_tree",
 	talents_package_path = "packages/ui/views/talent_builder_view/veteran",
+	genders = {
+		"female",
+		"male",
+	},
+	body_builds = {
+		"standard",
+	},
 	toughness = ArchetypeToughnessTemplates.veteran,
 	dodge = ArchetypeDodgeTemplates.default,
 	sprint = ArchetypeSprintTemplates.default,
@@ -81,8 +90,8 @@ local archetype_data = {
 		},
 	},
 	selection_sound_event = UiSoundEvents.character_create_archetype_veteran,
-	name_input = {
-		error_loc_key = "loc_character_create_name_validation_failed_message",
+	name_limits = {
+		max_digits = nil,
 		max_length = 18,
 	},
 	defining_weapons = {
@@ -105,6 +114,10 @@ local archetype_data = {
 		{
 			display_name = "loc_weapon_family_plasmagun_p1_m1",
 			item = "content/items/weapons/player/ranged/plasmagun_p1_m1",
+		},
+		{
+			display_name = "loc_weapon_family_meltagun_p1_m1",
+			item = "content/items/weapons/player/ranged/meltagun_p1_m1",
 		},
 	},
 }

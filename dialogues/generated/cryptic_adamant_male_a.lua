@@ -305,7 +305,7 @@ local cryptic_adamant_male_a = {
 		},
 		randomize_indexes = {},
 	},
-	response_for_friendly_fire_from_broker_to_cryptic = {
+	response_for_friendly_fire_from_adamant_to_cryptic = {
 		randomize_indexes_n = 0,
 		sound_events_n = 3,
 		sound_events = {

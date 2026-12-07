@@ -13,6 +13,10 @@ local Zones = require("scripts/settings/zones/zones")
 local ScriptWorld = require("scripts/foundation/utilities/script_world")
 local DangerSettings = require("scripts/settings/difficulty/danger_settings")
 local CampaignSettings = require("scripts/settings/campaign/campaign_settings")
+local GrudgeMarksSettings = require("scripts/settings/boss/grudge_marks/grudge_marks_settings")
+local GrudgeMarksUtils = require("scripts/settings/boss/grudge_marks/grudge_marks_utils")
+local GrudgeMarksConfigs = require("scripts/settings/boss/grudge_marks/grudge_marks_configs")
+local DangerUtils = require("scripts/utilities/danger")
 local UIRenderer = require("scripts/managers/ui/ui_renderer")
 local UIResolution = require("scripts/managers/ui/ui_resolution")
 local UIScenegraph = require("scripts/managers/ui/ui_scenegraph")
@@ -78,6 +82,9 @@ ViewElementMissionBoardMissionLocation._update_mission_location = function (self
 
 	local title, sub_title, texture, is_locked, banner_text
 
+	content.grudge_marks_text = nil
+	content.grudge_marks_count = nil
+
 	if mission == "qp_mission_widget" then
 		content.mission_id = mission
 		title = Localize("loc_mission_board_quickplay_header")
@@ -101,6 +108,25 @@ ViewElementMissionBoardMissionLocation._update_mission_location = function (self
 		local is_flash = not not flags.flash
 
 		banner_text = is_flash and Localize("loc_mission_board_maelstrom_header") or nil
+
+		if is_flash then
+			local mission_type = GrudgeMarksSettings.rules.mission_type
+			local num_grudge_marks_text = GrudgeMarksUtils.num_grudge_marks_text(mission_type.maelstrom, mission.challenge)
+
+			content.grudge_marks_text = num_grudge_marks_text and Localize("loc_grudge_marks_mission") or nil
+			content.grudge_marks_count = num_grudge_marks_text
+		elseif mission.circumstance and mission.circumstance ~= "default" and string.find(mission.circumstance, "saints_grudge") then
+			local event_config = GrudgeMarksConfigs.live_event_saints_grudge or nil
+
+			if event_config then
+				local danger_settings = DangerUtils.danger_by_mission(mission)
+				local difficulty = danger_settings.difficulty
+				local grudge_amount = difficulty and event_config.num_grudge_marks_by_difficulty[difficulty] or nil
+
+				content.grudge_marks_text = grudge_amount and Localize("loc_grudge_marks_mission") or nil
+				content.grudge_marks_count = grudge_amount and grudge_amount or nil
+			end
+		end
 	end
 
 	local style = mission_area_info.style

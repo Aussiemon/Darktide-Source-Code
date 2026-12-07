@@ -4,6 +4,7 @@ local campaign_settings = {}
 
 campaign_settings["player-journey"] = {
 	display_name = "loc_player_journey_battle",
+	show_name_in_objective_tab = true,
 }
 campaign_settings["no-mans-land"] = {
 	display_name = "loc_nomansland_display_name",

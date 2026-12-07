@@ -43,6 +43,14 @@ AccountManagerBase.user_id = function (self)
 	return nil
 end
 
+AccountManagerBase.age_group = function (self)
+	return nil
+end
+
+AccountManagerBase.user_age_restricted = function (self)
+	return false
+end
+
 AccountManagerBase.platform_user_id = function (self)
 	return nil
 end
@@ -113,6 +121,10 @@ end
 
 AccountManagerBase.user_restriction_verified = function (self)
 	return true
+end
+
+AccountManagerBase.user_generated_content_restricted = function (self)
+	return false
 end
 
 AccountManagerBase.verify_connection = function (self)

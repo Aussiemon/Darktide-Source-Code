@@ -69,7 +69,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.psyker_overcharge_stance.cooldown,
+					value = PlayerAbilities.psyker_overcharge_stance.resource_cost_per_charge,
 				},
 				damage_per_stack = {
 					format_type = "percentage",
@@ -145,7 +145,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.psyker_force_field.cooldown,
+					value = PlayerAbilities.psyker_force_field.resource_cost_per_charge,
 				},
 			},
 			player_ability = {
@@ -155,7 +155,6 @@ local archetype_talents = {
 		psyker_grenade_throwing_knives = {
 			description = "loc_ability_psyker_blitz_throwing_knives_description",
 			display_name = "loc_ability_psyker_blitz_throwing_knives",
-			hud_icon = "content/ui/materials/icons/abilities/default",
 			medium_icon = "content/ui/textures/icons/talents/psyker_2/psyker_2_tactical",
 			name = "psyker_throwing_knives",
 			format_values = {
@@ -185,7 +184,6 @@ local archetype_talents = {
 		psyker_grenade_smite = {
 			description = "loc_ability_psyker_smite_description_new",
 			display_name = "loc_ability_psyker_smite",
-			hud_icon = "content/ui/materials/icons/abilities/default",
 			icon = "content/ui/textures/icons/talents/psyker/psyker_blitz_brain_burst",
 			name = "G-Ability - Target enemies to charge a Smite attack, dealing a high amount of damage",
 			player_ability = {
@@ -326,7 +324,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.psyker_discharge_shout.cooldown,
+					value = PlayerAbilities.psyker_discharge_shout.resource_cost_per_charge,
 				},
 				talent_name = {
 					format_type = "loc_string",
@@ -625,8 +623,7 @@ local archetype_talents = {
 						buff_template_name = "psyker_empowered_grenades_passive",
 						find_value_type = "buff_template",
 						path = {
-							"proc_events",
-							proc_events.on_hit,
+							"base_on_kill_proc_chance",
 						},
 					},
 				},
@@ -863,6 +860,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "psyker_aura_ability_cooldown",
 				identifier = "psyker_aura",
+				is_aura = true,
 				priority = 1,
 			},
 		},
@@ -885,6 +883,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "psyker_aura_ability_cooldown_improved",
 				identifier = "psyker_aura",
+				is_aura = true,
 				priority = 2,
 			},
 		},
@@ -920,6 +919,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "psyker_aura_crit_chance_aura",
 				identifier = "psyker_aura",
+				is_aura = true,
 				priority = 2,
 			},
 		},
@@ -938,6 +938,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "psyker_aura_damage_vs_elites",
 				identifier = "psyker_aura",
+				is_aura = true,
 				priority = 2,
 			},
 		},
@@ -1765,8 +1766,7 @@ local archetype_talents = {
 						buff_template_name = "psyker_empowered_grenades_passive",
 						find_value_type = "buff_template",
 						path = {
-							"proc_events",
-							proc_events.on_hit,
+							"base_on_kill_proc_chance",
 						},
 					},
 				},
@@ -1911,7 +1911,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = psyker_force_field_improved.cooldown,
+					value = psyker_force_field_improved.resource_cost_per_charge,
 				},
 				talent_name = {
 					format_type = "loc_string",

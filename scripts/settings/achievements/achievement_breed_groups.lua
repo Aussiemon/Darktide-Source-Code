@@ -25,6 +25,7 @@ local AchievementBreedGroups = {}
 AchievementBreedGroups.all = {
 	"chaos_armored_hound",
 	"chaos_armored_infected",
+	"chaos_poxwalker_spewer",
 	"chaos_beast_of_nurgle",
 	"chaos_daemonhost",
 	"chaos_daemonhost_torment",

@@ -35,13 +35,13 @@ PlayerHeight.player_character_third_person_scale = function (breed, profile, ran
 end
 
 PlayerHeight.player_character_first_person_heights = function (breed, profile, random_seed)
-	local third_person_scale = PlayerHeight.player_character_third_person_scale(breed, profile, random_seed)
+	local size_scale = PlayerHeight.player_character_third_person_scale(breed, profile, random_seed)
 	local heights = breed.heights
 	local num_heights = table.size(heights)
 	local first_person_heights = Script.new_map(num_heights)
 
 	for name, height in pairs(heights) do
-		first_person_heights[name] = height * third_person_scale
+		first_person_heights[name] = height * size_scale
 	end
 
 	return first_person_heights

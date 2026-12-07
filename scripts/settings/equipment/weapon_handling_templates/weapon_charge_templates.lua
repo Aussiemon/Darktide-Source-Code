@@ -89,6 +89,12 @@ local weapon_charge_templates = {
 		full_charge_overheat_percent = 0.05,
 		overheat_percent = 0.2,
 	},
+	meltagun_p1_m1_charge_short = {
+		charge_at_total_time = 1,
+	},
+	meltagun_p1_m1_charge_long = {
+		charge_at_total_time = 1,
+	},
 	missile_launcher = {
 		charge_duration = 0.5,
 		charge_on_action_start = true,
@@ -104,6 +110,13 @@ local weapon_charge_templates = {
 	},
 	cryptic_chordclaw_instant = {
 		charge_duration = 1,
+		charge_on_action_start = true,
+		fully_charged_charge_level = 1,
+		min_charge = 1,
+		starting_charge = 1,
+	},
+	dauntless_syringe = {
+		charge_duration = 0.5,
 		charge_on_action_start = true,
 		fully_charged_charge_level = 1,
 		min_charge = 1,
@@ -415,6 +428,15 @@ local weapon_charge_templates = {
 	combatsword_p3_parry_psyker_charge = {
 		use_charge = false,
 		warp_charge_percent = 0.04,
+	},
+	chainsword_2h_p2_m1_special_rev = {
+		charge_delay = 0.2,
+		charge_duration = 2,
+		charge_on_action_start = true,
+		starting_charge = 0,
+	},
+	chainsword_2h_p2_m1_special_active = {
+		charge_cost = 0.2,
 	},
 	chain_lightning_ability_spread = {
 		charge_duration = 0.1,

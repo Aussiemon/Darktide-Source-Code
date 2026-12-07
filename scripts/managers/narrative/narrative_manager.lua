@@ -4,6 +4,7 @@ local BackendError = require("scripts/managers/error/errors/backend_error")
 local Promise = require("scripts/foundation/utilities/promise")
 local Settings = require("scripts/settings/narrative/narrative_stories")
 local PromiseContainer = require("scripts/utilities/ui/promise_container")
+local NarrativeManagerTestify = GameParameters.testify and require("scripts/managers/narrative/narrative_manager_testify")
 local Stories = Settings.stories
 local Events = Settings.events
 local NarrativeManager = class("NarrativeManager")
@@ -146,6 +147,10 @@ end
 
 NarrativeManager.update = function (self, dt, t)
 	self:_process_dirty_data(dt, false)
+
+	if GameParameters.testify then
+		Testify:poll_requests_through_handler(NarrativeManagerTestify, self)
+	end
 end
 
 NarrativeManager._empty_character_data = function (self, character_id)

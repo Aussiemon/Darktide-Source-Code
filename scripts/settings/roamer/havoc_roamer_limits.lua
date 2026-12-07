@@ -507,7 +507,7 @@ local ROAMER_LIMITS = {
 					},
 					elite = {
 						3,
-						5,
+						4,
 					},
 				},
 				replacements = DEFAULT_REPLACEMENTS,
@@ -602,8 +602,8 @@ local ROAMER_LIMITS = {
 						1,
 					},
 					elite = {
-						4,
-						6,
+						3,
+						5,
 					},
 				},
 				replacements = DEFAULT_REPLACEMENTS,
@@ -683,7 +683,7 @@ local ROAMER_LIMITS = {
 					num_limitations_to_add_extra = 1,
 				},
 				tag_limits = {
-					elite = 8,
+					elite = 6,
 					ogryn = 1,
 				},
 				replacements = DEFAULT_REPLACEMENTS,
@@ -1023,7 +1023,7 @@ local ROAMER_LIMITS = {
 					num_limitations_to_add_extra = 1,
 				},
 				chaos_ogryn_executor = {
-					max = 1,
+					max = 2,
 					num_limitations_to_add_extra = 1,
 					extra_replacement = {
 						renegade = {
@@ -1042,11 +1042,11 @@ local ROAMER_LIMITS = {
 				tag_limits = {
 					ogryn = {
 						1,
-						3,
+						2,
 					},
 					elite = {
 						5,
-						7,
+						6,
 					},
 				},
 				replacements = DEFAULT_REPLACEMENTS,
@@ -1119,7 +1119,7 @@ local ROAMER_LIMITS = {
 					num_limitations_to_add_extra = 2,
 				},
 				chaos_ogryn_executor = {
-					max = 2,
+					max = 3,
 					num_limitations_to_add_extra = 1,
 					extra_replacement = {
 						renegade = {
@@ -1141,8 +1141,8 @@ local ROAMER_LIMITS = {
 						4,
 					},
 					elite = {
+						5,
 						6,
-						8,
 					},
 				},
 				replacements = DEFAULT_REPLACEMENTS,
@@ -1205,7 +1205,7 @@ local ROAMER_LIMITS = {
 					num_limitations_to_add_extra = 1,
 				},
 				chaos_ogryn_executor = {
-					max = 3,
+					max = 4,
 					num_limitations_to_add_extra = 1,
 					extra_replacement = {
 						renegade = {
@@ -1222,8 +1222,8 @@ local ROAMER_LIMITS = {
 					num_limitations_to_add_extra = 1,
 				},
 				tag_limits = {
-					elite = 20,
-					ogryn = 5,
+					elite = 16,
+					ogryn = 4,
 				},
 				replacements = DEFAULT_REPLACEMENTS,
 			},

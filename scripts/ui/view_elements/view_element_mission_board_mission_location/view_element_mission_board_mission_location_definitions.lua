@@ -1,6 +1,7 @@
 ﻿-- chunkname: @scripts/ui/view_elements/view_element_mission_board_mission_location/view_element_mission_board_mission_location_definitions.lua
 
 local UIWidget = require("scripts/managers/ui/ui_widget")
+local GrudgeMarksCard = require("scripts/utilities/ui/grudge_marks_card")
 local Styles = require("scripts/ui/view_elements/view_element_mission_board_mission_location/view_element_mission_board_mission_location_styles")
 local MissionBoardViewSettings = require("scripts/ui/views/mission_board_view/mission_board_view_settings")
 local MissionBoardSettings = MissionBoardViewSettings
@@ -157,7 +158,7 @@ local scenegraph_definition = {
 }
 local widget_definitions = {}
 
-widget_definitions.mission_area_info = UIWidget.create_definition({
+widget_definitions.mission_area_info = UIWidget.create_definition(table.concat_arrays({
 	{
 		pass_type = "texture",
 		style_id = "image",
@@ -214,7 +215,7 @@ widget_definitions.mission_area_info = UIWidget.create_definition({
 		value_id = "mission_sub_title",
 		style = Styles.mission_area_info.mission_sub_title,
 	},
-}, "_mission_area_info")
+}, GrudgeMarksCard.passes(11)), "_mission_area_info")
 
 local function timer_logic(pass, ui_renderer, logic_style, content, position, size)
 	local t0, t1 = content.start_game_time, content.expiry_game_time

@@ -1220,12 +1220,12 @@ end
 
 local MAX_EMITTERS = 100
 
-PlayerUnitFxExtension._spawn_particles_on_line_with_interval = function (self, world, spawner_position, line_direction, line_rotation, line_length, vfx, interval)
+PlayerUnitFxExtension._spawn_particles_on_line_with_interval = function (self, world, spawner_position, line_direction, line_rotation, line_length, vfx, interval, start_offset_distance)
 	local num_emitters = 0
 	local spawn_emitters = true
 
 	while spawn_emitters do
-		local new_emitter_distance = interval * num_emitters + (num_emitters == 0 and 1 or 0)
+		local new_emitter_distance = interval * num_emitters + (num_emitters == 0 and 1 or 0) + (num_emitters == 0 and start_offset_distance or 0)
 
 		if line_length < new_emitter_distance + 1 or num_emitters >= MAX_EMITTERS then
 			spawn_emitters = false
@@ -1320,8 +1320,9 @@ PlayerUnitFxExtension._spawn_unit_fx_line = function (self, line_effect, is_crit
 			if emitter.emitter_type == "fill" then
 				local particle_length = emitter.particle_length
 				local vfx = emitter.vfx
+				local start_offset = emitter.start_offset_distance or 0
 
-				self:_spawn_particles_on_line_with_interval(world, spawner_position, line_direction, line_rotation, line_length, vfx, particle_length)
+				self:_spawn_particles_on_line_with_interval(world, spawner_position, line_direction, line_rotation, line_length, vfx, particle_length, start_offset)
 			elseif emitter.emitter_type == "random" then
 				local vfx = emitter.vfx
 				local start_offset = emitter.start_offset_percentage or 1
@@ -1333,8 +1334,9 @@ PlayerUnitFxExtension._spawn_unit_fx_line = function (self, line_effect, is_crit
 			elseif emitter.emitter_type == "interval" then
 				local interval = emitter.interval
 				local vfx = emitter.vfx
+				local start_offset = emitter.start_offset_distance or 0
 
-				self:_spawn_particles_on_line_with_interval(world, spawner_position, line_direction, line_rotation, line_length, vfx, interval)
+				self:_spawn_particles_on_line_with_interval(world, spawner_position, line_direction, line_rotation, line_length, vfx, interval, start_offset)
 			end
 		end
 	end
@@ -2216,7 +2218,7 @@ PlayerUnitFxExtension.spawn_particles_local = function (self, particle_name, pos
 	return self:_create_particles_wrapper(world, particle_name, position, rotation, scale, false)
 end
 
-PlayerUnitFxExtension.spawn_particles = function (self, particle_name, position, rotation, scale, optional_variable_name, optional_variable_value, all_clients, create_network_index)
+PlayerUnitFxExtension.spawn_particles = function (self, particle_name, position, rotation, scale, optional_variable_name, optional_variable_value, all_clients, create_network_index, optional_player_exception_override)
 	local world = self._world
 	local is_resim = self._unit_data_extension.is_resimulating
 
@@ -2232,12 +2234,16 @@ PlayerUnitFxExtension.spawn_particles = function (self, particle_name, position,
 				World.set_particles_variable(world, particle_id, variable_index, optional_variable_value)
 
 				if not all_clients then
-					Managers.state.game_session:send_rpc_clients_except("rpc_spawn_player_particles_with_variable", self._player:channel_id(), self._game_object_id, NetworkLookup.player_character_particles[particle_name], NetworkLookup.player_character_fx_sources["n/a"], NetworkLookup.player_attachment_names["n/a"], false, position, rotation or Quaternion.identity(), scale or Vector3(1, 1, 1), NetworkLookup.player_character_particle_variable_names[optional_variable_name], optional_variable_value)
+					local target_player_extenption = optional_player_exception_override or self._player
+
+					Managers.state.game_session:send_rpc_clients_except("rpc_spawn_player_particles_with_variable", target_player_extenption:channel_id(), self._game_object_id, NetworkLookup.player_character_particles[particle_name], NetworkLookup.player_character_fx_sources["n/a"], NetworkLookup.player_attachment_names["n/a"], false, position, rotation or Quaternion.identity(), scale or Vector3(1, 1, 1), NetworkLookup.player_character_particle_variable_names[optional_variable_name], optional_variable_value)
 				else
 					Managers.state.game_session:send_rpc_clients("rpc_spawn_player_particles_with_variable", self._game_object_id, NetworkLookup.player_character_particles[particle_name], NetworkLookup.player_character_fx_sources["n/a"], NetworkLookup.player_attachment_names["n/a"], false, position, rotation or Quaternion.identity(), scale or Vector3(1, 1, 1), NetworkLookup.player_character_particle_variable_names[optional_variable_name], optional_variable_value)
 				end
 			elseif not all_clients then
-				Managers.state.game_session:send_rpc_clients_except("rpc_spawn_player_particles", self._player:channel_id(), self._game_object_id, NetworkLookup.player_character_particles[particle_name], NetworkLookup.player_character_fx_sources["n/a"], NetworkLookup.player_attachment_names["n/a"], false, position, rotation or Quaternion.identity(), scale or Vector3(1, 1, 1), server_particle_index_or_nil)
+				local target_player_extenption = optional_player_exception_override or self._player
+
+				Managers.state.game_session:send_rpc_clients_except("rpc_spawn_player_particles", target_player_extenption:channel_id(), self._game_object_id, NetworkLookup.player_character_particles[particle_name], NetworkLookup.player_character_fx_sources["n/a"], NetworkLookup.player_attachment_names["n/a"], false, position, rotation or Quaternion.identity(), scale or Vector3(1, 1, 1), server_particle_index_or_nil)
 			else
 				Managers.state.game_session:send_rpc_clients("rpc_spawn_player_particles", self._game_object_id, NetworkLookup.player_character_particles[particle_name], NetworkLookup.player_character_fx_sources["n/a"], NetworkLookup.player_attachment_names["n/a"], false, position, rotation or Quaternion.identity(), scale or Vector3(1, 1, 1), server_particle_index_or_nil)
 			end

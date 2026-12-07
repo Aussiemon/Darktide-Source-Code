@@ -215,7 +215,29 @@ HudElementSmartTagging._trigger_smart_tag = function (self, template_name, targe
 	smart_tag_system:set_tag(template_name, player_unit, target_unit, target_location)
 end
 
-HudElementSmartTagging._trigger_smart_tag_interaction = function (self, tag_id, target_unit, is_double_tag)
+HudElementSmartTagging._trigger_smart_tag_interaction = function (self, tags, target_unit, is_double_tag)
+	local parent = self._parent
+	local player_unit = parent:player_unit()
+	local smart_tag_system = Managers.state.extension:system("smart_tag_system")
+	local has_interact = false
+
+	for i = 1, #tags do
+		local tag_id = tags[i]
+		local success = smart_tag_system:trigger_tag_interaction(tag_id, player_unit, target_unit, is_double_tag)
+
+		if success then
+			has_interact = true
+
+			break
+		end
+	end
+
+	if not has_interact then
+		self:_trigger_smart_tag_unit_contextual(target_unit, is_double_tag)
+	end
+end
+
+HudElementSmartTagging._trigger_smart_tag_interaction_markers = function (self, tag_id, target_unit, is_double_tag)
 	local parent = self._parent
 	local player_unit = parent:player_unit()
 	local smart_tag_system = Managers.state.extension:system("smart_tag_system")
@@ -272,19 +294,12 @@ HudElementSmartTagging._on_tag_stop_callback = function (self, t, ui_renderer, r
 		local account_data = Managers.save:account_data()
 		local single_tap = account_data.input_settings.companion_command_tap == "single"
 		local smart_tag_system = Managers.state.extension:system("smart_tag_system")
-		local tag_id = smart_tag_system:unit_tag_id(target_unit_or_marker_unit)
-		local tag = smart_tag_system:unit_tag(target_unit_or_marker_unit)
-		local we_already_tagged = tag and tag:tagger_player() == player
-		local other_already_tagged = tag and not we_already_tagged
+		local tag_ids = smart_tag_system:unit_tag_ids(target_unit_or_marker_unit)
 
 		if single_tap or double_tap then
 			local is_double_tag = true
 
-			if we_already_tagged or other_already_tagged then
-				self:_trigger_smart_tag_interaction(tag_id, target_unit_or_marker_unit, is_double_tag)
-			else
-				self:_trigger_smart_tag_unit_contextual(target_unit_or_marker_unit, is_double_tag)
-			end
+			self:_trigger_smart_tag_interaction(tag_ids, target_unit_or_marker_unit, is_double_tag)
 		elseif target_unit then
 			self:_handle_selected_unit(target_unit)
 
@@ -573,7 +588,7 @@ HudElementSmartTagging._handle_selected_marker = function (self, marker)
 	local tag_id = marker_template.get_smart_tag_id(marker)
 
 	if tag_id then
-		self:_trigger_smart_tag_interaction(tag_id)
+		self:_trigger_smart_tag_interaction_markers(tag_id, marker.unit)
 	else
 		local marker_unit = marker.unit
 
@@ -585,10 +600,10 @@ end
 
 HudElementSmartTagging._handle_selected_unit = function (self, unit)
 	local smart_tag_system = Managers.state.extension:system("smart_tag_system")
-	local tag_id = smart_tag_system:unit_tag_id(unit)
+	local tag_ids = smart_tag_system:unit_tag_ids(unit)
 
-	if tag_id then
-		self:_trigger_smart_tag_interaction(tag_id, unit)
+	if tag_ids and #tag_ids > 0 then
+		self:_trigger_smart_tag_interaction(tag_ids, unit)
 	else
 		self:_trigger_smart_tag_unit_contextual(unit)
 	end
@@ -936,12 +951,18 @@ end
 
 HudElementSmartTagging._update_tags_interaction_hover_status = function (self)
 	local active_interaction_data = self._active_interaction_data
+	local hovered_unit = active_interaction_data and active_interaction_data.marker and active_interaction_data.marker.unit
 	local presented_smart_tags_by_tag_id = self._presented_smart_tags_by_tag_id
 
 	for tag_id, tag_presentation_data in pairs(presented_smart_tags_by_tag_id) do
 		local tag_marker_id = tag_presentation_data.marker_id
 
 		tag_presentation_data.is_hovered = active_interaction_data and active_interaction_data.marker_id == tag_marker_id
+
+		local tag = tag_presentation_data.tag_instance
+		local target_unit = tag and tag:target_unit()
+
+		tag_presentation_data.cluster_hovered = hovered_unit ~= nil and target_unit == hovered_unit
 	end
 end
 
@@ -1139,6 +1160,14 @@ HudElementSmartTagging._add_smart_tag_presentation = function (self, tag_instanc
 						Vo.on_demand_vo_event(player_unit, voice_tag_concept, voice_tag_id, target_unit)
 					end
 				end
+			else
+				local player_unit = parent:player_unit()
+
+				if player_unit then
+					voice_tag_concept = "on_demand_vo_tag_item"
+
+					Vo.on_demand_vo_event(player_unit, voice_tag_concept)
+				end
 			end
 		else
 			local sound_enter_others = tag_template.sound_enter_others
@@ -1255,8 +1284,9 @@ HudElementSmartTagging._update_tag_interaction_information = function (self, act
 
 		if unit then
 			local smart_tag_system = Managers.state.extension:system("smart_tag_system")
+			local tag = smart_tag_system:marker_tag(marker)
 
-			tag_id = smart_tag_system:unit_tag_id(unit)
+			tag_id = tag and tag:id()
 		end
 	end
 

@@ -17,6 +17,7 @@ local MaterialFx = require("scripts/utilities/material_fx")
 local MaterialQuery = require("scripts/utilities/material_query")
 local MutatorUtility = require("scripts/utilities/mutator/mutator_utility")
 local NavQueries = require("scripts/utilities/nav_queries")
+local OnboardingSettings = require("scripts/settings/onboarding_settings")
 local PlayerCharacterConstants = require("scripts/settings/player_character/player_character_constants")
 local PlayerMovement = require("scripts/utilities/player_movement")
 local PlayerUnitVisualLoadout = require("scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout")
@@ -25,6 +26,7 @@ local PlayerVoiceGrunts = require("scripts/utilities/player_voice_grunts")
 local PlayerVoStoryStage = require("scripts/utilities/player_vo_story_stage")
 local ScriptWorld = "scripts/foundation/utilities/script_world"
 local Vo = require("scripts/utilities/vo")
+local onboarding_hub_destinations = OnboardingSettings.onboarding_hub_destinations
 local slot_configuration = PlayerCharacterConstants.slot_configuration
 local unit_alive = Unit.alive
 local Vector3, Quaternion, Matrix4x4, Unit = Vector3, Quaternion, Matrix4x4, Unit
@@ -523,7 +525,7 @@ FlowCallbacks.minion_material_fx = function (params)
 	local hit, material, impact_position, normal
 
 	if wwise_event or vfx_table then
-		hit, material, impact_position, normal = MaterialQuery.query_material(World.get_data(world, "physics_world"), query_from, query_to, name)
+		hit, material, impact_position, normal = MaterialQuery.query_material(query_from, query_to, name)
 
 		if hit then
 			Unit.set_data(unit, "cache_material", material)
@@ -736,6 +738,20 @@ local function _player_fx_source_and_extension_unit(params)
 	return source_unit, extension_unit
 end
 
+FlowCallbacks.call_player_equipment_slot_component_event = function (params)
+	local slot_name = params.slot_name
+	local function_name = params.component_event
+	local _, extension_unit = _player_fx_source_and_extension_unit(params)
+
+	if extension_unit then
+		local visual_loadout_extension = ScriptUnit.has_extension(extension_unit, "visual_loadout_system")
+
+		if visual_loadout_extension then
+			visual_loadout_extension:send_slot_component_event(slot_name, function_name)
+		end
+	end
+end
+
 FlowCallbacks.player_voice = function (params)
 	if DEDICATED_SERVER then
 		return
@@ -859,9 +875,8 @@ FlowCallbacks.player_footstep = function (params)
 		local right_decal_alias = params.right_decal_gear_alias
 		local world = Managers.world:world("level_world")
 		local wwise_world = World.get_data(world, "wwise_world")
-		local physics_world = World.get_data(world, "physics_world")
 
-		MaterialFx.flow_cb_player_3p_footstep(world, wwise_world, physics_world, unit, left_sound_alias, left_decal_alias, right_sound_alias, right_decal_alias, use_cached_material_hit)
+		MaterialFx.flow_cb_player_3p_footstep(world, wwise_world, unit, left_sound_alias, left_decal_alias, right_sound_alias, right_decal_alias, use_cached_material_hit)
 	end
 
 	return flow_return_table
@@ -874,13 +889,10 @@ local DEFAULT_EXTENTS = {
 }
 local _external_properties = {}
 
-local function _place_companion_footstep(world, wwise_world, physics_world, unit, unit_node_name, sound_alias, decal_alias, use_cached_material_hit)
-	local unit_node = Unit.node(unit, unit_node_name)
-	local node_pos = Unit.world_position(unit, unit_node)
-	local query_from = node_pos + Vector3.up() * 0.5
-	local query_to = query_from - Vector3.up()
-	local decal_direction = Quaternion.forward(Unit.world_rotation(unit, 1))
-	local hit, material, position, normal, _, _ = MaterialQuery.query_material(physics_world, query_from, query_to, "companion_footstep")
+local function _companion_footstep_query_cb(unit, sound_alias, wwise_world, unit_node, decal_alias, decal_direction, world, hit, material, position, normal)
+	if not ALIVE[unit] then
+		return
+	end
 
 	if hit then
 		Unit.set_data(unit, "cache_material", material)
@@ -950,6 +962,17 @@ local function _place_companion_footstep(world, wwise_world, physics_world, unit
 	end
 end
 
+local function _place_companion_footstep(world, wwise_world, unit, unit_node_name, sound_alias, decal_alias, use_cached_material_hit)
+	local unit_node = Unit.node(unit, unit_node_name)
+	local node_pos = Unit.world_position(unit, unit_node)
+	local query_from = node_pos + Vector3.up() * 0.5
+	local query_to = query_from - Vector3.up()
+	local decal_direction = Quaternion.forward(Unit.world_rotation(unit, 1))
+	local cb = callback(_companion_footstep_query_cb, unit, sound_alias, wwise_world, unit_node, decal_alias, Vector3Box(decal_direction), world)
+
+	MaterialQuery.query_material(query_from, query_to, "companion_footstep", cb)
+end
+
 FlowCallbacks.companion_footstep = function (params)
 	local unit = params.unit
 	local unit_node_name = params.unit_node
@@ -964,22 +987,21 @@ FlowCallbacks.companion_footstep = function (params)
 	local rr_decal_alias = params.rear_right_decal_gear_alias
 	local world = Managers.world:world("level_world")
 	local wwise_world = World.get_data(world, "wwise_world")
-	local physics_world = World.get_data(world, "physics_world")
 
 	if lf_sound_alias or lf_decal_alias then
-		_place_companion_footstep(world, wwise_world, physics_world, unit, unit_node_name, lf_sound_alias, lf_decal_alias, use_cached_material_hit)
+		_place_companion_footstep(world, wwise_world, unit, unit_node_name, lf_sound_alias, lf_decal_alias, use_cached_material_hit)
 	end
 
 	if lr_sound_alias or lr_decal_alias then
-		_place_companion_footstep(world, wwise_world, physics_world, unit, unit_node_name, lr_sound_alias, lr_decal_alias, use_cached_material_hit)
+		_place_companion_footstep(world, wwise_world, unit, unit_node_name, lr_sound_alias, lr_decal_alias, use_cached_material_hit)
 	end
 
 	if rf_sound_alias or rf_decal_alias then
-		_place_companion_footstep(world, wwise_world, physics_world, unit, unit_node_name, rf_sound_alias, rf_decal_alias, use_cached_material_hit)
+		_place_companion_footstep(world, wwise_world, unit, unit_node_name, rf_sound_alias, rf_decal_alias, use_cached_material_hit)
 	end
 
 	if rr_sound_alias or rr_decal_alias then
-		_place_companion_footstep(world, wwise_world, physics_world, unit, unit_node_name, rr_sound_alias, rr_decal_alias, use_cached_material_hit)
+		_place_companion_footstep(world, wwise_world, unit, unit_node_name, rr_sound_alias, rr_decal_alias, use_cached_material_hit)
 	end
 
 	return flow_return_table
@@ -997,13 +1019,12 @@ FlowCallbacks.player_material_fx = function (params)
 		local decal_alias = params.decal_gear_alias
 		local world = Managers.world:world("level_world")
 		local wwise_world = World.get_data(world, "wwise_world")
-		local physics_world = World.get_data(world, "physics_world")
 		local unit_pos = Unit.world_position(unit, query_position_object)
 		local query_from = unit_pos + Vector3(0, 0, 0.5)
 		local query_to = query_from + Vector3(0, 0, -1)
 		local decal_direction, flip_decal
 
-		MaterialFx.trigger_material_fx(unit, world, wwise_world, physics_world, sound_alias, source_id, query_from, query_to, params.sound_set_speed_parameter, params.sound_set_first_person_parameter, decal_alias, decal_direction, flip_decal)
+		MaterialFx.trigger_material_fx(unit, world, wwise_world, sound_alias, source_id, query_from, query_to, params.sound_set_speed_parameter, params.sound_set_first_person_parameter, decal_alias, decal_direction, flip_decal)
 	end
 
 	return flow_return_table
@@ -1506,7 +1527,8 @@ FlowCallbacks.local_player_archetype_onboarding_data = function (params)
 	local profile = local_player:profile()
 
 	flow_return_table.archetype_name = profile.archetype.name
-	flow_return_table.destination_id_after_intro_video = profile.archetype.onboarding_hub_destination_id_after_intro_video or "default"
+	flow_return_table.destination_id_after_intro_video = profile.archetype.onboarding_hub_destination_id_after_intro_video or onboarding_hub_destinations.default
+	flow_return_table.skip_speak_to_morrow_step = profile.archetype.skip_onboarding_chapters and profile.archetype.skip_onboarding_chapters.speak_to_morrow or false
 
 	return flow_return_table
 end
@@ -2137,7 +2159,7 @@ end
 FlowCallbacks.expedition_mark_level_complete = function (params)
 	local level = params.level or Application.flow_callback_context_level()
 
-	Managers.event:trigger("expedition_mark_level_complete", Managers.state.unit_spawner:index_by_level(level))
+	Managers.event:trigger("expedition_mark_level_complete", Managers.state.unit_spawner:index_by_level(level), level)
 end
 
 FlowCallbacks.expedition_show_map = function (params)
@@ -2170,9 +2192,10 @@ FlowCallbacks.expedition_get_extraction_wait_time = function (params)
 	local is_server = Managers.state.game_session:is_server()
 
 	if is_server then
+		local wait_time
 		local extraction_type = params.event
-		local wait_time = Managers.state.pacing:request_extraction_wait_time(extraction_type)
 
+		wait_time = Managers.state.pacing:request_extraction_wait_time(extraction_type)
 		flow_return_table.time = wait_time
 
 		return flow_return_table
@@ -2186,7 +2209,7 @@ FlowCallbacks.pacing_heat_event = function (params)
 		local oppertunity_type = params.event
 		local level = Application.flow_callback_context_level()
 
-		Managers.state.pacing:add_heat_on_oppertunity(oppertunity_type, level)
+		Managers.state.pacing:add_heat_from_event(oppertunity_type, level)
 	end
 end
 
@@ -2525,10 +2548,18 @@ FlowCallbacks.script_data_set_numeric = function (params)
 	Unit.set_data(my_unit, script_data_name, value)
 end
 
+local OVERRIDE_GROUP_LOCALITY_FROM_FLOW = {
+	global = "global",
+	level = "level",
+	no_override = false,
+	sub_level = "sub_level",
+}
+
 FlowCallbacks.register_objective_unit = function (params)
 	local mission_objective_system = Managers.state.extension:system("mission_objective_system")
+	local override_group_locality = OVERRIDE_GROUP_LOCALITY_FROM_FLOW[params.override_objective_group_locality]
 
-	mission_objective_system:flow_callback_register_objective_unit(params.objective_name, params.objective_unit)
+	mission_objective_system:flow_callback_register_objective_unit(params.objective_name, params.objective_unit, override_group_locality)
 end
 
 FlowCallbacks.teleport_payload = function (params)
@@ -2564,9 +2595,10 @@ FlowCallbacks.clear_payload_aim_target_position = function (params)
 	end
 end
 
-local function get_objective_group_id(objective_name)
+local function get_objective_group_id(objective_name, flow_override_group_locality)
+	local objective_system = Managers.state.extension:system("mission_objective_system")
+
 	if objective_name then
-		local objective_system = Managers.state.extension:system("mission_objective_system")
 		local override_id = objective_system:get_override_group_id_from_objective(objective_name)
 
 		if override_id then
@@ -2575,23 +2607,16 @@ local function get_objective_group_id(objective_name)
 	end
 
 	local level = Application.flow_callback_context_level()
-	local unit_spawner_manager = Managers.state.unit_spawner
 
-	if level then
-		return unit_spawner_manager:index_by_level(level)
-	else
+	if not level then
 		local unit = Application.flow_callback_context_unit()
 
-		if unit then
-			level = Unit.level(unit)
-
-			if level then
-				return unit_spawner_manager:index_by_level(level)
-			end
-		end
+		level = unit and Unit.level(unit)
 	end
 
-	return nil
+	local override_group_locality = OVERRIDE_GROUP_LOCALITY_FROM_FLOW[flow_override_group_locality]
+
+	return objective_system:get_objective_group_id_from_level(level, override_group_locality)
 end
 
 FlowCallbacks.start_mission_objective = function (params)
@@ -2603,7 +2628,7 @@ FlowCallbacks.start_mission_objective = function (params)
 		local cb = callback(Level.trigger_script_node_event, level, params.node_id, "objective_ended", true)
 		local objective_name = params.objective_name
 
-		mission_objective_system:flow_callback_start_mission_objective(objective_name, get_objective_group_id(objective_name), cb)
+		mission_objective_system:flow_callback_start_mission_objective(objective_name, get_objective_group_id(objective_name, params.override_objective_group_locality), cb)
 	end
 end
 
@@ -2614,7 +2639,7 @@ FlowCallbacks.update_mission_objective = function (params)
 		local mission_objective_system = Managers.state.extension:system("mission_objective_system")
 		local objective_name = params.objective_name
 
-		mission_objective_system:flow_callback_update_mission_objective(objective_name, get_objective_group_id(objective_name))
+		mission_objective_system:flow_callback_update_mission_objective(objective_name, get_objective_group_id(objective_name, params.override_objective_group_locality))
 	end
 end
 
@@ -2625,7 +2650,7 @@ FlowCallbacks.end_mission_objective = function (params)
 		local mission_objective_system = Managers.state.extension:system("mission_objective_system")
 		local objective_name = params.objective_name
 
-		mission_objective_system:flow_callback_end_mission_objective(objective_name, get_objective_group_id(objective_name))
+		mission_objective_system:flow_callback_end_mission_objective(objective_name, get_objective_group_id(objective_name, params.override_objective_group_locality))
 	end
 end
 
@@ -2636,7 +2661,7 @@ FlowCallbacks.reset_mission_objective = function (params)
 		local mission_objective_system = Managers.state.extension:system("mission_objective_system")
 		local objective_name = params.objective_name
 
-		mission_objective_system:flow_callback_reset_mission_objective(objective_name, get_objective_group_id(objective_name))
+		mission_objective_system:flow_callback_reset_mission_objective(objective_name, get_objective_group_id(objective_name, params.override_objective_group_locality))
 	end
 end
 
@@ -2650,7 +2675,7 @@ FlowCallbacks.start_side_mission_objective = function (params)
 			local objective_name = side_mission.name
 			local mission_objective_system = Managers.state.extension:system("mission_objective_system")
 
-			mission_objective_system:flow_callback_start_mission_objective(objective_name, get_objective_group_id(objective_name))
+			mission_objective_system:flow_callback_start_mission_objective(objective_name, get_objective_group_id(objective_name, params.override_objective_group_locality))
 		else
 			Log.warning("FlowCallbacks", "side_mission(%s) not defined.", tostring(Managers.state.mission:side_mission_name()))
 		end
@@ -2666,7 +2691,7 @@ FlowCallbacks.mission_objective_override_ui_string = function (params)
 		local new_ui_description = params.new_ui_description
 		local mission_objective_system = Managers.state.extension:system("mission_objective_system")
 
-		mission_objective_system:flow_callback_override_ui_string(objective_name, get_objective_group_id(objective_name), new_ui_header, new_ui_description)
+		mission_objective_system:flow_callback_override_ui_string(objective_name, get_objective_group_id(objective_name, params.override_objective_group_locality), new_ui_header, new_ui_description)
 	end
 end
 
@@ -2677,7 +2702,7 @@ FlowCallbacks.mission_objective_reset_override_ui_string = function (params)
 		local objective_name = params.mission_objective_name
 		local mission_objective_system = Managers.state.extension:system("mission_objective_system")
 
-		mission_objective_system:flow_callback_override_ui_string(objective_name, get_objective_group_id(objective_name), "empty_objective_string", "empty_objective_string")
+		mission_objective_system:flow_callback_override_ui_string(objective_name, get_objective_group_id(objective_name, params.override_objective_group_locality), "empty_objective_string", "empty_objective_string")
 	end
 end
 
@@ -2689,7 +2714,7 @@ FlowCallbacks.mission_objective_show_ui = function (params)
 		local show = params.show
 		local mission_objective_system = Managers.state.extension:system("mission_objective_system")
 
-		mission_objective_system:flow_callback_set_objective_show_ui(objective_name, get_objective_group_id(objective_name), show)
+		mission_objective_system:flow_callback_set_objective_show_ui(objective_name, get_objective_group_id(objective_name, params.override_objective_group_locality), show)
 	end
 end
 
@@ -2701,7 +2726,7 @@ FlowCallbacks.mission_objective_set_ui_state = function (params)
 		local state = params.state
 		local mission_objective_system = Managers.state.extension:system("mission_objective_system")
 
-		mission_objective_system:flow_callback_set_objective_ui_state(objective_name, get_objective_group_id(objective_name), state)
+		mission_objective_system:flow_callback_set_objective_ui_state(objective_name, get_objective_group_id(objective_name, params.override_objective_group_locality), state)
 	end
 end
 
@@ -2713,7 +2738,7 @@ FlowCallbacks.mission_objective_increment = function (params)
 		local amount = params.amount
 		local mission_objective_system = Managers.state.extension:system("mission_objective_system")
 
-		mission_objective_system:external_update_mission_objective(objective_name, get_objective_group_id(objective_name), 0, amount)
+		mission_objective_system:external_update_mission_objective(objective_name, get_objective_group_id(objective_name, params.override_objective_group_locality), 0, amount)
 	end
 end
 
@@ -2725,7 +2750,7 @@ FlowCallbacks.mission_objective_show_counter = function (params)
 		local show = params.show_counter
 		local mission_objective_system = Managers.state.extension:system("mission_objective_system")
 
-		mission_objective_system:flow_callback_set_objective_show_counter(objective_name, get_objective_group_id(objective_name), show)
+		mission_objective_system:flow_callback_set_objective_show_counter(objective_name, get_objective_group_id(objective_name, params.override_objective_group_locality), show)
 	end
 end
 
@@ -2737,7 +2762,7 @@ FlowCallbacks.mission_objective_show_bar = function (params)
 		local show = params.show_bar
 		local mission_objective_system = Managers.state.extension:system("mission_objective_system")
 
-		mission_objective_system:flow_callback_set_objective_show_bar(objective_name, get_objective_group_id(objective_name), show)
+		mission_objective_system:flow_callback_set_objective_show_bar(objective_name, get_objective_group_id(objective_name, params.override_objective_group_locality), show)
 	end
 end
 
@@ -2749,7 +2774,7 @@ FlowCallbacks.mission_objective_show_timer = function (params)
 		local show = params.show_timer
 		local mission_objective_system = Managers.state.extension:system("mission_objective_system")
 
-		mission_objective_system:flow_callback_set_objective_show_timer(objective_name, get_objective_group_id(objective_name), show)
+		mission_objective_system:flow_callback_set_objective_show_timer(objective_name, get_objective_group_id(objective_name, params.override_objective_group_locality), show)
 	end
 end
 
@@ -3690,6 +3715,22 @@ FlowCallbacks.set_object_set_visible = function (params)
 
 	if level_object_set_manager then
 		level_object_set_manager:set_object_set_visible(params.object_set_name, params.visible)
+	end
+end
+
+FlowCallbacks.register_controllable_sub_level = function (params)
+	local level_object_set_manager = Managers.state.level_object_set
+
+	if level_object_set_manager then
+		level_object_set_manager:register_controllable_sub_level(params.level_name, params.start_visible)
+	end
+end
+
+FlowCallbacks.set_controllable_sub_level_visible = function (params)
+	local level_object_set_manager = Managers.state.level_object_set
+
+	if level_object_set_manager then
+		level_object_set_manager:set_controllable_sub_level_visible(params.level_name, params.visible)
 	end
 end
 

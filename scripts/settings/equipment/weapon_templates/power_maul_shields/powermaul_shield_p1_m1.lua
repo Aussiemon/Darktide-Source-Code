@@ -215,9 +215,8 @@ weapon_template.actions = {
 		anim_end_event = "attack_finished",
 		anim_event = "heavy_charge_shield_left",
 		anim_event_3p = "heavy_charge_shield_left",
-		kind = "windup",
+		kind = "block_windup",
 		start_input = "start_attack",
-		stop_input = "attack_cancel",
 		total_time = 2,
 		uninterruptible = true,
 		action_movement_curve = {
@@ -258,6 +257,11 @@ weapon_template.actions = {
 			},
 			block = {
 				action_name = "action_block",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -472,7 +476,6 @@ weapon_template.actions = {
 		hit_stop_anim = "attack_hit",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 2,
 		action_movement_curve = {
 			{
@@ -516,6 +519,11 @@ weapon_template.actions = {
 			},
 			block = {
 				action_name = "action_block",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -696,9 +704,8 @@ weapon_template.actions = {
 		chain_anim_event_3p = "heavy_charge_shield_left_pose",
 		first_person_hit_anim = "attack_hit",
 		hit_stop_anim = "attack_hit",
-		kind = "windup",
+		kind = "block_windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 2,
 		action_movement_curve = {
 			{
@@ -742,6 +749,11 @@ weapon_template.actions = {
 			},
 			block = {
 				action_name = "action_block",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -847,7 +859,6 @@ weapon_template.actions = {
 		kind = "windup",
 		proc_time_interval = 0.2,
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 2,
 		action_movement_curve = {
 			{
@@ -891,6 +902,11 @@ weapon_template.actions = {
 			},
 			block = {
 				action_name = "action_block",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -1184,7 +1200,6 @@ weapon_template.actions = {
 		kind = "block_windup",
 		prevent_sprint = true,
 		start_input = "special_action",
-		stop_input = "special_action_cancel",
 		total_time = 1.8,
 		uninterruptible = true,
 		weapon_handling_template = "time_scale_1",
@@ -1232,6 +1247,11 @@ weapon_template.actions = {
 			special_action_release = {
 				action_name = "action_special_activation",
 				chain_time = 0.4,
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "special_action_release",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)

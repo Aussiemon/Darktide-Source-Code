@@ -338,15 +338,12 @@ GameSessionManager.game_object_destroyed = function (self, game_object_id, owner
 			levels_spawner:remove_deferred_prop_health_game_object(game_object_id)
 		end
 
-		local is_level_unit = GameSession.game_object_field(self._engine_game_session, game_object_id, "is_level_unit")
-		local unit_id = GameSession.game_object_field(self._engine_game_session, game_object_id, "unit_id")
-		local unit
+		local game_session = self._engine_game_session
+		local is_level_unit = GameSession.game_object_field(game_session, game_object_id, "is_level_unit")
+		local unit_id = GameSession.game_object_field(game_session, game_object_id, "unit_id")
 
-		if unit_spawner:valid_unit_id(unit_id, is_level_unit) then
-			unit = unit_spawner:unit(unit_id, is_level_unit)
-		end
-
-		if unit then
+		if unit_id and unit_spawner:unit_exists(unit_id, is_level_unit) then
+			local unit = unit_spawner:unit(unit_id, is_level_unit)
 			local health_extension = ScriptUnit.has_extension(unit, "health_system")
 
 			if health_extension then
@@ -552,7 +549,6 @@ GameSessionManager._hot_join_sync_and_spawn = function (self, channel_id, peer_i
 	Managers.state.mutator:hot_join_sync(peer_id, channel_id)
 	Managers.state.cinematic:hot_join_sync(peer_id, channel_id)
 	Managers.stats:hot_join_sync(peer_id, channel_id, local_player_id)
-	RPC.rpc_is_fully_hot_join_synced(channel_id)
 	Managers.event:trigger("host_game_session_manager_player_joined", peer_id, player)
 
 	local player_spawner_system = Managers.state.extension:system("player_spawner_system")
@@ -575,6 +571,7 @@ GameSessionManager._hot_join_sync_and_spawn = function (self, channel_id, peer_i
 	local is_respawn = false
 
 	player_unit_spawn_manager:spawn_player(player, position, rotation, parent, force_spawn, side_name, nil, "walking", is_respawn)
+	RPC.rpc_hot_join_sync_complete(channel_id)
 end
 
 GameSessionManager._client_left = function (self, channel_id, peer_id, game_reason, engine_reason)
@@ -609,7 +606,7 @@ GameSessionManager._client_left = function (self, channel_id, peer_id, game_reas
 			local owned_units = player.owned_units
 			local player_unit = player.player_unit
 
-			for unit in pairs(owned_units) do
+			for unit, _ in pairs(owned_units) do
 				local unit_data_extension = ScriptUnit.has_extension(unit, "unit_data_system")
 				local is_companion = unit_data_extension and unit_data_extension:is_companion() or false
 

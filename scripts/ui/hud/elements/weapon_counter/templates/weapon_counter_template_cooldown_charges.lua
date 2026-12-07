@@ -5,7 +5,7 @@ local PlayerCharacterConstants = require("scripts/settings/player_character/play
 local UIHudSettings = require("scripts/settings/ui/ui_hud_settings")
 local UIWidget = require("scripts/managers/ui/ui_widget")
 local slot_configuration = PlayerCharacterConstants.slot_configuration
-local MAX_BAR_MODIFIER = 0.35
+local MAX_BAR_MODIFIER = 0.3
 local MAX_NUM_BARS = 8
 local FILL_TEXTURE = "content/ui/textures/masks/square"
 local UNFILLED_FILL_OPACITY = 0.8
@@ -14,14 +14,15 @@ local UNFILLED_OUTLINE_COLOR = UIHudSettings.color_tint_main_2
 local FILLED_OUTLINE_COLOR = UIHudSettings.color_tint_main_1
 local SIZE_THICKNESS_OUTLINE_DEFAULT = {
 	0.6,
-	0.015,
-	0.011,
+	0.012,
+	0.012,
 }
 local SIZE_THICKNESS_OUTLINE_SPECIAL_ACTIVE = {
 	0.6,
-	0.017,
-	0.011,
+	0.014,
+	0.012,
 }
+local ARC_OUTLINE = 0.0027
 local OUTLINE_OPACITY_DEFAULT = 0.875
 local OUTLINE_OPACITY_SPECIAL_ACTIVE = 1.075
 local SPECIAL_ACTIVE_TRANSITION_TIME = 0.2
@@ -147,7 +148,7 @@ end
 
 weapon_counter_template_cooldown_charges.create_widget_defintion = function (scenegraph_id)
 	local charge_bar_offset_right = {
-		0,
+		30,
 		0,
 		1,
 	}
@@ -181,6 +182,7 @@ weapon_counter_template_cooldown_charges.create_widget_defintion = function (sce
 							1,
 							0,
 						},
+						arcOutline = ARC_OUTLINE,
 						fill_outline_opacity = {
 							FILLED_FILL_OPACITY,
 							OUTLINE_OPACITY_DEFAULT,
@@ -223,6 +225,7 @@ weapon_counter_template_cooldown_charges.create_widget_defintion = function (sce
 						0,
 						1,
 					},
+					arcOutline = ARC_OUTLINE,
 					fill_outline_opacity = {
 						FILLED_FILL_OPACITY,
 						1,

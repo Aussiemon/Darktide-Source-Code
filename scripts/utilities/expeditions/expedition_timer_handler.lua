@@ -7,6 +7,9 @@ local DamageSettings = require("scripts/settings/damage/damage_settings")
 local Vo = require("scripts/utilities/vo")
 local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local TIMER_OBJECTIVE_NAME = "objective_expedition_timer"
+local CLIENT_RPCS = {
+	"rpc_expedition_timer_set_active",
+}
 local last_minute_sound = "wwise/events/player/play_device_auspex_exps_timer_signal_last_minute"
 local time_out_sound = "wwise/events/player/play_device_auspex_exps_timer_signal_timer_out"
 local timer_paused_sound = "wwise/events/player/play_device_auspex_exps_timer_signal_timer_pause"
@@ -28,16 +31,18 @@ local _time_left_events = {
 }
 local ExpeditionTimerHandler = class("ExpeditionTimerHandler")
 
-ExpeditionTimerHandler.init = function (self, template, is_server)
+ExpeditionTimerHandler.init = function (self, template, is_server, network_event_delegate)
 	local timer_settings = template.timer_settings
 
 	if not timer_settings then
 		self._enabled = false
+		self._is_running = false
 
 		return
 	end
 
 	self._is_server = is_server
+	self._network_event_delegate = network_event_delegate
 	self._timer_settings = timer_settings
 	self._enabled = (timer_settings.total_time or timer_settings.per_location) ~= nil
 	self._split_timer = timer_settings.per_location ~= nil
@@ -49,13 +54,27 @@ ExpeditionTimerHandler.init = function (self, template, is_server)
 	self._play_last_minute = false
 	self._play_half_time = false
 	self._buff_ids_by_unit = {}
+
+	Managers.event:register(self, "event_add_expedition_time_bonus", "event_add_expedition_time_bonus")
+
+	if not is_server then
+		network_event_delegate:register_session_events(self, unpack(CLIENT_RPCS))
+	end
+end
+
+ExpeditionTimerHandler.destroy = function (self)
+	Managers.event:unregister(self, "event_add_expedition_time_bonus")
+
+	if not self._is_server then
+		self._network_event_delegate:unregister_events(unpack(CLIENT_RPCS))
+	end
 end
 
 ExpeditionTimerHandler.hot_join_sync = function (self, channel_id)
 	RPC.rpc_expedition_timer_set_active(channel_id, self._is_running)
 end
 
-ExpeditionTimerHandler.setup_timer = function (self)
+ExpeditionTimerHandler.on_gameplay_init = function (self)
 	if not self._enabled or not self._is_server then
 		return
 	end
@@ -65,6 +84,10 @@ ExpeditionTimerHandler.setup_timer = function (self)
 
 	mission_objective_system:start_mission_objective(TIMER_OBJECTIVE_NAME, nil, nil, nil, nil, duration)
 	self:set_active(false)
+end
+
+ExpeditionTimerHandler.rpc_expedition_timer_set_active = function (self, channel_id, active)
+	self:set_active(active)
 end
 
 ExpeditionTimerHandler.location_finished = function (self, index)
@@ -205,7 +228,7 @@ ExpeditionTimerHandler.extend_max_time = function (self, time_bonus)
 end
 
 ExpeditionTimerHandler.update = function (self, dt, t)
-	if not self._enabled or not self._pacing_timer_started then
+	if not self._is_server or not self._enabled or not self._pacing_timer_started then
 		return
 	end
 
@@ -352,6 +375,12 @@ ExpeditionTimerHandler._max_time = function (self)
 	end
 
 	return max_time + self._max_time_extension
+end
+
+ExpeditionTimerHandler.event_add_expedition_time_bonus = function (self, bonus_time)
+	if self._is_server then
+		self:extend_max_time(bonus_time)
+	end
 end
 
 return ExpeditionTimerHandler

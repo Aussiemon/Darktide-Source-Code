@@ -93,9 +93,27 @@ HudElementOnboardingPopup.event_player_hide_onboarding_message = function (self,
 	end
 end
 
+HudElementOnboardingPopup.event_on_input_changed = function (self)
+	local text_function = self._active and self._text_function
+
+	if not text_function then
+		return
+	end
+
+	self._widgets_by_name.popup.content.text = text_function()
+end
+
 HudElementOnboardingPopup._present_new_message = function (self, text, duration, on_close_callback)
 	local widgets_by_name = self._widgets_by_name
 	local widget = widgets_by_name.popup
+	local text_function = type(text) == "function" and text or nil
+
+	if text_function then
+		text = text_function()
+	end
+
+	self._text_function = text_function
+
 	local content = widget.content
 
 	content.text = text
@@ -126,6 +144,7 @@ HudElementOnboardingPopup._hide_message = function (self)
 	self._time_left = nil
 	self._duration = nil
 	self._on_close_callback = nil
+	self._text_function = nil
 end
 
 HudElementOnboardingPopup._draw_widgets = function (self, dt, t, input_service, ui_renderer, render_settings)

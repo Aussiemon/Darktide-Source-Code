@@ -6,6 +6,8 @@ local BuffTemplates = require("scripts/settings/buff/buff_templates")
 local DamageCalculation = require("scripts/utilities/attack/damage_calculation")
 local DamageProfile = require("scripts/utilities/attack/damage_profile")
 local DamageProfileTemplates = require("scripts/settings/damage/damage_profile_templates")
+local DefaultIngameInputSettings = require("scripts/settings/input/default_ingame_input_settings")
+local InputUtils = require("scripts/managers/input/input_utils")
 local PowerLevelSettings = require("scripts/settings/damage/power_level_settings")
 local Text = require("scripts/utilities/ui/text")
 local armor_types = ArmorSettings.types
@@ -24,6 +26,7 @@ TalentLayoutParser.verify = function (talent_layout)
 end
 
 local FALLBACK_SELECTION_DATA = {
+	choice = 0,
 	tier = 0,
 }
 
@@ -35,13 +38,14 @@ TalentLayoutParser.pack_backend_data = function (talent_layout, selected_nodes)
 	for i = 1, num_nodes do
 		local node = nodes[i]
 		local widget_name = node.widget_name
-		local selection_data = selected_nodes[widget_name]
-		local tier = selection_data or 0
+		local selection_data = selected_nodes[widget_name] or FALLBACK_SELECTION_DATA
+		local tier = selection_data.tier or 0
 
 		if tier > 0 then
 			local cost = tier * (node.cost or 1)
+			local choice = selection_data.choice or 0
 
-			node_string = string.format("%s%i|%i,", node_string, i - 1, cost)
+			node_string = string.format("%s%i|%i|%i,", node_string, i - 1, cost, choice)
 		end
 	end
 
@@ -73,7 +77,7 @@ TalentLayoutParser.unpack_backend_data = function (talent_layout, backend_data, 
 		local first_char_is_a_number = tonumber(string.sub(cost_s, 1, 1)) ~= nil
 
 		if first_char_is_a_number then
-			for backend_node_index, cost_in_node in string.gmatch(cost_s, "(%d+)|(%d+)") do
+			for backend_node_index, cost_in_node, choice_in_node_or_empty in string.gmatch(cost_s, "(%d+)|(%d+)|?(%d*)") do
 				local node_index = tonumber(backend_node_index) + 1
 				local node = nodes[node_index]
 
@@ -85,7 +89,10 @@ TalentLayoutParser.unpack_backend_data = function (talent_layout, backend_data, 
 					local tier = node.cost == 0 and 1 or tonumber(cost_in_node) / (node.cost or 1)
 
 					if tier % 1 == 0 then
-						selected_nodes[node.widget_name] = tier
+						selected_nodes[node.widget_name] = {
+							tier = tier,
+							choice = tonumber(choice_in_node_or_empty) or FALLBACK_SELECTION_DATA.choice,
+						}
 					end
 				end
 			end
@@ -111,7 +118,7 @@ TalentLayoutParser.selected_talents_from_selected_nodes = function (talent_layou
 	for i = 1, #nodes do
 		local node = nodes[i]
 		local selection_data = selected_nodes[node.widget_name]
-		local tier = selection_data or 0
+		local tier = selection_data and selection_data.tier or 0
 
 		if tier > 0 then
 			local talent_name = node.talent
@@ -125,6 +132,12 @@ TalentLayoutParser.selected_talents_from_selected_nodes = function (talent_layou
 
 				local assign = true
 				local node_slot = node.target_slot
+
+				if node.choices then
+					local choice = node.choices[selection_data.choice]
+
+					node_slot = choice and choice.target_slot or node_slot
+				end
 
 				if node_slot and (talent_data.target_slot and talent_data.target_slot ~= node_slot and false or assign) then
 					talent_data.target_slot = node_slot
@@ -173,7 +186,7 @@ TalentLayoutParser.filter_layout_talents = function (profile, layout_key, select
 			local node = nodes[i]
 
 			if selected_nodes[node.widget_name] then
-				out_talents[node.widget_name] = selected_nodes[node.widget_name]
+				out_talents[node.widget_name] = table.clone_instance(selected_nodes[node.widget_name])
 			end
 		end
 	end
@@ -264,7 +277,34 @@ local function _talents_to_nodes(selected_talents, layout, base_talents)
 		local node_name = talent_data.node_name
 
 		if node_name then
-			selected_nodes[node_name] = talent_data.tier
+			local nodes = layout.nodes
+
+			for i = 1, #nodes do
+				local node = nodes[i]
+
+				if node.widget_name == node_name then
+					local choice = 0
+
+					if node.choices then
+						local target_slot = talent_data.target_slot
+
+						for choice_index, choice_data in ipairs(node.choices) do
+							if choice_data.target_slot == target_slot then
+								choice = choice_index
+
+								break
+							end
+						end
+					end
+
+					selected_nodes[node_name] = {
+						tier = talent_data.tier,
+						choice = choice,
+					}
+
+					break
+				end
+			end
 		end
 	end
 
@@ -277,11 +317,20 @@ local function _nodes_to_talents(selected_nodes, layout)
 
 	for i = 1, #nodes do
 		local node = nodes[i]
+		local selection_data = selected_nodes[node.widget_name]
 
-		if selected_nodes[node.widget_name] then
+		if selection_data then
+			local target_slot = node.target_slot
+
+			if node.choices then
+				local choice = node.choices[selection_data.choice]
+
+				target_slot = choice and choice.target_slot or target_slot
+			end
+
 			selected_talents[node.talent] = {
-				tier = selected_nodes[node.widget_name],
-				target_slot = node.target_slot,
+				tier = selection_data.tier,
+				target_slot = target_slot,
 				node_name = node.widget_name,
 			}
 		end
@@ -428,6 +477,25 @@ local FORMATTING_FUNCTIONS = {
 	end,
 	string = function (value, config)
 		return value
+	end,
+	input = function (value, config)
+		local input_action = config.input_action or value
+		local service_type = config.service_type or "Ingame"
+		local input_manager = Managers.input
+
+		if not input_action or not input_manager or not input_manager:alias_object(service_type) then
+			return "n/a"
+		end
+
+		local action_settings = DefaultIngameInputSettings.settings[input_action]
+		local alias_key = action_settings and action_settings.key_alias or input_action
+		local input_text = InputUtils.input_text_for_current_input_device(service_type, alias_key)
+
+		if not input_text or input_text == "" then
+			return "n/a"
+		end
+
+		return input_text
 	end,
 	default = function (value, config)
 		return tostring(value)
@@ -722,7 +790,7 @@ TalentLayoutParser.node_points_spent = function (talent_layout, selected_nodes)
 		local selection_data = selected_nodes[node.widget_name]
 
 		if selection_data then
-			total_points = total_points + selection_data * node.cost
+			total_points = total_points + selection_data.tier * node.cost
 		end
 	end
 
@@ -773,7 +841,7 @@ TalentLayoutParser.profile_specialization_node_points_spent = function (profile,
 			local selection_data = node_tiers[node.widget_name]
 
 			if selection_data then
-				total_points = total_points + selection_data * node.cost
+				total_points = total_points + selection_data.tier * node.cost
 			end
 		end
 

@@ -2891,7 +2891,8 @@ base_templates.chance_to_explode_elites_on_kill = {
 		end
 
 		local attacking_unit_is_me = params.attacking_unit == template_context.unit
-		local valid_keyword = target_buff_extension:has_any_keyword(proc_data.validation_keywords) or params.damage_type and params.damage_type == DamageSettings.damage_types.burning and attacking_unit_is_me
+		local target_damage_type = proc_data.target_damage_type or DamageSettings.damage_types.burning
+		local valid_keyword = target_buff_extension:has_any_keyword(proc_data.validation_keywords) or params.damage_type and params.damage_type == target_damage_type and attacking_unit_is_me
 
 		if not valid_keyword then
 			return false

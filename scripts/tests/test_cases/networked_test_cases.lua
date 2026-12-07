@@ -61,16 +61,24 @@ NetworkedTestCases.join_hub_on_hub_server = function ()
 	end)
 end
 
+local JOINABLE_PRESENCE_TIMEOUT_SECONDS = 60
+
+local function wait_for_joinable_presence(peer_id)
+	local is_joinable, failure = Testify:make_request_on_client(peer_id, "wait_for_joinable_presence", true, JOINABLE_PRESENCE_TIMEOUT_SECONDS)
+
+	Testify.expect:is_true("peer_presence_joinable", is_joinable ~= false, string.format("peer %s cannot take part in the party join: %s", tostring(peer_id), tostring(failure)))
+end
+
 local function join_all_clients_to_first_peer_party()
 	local first_peer = TestifySnippets.first_peer()
 
-	Testify:make_request_on_client(first_peer, "wait_for_joinable_presence", true)
+	wait_for_joinable_presence(first_peer)
 
 	local party_id = Testify:make_request_on_client(first_peer, "immaterium_party_id", true)
 	local peers_except_first = TestifySnippets.peers_except_first()
 
 	for _, peer_id in pairs(peers_except_first) do
-		Testify:make_request_on_client(peer_id, "wait_for_joinable_presence", true)
+		wait_for_joinable_presence(peer_id)
 		Testify:make_request_on_client(peer_id, "immaterium_join_party", true, party_id)
 		Testify:make_request_on_client(first_peer, "accept_join_party", true)
 		TestifySnippets.wait(1)

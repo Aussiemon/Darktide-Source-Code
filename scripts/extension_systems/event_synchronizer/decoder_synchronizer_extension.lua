@@ -26,7 +26,7 @@ DecoderSynchronizerExtension.init = function (self, extension_init_context, unit
 	self._event_synchronizer_system = Managers.state.extension:system("event_synchronizer_system")
 end
 
-DecoderSynchronizerExtension.setup_from_component = function (self, objective_name, auto_start, min_time_until_stalling, max_time_until_stalling, num_active_units, stall_once_per_device, setup_only, progress_in_minigame)
+DecoderSynchronizerExtension.setup_from_component = function (self, objective_name, auto_start, min_time_until_stalling, max_time_until_stalling, num_active_units, stall_once_per_device, setup_only, progress_in_minigame, override_group_locality)
 	self._objective_name = objective_name
 	self._auto_start = auto_start
 	self._min_time_until_stalling = min_time_until_stalling
@@ -44,7 +44,7 @@ DecoderSynchronizerExtension.setup_from_component = function (self, objective_na
 
 	local unit = self._unit
 
-	self._group_id = self._mission_objective_system:register_objective_synchronizer(objective_name, unit)
+	self._group_id = self._mission_objective_system:register_objective_synchronizer(objective_name, unit, override_group_locality)
 end
 
 DecoderSynchronizerExtension.destroy = function (self)

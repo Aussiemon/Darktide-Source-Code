@@ -177,12 +177,12 @@ ConstantMissionLobbyStatus._check_element_position = function (self)
 		self._hide_element = false
 	end
 
-	local current_position_data = ConstantMissionLobbyStatusSettings.active_view_position[self._active_top_view]
-	local position_data = ConstantMissionLobbyStatusSettings.active_view_position[new_view]
+	local is_menu_view = new_view and new_view ~= "lobby_view"
+	local position_data = is_menu_view and ConstantMissionLobbyStatusSettings.menu_position
 
 	if position_data then
 		self:_change_lobby_status_position(position_data[1], position_data[2])
-	elseif current_position_data then
+	else
 		self:_change_lobby_status_position()
 	end
 

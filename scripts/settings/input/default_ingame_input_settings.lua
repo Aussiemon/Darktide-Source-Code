@@ -81,6 +81,7 @@ local default_ingame_input_settings = {
 			description = "loc_ingame_wield_3_4_gamepad",
 			group = "input_group_combat",
 			hide_in_keybindings_menu = true,
+			sort_order = 7,
 		},
 		wield_4 = {
 			"keyboard_4",

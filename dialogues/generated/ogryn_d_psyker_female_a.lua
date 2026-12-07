@@ -494,6 +494,28 @@ local ogryn_d_psyker_female_a = {
 		},
 		randomize_indexes = {},
 	},
+	pimlico_bonding_conversation_over_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_female_a__pimlico_bonding_conversation_over_b_01",
+		},
+		sound_events_duration = {
+			[1] = 4.437208,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_over_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_female_a__pimlico_bonding_conversation_over_d_01",
+		},
+		sound_events_duration = {
+			[1] = 3.414375,
+		},
+		randomize_indexes = {},
+	},
 }
 
 return settings("ogryn_d_psyker_female_a", ogryn_d_psyker_female_a)

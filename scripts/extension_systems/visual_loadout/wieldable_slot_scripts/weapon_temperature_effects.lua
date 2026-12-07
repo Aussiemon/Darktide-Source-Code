@@ -16,6 +16,7 @@ local MAX_VALUE = 1
 local SHOOTING_ACTIONS = {
 	flamer_gas = true,
 	flamer_gas_burst = true,
+	shoot_beam = true,
 	shoot_hit_scan = true,
 	shoot_pellets = true,
 	shoot_projectile = true,

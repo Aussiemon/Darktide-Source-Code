@@ -134,7 +134,7 @@ local function _remove_raw_icon_cb_func(widget, ui_renderer)
 end
 
 local ConstantElementNotificationFeed = class("ConstantElementNotificationFeed", "ConstantElementBase")
-local MESSAGE_TYPES = table.enum("default", "alert", "mission", "item_granted", "currency", "achievement", "contract", "custom", "voting", "matchmaking", "penance_item_can_be_claimed", "player_assist", "collectible", "helped_collect_collectible", "destructible", "minion_loot_steal", "minion_loot_drop", "player_loot_drop", "mutator", "havoc_status")
+local MESSAGE_TYPES = table.enum("default", "alert", "mission", "item_granted", "currency", "achievement", "contract", "custom", "voting", "matchmaking", "penance_item_can_be_claimed", "player_assist", "collectible", "helped_collect_collectible", "destructible", "minion_loot_steal", "minion_loot_drop", "player_loot_drop", "mutator", "havoc_status", "player_assist_assisting_and_assisted")
 
 ConstantElementNotificationFeed.init = function (self, parent, draw_layer, start_scale)
 	ConstantElementNotificationFeed.super.init(self, parent, draw_layer, start_scale, Definitions)
@@ -279,6 +279,13 @@ ConstantElementNotificationFeed.init = function (self, parent, draw_layer, start
 			animation_enter = "popup_enter",
 			animation_exit = "popup_leave",
 			priority_order = 1,
+			widget_definition = Definitions.notification_message,
+		},
+		player_assist_assisting_and_assisted = {
+			animation_enter = "popup_enter",
+			animation_exit = "popup_leave",
+			priority_order = 1,
+			total_time = 5,
 			widget_definition = Definitions.notification_message,
 		},
 	}
@@ -570,17 +577,19 @@ ConstantElementNotificationFeed._generate_notification_data = function (self, me
 			rarity_color, background_rarity_color = Items.rarity_color(visual_item)
 			rarity_color = table.clone(rarity_color)
 
-			local rarity_display_name = Items.rarity_display_name(data)
-			local item_type_display_name = Localize(ITEM_TYPE_LOCALIZATION_LOOKUP[item_type])
+			local rarity_display_name = Items.rarity_display_name(visual_item)
+			local item_type_display_name = ITEM_TYPE_LOCALIZATION_LOOKUP[item_type]
 
-			Log.exception("ConstantElementNotificationFeed", "Item type %q is not defined in UiSettings.item_type_localization_lookup!", item_type)
+			if not item_type_display_name then
+				Log.exception("ConstantElementNotificationFeed", "Item type %q is not defined in UiSettings.item_type_localization_lookup!", item_type)
+			end
 
 			texts = {
 				{
 					display_name = (item_type == "WEAPON_MELEE" or item_type == "WEAPON_RANGED") and string.format("%s • %s", Items.weapon_card_display_name(visual_item), Items.weapon_card_sub_display_name(visual_item)) or Items.display_name(visual_item),
 				},
 				{
-					display_name = string.format("{#color(%d, %d, %d)}%s{#reset()} • %s", rarity_color[2], rarity_color[3], rarity_color[4], rarity_display_name, item_type_display_name or "N/A"),
+					display_name = string.format("{#color(%d, %d, %d)}%s{#reset()} • %s", rarity_color[2], rarity_color[3], rarity_color[4], rarity_display_name, item_type_display_name and Localize(item_type_display_name) or "N/A"),
 				},
 				{
 					display_name = Localize("loc_notification_desc_added_to_inventory"),
@@ -591,7 +600,9 @@ ConstantElementNotificationFeed._generate_notification_data = function (self, me
 
 			local item_type_display_name = ITEM_TYPE_LOCALIZATION_LOOKUP[item_type]
 
-			Log.exception("ConstantElementNotificationFeed", "Item type %q is not defined in UiSettings.item_type_localization_lookup!", item_type)
+			if not item_type_display_name then
+				Log.exception("ConstantElementNotificationFeed", "Item type %q is not defined in UiSettings.item_type_localization_lookup!", item_type)
+			end
 
 			texts = {
 				{
@@ -648,7 +659,9 @@ ConstantElementNotificationFeed._generate_notification_data = function (self, me
 
 			local item_type_display_name = ITEM_TYPE_LOCALIZATION_LOOKUP[item_type]
 
-			Log.exception("ConstantElementNotificationFeed", "Item type %q is not defined in UiSettings.item_type_localization_lookup!", item_type)
+			if not item_type_display_name then
+				Log.exception("ConstantElementNotificationFeed", "Item type %q is not defined in UiSettings.item_type_localization_lookup!", item_type)
+			end
 
 			texts = {
 				{
@@ -1032,6 +1045,53 @@ ConstantElementNotificationFeed._generate_notification_data = function (self, me
 			player = player,
 			enter_sound_event = enter_sound_event,
 		}
+	elseif message_type == MESSAGE_TYPES.player_assist_assisting_and_assisted and self:_can_show_assist_notification() then
+		local assist_type = data.assist_type
+		local player = data.player
+		local player_name = player and player:name()
+		local other_player = data.other_player
+		local other_player_name = other_player and other_player:name()
+		local player_slot = player and player.slot and player:slot()
+		local player_slot_colors = UiSettings.player_slot_colors
+		local player_slot_color = player_slot and player_slot_colors[player_slot]
+
+		if player_name and player_slot_color then
+			player_name = Text.apply_color_to_text(player_name, player_slot_color)
+		end
+
+		local other_player_slot = other_player and other_player.slot and other_player:slot()
+		local other_player_slot_color = other_player_slot and player_slot_colors[other_player_slot]
+
+		if other_player_name and other_player_slot_color then
+			other_player_name = Text.apply_color_to_text(other_player_name, other_player_slot_color)
+		end
+
+		local context = Localize(UiSettings.player_assist_assisting_and_assisted_localization_lookup[assist_type].name)
+		local localization_context = _localization_context
+
+		table.clear(localization_context)
+
+		localization_context.player_name = player_name
+		localization_context.target_name = other_player_name
+		localization_context.context = context
+
+		local text = Localize(UiSettings.player_assist_assisting_and_assisted_localization_lookup[assist_type].format, true, localization_context)
+		local enter_sound_event_alias = UiSettings.player_assist_assisting_and_assisted_localization_lookup[assist_type].enter_sound
+		local enter_sound_event = enter_sound_event_alias and UiSoundEvents[enter_sound_event_alias]
+
+		notification_data = {
+			icon = "content/ui/materials/base/ui_portrait_frame_base",
+			icon_size = "large",
+			use_player_portrait = true,
+			texts = {
+				{
+					display_name = text,
+				},
+			},
+			color = Color.citadel_elysian_green(100, true),
+			player = other_player,
+			enter_sound_event = enter_sound_event,
+		}
 	elseif message_type == MESSAGE_TYPES.achievement then
 		local achievement_title = AchievementUiHelper.localized_title(data)
 
@@ -1198,16 +1258,18 @@ ConstantElementNotificationFeed._generate_notification_data = function (self, me
 			rarity_color = table.clone(rarity_color)
 
 			local rarity_display_name = Items.rarity_display_name(data)
-			local item_type_display_name = Localize(ITEM_TYPE_LOCALIZATION_LOOKUP[item_type])
+			local item_type_display_name = ITEM_TYPE_LOCALIZATION_LOOKUP[item_type]
 
-			Log.exception("ConstantElementNotificationFeed", "Item type %q is not defined in UiSettings.item_type_localization_lookup!", item_type)
+			if not item_type_display_name then
+				Log.exception("ConstantElementNotificationFeed", "Item type %q is not defined in UiSettings.item_type_localization_lookup!", item_type)
+			end
 
 			texts = {
 				{
 					display_name = (item_type == "WEAPON_MELEE" or item_type == "WEAPON_RANGED") and string.format("%s • %s", Items.weapon_card_display_name(visual_item), Items.weapon_card_sub_display_name(visual_item)) or Items.display_name(visual_item),
 				},
 				{
-					display_name = string.format("{#color(%d, %d, %d)}%s{#reset()} • %s", rarity_color[2], rarity_color[3], rarity_color[4], rarity_display_name, item_type_display_name or "N/A"),
+					display_name = string.format("{#color(%d, %d, %d)}%s{#reset()} • %s", rarity_color[2], rarity_color[3], rarity_color[4], rarity_display_name, item_type_display_name and Localize(item_type_display_name) or "N/A"),
 				},
 				{
 					display_name = Localize("loc_notification_desc_added_to_inventory"),
@@ -1218,7 +1280,9 @@ ConstantElementNotificationFeed._generate_notification_data = function (self, me
 
 			local item_type_display_name = ITEM_TYPE_LOCALIZATION_LOOKUP[item_type]
 
-			Log.exception("ConstantElementNotificationFeed", "Item type %q is not defined in UiSettings.item_type_localization_lookup!", item_type)
+			if not item_type_display_name then
+				Log.exception("ConstantElementNotificationFeed", "Item type %q is not defined in UiSettings.item_type_localization_lookup!", item_type)
+			end
 
 			texts = {
 				{
@@ -1275,7 +1339,9 @@ ConstantElementNotificationFeed._generate_notification_data = function (self, me
 
 			local item_type_display_name = ITEM_TYPE_LOCALIZATION_LOOKUP[item_type]
 
-			Log.exception("ConstantElementNotificationFeed", "Item type %q is not defined in UiSettings.item_type_localization_lookup!", item_type)
+			if not item_type_display_name then
+				Log.exception("ConstantElementNotificationFeed", "Item type %q is not defined in UiSettings.item_type_localization_lookup!", item_type)
+			end
 
 			texts = {
 				{

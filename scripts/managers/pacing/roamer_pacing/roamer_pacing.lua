@@ -172,8 +172,10 @@ RoamerPacing.generate_roamers = function (self)
 		self._num_roamers = num_roamers
 
 		local num_zones = #zones
+		local roamer_range_override = self._num_roamer_range_override
+		local roamers_disabled = roamer_range_override and roamer_range_override[2] <= 0
 
-		if num_roamers == 0 then
+		if num_roamers == 0 and not roamers_disabled then
 			Log.warning("RoamerPacing", "No roamers got generated with %d zones, maybe increase the main path length?.", num_zones)
 		end
 
@@ -521,20 +523,15 @@ RoamerPacing._generate_roamers = function (self, zones, roamers)
 	local current_faction = self._current_faction
 	local current_density_type = self._current_density_type
 	local patrols = self._patrol_data.patrols
-	local num_patrols, min_members_in_patrol = PatrolSettings.num_patrols_per_zone, PatrolSettings.min_members_in_patrol
-	local num_patrols_override = roamer_template.use_num_patrols_override
-
-	if num_patrols_override then
-		num_patrols = num_patrols_override()
-	end
-
+	local num_patrols
+	local min_members_in_patrol = roamer_template.min_members_in_patrol
+	local roamer_group_origins = Managers.state.main_path:get_group_origins()
 	local main_path_manager = Managers.state.main_path
 	local spawn_point_positions = main_path_manager:spawn_point_positions()
 
 	for i = start_zone_index, num_zones do
 		repeat
 			local zone = zones[i]
-			local zone_index = i
 			local num_to_spawn = zone.num_to_spawn
 
 			if not num_to_spawn or num_to_spawn <= 0 then
@@ -586,7 +583,9 @@ RoamerPacing._generate_roamers = function (self, zones, roamers)
 					local random_sub_zone_location_index, already_removed, random_sub_zone_location
 
 					if self._roamer_template.use_weighted_sub_zone_positions then
-						random_sub_zone_location, already_removed = self:_get_weighted_position_from_origin(zone, sub_zone, sub_zone_index, zone_index)
+						local current_group_origin = roamer_group_origins[zone.spawn_point_index]
+
+						random_sub_zone_location, already_removed = self:_get_weighted_position_from_origin(current_group_origin, sub_zone, i)
 					else
 						random_sub_zone_location_index = self:_random(1, num_sub_zone_locations)
 						random_sub_zone_location = sub_zone[random_sub_zone_location_index]
@@ -601,7 +600,7 @@ RoamerPacing._generate_roamers = function (self, zones, roamers)
 						table.clear(ZONE_BREED_LIMITATIONS_COUNT)
 
 						old_group_id = group_id
-						num_patrols = PatrolSettings.num_patrols_per_zone
+						num_patrols = roamer_template.num_patrols_per_zone
 					end
 
 					local roamer_slots = random_sub_zone_location.roamer_slots
@@ -1002,34 +1001,24 @@ RoamerPacing._alert_roamer_group = function (self, aggroing_unit, target_unit, a
 	end
 end
 
-local SORTED_WEIGHTS, SORTED_KEYS, SORTED_VALUES = {
-	weight_lookup = {},
-	weights = {},
-}, {}, {}
-local CURRENT_SUB_ZONE_INDEX = 0
-local CURRENT_ZONE_INDEX = 0
-local WEIGHTED_PROBABILITES = {}
-local MAX_ATTEMPTS = 100
+local ORIGIN_WIDTH = 8
+local MAX_DISTANCE = 20
+local MAX_WEIGHT = 100
+local MIN_WEIGHT = 0.1
+local CURRENT_SUB_ZONE, CURRENT_ORIGIN, TOTAL_ZONE_WEIGHT
+local LONGEST_DISTANCE_PAST_ORIGIN = MAX_DISTANCE - ORIGIN_WIDTH
+local SUB_ZONE_WEIGHT = {}
 
-RoamerPacing._get_weighted_position_from_origin = function (self, zone, sub_zone, sub_zone_index, zone_index)
-	local roamer_group_origins = Managers.state.main_path:get_group_origins()
-	local current_group_origin = roamer_group_origins[zone.spawn_point_index]
+RoamerPacing._get_weighted_position_from_origin = function (self, current_group_origin, sub_zone, zone_index)
+	local num_sub_zone = #sub_zone
 
-	if sub_zone_index ~= CURRENT_SUB_ZONE_INDEX or zone_index ~= CURRENT_ZONE_INDEX then
-		CURRENT_ZONE_INDEX = zone_index
-		CURRENT_SUB_ZONE_INDEX = sub_zone_index
+	if sub_zone ~= CURRENT_SUB_ZONE then
+		CURRENT_SUB_ZONE = sub_zone
 
-		table.clear(SORTED_VALUES)
-		table.clear(SORTED_KEYS)
-		table.clear(WEIGHTED_PROBABILITES)
-		table.clear(SORTED_WEIGHTS.weight_lookup)
-		table.clear(SORTED_WEIGHTS.weights)
-
-		local current_origin_position
-		local num_sub_zone = #sub_zone
+		local origin
 
 		if current_group_origin then
-			current_origin_position = current_group_origin:unbox()
+			origin = current_group_origin:unbox()
 		else
 			local middle_position = Vector3(0, 0, 0)
 
@@ -1040,59 +1029,50 @@ RoamerPacing._get_weighted_position_from_origin = function (self, zone, sub_zone
 				middle_position = middle_position + current_sub_zone_position
 			end
 
-			current_origin_position = middle_position / num_sub_zone
+			origin = middle_position / num_sub_zone
 		end
+
+		table.clear(SUB_ZONE_WEIGHT)
+
+		TOTAL_ZONE_WEIGHT = 0
+
+		local origin_position = Vector3.flat(origin)
 
 		for i = 1, num_sub_zone do
 			local current_sub_zone = sub_zone[i]
-			local current_sub_zone_position = current_sub_zone.position:unbox()
-			local distance_to_origin_sq = math.round(Vector3.distance_squared(current_origin_position, current_sub_zone_position))
+			local current_sub_zone_position = Vector3.flat(current_sub_zone.position:unbox())
+			local distance_past_origin = math.max(Vector3.distance(origin_position, current_sub_zone_position), ORIGIN_WIDTH) - ORIGIN_WIDTH
+			local distance_scaled = math.clamp(distance_past_origin, 0, LONGEST_DISTANCE_PAST_ORIGIN) / LONGEST_DISTANCE_PAST_ORIGIN
+			local weight = math.lerp(MAX_WEIGHT, MIN_WEIGHT, distance_scaled)
 
-			table.insert_sorted(SORTED_KEYS, distance_to_origin_sq)
-
-			SORTED_VALUES[distance_to_origin_sq] = current_sub_zone
+			SUB_ZONE_WEIGHT[i] = weight
+			TOTAL_ZONE_WEIGHT = TOTAL_ZONE_WEIGHT + SUB_ZONE_WEIGHT[i]
 		end
-
-		for i = 1, #SORTED_KEYS do
-			local current_sub_zone_distance = SORTED_KEYS[i]
-			local sorted_current_sub_zone = SORTED_VALUES[current_sub_zone_distance]
-
-			SORTED_WEIGHTS.weight_lookup[i] = sorted_current_sub_zone
-			SORTED_WEIGHTS.weights[i] = num_sub_zone - i
-		end
-
-		local prob, alias = LoadedDice.create(SORTED_WEIGHTS.weights, false)
-
-		WEIGHTED_PROBABILITES = {
-			prob = prob,
-			alias = alias,
-		}
 	end
 
-	local selected_zone
-	local attempts = 0
-	local _, index
+	local random
+	local selected_zone_index = 1
+	local current_weight = 0
 
-	repeat
-		attempts = attempts + 1
-		_, index = LoadedDice.roll_seeded(WEIGHTED_PROBABILITES.prob, WEIGHTED_PROBABILITES.alias, self._seed)
+	self._seed, random = math.next_random(self._seed)
+	random = random * TOTAL_ZONE_WEIGHT
 
-		if index and index <= #SORTED_WEIGHTS.weight_lookup then
-			selected_zone = SORTED_WEIGHTS.weight_lookup[index]
+	while selected_zone_index < num_sub_zone do
+		current_weight = current_weight + SUB_ZONE_WEIGHT[selected_zone_index]
+
+		if random < current_weight then
+			break
 		end
-	until selected_zone or attempts >= MAX_ATTEMPTS
 
-	if selected_zone then
-		table.swap_delete(SORTED_WEIGHTS.weight_lookup, index)
-		table.swap_delete(sub_zone, index)
-	elseif #sub_zone > 0 then
-		selected_zone = sub_zone[1]
-
-		table.remove(sub_zone, 1)
-		table.remove(SORTED_WEIGHTS.weight_lookup, 1)
-	else
-		Log.warning("RoamerPacing", "Failed to get a sub-zone picked using weight function, something has gone very wrong")
+		selected_zone_index = selected_zone_index + 1
 	end
+
+	local selected_zone = sub_zone[selected_zone_index]
+
+	TOTAL_ZONE_WEIGHT = TOTAL_ZONE_WEIGHT - SUB_ZONE_WEIGHT[selected_zone_index]
+
+	table.remove(SUB_ZONE_WEIGHT, selected_zone_index)
+	table.remove(sub_zone, selected_zone_index)
 
 	return selected_zone, true
 end

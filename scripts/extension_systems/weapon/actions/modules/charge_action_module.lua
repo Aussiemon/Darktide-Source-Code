@@ -2,7 +2,7 @@
 
 local ChargeActionModule = class("ChargeActionModule")
 
-ChargeActionModule.init = function (self, is_server, physics_world, player_unit, first_person_unit, action_module_charge_component, action_settings)
+ChargeActionModule.init = function (self, is_server, physics_world, player_unit, first_person_unit, action_module_charge_component, action_context, action_params, action_settings)
 	self._is_server = is_server
 	self._physics_world = physics_world
 	self._player_unit = player_unit
@@ -25,7 +25,7 @@ ChargeActionModule.reset = function (self, t, charge_duration_override)
 	action_module_charge_component.charge_level = charge_template.starting_charge or 0
 end
 
-ChargeActionModule.fixed_update = function (self, dt, t, charge_duration_override, chained_charge_value)
+ChargeActionModule.fixed_update = function (self, dt, t, time_in_action, charge_duration_override, chained_charge_value)
 	local first_person_unit = self._first_person_unit
 	local action_module_charge_component = self._action_module_charge_component
 	local charge_start_time = action_module_charge_component.charge_start_time
@@ -107,7 +107,7 @@ local DEFAULT_INTERRUPT_REASONS = {
 	unwield = true,
 }
 
-ChargeActionModule.finish = function (self, reason, data, t, force_reset, ignore_reset, reset_action_kinds)
+ChargeActionModule.finish = function (self, reason, data, t, time_in_action, force_reset, ignore_reset, reset_action_kinds)
 	if ignore_reset then
 		return
 	end

@@ -43,7 +43,7 @@ local class_selection_view_settings = {
 			texture = "content/ui/textures/frames/class_selection/frames/class_selection_frame_left",
 			size = {
 				234,
-				380,
+				420,
 			},
 			offset = {
 				0,
@@ -51,7 +51,7 @@ local class_selection_view_settings = {
 			},
 			icon_offset = {
 				94,
-				21.6,
+				61.6,
 			},
 		},
 		mid_1 = {
@@ -62,7 +62,7 @@ local class_selection_view_settings = {
 			},
 			offset = {
 				0,
-				0,
+				40,
 			},
 			icon_offset = {
 				14.6,
@@ -77,7 +77,7 @@ local class_selection_view_settings = {
 			},
 			offset = {
 				0,
-				0,
+				40,
 			},
 			icon_offset = {
 				14.6,
@@ -92,7 +92,7 @@ local class_selection_view_settings = {
 			},
 			offset = {
 				0,
-				0,
+				40,
 			},
 			icon_offset = {
 				14.6,
@@ -103,7 +103,7 @@ local class_selection_view_settings = {
 			texture = "content/ui/textures/frames/class_selection/frames/class_selection_frame_right",
 			size = {
 				234,
-				380,
+				420,
 			},
 			offset = {
 				0,
@@ -111,7 +111,7 @@ local class_selection_view_settings = {
 			},
 			icon_offset = {
 				13.6,
-				21.6,
+				61.6,
 			},
 		},
 	},

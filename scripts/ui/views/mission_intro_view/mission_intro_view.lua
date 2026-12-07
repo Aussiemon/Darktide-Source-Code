@@ -219,6 +219,14 @@ MissionIntroView.on_exit = function (self)
 		if slot.occupied then
 			self:_reset_spawn_slot(slot)
 		end
+
+		local profile_spawner = slot.profile_spawner
+
+		if profile_spawner then
+			profile_spawner:destroy()
+
+			slot.profile_spawner = nil
+		end
 	end
 
 	if self._world_spawner then
@@ -238,6 +246,7 @@ MissionIntroView.update = function (self, dt, t, input_service)
 			world_spawner:update(dt, t)
 		end
 
+		self:_assign_player_slots()
 		self:_update_player_slots(dt, t)
 	else
 		self:_initialize_background_world()
@@ -324,12 +333,21 @@ MissionIntroView._player_slot_id = function (self, unique_id)
 	end
 end
 
+local function _apply_ignored_slots(profile_spawner)
+	local ignored_slots = MissionIntroViewSettings.ignored_slots
+
+	for i = 1, #ignored_slots do
+		local slot_name = ignored_slots[i]
+
+		profile_spawner:ignore_slot(slot_name)
+	end
+end
+
 MissionIntroView._setup_spawn_slots = function (self)
 	local spawn_point_units = self._spawn_point_units
 	local world = self._world_spawner:world()
 	local camera = self._world_spawner:camera()
 	local unit_spawner = self._world_spawner:unit_spawner()
-	local ignored_slots = MissionIntroViewSettings.ignored_slots
 	local spawn_slots = {}
 	local num_slots = 6
 
@@ -339,11 +357,7 @@ MissionIntroView._setup_spawn_slots = function (self)
 		local initial_rotation = Unit.world_rotation(spawn_point_unit, 1)
 		local profile_spawner = UIProfileSpawner:new("MissionIntroView_" .. ii, world, camera, unit_spawner)
 
-		for jj = 1, #ignored_slots do
-			local slot_name = ignored_slots[jj]
-
-			profile_spawner:ignore_slot(slot_name)
-		end
+		_apply_ignored_slots(profile_spawner)
 
 		local spawn_slot = {
 			index = ii,
@@ -401,7 +415,9 @@ local function _ogryn_sort_function(a, b)
 	return a_slot_index < b_slot_index
 end
 
+local MAX_INTRO_CHARACTERS = 4
 local temp_sorted_players = {}
+local temp_roster_ids = {}
 
 MissionIntroView._assign_player_slots = function (self)
 	local player_manager = Managers.player
@@ -411,18 +427,10 @@ MissionIntroView._assign_player_slots = function (self)
 	table.clear(temp_sorted_players)
 
 	for unique_id, player in pairs(human_players) do
-		if #temp_sorted_players >= 4 then
-			break
-		end
-
 		temp_sorted_players[#temp_sorted_players + 1] = player
 	end
 
 	for unique_id, player in pairs(bot_players) do
-		if #temp_sorted_players >= 4 then
-			break
-		end
-
 		temp_sorted_players[#temp_sorted_players + 1] = player
 	end
 
@@ -431,17 +439,35 @@ MissionIntroView._assign_player_slots = function (self)
 		table.sort(temp_sorted_players, _ogryn_sort_function)
 	end
 
+	local num_shown = math.min(#temp_sorted_players, MAX_INTRO_CHARACTERS)
+
+	table.clear(temp_roster_ids)
+
+	for i = 1, num_shown do
+		local player = temp_sorted_players[i]
+
+		temp_roster_ids[player:unique_id()] = true
+	end
+
 	local spawn_slots = self._spawn_slots
 
-	for ii = 1, #temp_sorted_players do
-		local player = temp_sorted_players[ii]
+	for i = 1, #spawn_slots do
+		local slot = spawn_slots[i]
+
+		if slot.occupied and not temp_roster_ids[slot.unique_id] then
+			self:_reset_spawn_slot(slot)
+		end
+	end
+
+	for i = 1, num_shown do
+		local player = temp_sorted_players[i]
 		local unique_id = player:unique_id()
 		local slot_id = self:_player_slot_id(unique_id)
 
 		if not slot_id then
 			slot_id = self:_get_free_slot_id(player)
 
-			local slot = spawn_slots[slot_id]
+			local slot = slot_id and spawn_slots[slot_id]
 
 			if slot then
 				self:_assign_player_to_slot(player, slot)
@@ -479,6 +505,14 @@ MissionIntroView._assign_player_to_slot = function (self, player, slot)
 		self._seed = new_seed
 	end
 
+	local loadout = profile.loadout
+
+	for slot_name, item in pairs(loadout) do
+		if item and item.ignore_item_on_mission_intro then
+			profile_spawner:ignore_slot(slot_name)
+		end
+	end
+
 	profile_spawner:spawn_profile(profile, spawn_position, spawn_rotation, nil, mission_intro_state_machine, animation_event)
 
 	slot.occupied = true
@@ -490,12 +524,13 @@ MissionIntroView._reset_spawn_slot = function (self, slot)
 	local profile_spawner = slot.profile_spawner
 
 	if profile_spawner then
-		profile_spawner:destroy()
+		profile_spawner:reset()
+		_apply_ignored_slots(profile_spawner)
 	end
 
 	slot.unique_id = nil
-	slot.profile_spawner = nil
 	slot.player = nil
+	slot.occupied = false
 end
 
 MissionIntroView._play_mission_brief_vo = function (self, mission_name, mission_giver_vo, circumstance_name)

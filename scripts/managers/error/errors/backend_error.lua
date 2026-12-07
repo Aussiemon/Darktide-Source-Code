@@ -1,7 +1,6 @@
 ﻿-- chunkname: @scripts/managers/error/errors/backend_error.lua
 
 local ErrorInterface = require("scripts/managers/error/errors/error_interface")
-local ErrorManager = require("scripts/managers/error/error_manager")
 local BackendError = class("BackendError")
 
 BackendError.init = function (self, original_error)
@@ -17,6 +16,8 @@ BackendError.init = function (self, original_error)
 end
 
 BackendError.level = function (self)
+	local ErrorManager = require("scripts/managers/error/error_manager")
+
 	return ErrorManager.ERROR_LEVEL.error
 end
 

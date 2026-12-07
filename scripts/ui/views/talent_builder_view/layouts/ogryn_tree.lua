@@ -14,8 +14,8 @@ return {
 			max_points = 1,
 			type = "start",
 			widget_name = "node_42376ced-a18f-44da-9bea-a9553169afdd",
-			x = 1035,
-			y = 303,
+			x = 1034.9999679576256,
+			y = 284.9999882044979,
 			children = {
 				"node_94f1d2a8-305c-4d75-bcc4-733a7ef4cd20",
 				"node_c3518d3e-c14f-453b-886b-5f8aac1c93c6",
@@ -41,7 +41,7 @@ return {
 			type = "default",
 			widget_name = "node_219a7391-b6de-459c-83fd-631421d4f150",
 			x = 965,
-			y = 605,
+			y = 575,
 			children = {
 				"node_c098a845-0da1-470f-9701-7b5775768990",
 				"node_f92c86fb-b19e-47fa-81bc-a78a2d834608",
@@ -68,7 +68,7 @@ return {
 			type = "default",
 			widget_name = "node_5e74a121-356d-454e-baca-0739626cbddd",
 			x = 815,
-			y = 605,
+			y = 575,
 			children = {
 				"node_f92c86fb-b19e-47fa-81bc-a78a2d834608",
 			},
@@ -93,7 +93,7 @@ return {
 			type = "default",
 			widget_name = "node_e4d5b83c-4a0c-4080-9bfb-46f46fbbd8f3",
 			x = 1295,
-			y = 605,
+			y = 575,
 			children = {
 				"node_f92c86fb-b19e-47fa-81bc-a78a2d834608",
 			},
@@ -118,7 +118,7 @@ return {
 			type = "default",
 			widget_name = "node_ac9221c9-6033-4a8d-99ca-2bd3b508bdba",
 			x = 1145,
-			y = 605,
+			y = 575,
 			children = {
 				"node_f92c86fb-b19e-47fa-81bc-a78a2d834608",
 			},
@@ -144,7 +144,7 @@ return {
 			type = "default",
 			widget_name = "node_c3518d3e-c14f-453b-886b-5f8aac1c93c6",
 			x = 995,
-			y = 485,
+			y = 455,
 			children = {
 				"node_219a7391-b6de-459c-83fd-631421d4f150",
 			},
@@ -169,7 +169,7 @@ return {
 			type = "default",
 			widget_name = "node_f92c86fb-b19e-47fa-81bc-a78a2d834608",
 			x = 1055,
-			y = 725,
+			y = 695,
 			children = {
 				"node_e90b57a5-4f0f-461d-bc9c-c373fcd55243",
 				"node_4b421360-1595-4f94-bcf1-e4a715b9dbca",
@@ -199,7 +199,7 @@ return {
 			type = "aura",
 			widget_name = "node_3f7b629b-0f4b-4b74-9086-17b78f2a31c5",
 			x = 679.9999784002142,
-			y = 1730.000004502572,
+			y = 1700.000004502572,
 			children = {
 				"node_e7226bdd-5733-49a0-9b8a-d938c1526a3c",
 			},
@@ -225,7 +225,7 @@ return {
 			type = "aura",
 			widget_name = "node_eb153946-19bd-4e03-8dcd-7feb7be78e56",
 			x = 1400.0001004705268,
-			y = 1730.000004502572,
+			y = 1700.000004502572,
 			children = {
 				"node_a48230be-6330-4e03-871c-0a3881828604",
 			},
@@ -252,7 +252,7 @@ return {
 			type = "aura",
 			widget_name = "node_8d3ffc06-6e43-4888-bddb-adae115908fa",
 			x = 1039.9999784002143,
-			y = 1730.000004502572,
+			y = 1700.000004502572,
 			children = {
 				"node_b4cba785-e870-4ca2-86fb-380262f7a8ac",
 			},
@@ -278,7 +278,7 @@ return {
 			type = "default",
 			widget_name = "node_4cf8d6e2-c191-4c71-b49e-f1d1b84cb457",
 			x = 1055,
-			y = 1625,
+			y = 1595,
 			children = {
 				"node_82121611-7178-4ee6-827c-3a0b82f36d0e",
 				"node_2b77018d-399b-4b87-bc1b-141e27a53e6a",
@@ -309,7 +309,7 @@ return {
 			type = "default",
 			widget_name = "node_94f1d2a8-305c-4d75-bcc4-733a7ef4cd20",
 			x = 875,
-			y = 485,
+			y = 455,
 			children = {
 				"node_5e74a121-356d-454e-baca-0739626cbddd",
 				"node_219a7391-b6de-459c-83fd-631421d4f150",
@@ -336,7 +336,7 @@ return {
 			type = "tactical",
 			widget_name = "node_3e19fd5d-9d22-4e5c-8981-be97b1de8854",
 			x = 1340,
-			y = 830,
+			y = 800,
 			children = {
 				"node_9d635d3a-59ef-4d38-96ac-51ab2c8828bf",
 				"node_28631a03-da8c-4125-8151-10ac4db22fae",
@@ -364,7 +364,7 @@ return {
 			type = "tactical",
 			widget_name = "node_4b421360-1595-4f94-bcf1-e4a715b9dbca",
 			x = 1040,
-			y = 830,
+			y = 800,
 			children = {
 				"node_9d635d3a-59ef-4d38-96ac-51ab2c8828bf",
 			},
@@ -390,7 +390,7 @@ return {
 			type = "default",
 			widget_name = "node_8f283711-065f-4147-af2b-ea22b8d6d9bf",
 			x = 815.0000161659112,
-			y = 1954.9999876967747,
+			y = 1924.9999876967747,
 			children = {
 				"node_fffcae3d-430c-4955-98ba-098c7eb9d71b",
 			},
@@ -415,7 +415,7 @@ return {
 			type = "default",
 			widget_name = "node_950e1baa-f9b8-4d12-a913-514249d4f38a",
 			x = 815.0000394353705,
-			y = 1745.000004502572,
+			y = 1715.000004502572,
 			children = {},
 			connector_offset = {
 				0,
@@ -438,7 +438,7 @@ return {
 			type = "default",
 			widget_name = "node_19bc7a64-5626-472e-9a1c-90f412545e96",
 			x = 934.999974565552,
-			y = 2195.000000115961,
+			y = 2165.000000115961,
 			children = {
 				"node_916ca2ec-b1d0-41c4-807b-a250950f9d5b",
 			},
@@ -464,7 +464,7 @@ return {
 			type = "default",
 			widget_name = "node_a68be7fb-c454-4cfd-9ab9-626b1facc88b",
 			x = 1295.0001004705268,
-			y = 2075.0000045025718,
+			y = 2045.0000045025718,
 			children = {
 				"node_b8096b53-1713-464f-83f5-ea40310afd3b",
 				"node_e64ae2d0-e20a-486a-8cf6-9208cb9dd9e6",
@@ -491,7 +491,7 @@ return {
 			type = "default",
 			widget_name = "node_2b77018d-399b-4b87-bc1b-141e27a53e6a",
 			x = 1415,
-			y = 1625,
+			y = 1595,
 			children = {
 				"node_4cf8d6e2-c191-4c71-b49e-f1d1b84cb457",
 				"node_dfe735e6-ea36-4f63-9274-fe85bd09f32b",
@@ -520,7 +520,7 @@ return {
 			type = "default",
 			widget_name = "node_65087f4f-47f2-428b-8c72-a5120e1116ac",
 			x = 1295.0001004705268,
-			y = 1955.000004502572,
+			y = 1925.000004502572,
 			children = {
 				"node_a68be7fb-c454-4cfd-9ab9-626b1facc88b",
 			},
@@ -545,7 +545,7 @@ return {
 			type = "default",
 			widget_name = "node_87ca6136-03a7-45da-96b2-7ebd9e04f36a",
 			x = 1415.0001004705268,
-			y = 1985.000004502572,
+			y = 1955.000004502572,
 			children = {
 				"node_a99253af-4828-4f63-94ab-80b17442865b",
 				"node_e64ae2d0-e20a-486a-8cf6-9208cb9dd9e6",
@@ -573,7 +573,7 @@ return {
 			type = "keystone",
 			widget_name = "node_e64ae2d0-e20a-486a-8cf6-9208cb9dd9e6",
 			x = 1400.0001004705268,
-			y = 2150.0000045025718,
+			y = 2120.0000045025718,
 			children = {
 				"node_8e2afd01-7306-4800-a570-5691d70e939c",
 				"node_efe33c0f-ffa8-441f-bc7a-2e11f76b9d73",
@@ -605,7 +605,7 @@ return {
 			type = "default",
 			widget_name = "node_361c0f03-d3f0-47a9-8669-2f71f6c2b5a1",
 			x = 1174.999974565552,
-			y = 2195.000000115961,
+			y = 2165.000000115961,
 			children = {
 				"node_916ca2ec-b1d0-41c4-807b-a250950f9d5b",
 			},
@@ -630,7 +630,7 @@ return {
 			type = "keystone",
 			widget_name = "node_916ca2ec-b1d0-41c4-807b-a250950f9d5b",
 			x = 1040.0000161659113,
-			y = 2270.000018214353,
+			y = 2240.000018214353,
 			children = {
 				"node_74124e64-9e74-4e38-a5ce-0ab0a8516736",
 				"node_a919d7de-281e-485f-aabb-5d7c18d3aa4c",
@@ -661,7 +661,7 @@ return {
 			type = "default",
 			widget_name = "node_49ec4564-0c9a-4bb4-815e-b023b090d05d",
 			x = 575.0000161659112,
-			y = 1954.9999876967747,
+			y = 1924.9999876967747,
 			children = {
 				"node_27d9c0ef-dd49-4aaa-a921-1c334c824caf",
 			},
@@ -686,7 +686,7 @@ return {
 			type = "default",
 			widget_name = "node_dd4eee73-3ed9-46e9-be35-e7e4860f0ed8",
 			x = 695.0000161659112,
-			y = 1985.0000182143528,
+			y = 1955.0000182143528,
 			children = {
 				"node_b8d31e67-096c-444e-a00d-a4bf3f5c1b4e",
 				"node_27d9c0ef-dd49-4aaa-a921-1c334c824caf",
@@ -714,7 +714,7 @@ return {
 			type = "keystone",
 			widget_name = "node_894ba06e-9e23-480b-9674-a1f4df246824",
 			x = 680.0000161659112,
-			y = 2149.999957179197,
+			y = 2119.999957179197,
 			children = {
 				"node_fecbb13a-e9d0-43b6-8b85-ce8006717503",
 				"node_d5ea63a3-b384-492e-bf71-9e415f3d3f50",
@@ -745,7 +745,7 @@ return {
 			type = "keystone_modifier",
 			widget_name = "node_a919d7de-281e-485f-aabb-5d7c18d3aa4c",
 			x = 965.0000161659112,
-			y = 2375.000018214353,
+			y = 2345.000018214353,
 			children = {},
 			connector_offset = {
 				0,
@@ -768,7 +768,7 @@ return {
 			type = "keystone_modifier",
 			widget_name = "node_74124e64-9e74-4e38-a5ce-0ab0a8516736",
 			x = 1145.0000161659113,
-			y = 2375.000018214353,
+			y = 2345.000018214353,
 			children = {},
 			connector_offset = {
 				0,
@@ -791,7 +791,7 @@ return {
 			type = "keystone_modifier",
 			widget_name = "node_f4b9c999-6d19-4a1a-b18e-6f448c4b689a",
 			x = 1055.0000161659113,
-			y = 2435.000018214353,
+			y = 2405.000018214353,
 			children = {},
 			connector_offset = {
 				0,
@@ -814,7 +814,7 @@ return {
 			type = "keystone_modifier",
 			widget_name = "node_efe33c0f-ffa8-441f-bc7a-2e11f76b9d73",
 			x = 1415.0001004705268,
-			y = 2285.0000045025718,
+			y = 2255.0000045025718,
 			children = {
 				"node_e189b488-7881-4acf-ad96-3a90b6913e49",
 				"node_19d2bd1b-f551-494a-afc5-cb511ae26574",
@@ -840,7 +840,7 @@ return {
 			type = "keystone_modifier",
 			widget_name = "node_8e2afd01-7306-4800-a570-5691d70e939c",
 			x = 1505.000020552522,
-			y = 2285.00000891816,
+			y = 2255.00000891816,
 			children = {},
 			connector_offset = {
 				0,
@@ -864,7 +864,7 @@ return {
 			type = "keystone_modifier",
 			widget_name = "node_e189b488-7881-4acf-ad96-3a90b6913e49",
 			x = 1475.000020552522,
-			y = 2375.00000891816,
+			y = 2345.00000891816,
 			children = {},
 			connector_offset = {
 				0,
@@ -882,13 +882,13 @@ return {
 		},
 		{
 			cost = 1,
-			icon = "content/ui/textures/frames/talents/circular_small_frame",
+			icon = "content/ui/textures/frames/talents/nodes/circular_small_frame",
 			max_points = 1,
 			talent = "base_toughness_damage_reduction_node_buff_medium_1",
 			type = "stat",
 			widget_name = "node_9d635d3a-59ef-4d38-96ac-51ab2c8828bf",
 			x = 1054,
-			y = 964,
+			y = 934,
 			children = {
 				"node_ab33a2d5-d40f-4d6e-bb73-47f0b3994608",
 				"node_fda3d772-6d7d-4571-bf2b-80a14bbad5f9",
@@ -918,7 +918,7 @@ return {
 			type = "default",
 			widget_name = "node_a1ee7d5a-d620-416a-854a-96054870ed5d",
 			x = 1054.999974565552,
-			y = 2165.000000115961,
+			y = 2135.000000115961,
 			children = {
 				"node_916ca2ec-b1d0-41c4-807b-a250950f9d5b",
 			},
@@ -945,7 +945,7 @@ return {
 			type = "default",
 			widget_name = "node_439226f9-4126-4a4c-9a7e-58850b64f4c1",
 			x = 1174.999974565552,
-			y = 2075.000000115961,
+			y = 2045.000000115961,
 			children = {
 				"node_a1ee7d5a-d620-416a-854a-96054870ed5d",
 				"node_361c0f03-d3f0-47a9-8669-2f71f6c2b5a1",
@@ -972,7 +972,7 @@ return {
 			type = "default",
 			widget_name = "node_27d9c0ef-dd49-4aaa-a921-1c334c824caf",
 			x = 575.0000161659112,
-			y = 2075.000018214353,
+			y = 2045.000018214353,
 			children = {
 				"node_08929afd-e60d-457d-8006-b87c917647ff",
 				"node_b8d31e67-096c-444e-a00d-a4bf3f5c1b4e",
@@ -1000,7 +1000,7 @@ return {
 			type = "default",
 			widget_name = "node_08929afd-e60d-457d-8006-b87c917647ff",
 			x = 575.0000161659112,
-			y = 2194.999957179197,
+			y = 2164.999957179197,
 			children = {},
 			connector_offset = {
 				0,
@@ -1023,7 +1023,7 @@ return {
 			type = "default",
 			widget_name = "node_3f0606c3-a70e-461e-a487-031ef17650ba",
 			x = 1534.9999784002143,
-			y = 2075.0000045025718,
+			y = 2045.0000045025718,
 			children = {
 				"node_239bc3d0-b8b9-4d46-bb25-92e73e7ee495",
 				"node_e64ae2d0-e20a-486a-8cf6-9208cb9dd9e6",
@@ -1051,7 +1051,7 @@ return {
 			type = "default",
 			widget_name = "node_dc6e3ffa-e5cb-4993-a914-04445d983656",
 			x = 1235,
-			y = 485,
+			y = 455,
 			children = {
 				"node_ac9221c9-6033-4a8d-99ca-2bd3b508bdba",
 				"node_e4d5b83c-4a0c-4080-9bfb-46f46fbbd8f3",
@@ -1077,7 +1077,7 @@ return {
 			type = "default",
 			widget_name = "node_fffcae3d-430c-4955-98ba-098c7eb9d71b",
 			x = 815.0000161659112,
-			y = 2075.000018214353,
+			y = 2045.000018214353,
 			children = {
 				"node_fce211eb-69a1-47f3-a8c4-74589f2d1918",
 				"node_894ba06e-9e23-480b-9674-a1f4df246824",
@@ -1104,7 +1104,7 @@ return {
 			type = "default",
 			widget_name = "node_a48230be-6330-4e03-871c-0a3881828604",
 			x = 1415.0000966358646,
-			y = 1865.000000115961,
+			y = 1835.000000115961,
 			children = {
 				"node_a99253af-4828-4f63-94ab-80b17442865b",
 				"node_65087f4f-47f2-428b-8c72-a5120e1116ac",
@@ -1134,7 +1134,7 @@ return {
 			type = "default",
 			widget_name = "node_1af9b61a-cb71-4510-9513-f46c0d73a4b0",
 			x = 1534.9999784002143,
-			y = 1955.000004502572,
+			y = 1925.000004502572,
 			children = {
 				"node_a99253af-4828-4f63-94ab-80b17442865b",
 				"node_3f0606c3-a70e-461e-a487-031ef17650ba",
@@ -1162,7 +1162,7 @@ return {
 			type = "ability",
 			widget_name = "node_1642abd3-b5d6-4332-83d0-aec599fd3dca",
 			x = 1029,
-			y = 1359,
+			y = 1329,
 			children = {
 				"node_2f3d7564-5550-4782-bc81-919d31b686dd",
 			},
@@ -1191,7 +1191,7 @@ return {
 			type = "ability",
 			widget_name = "node_3bdab07a-e8d9-4afb-8f66-71c94c9a546d",
 			x = 669,
-			y = 1419,
+			y = 1389,
 			children = {
 				"node_82121611-7178-4ee6-827c-3a0b82f36d0e",
 				"node_6639c593-e867-4ee5-9536-b01124b5aa53",
@@ -1222,7 +1222,7 @@ return {
 			type = "ability",
 			widget_name = "node_2febaa70-bba7-407d-8b22-c1160bd4c271",
 			x = 1389,
-			y = 1419,
+			y = 1389,
 			children = {
 				"node_3c6f836b-d499-4457-959c-8c519347d3c3",
 				"node_2b77018d-399b-4b87-bc1b-141e27a53e6a",
@@ -1249,7 +1249,7 @@ return {
 			type = "ability_modifier",
 			widget_name = "node_6639c593-e867-4ee5-9536-b01124b5aa53",
 			x = 545,
-			y = 1445,
+			y = 1415,
 			children = {},
 			connector_offset = {
 				0,
@@ -1272,7 +1272,7 @@ return {
 			type = "ability_modifier",
 			widget_name = "node_c8dc2052-517d-42cf-84e5-ff8161b2f99f",
 			x = 605,
-			y = 1535,
+			y = 1505,
 			children = {
 				"node_5817b824-d85e-4466-9d52-52031ee79839",
 				"node_551ce3b8-b10d-45e4-9aae-0e99775c11e5",
@@ -1298,7 +1298,7 @@ return {
 			type = "ability_modifier",
 			widget_name = "node_7600d19e-f407-41d6-853d-2bcd13a7a9c8",
 			x = 1145.0000219141943,
-			y = 1535.0000314774027,
+			y = 1505.0000314774027,
 			children = {},
 			connector_offset = {
 				0,
@@ -1323,7 +1323,7 @@ return {
 			type = "ability_modifier",
 			widget_name = "node_d2b60f6e-1db0-4ccd-b239-75926acb7839",
 			x = 1685,
-			y = 1445,
+			y = 1415,
 			children = {},
 			connector_offset = {
 				0,
@@ -1347,7 +1347,7 @@ return {
 			type = "ability_modifier",
 			widget_name = "node_e4a4e00d-fd7d-49a8-a67e-7a09372c77da",
 			x = 1655,
-			y = 1535,
+			y = 1505,
 			children = {},
 			connector_offset = {
 				0,
@@ -1371,7 +1371,7 @@ return {
 			type = "ability_modifier",
 			widget_name = "node_2eef5b19-a13a-4f02-92f6-850ce20bb84f",
 			x = 965.0000219141943,
-			y = 1535.0000314774027,
+			y = 1505.0000314774027,
 			children = {},
 			connector_offset = {
 				0,
@@ -1396,7 +1396,7 @@ return {
 			type = "default",
 			widget_name = "node_0de9050d-5ec9-4a98-af4b-d05ce723892d",
 			x = 934.999974565552,
-			y = 2075.000000115961,
+			y = 2045.000000115961,
 			children = {
 				"node_19bc7a64-5626-472e-9a1c-90f412545e96",
 				"node_a1ee7d5a-d620-416a-854a-96054870ed5d",
@@ -1423,7 +1423,7 @@ return {
 			type = "ability_modifier",
 			widget_name = "node_3c6f836b-d499-4457-959c-8c519347d3c3",
 			x = 1565,
-			y = 1445,
+			y = 1415,
 			children = {
 				"node_e4a4e00d-fd7d-49a8-a67e-7a09372c77da",
 				"node_0b0cb1c9-2a29-4b58-90f3-a7986ca8a672",
@@ -1451,7 +1451,7 @@ return {
 			type = "tactical",
 			widget_name = "node_e90b57a5-4f0f-461d-bc9c-c373fcd55243",
 			x = 740,
-			y = 830,
+			y = 800,
 			children = {
 				"node_699c29c6-383b-478b-a462-792679f03b8c",
 				"node_9d635d3a-59ef-4d38-96ac-51ab2c8828bf",
@@ -1478,7 +1478,7 @@ return {
 			type = "default",
 			widget_name = "node_60907136-b068-4b78-9e88-200e0abbf64f",
 			x = 934.999974565552,
-			y = 1955.000000115961,
+			y = 1925.000000115961,
 			children = {
 				"node_0de9050d-5ec9-4a98-af4b-d05ce723892d",
 			},
@@ -1503,7 +1503,7 @@ return {
 			type = "ability_modifier",
 			widget_name = "node_2f3d7564-5550-4782-bc81-919d31b686dd",
 			x = 1055,
-			y = 1505,
+			y = 1475,
 			children = {
 				"node_4cf8d6e2-c191-4c71-b49e-f1d1b84cb457",
 				"node_2eef5b19-a13a-4f02-92f6-850ce20bb84f",
@@ -1530,7 +1530,7 @@ return {
 			type = "ability_modifier",
 			widget_name = "node_b3d3d2eb-a57e-4c0e-bc45-5d0c41b94135",
 			x = 785,
-			y = 1535,
+			y = 1505,
 			children = {},
 			connector_offset = {
 				0,
@@ -1553,7 +1553,7 @@ return {
 			type = "tactical_modifier",
 			widget_name = "node_699c29c6-383b-478b-a462-792679f03b8c",
 			x = 757.5,
-			y = 967.5,
+			y = 937.5,
 			children = {},
 			connector_offset = {
 				0,
@@ -1576,7 +1576,7 @@ return {
 			type = "default",
 			widget_name = "node_1ea4b738-84ef-45d6-8a69-151d578944d5",
 			x = 1174.9999784002143,
-			y = 1745.000004502572,
+			y = 1715.000004502572,
 			children = {},
 			connector_offset = {
 				0,
@@ -1599,7 +1599,7 @@ return {
 			type = "default",
 			widget_name = "node_fda3d772-6d7d-4571-bf2b-80a14bbad5f9",
 			x = 1145,
-			y = 1115,
+			y = 1085,
 			children = {
 				"node_f0ccd932-4fd0-4f73-a020-fc4cb666b60f",
 				"node_8da16e7f-a2a1-4400-9b7e-e6ea62d8e57d",
@@ -1626,7 +1626,7 @@ return {
 			type = "default",
 			widget_name = "node_bbd8f036-4fd4-4438-bc14-bb08632c7b09",
 			x = 815,
-			y = 1115,
+			y = 1085,
 			children = {
 				"node_848294a5-dd6e-4636-8990-f059c331ebb3",
 				"node_ab33a2d5-d40f-4d6e-bb73-47f0b3994608",
@@ -1653,7 +1653,7 @@ return {
 			type = "default",
 			widget_name = "node_11f1b2c0-3982-411e-b0fd-9f51ef609d6c",
 			x = 934.9999784002142,
-			y = 1745.000004502572,
+			y = 1715.000004502572,
 			children = {},
 			connector_offset = {
 				0,
@@ -1676,7 +1676,7 @@ return {
 			type = "default",
 			widget_name = "node_a9fe859e-7658-4005-9c31-aa61e2d76638",
 			x = 1534.9999784002143,
-			y = 1745.000004502572,
+			y = 1715.000004502572,
 			children = {},
 			connector_offset = {
 				0,
@@ -1699,7 +1699,7 @@ return {
 			type = "default",
 			widget_name = "node_abc9d2b7-97eb-4431-9596-61435a15bff7",
 			x = 1174.999974565552,
-			y = 1955.000000115961,
+			y = 1925.000000115961,
 			children = {
 				"node_439226f9-4126-4a4c-9a7e-58850b64f4c1",
 			},
@@ -1724,7 +1724,7 @@ return {
 			type = "default",
 			widget_name = "node_ab33a2d5-d40f-4d6e-bb73-47f0b3994608",
 			x = 965,
-			y = 1115,
+			y = 1085,
 			children = {
 				"node_bbd8f036-4fd4-4438-bc14-bb08632c7b09",
 				"node_848294a5-dd6e-4636-8990-f059c331ebb3",
@@ -1752,7 +1752,7 @@ return {
 			type = "default",
 			widget_name = "node_68a16449-f5c8-47a2-bae3-6a6eb858f0b5",
 			x = 1534.9999784002143,
-			y = 2195.0000045025718,
+			y = 2165.0000045025718,
 			children = {},
 			connector_offset = {
 				0,
@@ -1775,7 +1775,7 @@ return {
 			type = "default",
 			widget_name = "node_e7226bdd-5733-49a0-9b8a-d938c1526a3c",
 			x = 694.999974565552,
-			y = 1865.000000115961,
+			y = 1835.000000115961,
 			children = {
 				"node_49ec4564-0c9a-4bb4-815e-b023b090d05d",
 				"node_dd4eee73-3ed9-46e9-be35-e7e4860f0ed8",
@@ -1804,7 +1804,7 @@ return {
 			type = "default",
 			widget_name = "node_61ced339-890a-4513-942d-0a003e0b1217",
 			x = 575.0000394353705,
-			y = 1745.000004502572,
+			y = 1715.000004502572,
 			children = {},
 			connector_offset = {
 				0,
@@ -1827,7 +1827,7 @@ return {
 			type = "default",
 			widget_name = "node_dfe735e6-ea36-4f63-9274-fe85bd09f32b",
 			x = 1295.0001004705268,
-			y = 1745.000004502572,
+			y = 1715.000004502572,
 			children = {},
 			connector_offset = {
 				0,
@@ -1850,7 +1850,7 @@ return {
 			type = "default",
 			widget_name = "node_848294a5-dd6e-4636-8990-f059c331ebb3",
 			x = 965,
-			y = 1235,
+			y = 1205,
 			children = {
 				"node_3bdab07a-e8d9-4afb-8f66-71c94c9a546d",
 				"node_1642abd3-b5d6-4332-83d0-aec599fd3dca",
@@ -1879,7 +1879,7 @@ return {
 			type = "default",
 			widget_name = "node_242b8a28-11b1-4dd3-b008-591072dae869",
 			x = 1115,
-			y = 485,
+			y = 455,
 			children = {
 				"node_ac9221c9-6033-4a8d-99ca-2bd3b508bdba",
 			},
@@ -1904,7 +1904,7 @@ return {
 			type = "default",
 			widget_name = "node_8da16e7f-a2a1-4400-9b7e-e6ea62d8e57d",
 			x = 1145,
-			y = 1235,
+			y = 1205,
 			children = {
 				"node_1642abd3-b5d6-4332-83d0-aec599fd3dca",
 				"node_2febaa70-bba7-407d-8b22-c1160bd4c271",
@@ -1933,7 +1933,7 @@ return {
 			type = "keystone_modifier",
 			widget_name = "node_19d2bd1b-f551-494a-afc5-cb511ae26574",
 			x = 1355.000020552522,
-			y = 2375.00000891816,
+			y = 2345.00000891816,
 			children = {},
 			connector_offset = {
 				0,
@@ -1957,7 +1957,7 @@ return {
 			type = "keystone_modifier",
 			widget_name = "node_79b667e5-d2d2-4ea7-8fed-c24aaacbc86b",
 			x = 1324.9999784002143,
-			y = 2285.0000045025718,
+			y = 2255.0000045025718,
 			children = {},
 			connector_offset = {
 				0,
@@ -1981,7 +1981,7 @@ return {
 			type = "keystone_modifier",
 			widget_name = "node_fecbb13a-e9d0-43b6-8b85-ce8006717503",
 			x = 605.0000161659112,
-			y = 2285.000018214353,
+			y = 2255.000018214353,
 			children = {},
 			connector_offset = {
 				0,
@@ -2005,7 +2005,7 @@ return {
 			type = "keystone_modifier",
 			widget_name = "node_20a7071e-64d2-4850-b076-3e787bd9f1b1",
 			x = 635.0000161659112,
-			y = 2375.000018214353,
+			y = 2345.000018214353,
 			children = {},
 			connector_offset = {
 				0,
@@ -2029,7 +2029,7 @@ return {
 			type = "keystone_modifier",
 			widget_name = "node_d5ea63a3-b384-492e-bf71-9e415f3d3f50",
 			x = 784.999955130755,
-			y = 2285.000018214353,
+			y = 2255.000018214353,
 			children = {},
 			connector_offset = {
 				0,
@@ -2053,7 +2053,7 @@ return {
 			type = "keystone_modifier",
 			widget_name = "node_907d2d91-f87f-4ae9-b433-8a26e1c3ccd8",
 			x = 754.999955130755,
-			y = 2375.000018214353,
+			y = 2345.000018214353,
 			children = {},
 			connector_offset = {
 				0,
@@ -2077,7 +2077,7 @@ return {
 			type = "keystone_modifier",
 			widget_name = "node_09aa18e5-c980-46a8-89e9-8c93c778f69f",
 			x = 695.0000161659112,
-			y = 2285.000018214353,
+			y = 2255.000018214353,
 			children = {
 				"node_20a7071e-64d2-4850-b076-3e787bd9f1b1",
 				"node_907d2d91-f87f-4ae9-b433-8a26e1c3ccd8",
@@ -2103,7 +2103,7 @@ return {
 			type = "default",
 			widget_name = "node_cc251802-f60d-41bf-9528-7428fa11391b",
 			x = 1054.999974565552,
-			y = 1985.000000115961,
+			y = 1955.000000115961,
 			children = {
 				"node_439226f9-4126-4a4c-9a7e-58850b64f4c1",
 				"node_a1ee7d5a-d620-416a-854a-96054870ed5d",
@@ -2130,7 +2130,7 @@ return {
 			type = "tactical_modifier",
 			widget_name = "node_28631a03-da8c-4125-8151-10ac4db22fae",
 			x = 1357.5,
-			y = 967.5,
+			y = 937.5,
 			children = {},
 			connector_offset = {
 				0,
@@ -2153,7 +2153,7 @@ return {
 			type = "default",
 			widget_name = "node_fce211eb-69a1-47f3-a8c4-74589f2d1918",
 			x = 815.0000161659112,
-			y = 2194.999957179197,
+			y = 2164.999957179197,
 			children = {},
 			connector_offset = {
 				0,
@@ -2176,7 +2176,7 @@ return {
 			type = "default",
 			widget_name = "node_b8096b53-1713-464f-83f5-ea40310afd3b",
 			x = 1295.0001004705268,
-			y = 2195.0000045025718,
+			y = 2165.0000045025718,
 			children = {},
 			connector_offset = {
 				0,
@@ -2199,7 +2199,7 @@ return {
 			type = "default",
 			widget_name = "node_b4cba785-e870-4ca2-86fb-380262f7a8ac",
 			x = 1054.999974565552,
-			y = 1865.000000115961,
+			y = 1835.000000115961,
 			children = {
 				"node_60907136-b068-4b78-9e88-200e0abbf64f",
 				"node_cc251802-f60d-41bf-9528-7428fa11391b",
@@ -2230,7 +2230,7 @@ return {
 			type = "default",
 			widget_name = "node_82121611-7178-4ee6-827c-3a0b82f36d0e",
 			x = 695,
-			y = 1625,
+			y = 1595,
 			children = {
 				"node_4cf8d6e2-c191-4c71-b49e-f1d1b84cb457",
 				"node_3f7b629b-0f4b-4b74-9086-17b78f2a31c5",
@@ -2259,7 +2259,7 @@ return {
 			type = "default",
 			widget_name = "node_f0ccd932-4fd0-4f73-a020-fc4cb666b60f",
 			x = 1295,
-			y = 1115,
+			y = 1085,
 			children = {
 				"node_8da16e7f-a2a1-4400-9b7e-e6ea62d8e57d",
 				"node_fda3d772-6d7d-4571-bf2b-80a14bbad5f9",

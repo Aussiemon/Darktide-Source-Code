@@ -31,6 +31,15 @@ local hit_units = {}
 
 PushAttack.push = function (physics_world, push_position, push_direction, rewind_ms, power_level, push_settings, attacking_unit, is_predicted, optional_weapon_item, weak_push)
 	local radius = push_settings.push_radius
+	local player_buff_extension = ScriptUnit.has_extension(attacking_unit, "buff_system")
+
+	if player_buff_extension then
+		local player_stat_buffs = player_buff_extension:stat_buffs()
+		local radius_multiplier = player_stat_buffs.push_radius_multiplier or 1
+
+		radius = radius * radius_multiplier
+	end
+
 	local collision_filter = "filter_player_character_push"
 	local offset_push_position = push_position + push_direction + Vector3(0, 0, 1)
 	local actors, num_actors = PhysicsWorld.immediate_overlap(physics_world, "shape", "sphere", "position", offset_push_position, "size", radius, "collision_filter", collision_filter, "rewind_ms", rewind_ms)

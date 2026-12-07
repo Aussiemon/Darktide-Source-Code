@@ -56,3 +56,38 @@ function ferror(message, ...)
 
 	return error(error_message)
 end
+
+function expand_error_source(error_message)
+	local src, line = error_message:match("^(.-):(%d+): ")
+
+	if not src then
+		return error_message
+	end
+
+	local level = 1
+
+	while true do
+		local info = debug.getinfo(level, "Sl")
+
+		if not info then
+			break
+		end
+
+		if info.currentline == tonumber(line) and info.short_src == src then
+			local full_src = info.source:gsub("^@", "")
+
+			return full_src .. error_message:sub(#src + 1)
+		end
+
+		level = level + 1
+	end
+
+	return error_message
+end
+
+function crash_with_callstack_hash(error_message, callstack_hash)
+	local chunk_name = callstack_hash and string.format("<callstack hash:%s>", callstack_hash) or "<error in coroutine error handler>"
+
+	loadstring(string.format("error(%q, 0)", error_message), chunk_name)()
+	error("UNREACHABLE")
+end

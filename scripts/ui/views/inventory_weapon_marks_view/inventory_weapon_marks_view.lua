@@ -4,7 +4,6 @@ require("scripts/ui/views/item_grid_view_base/item_grid_view_base")
 
 local Definitions = require("scripts/ui/views/inventory_weapon_marks_view/inventory_weapon_marks_view_definitions")
 local InputDevice = require("scripts/managers/input/input_device")
-local InventoryWeaponMarksViewSettings = require("scripts/ui/views/inventory_weapon_marks_view/inventory_weapon_marks_view_settings")
 local Items = require("scripts/utilities/items")
 local MasterItems = require("scripts/backend/master_items")
 local Mastery = require("scripts/utilities/mastery")
@@ -21,9 +20,9 @@ local trinket_slot_order = {
 	"slot_trinket_1",
 	"slot_trinket_2",
 }
-local remove_attachment_item_slot_path
+local _remove_attachment_item_slot_path
 
-function remove_attachment_item_slot_path(target_table, slot_id, item, link_item, optional_path)
+function _remove_attachment_item_slot_path(target_table, slot_id, item, link_item, optional_path)
 	local unused_trinket_name = "content/items/weapons/player/trinkets/unused_trinket"
 	local path = optional_path or nil
 
@@ -39,7 +38,7 @@ function remove_attachment_item_slot_path(target_table, slot_id, item, link_item
 
 					path = path and path .. "." .. k or k
 
-					local alternative_path, path_item = remove_attachment_item_slot_path(t, slot_id, item, link_item, path)
+					local alternative_path, path_item = _remove_attachment_item_slot_path(t, slot_id, item, link_item, path)
 
 					if alternative_path then
 						return
@@ -62,19 +61,30 @@ InventoryWeaponMarksView.init = function (self, settings, context)
 	local selected_item = context.preview_item
 
 	if selected_item then
-		self._presentation_item = MasterItems.create_preview_item_instance(selected_item)
-		self._equipped_item = table.clone_instance(self._presentation_item)
+		local presentation_item
+		local real_item = not not selected_item.gear
 
-		for i = 1, #trinket_slot_order do
-			local slot_id = trinket_slot_order[i]
-			local link_item_to_slot = false
-
-			remove_attachment_item_slot_path(self._presentation_item.__master_item, slot_id, nil, link_item_to_slot)
-			remove_attachment_item_slot_path(self._presentation_item.__gear.masterDataInstance.overrides, slot_id, nil, link_item_to_slot)
+		if real_item then
+			presentation_item = MasterItems.create_preview_item_instance(selected_item)
+		else
+			presentation_item = table.clone_instance(selected_item)
 		end
 
-		self._presentation_item.__gear.masterDataInstance.slot_weapon_skin = nil
-		self._presentation_item.__master_item.slot_weapon_skin = nil
+		self._presentation_item = presentation_item
+		self._equipped_item = table.clone_instance(self._presentation_item)
+
+		if real_item then
+			for i = 1, #trinket_slot_order do
+				local slot_id = trinket_slot_order[i]
+				local link_item_to_slot = false
+
+				_remove_attachment_item_slot_path(self._presentation_item.__master_item, slot_id, nil, link_item_to_slot)
+				_remove_attachment_item_slot_path(self._presentation_item.__gear.masterDataInstance.overrides, slot_id, nil, link_item_to_slot)
+			end
+
+			self._presentation_item.__gear.masterDataInstance.slot_weapon_skin = nil
+			self._presentation_item.__master_item.slot_weapon_skin = nil
+		end
 	end
 
 	self._sort_options = {}
@@ -243,7 +253,7 @@ InventoryWeaponMarksView.on_enter = function (self)
 				preview_item = self._presentation_item
 				self._selected_index = i
 			else
-				preview_item = self:_generate_fake_mark_item(mark, marks)
+				preview_item = self:_generate_preview_mark_item(mark, marks)
 			end
 
 			local display_name = mark.display_name
@@ -282,8 +292,17 @@ InventoryWeaponMarksView._setup_item_grid = function (self, optional_grid_settin
 	InventoryWeaponMarksView.super._setup_item_grid(self, optional_grid_settings)
 end
 
-InventoryWeaponMarksView._generate_fake_mark_item = function (self, mark, marks)
-	local generate_item = MasterItems.create_preview_item_instance(self._presentation_item)
+InventoryWeaponMarksView._generate_preview_mark_item = function (self, mark, marks)
+	local presentation_item = self._presentation_item
+	local preview_item
+	local real_item = not not presentation_item.gear
+
+	if real_item then
+		preview_item = MasterItems.create_preview_item_instance(presentation_item)
+	else
+		preview_item = table.clone_instance(presentation_item)
+	end
+
 	local mark_item = mark.item
 
 	if not mark_item then
@@ -291,18 +310,18 @@ InventoryWeaponMarksView._generate_fake_mark_item = function (self, mark, marks)
 	end
 
 	if not mark_item then
-		return generate_item
+		return preview_item
 	end
 
-	local generate_weapon_template = WeaponTemplate.weapon_template_from_item(generate_item)
+	local generate_weapon_template = WeaponTemplate.weapon_template_from_item(preview_item)
 	local generate_compairing_stats = generate_weapon_template.base_stats
 	local weapon_template = WeaponTemplate.weapon_template_from_item(mark_item)
 	local compairing_stats = weapon_template.base_stats
 	local stat_order = {}
 
-	if generate_item.base_stats then
-		for i = 1, #generate_item.base_stats do
-			local stat = generate_item.base_stats[i]
+	if preview_item.base_stats then
+		for i = 1, #preview_item.base_stats do
+			local stat = preview_item.base_stats[i]
 			local stat_data = generate_compairing_stats[stat.name]
 			local stat_name = stat_data and stat_data.display_name
 
@@ -360,17 +379,17 @@ InventoryWeaponMarksView._generate_fake_mark_item = function (self, mark, marks)
 	end
 
 	table.sort(compairing_stats_array, sort_function)
-	table.merge_recursive(generate_item, mark_item)
+	table.merge_recursive(preview_item, mark_item)
 
 	if compairing_stats_array then
 		for index, stat_data in pairs(compairing_stats_array) do
-			if generate_item.base_stats then
-				generate_item.base_stats[index].name = stat_data.name
+			if preview_item.base_stats then
+				preview_item.base_stats[index].name = stat_data.name
 			end
 		end
 	end
 
-	return generate_item
+	return preview_item
 end
 
 InventoryWeaponMarksView._register_button_callbacks = function (self)

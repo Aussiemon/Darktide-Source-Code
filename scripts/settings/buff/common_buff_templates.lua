@@ -228,5 +228,12 @@ templates.stun_immune_very_long = {
 		buff_keywords.stun_immune,
 	},
 }
+templates.unkillable = {
+	class_name = "buff",
+	predicted = false,
+	keywords = {
+		buff_keywords.unkillable,
+	},
+}
 
 return templates

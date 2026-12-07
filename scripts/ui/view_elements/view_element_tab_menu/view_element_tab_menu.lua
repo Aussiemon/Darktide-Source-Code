@@ -1,11 +1,11 @@
 ﻿-- chunkname: @scripts/ui/view_elements/view_element_tab_menu/view_element_tab_menu.lua
 
 local Definitions = require("scripts/ui/view_elements/view_element_tab_menu/view_element_tab_menu_definitions")
-local ViewElementTabMenuSettings = require("scripts/ui/view_elements/view_element_tab_menu/view_element_tab_menu_settings")
 local ButtonPassTemplates = require("scripts/ui/pass_templates/button_pass_templates")
-local UIWidget = require("scripts/managers/ui/ui_widget")
 local InputUtils = require("scripts/managers/input/input_utils")
 local Text = require("scripts/utilities/ui/text")
+local UIWidget = require("scripts/managers/ui/ui_widget")
+local ViewElementTabMenuSettings = require("scripts/ui/view_elements/view_element_tab_menu/view_element_tab_menu_settings")
 local ViewElementTabMenu = class("ViewElementTabMenu", "ViewElementBase")
 
 ViewElementTabMenu.init = function (self, parent, draw_layer, start_scale, optional_menu_settings)

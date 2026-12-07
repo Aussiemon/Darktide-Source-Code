@@ -12,7 +12,7 @@ ActionAbilityBase.init = function (self, action_context, action_params, action_s
 
 	self._ability = ability
 	self._ability_template_tweak_data = ability.ability_template_tweak_data or {}
-	self._ability_pause_cooldown_setting = ability.pause_cooldown_settings
+	self._ability_pause_resource_regen_settings = ability.pause_resource_regen_settings
 	self._ability_component = action_params.ability_component
 	self._weapon_extension = action_context.weapon_extension
 	self._ability_extension = action_context.ability_extension
@@ -38,7 +38,7 @@ ActionAbilityBase.start = function (self, action_settings, t, time_scale, action
 		self._ability_cost_at_start = target_cost
 	end
 
-	if self._ability_pause_cooldown_setting then
+	if self._ability_pause_resource_regen_settings then
 		self._ability_extension:pause_ability_resource_regen(ability_type)
 	end
 end
@@ -57,7 +57,7 @@ ActionAbilityBase.finish = function (self, reason, data, t, time_in_action)
 
 			self._remaining_ability_charges_before_use_at_finish = ability_extension:remaining_ability_charges(self._ability_type)
 
-			local target_cost, actual_consumption = self:_consume_ability_usage_cost()
+			local target_cost, _ = self:_consume_ability_usage_cost()
 
 			self._ability_cost_at_finish = target_cost
 		end

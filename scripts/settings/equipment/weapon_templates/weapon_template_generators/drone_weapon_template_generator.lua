@@ -178,12 +178,14 @@ local function generate_base_template()
 			anim_end_event = "to_unaim_arc",
 			anim_event = "quick_throw",
 			anim_event_3p = "throw_underhand",
-			instant_cast = true,
 			kind = "position_finder",
 			position_finder_module_class_name = "drone_position_finder",
 			prevent_sprint = true,
 			total_time = 0,
 			uninterruptible = true,
+			cast_settings = {
+				instant_cast = true,
+			},
 			conditional_state_to_action_input = {
 				action_end = {
 					input_name = "instant_release_drone",

@@ -5,9 +5,9 @@ local TestifySnippets = {}
 
 TestifySnippets.MIN_MISSION_DIFFICULTY = 2
 
-TestifySnippets.create_new_character = function ()
-	Testify:make_request("wait_for_view_to_close", "main_menu_background_view")
-	Testify:make_request("create_new_character")
+local function _wait_for_gameplay_from_main_menu()
+	Testify:make_request("wait_for_state_gameplay_reached")
+	Testify:make_request("mark_skip_campaign_popup_shown")
 end
 
 TestifySnippets.create_character_from_main_menu = function (archetype, gender)
@@ -16,6 +16,7 @@ TestifySnippets.create_character_from_main_menu = function (archetype, gender)
 
 	Testify:make_request("navigate_to_create_character_from_main_menu")
 	Testify:make_request("create_character_by_archetype_and_gender", archetype, gender)
+	_wait_for_gameplay_from_main_menu()
 end
 
 TestifySnippets.create_character_if_none = function ()
@@ -24,7 +25,14 @@ TestifySnippets.create_character_if_none = function ()
 	if not is_any_character_created then
 		Testify:make_request("navigate_to_create_character_from_main_menu")
 		Testify:make_request("create_random_character")
+		_wait_for_gameplay_from_main_menu()
 	end
+end
+
+TestifySnippets.delete_all_characters = function ()
+	Testify:make_request("wait_for_narrative_saved")
+	Testify:make_request("delete_all_characters")
+	Testify:make_request("wait_for_profile_synchronization")
 end
 
 TestifySnippets.exit_to_main_menu_and_wait = function (duration)
@@ -60,11 +68,16 @@ TestifySnippets.skip_title_and_main_menu_and_create_character_if_none = function
 		if not is_any_character_created then
 			Testify:make_request("navigate_to_create_character_from_main_menu")
 			Testify:make_request("create_random_character")
-		else
+		elseif Testify:make_request("select_available_character") then
 			Testify:make_request("wait_for_main_menu_play_button_enabled")
 			TestifySnippets.wait(4)
 			Testify:make_request("press_play_main_menu")
+		else
+			Testify:make_request("navigate_to_create_character_from_main_menu")
+			Testify:make_request("create_character_by_archetype_and_gender", "veteran", "male")
 		end
+
+		_wait_for_gameplay_from_main_menu()
 	end
 end
 
@@ -375,43 +388,8 @@ TestifySnippets.lua_trace_statistics = function ()
 	return lua_trace_statistics
 end
 
-TestifySnippets.memory_resources_all = function (include_details)
-	Testify:make_request_to_runner("start_memory_resources_all_monitoring")
-	Testify:make_request("console_command_memory_resources_all")
-	TestifySnippets.wait(1)
-
-	local memory_resources_all = Testify:make_request_to_runner("stop_memory_resources_all_monitoring")
-
-	memory_resources_all = cjson.decode(memory_resources_all)
-
-	if include_details then
-		local max_resources_number = -1
-		local size_threshold = -1
-
-		for key, _ in pairs(memory_resources_all) do
-			local resource_type_size = memory_resources_all[key].size
-
-			if resource_type_size and (size_threshold == -1 or size_threshold < tonumber(resource_type_size)) then
-				local memory_resources_details = TestifySnippets.memory_resources_details(key, max_resources_number)
-
-				memory_resources_all[key].details = memory_resources_details
-			end
-		end
-	end
-
-	return memory_resources_all
-end
-
-TestifySnippets.memory_resources_details = function (resource_name, max_resources_number)
-	Testify:make_request_to_runner("start_memory_resources_details_monitoring", max_resources_number)
-	Testify:make_request("console_command_memory_resources_list", resource_name)
-	TestifySnippets.wait(0.5)
-
-	local memory_resources_details = Testify:make_request_to_runner("stop_memory_resources_details_monitoring")
-
-	memory_resources_details = cjson.decode(memory_resources_details)
-
-	return memory_resources_details
+TestifySnippets.memory_resources = function (max_resources_per_type)
+	return Testify:make_request("memory_resources", max_resources_per_type)
 end
 
 TestifySnippets.memory_usage = function ()
@@ -523,10 +501,14 @@ TestifySnippets.connection_statistics = function ()
 	return cjson.decode(statistics)
 end
 
-TestifySnippets.wait = function (seconds)
-	local now = os.clock()
+TestifySnippets.time = function ()
+	return Application.time_since_launch()
+end
 
-	while seconds > os.clock() - now do
+TestifySnippets.wait = function (seconds)
+	local now = TestifySnippets.time()
+
+	while seconds > TestifySnippets.time() - now do
 		coroutine.yield()
 	end
 end

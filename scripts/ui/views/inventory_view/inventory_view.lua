@@ -6,6 +6,7 @@ local Definitions = require("scripts/ui/views/inventory_view/inventory_view_defi
 local InventoryViewSettings = require("scripts/ui/views/inventory_view/inventory_view_settings")
 local MasterItems = require("scripts/backend/master_items")
 local Personalities = require("scripts/settings/character/personalities")
+local PersonalitiesCompatibilityMapping = require("scripts/settings/character/personalities_compatibility_mapping")
 local ProfileUtils = require("scripts/utilities/profile_utils")
 local ScriptWorld = require("scripts/foundation/utilities/script_world")
 local Text = require("scripts/utilities/ui/text")
@@ -572,7 +573,7 @@ InventoryView._play_voice_preview = function (self, slot_name, item)
 
 	if profile_lore and voice_fx_preset then
 		local personality_key = profile_lore.backstory.personality
-		local personality_settings = Personalities[personality_key]
+		local personality_settings = Personalities[personality_key] or Personalities[PersonalitiesCompatibilityMapping[personality_key]]
 		local sound_event = personality_settings.sample_sound_event
 
 		Vo.play_voice_fx_preset_preview(self._world, voice_fx_preset, sound_event)

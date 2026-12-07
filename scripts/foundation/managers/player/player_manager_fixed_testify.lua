@@ -103,7 +103,7 @@ local PlayerManagerFixedTestify = {
 
 		animation_extension:anim_event(animation_event)
 	end,
-	wait_for_action_completed = function (_, t, data)
+	wait_for_action_completed = function (_, t, data, start_time, timeout)
 		local player = data.player
 		local player_unit = player.player_unit
 		local unit_data_extension = ScriptUnit.extension(player_unit, "unit_data_system")
@@ -121,6 +121,12 @@ local PlayerManagerFixedTestify = {
 
 		if #stuck_actions > 0 then
 			local stuck_key = table.concat(stuck_actions, ",")
+
+			if start_time and timeout and timeout < Application.time_since_launch() - start_time then
+				wait_for_action_completed_last_stuck = nil
+
+				return stuck_key
+			end
 
 			if stuck_key ~= wait_for_action_completed_last_stuck then
 				wait_for_action_completed_last_stuck = stuck_key

@@ -165,6 +165,8 @@ MinionSpawnerExtension.add_spawns = function (self, breed_list, spawn_side_id, o
 	end
 
 	local queue = self._spawn_queue
+	local was_queue_empty = queue:is_empty()
+	local was_spawning = self:is_spawning()
 	local spawn_data = optional_param_table
 
 	spawn_data.spawn_delay = spawn_data.optional_spawn_delay or DEFAULT_SPAWN_DELAY
@@ -172,9 +174,13 @@ MinionSpawnerExtension.add_spawns = function (self, breed_list, spawn_side_id, o
 
 	local queue_id = queue:enqueue(breed_list, spawn_data)
 
-	if not self._next_spawn_time then
-		self._next_spawn_time = 0
+	if was_queue_empty then
+		local t = Managers.time:time("gameplay")
 
+		self._next_spawn_time = math.max(self._next_spawn_time or t, t)
+	end
+
+	if not was_spawning then
 		Component.event(self._unit, "minion_spawner_spawning_started")
 		self._owner_system:enable_update_function(self._unit, "update")
 	end
@@ -190,6 +196,35 @@ MinionSpawnerExtension.spawned_minions_by_queue_id = function (self, queue_id)
 	return self._spawned_minions_by_queue_id[queue_id]
 end
 
+MinionSpawnerExtension.next_spawn_time = function (self)
+	if self._is_setup and not self._spawn_queue:is_empty() then
+		return self._next_spawn_time
+	end
+end
+
+MinionSpawnerExtension.spawn_next_minion = function (self, t)
+	local breed_name, spawn_data, queue_id = self._spawn_queue:dequeue()
+
+	if not breed_name then
+		return
+	end
+
+	local spawned_minion = self:_spawn(breed_name, spawn_data)
+	local spawned_minions_by_queue_id = self._spawned_minions_by_queue_id
+	local spawned_minions = spawned_minions_by_queue_id[queue_id]
+
+	if spawned_minions then
+		spawned_minions[#spawned_minions + 1] = spawned_minion
+	else
+		spawned_minions_by_queue_id[queue_id] = {
+			spawned_minion,
+		}
+	end
+
+	self._last_spawned_minion = spawned_minion
+	self._next_spawn_time = t + spawn_data.spawn_delay
+end
+
 MinionSpawnerExtension.update = function (self, unit, dt, t)
 	if not self._is_setup then
 		return
@@ -197,46 +232,27 @@ MinionSpawnerExtension.update = function (self, unit, dt, t)
 
 	local next_spawn_time = self._next_spawn_time
 
-	if next_spawn_time and next_spawn_time <= t then
-		local breed_name, spawn_data, queue_id = self._spawn_queue:dequeue()
+	if next_spawn_time and next_spawn_time <= t and self._spawn_queue:is_empty() then
+		local should_wait_for_last_minion = false
 
-		if breed_name then
-			local spawned_minion = self:_spawn(breed_name, spawn_data)
-			local spawned_minions_by_queue_id = self._spawned_minions_by_queue_id
-			local spawned_minions = spawned_minions_by_queue_id[queue_id]
+		if ALIVE[self._last_spawned_minion] then
+			local blackboard = BLACKBOARDS[self._last_spawned_minion]
+			local spawn_component = blackboard and blackboard.spawn
 
-			if spawned_minions then
-				spawned_minions[#spawned_minions + 1] = spawned_minion
-			else
-				spawned_minions_by_queue_id[queue_id] = {
-					spawned_minion,
-				}
-			end
+			if spawn_component then
+				local is_exiting_spawner = spawn_component.is_exiting_spawner
 
-			self._last_spawned_minion = spawned_minion
-			self._next_spawn_time = t + spawn_data.spawn_delay
-		else
-			local should_wait_for_last_minion = false
-
-			if ALIVE[self._last_spawned_minion] then
-				local blackboard = BLACKBOARDS[self._last_spawned_minion]
-				local spawn_component = blackboard and blackboard.spawn
-
-				if spawn_component then
-					local is_exiting_spawner = spawn_component.is_exiting_spawner
-
-					if is_exiting_spawner then
-						should_wait_for_last_minion = true
-					end
+				if is_exiting_spawner then
+					should_wait_for_last_minion = true
 				end
 			end
+		end
 
-			if not should_wait_for_last_minion then
-				self._next_spawn_time = nil
+		if not should_wait_for_last_minion then
+			self._next_spawn_time = nil
 
-				Component.event(self._unit, "minion_spawner_spawning_done")
-				self._owner_system:disable_update_function(self._unit, "update")
-			end
+			Component.event(self._unit, "minion_spawner_spawning_done")
+			self._owner_system:disable_update_function(self._unit, "update")
 		end
 	end
 end

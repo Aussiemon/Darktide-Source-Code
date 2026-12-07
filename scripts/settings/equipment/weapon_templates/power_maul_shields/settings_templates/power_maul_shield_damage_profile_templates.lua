@@ -444,8 +444,8 @@ damage_templates.powermaul_shield_heavy_tank_shield = {
 		{
 			power_distribution = {
 				attack = {
-					150,
-					315,
+					145,
+					300,
 				},
 				impact = {
 					15,
@@ -460,8 +460,8 @@ damage_templates.powermaul_shield_heavy_tank_shield = {
 		{
 			power_distribution = {
 				attack = {
-					110,
-					220,
+					100,
+					200,
 				},
 				impact = {
 					9,

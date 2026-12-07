@@ -82,6 +82,10 @@ WwisePortalVolume.get_unit = function (self)
 	return self._unit
 end
 
+WwisePortalVolume.is_open = function (self)
+	return self._open
+end
+
 WwisePortalVolume.disable = function (self, unit)
 	if Managers then
 		self._open = false
@@ -94,10 +98,6 @@ WwisePortalVolume.destroy = function (self, unit)
 	if Managers then
 		Managers.state.rooms_and_portals:remove_portal(self)
 	end
-end
-
-WwisePortalVolume.update = function (self, unit, dt, t)
-	return
 end
 
 WwisePortalVolume.editor_update = function (self, unit)

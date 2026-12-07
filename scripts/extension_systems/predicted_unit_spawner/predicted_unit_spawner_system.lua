@@ -44,22 +44,26 @@ PredictedUnitSpawnerSystem.on_remove_extension = function (self, unit, extension
 end
 
 PredictedUnitSpawnerSystem.hot_join_sync = function (self, sender, channel)
-	for _, prepared_data in pairs(self._prepared_units) do
-		local extension = self._unit_to_extension_map[prepared_data.unit]
+	for _, prepared_datas in pairs(self._prepared_units) do
+		for _, prepared_data in pairs(prepared_datas) do
+			local extension = self._unit_to_extension_map[prepared_data.unit]
 
-		if extension and extension:consumed() then
-			RPC.rpc_predicted_unit_consumed(channel, prepared_data.peer_id, prepared_data.local_player_id, prepared_data.action_component_id, prepared_data.action_component_context_id, prepared_data.position:unbox(), prepared_data.rotation:unbox())
+			if extension and extension:consumed() then
+				local action_component_id = NetworkLookup.action_handler_component_names[prepared_data.action_component_name]
+
+				RPC.rpc_predicted_unit_consumed(channel, prepared_data.peer_id, prepared_data.local_player_id, action_component_id, prepared_data.action_context_id, prepared_data.position:unbox(), prepared_data.rotation:unbox())
+			end
 		end
 	end
 end
 
-PredictedUnitSpawnerSystem.prepare_unit_by_action = function (self, peer_id, local_player_id, action_component_name, unit_name, unit_template_name, position, rotation, material, ...)
+PredictedUnitSpawnerSystem.prepare_unit_by_action = function (self, peer_id, local_player_id, action_component_name, unit_name, unit_template_name, game_object_name, position, rotation, material, ...)
 	local player = Managers.player:player(peer_id, local_player_id)
 	local unit_data_extension = ScriptUnit.extension(player.player_unit, "unit_data_system")
 	local action_component = unit_data_extension:read_component(action_component_name)
 	local action_context_id = action_component.action_context_id
 
-	return Managers.state.unit_spawner:spawn_network_unit(unit_name, unit_template_name or "predicted_unit", position, rotation, material, unit_name, peer_id, local_player_id, action_component_name, action_context_id, ...)
+	return Managers.state.unit_spawner:spawn_network_unit(unit_name, unit_template_name or "predicted_unit", position, rotation, material, game_object_name or "predicted_unit", unit_name, peer_id, local_player_id, action_component_name, action_context_id, ...)
 end
 
 PredictedUnitSpawnerSystem.unprepare_unit_by_action = function (self, peer_id, local_player_id, action_component_name)
@@ -69,7 +73,18 @@ PredictedUnitSpawnerSystem.unprepare_unit_by_action = function (self, peer_id, l
 	local action_context_id = action_component.action_context_id
 	local prepared_unit_data = _data_by_action(self._prepared_units, peer_id, local_player_id, action_component_name, action_context_id)
 
+	if not prepared_unit_data then
+		return
+	end
+
 	Managers.state.unit_spawner:mark_for_deletion(prepared_unit_data.unit)
+
+	local player_unit_spawn_manager = Managers.state.player_unit_spawn
+	local has_owner = player_unit_spawn_manager:owner(prepared_unit_data.unit) ~= nil
+
+	if has_owner then
+		player_unit_spawn_manager:relinquish_unit_ownership(prepared_unit_data.unit)
+	end
 
 	prepared_unit_data.unit = nil
 end

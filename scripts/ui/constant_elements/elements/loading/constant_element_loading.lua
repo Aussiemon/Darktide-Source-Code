@@ -47,9 +47,9 @@ local VIEW_SETTINGS = {
 
 			if mechanism_state == "adventure" or mechanism_state == "expedition" then
 				local unit_spawner_manager = Managers.state.unit_spawner
-				local fully_hot_join_synced = unit_spawner_manager and unit_spawner_manager:fully_hot_join_synced()
+				local hot_join_sync_complete = unit_spawner_manager and unit_spawner_manager:is_hot_join_sync_complete()
 
-				if not fully_hot_join_synced then
+				if not hot_join_sync_complete then
 					return true, DELAYED_LOADING_ICON
 				end
 			end
@@ -191,9 +191,9 @@ local VIEW_SETTINGS = {
 			end
 
 			local unit_spawner_manager = Managers.state.unit_spawner
-			local fully_hot_join_synced = unit_spawner_manager and unit_spawner_manager:fully_hot_join_synced()
+			local hot_join_sync_complete = unit_spawner_manager and unit_spawner_manager:is_hot_join_sync_complete()
 
-			if not fully_hot_join_synced then
+			if not hot_join_sync_complete then
 				return true, DELAYED_LOADING_ICON
 			end
 		end,

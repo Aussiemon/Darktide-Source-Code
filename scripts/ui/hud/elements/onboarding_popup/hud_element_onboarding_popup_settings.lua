@@ -10,6 +10,14 @@ local hud_element_onboarding_popup_settings = {
 			"event_player_hide_onboarding_message",
 			"event_player_hide_onboarding_message",
 		},
+		{
+			"event_on_active_input_changed",
+			"event_on_input_changed",
+		},
+		{
+			"event_on_input_settings_changed",
+			"event_on_input_changed",
+		},
 	},
 }
 

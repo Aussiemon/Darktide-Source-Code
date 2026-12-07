@@ -36,6 +36,9 @@ state_machine_settings["content/characters/player/human/first_person/animations/
 state_machine_settings["content/characters/player/human/first_person/animations/plasma_rifle"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }
+state_machine_settings["content/characters/player/human/first_person/animations/melta_gun"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
 state_machine_settings["content/characters/player/human/first_person/animations/lasgun_pistol"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }
@@ -91,6 +94,12 @@ state_machine_settings["content/characters/player/human/first_person/animations/
 	blend_time = DEFAULT_BLEND_TIME,
 }
 state_machine_settings["content/characters/player/human/first_person/animations/arc_rifle"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/first_person/animations/crossbow"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/first_person/animations/flamer_pistol"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }
 

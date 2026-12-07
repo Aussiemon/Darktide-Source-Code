@@ -5,7 +5,7 @@ local VOSourcesCache = class("VOSourcesCache")
 
 VOSourcesCache.init = function (self)
 	self._vo_sources = {}
-	self._default_voice_template = "empty_voice_template"
+	self._default_voice_template = DialogueSettings.default_voice_template
 	self._rule_files_loaded = {}
 end
 

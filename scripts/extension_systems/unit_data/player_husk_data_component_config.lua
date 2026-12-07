@@ -33,6 +33,7 @@ local husk_data_component_config = {
 		"previous_action_name",
 		"special_active_at_start",
 		"start_t",
+		"end_t",
 		"template_name",
 		"time_scale",
 	},
@@ -69,7 +70,11 @@ local husk_data_component_config = {
 		"rotation",
 		"position",
 	},
-	action_flamer_gas = {
+	action_shoot = {
+		"shooting_position",
+		"shooting_rotation",
+	},
+	action_shoot_flamer_gas = {
 		"range",
 	},
 	action_throw_luggable = {
@@ -91,6 +96,7 @@ local husk_data_component_config = {
 		"current_ammunition_reserve",
 		"max_ammunition_clip",
 		"max_ammunition_reserve",
+		"ammunition_at_action_start",
 		"overheat_starting_percentage",
 		"overheat_current_percentage",
 		"special_active",
@@ -104,6 +110,7 @@ local husk_data_component_config = {
 		"current_ammunition_clips_in_use",
 		"max_ammunition_clip",
 		"max_ammunition_reserve",
+		"ammunition_at_action_start",
 		"overheat_starting_percentage",
 		"overheat_current_percentage",
 		"special_active",
@@ -159,9 +166,11 @@ local husk_data_component_config = {
 		"recoil_template_name",
 	},
 	action_sweep = {
+		"sweep_state",
 		"is_sticky",
 		"sweep_aborted_unit",
 		"sweep_aborted_actor_index",
+		"attack_direction",
 	},
 	grenade_ability = {
 		"active",

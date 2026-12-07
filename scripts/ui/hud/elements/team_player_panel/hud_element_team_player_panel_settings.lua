@@ -59,6 +59,7 @@ local hud_element_team_player_panel_settings = {
 		ammo = true,
 		coherency = true,
 		expedition_currency = true,
+		golden_health_bar = true,
 		health = true,
 		name = true,
 		player_color = true,

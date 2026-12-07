@@ -329,8 +329,9 @@ PlayerCharacterStateDodging._check_transition = function (self, unit, t, input_e
 
 	local dodge_character_state_component = self._dodge_character_state_component
 	local movement_state = self._movement_state_component
+	local can_jump = movement_state.can_jump and self:_can_jump_in_move_direction(input_extension)
 
-	if input_extension:get("jump") and t < dodge_character_state_component.jump_override_time and movement_state.can_jump then
+	if input_extension:get("jump") and t < dodge_character_state_component.jump_override_time and can_jump then
 		next_state_params.post_dodge_jump = true
 
 		return "jumping"

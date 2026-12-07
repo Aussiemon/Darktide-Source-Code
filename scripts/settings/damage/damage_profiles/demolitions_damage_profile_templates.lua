@@ -1822,6 +1822,103 @@ damage_templates.discharge_chain_jump_damage.power_distribution.attack = 0
 damage_templates.force_field_chain_jump_damage = table.clone(damage_templates.arc_grenade_chain_jump_damage)
 damage_templates.force_field_chain_jump_damage.power_distribution.attack = 0
 
+local HOLY_GRENADE_ATTACK = 500
+local HOLY_GRENADE_IMPACT = 100
+local HOLY_GRENADE_ADM = {
+	[armor_types.unarmored] = 1,
+	[armor_types.armored] = 0.2,
+	[armor_types.resistant] = 1.5,
+	[armor_types.player] = 1,
+	[armor_types.berserker] = 1,
+	[armor_types.super_armor] = 0.2,
+	[armor_types.disgustingly_resilient] = 1.5,
+	[armor_types.void_shield] = 1,
+}
+local HOLY_GRENADE_CONDEMNING_ARMOR_STAT_BUFFS_DAMAGE = {
+	[armor_types.resistant] = "holy_grenade_condemning_damage",
+	[armor_types.disgustingly_resilient] = "holy_grenade_condemning_damage",
+}
+local HOLY_GRENADE_CONDEMNING_ARMOR_STAT_BUFFS_IMPACT = {
+	[armor_types.resistant] = "holy_grenade_condemning_impact",
+	[armor_types.disgustingly_resilient] = "holy_grenade_condemning_impact",
+}
+
+damage_templates.holy_grenade_explosion_close = {
+	damage_type = "grenade",
+	ignore_stagger_reduction = true,
+	ragdoll_push_force = 250,
+	shield_override_stagger_strength = 0,
+	stagger_category = "explosion",
+	suppression_value = 10,
+	cleave_distribution = {
+		attack = 0.15,
+		impact = 0.15,
+	},
+	armor_damage_modifier = {
+		attack = HOLY_GRENADE_ADM,
+		impact = HOLY_GRENADE_ADM,
+	},
+	power_distribution = {
+		attack = HOLY_GRENADE_ATTACK,
+		impact = HOLY_GRENADE_IMPACT,
+	},
+	targets = {
+		default_target = {
+			boost_curve = PowerLevelSettings.boost_curves.default,
+		},
+	},
+	gibbing_type = gibbing_types.explosion,
+	gibbing_power = gibbing_power.light,
+	stat_buffs = {
+		"frag_damage",
+	},
+	armor_stat_buffs_damage = HOLY_GRENADE_CONDEMNING_ARMOR_STAT_BUFFS_DAMAGE,
+	armor_stat_buffs_impact = HOLY_GRENADE_CONDEMNING_ARMOR_STAT_BUFFS_IMPACT,
+}
+damage_templates.holy_grenade_explosion = {
+	damage_type = "grenade",
+	ignore_stagger_reduction = true,
+	ragdoll_push_force = 150,
+	shield_override_stagger_strength = 0,
+	stagger_category = "explosion",
+	suppression_value = 10,
+	cleave_distribution = {
+		attack = 0.15,
+		impact = 0.15,
+	},
+	armor_damage_modifier_ranged = {
+		near = {
+			attack = HOLY_GRENADE_ADM,
+			impact = HOLY_GRENADE_ADM,
+		},
+		far = {
+			attack = HOLY_GRENADE_ADM,
+			impact = HOLY_GRENADE_ADM,
+		},
+	},
+	power_distribution_ranged = {
+		attack = {
+			near = HOLY_GRENADE_ATTACK / 3,
+			far = HOLY_GRENADE_ATTACK / 6,
+		},
+		impact = {
+			far = 0,
+			near = HOLY_GRENADE_IMPACT / 4,
+		},
+	},
+	targets = {
+		default_target = {
+			boost_curve = PowerLevelSettings.boost_curves.default,
+		},
+	},
+	gibbing_type = gibbing_types.explosion,
+	gibbing_power = gibbing_power.light,
+	stat_buffs = {
+		"frag_damage",
+	},
+	armor_stat_buffs = HOLY_GRENADE_CONDEMNING_ARMOR_STAT_BUFFS,
+}
+
 return {
 	base_templates = damage_templates,
 	overrides = overrides,

@@ -110,6 +110,14 @@ ExpeditionLevelSlot._set_script_data = function (self, unit)
 	self:_insert_component_data(script_data, "level_size", is_in_default_mode and level_size or nil)
 	self:_insert_component_data(script_data, "biome", nil)
 
+	local boolean_main_objective = self:get_data(unit, "boolean_main_objective")
+
+	if boolean_main_objective and is_in_default_mode then
+		self:_insert_component_data(script_data, "type_main_objective", "type_main_objective")
+	else
+		self:_insert_component_data(script_data, "type_main_objective", nil)
+	end
+
 	local boolean_opportunities = self:get_data(unit, "boolean_opportunities")
 
 	if boolean_opportunities and is_in_default_mode then
@@ -124,14 +132,6 @@ ExpeditionLevelSlot._set_script_data = function (self, unit)
 		self:_insert_component_data(script_data, "type_traversal", "type_traversal")
 	else
 		self:_insert_component_data(script_data, "type_traversal", nil)
-	end
-
-	local boolean_main_objectives = self:get_data(unit, "boolean_main_objectives")
-
-	if boolean_main_objectives and is_in_default_mode then
-		self:_insert_component_data(script_data, "type_main_objective", "type_main_objective")
-	else
-		self:_insert_component_data(script_data, "type_main_objective", nil)
 	end
 
 	local boolean_transition = self:get_data(unit, "boolean_transition")
@@ -202,16 +202,16 @@ ExpeditionLevelSlot._editor_add_text = function (self, unit)
 	if GIZMO_VISIBLE then
 		local is_in_default_mode = self:_is_in_default_mode()
 
+		if is_in_default_mode and self:get_data(unit, "boolean_main_objective") then
+			self:_editor_draw_text(unit, "Main Objective")
+		end
+
 		if is_in_default_mode and self:get_data(unit, "boolean_opportunities") then
 			self:_editor_draw_text(unit, "Opportunity")
 		end
 
 		if is_in_default_mode and self:get_data(unit, "boolean_traversal") then
 			self:_editor_draw_text(unit, "Traversal")
-		end
-
-		if is_in_default_mode and self:get_data(unit, "boolean_main_objectives") then
-			self:_editor_draw_text(unit, "Main Objective")
 		end
 
 		if is_in_default_mode and self:get_data(unit, "boolean_transition") then
@@ -371,6 +371,12 @@ ExpeditionLevelSlot.component_data = {
 			"level_size_48",
 			"level_size_64",
 		},
+	},
+	boolean_main_objective = {
+		category = "Only in Default Mode",
+		ui_name = "Allow Main Objective",
+		ui_type = "check_box",
+		value = false,
 	},
 	boolean_opportunities = {
 		category = "Only in Default Mode",

@@ -16,7 +16,7 @@ local health_settings = AttackSettings.health_settings
 local shield_settings = AttackSettings.shield_settings
 local toughness_template_types = ToughnessSettings.template_types
 local buff_keywords = BuffSettings.keywords
-local _calculate_ability_resource_absorbed_damage, _calculate_shield_damage, _calculate_toughness_damage, _calculate_toughness_damage_player, _calculate_toughness_damage_minion, _calculate_health_damage, _calculate_health_damage_player, _calculate_health_damage_minion
+local _calculate_ability_resource_absorbed_damage, _calculate_shield_damage, _calculate_toughness_damage, _calculate_toughness_damage_player, _calculate_toughness_damage_minion, _calculate_golden_health_damage, _calculate_golden_health_damage_player, _calculate_golden_health_damage_minion, _calculate_health_damage, _calculate_health_damage_player, _calculate_health_damage_minion
 local DamageTakenCalculation = {}
 
 DamageTakenCalculation.calculation_parameters = function (attacked_unit, attacked_breed_or_nil, damage_profile, attacking_unit, attacking_unit_owner_unit, hit_actor, attacker_buff_extension, attack_type)
@@ -33,6 +33,13 @@ DamageTakenCalculation.calculation_parameters = function (attacked_unit, attacke
 	local current_permanent_damage = health_extension:permanent_damage_taken()
 	local max_health = health_extension:max_health()
 	local max_wounds = health_extension:max_wounds()
+	local golden_health, max_golden_health = 0, 0
+
+	if health_extension.golden_health and health_extension.max_golden_health then
+		golden_health = health_extension:golden_health()
+		max_golden_health = health_extension:max_golden_health()
+	end
+
 	local toughness_exension = ScriptUnit.has_extension(attacked_unit, "toughness_system")
 	local toughness_template, weapon_toughness_template
 
@@ -65,17 +72,19 @@ DamageTakenCalculation.calculation_parameters = function (attacked_unit, attacke
 	local attacked_unit_keywords = buff_extension and buff_extension:keywords()
 	local attacking_unit_stat_buffs = attacker_buff_extension and attacker_buff_extension:stat_buffs()
 
-	return is_invulnerable, damage_allowed, health_setting, current_health_damage, current_permanent_damage, max_health, max_wounds, toughness_template, weapon_toughness_template, current_toughness_damage, movement_state, shield_setting, attacked_unit_stat_buffs, attacked_unit_keywords, attacking_unit_stat_buffs, shield_template
+	return is_invulnerable, damage_allowed, health_setting, current_health_damage, current_permanent_damage, max_health, max_wounds, toughness_template, weapon_toughness_template, current_toughness_damage, movement_state, shield_setting, attacked_unit_stat_buffs, attacked_unit_keywords, attacking_unit_stat_buffs, shield_template, golden_health, max_golden_health
 end
 
-DamageTakenCalculation.calculate_attack_result = function (damage_amount, damage_profile, attack_type, attack_direction, instakill, is_invulnerable, damage_allowed, health_setting, current_health_damage, current_permanent_damage, max_health, max_wounds, toughness_template, weapon_toughness_template, current_toughness_damage, movement_state, shield_setting, attacked_unit_stat_buffs, attacked_unit_keywords, attacked_unit, damage_type, attacking_unit_stat_buffs, shield_template)
+DamageTakenCalculation.calculate_attack_result = function (damage_amount, damage_profile, attack_type, attack_direction, instakill, is_invulnerable, damage_allowed, health_setting, current_health_damage, current_permanent_damage, max_health, max_wounds, toughness_template, weapon_toughness_template, current_toughness_damage, movement_state, shield_setting, attacked_unit_stat_buffs, attacked_unit_keywords, attacked_unit, damage_type, attacking_unit_stat_buffs, shield_template, current_golden_health, max_golden_health)
 	if not damage_allowed then
-		return attack_results.friendly_fire, 0, 0, 0, damage_amount
+		return attack_results.friendly_fire, 0, 0, 0, damage_amount, current_golden_health, 0
 	end
 
 	local remaining_permanent_damage = 0
 	local damage_absorbed = 0
 	local toughness_damage = 0
+	local absorbed_golden_health = 0
+	local remaining_golden_health = current_golden_health
 	local attack_result
 	local shield_attack_result, remaining_damage, shield_damage_absorbed = _calculate_shield_damage(attacked_unit, damage_amount, damage_profile, shield_setting, shield_template, instakill)
 
@@ -97,15 +106,25 @@ DamageTakenCalculation.calculate_attack_result = function (damage_amount, damage
 	end
 
 	if remaining_damage > 0 then
-		local ability_resource_attack_result, ability_resource_damage_absorbed
+		local _, ability_resource_damage_absorbed
 
-		ability_resource_attack_result, remaining_damage, ability_resource_damage_absorbed = _calculate_ability_resource_absorbed_damage(attacked_unit, remaining_damage, damage_profile, instakill)
+		_, remaining_damage, ability_resource_damage_absorbed = _calculate_ability_resource_absorbed_damage(attacked_unit, remaining_damage, damage_profile, instakill)
 	end
 
 	if remaining_damage > 0 then
 		local health_attack_result
 
-		health_attack_result, remaining_damage, remaining_permanent_damage = _calculate_health_damage(remaining_damage, damage_profile, damage_type, current_health_damage, current_permanent_damage, max_health, max_wounds, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, health_setting, attacking_unit_stat_buffs)
+		health_attack_result, remaining_damage, absorbed_golden_health, remaining_golden_health = _calculate_golden_health_damage(remaining_damage, damage_profile, attack_type, damage_type, current_golden_health, max_golden_health, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, health_setting, attacking_unit_stat_buffs)
+
+		if health_attack_result then
+			attack_result = attack_result or health_attack_result
+		end
+	end
+
+	if remaining_damage > 0 then
+		local health_attack_result
+
+		health_attack_result, remaining_damage, remaining_permanent_damage = _calculate_health_damage(remaining_damage, damage_profile, damage_type, current_health_damage, current_permanent_damage, max_health, max_wounds, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, health_setting, attacking_unit_stat_buffs, attacked_unit)
 
 		if health_attack_result then
 			attack_result = attack_result or health_attack_result
@@ -119,7 +138,7 @@ DamageTakenCalculation.calculate_attack_result = function (damage_amount, damage
 	biggest_health_constant = NetworkConstants.health_huge.max
 	remaining_damage = math.min(remaining_damage, biggest_health_constant)
 
-	return attack_result, remaining_damage, remaining_permanent_damage, toughness_damage, damage_absorbed
+	return attack_result, remaining_damage, remaining_permanent_damage, toughness_damage, damage_absorbed, remaining_golden_health, absorbed_golden_health
 end
 
 function _calculate_shield_damage(attacked_unit, damage_amount, damage_profile, shield_setting, shield_template, instakill)
@@ -157,6 +176,8 @@ function _calculate_shield_damage(attacked_unit, damage_amount, damage_profile, 
 	return nil, damage_amount, 0
 end
 
+local ABILITY_RESOURCE_COST_MULTIPLIER = 0.5
+
 function _calculate_ability_resource_absorbed_damage(attacked_unit, damage_amount, damage_profile, instakill)
 	if damage_amount <= 0 then
 		return nil, damage_amount, 0
@@ -180,9 +201,9 @@ function _calculate_ability_resource_absorbed_damage(attacked_unit, damage_amoun
 		local target_damage_absorbtion = math.clamp(original_damage_amount * target_ability_resource_absorbtion_percentage, 0, damage_amount)
 
 		if target_damage_absorbtion > 0 then
-			local _, actual_resource_consumed, _ = attacked_unit_ability_extension:consume_ability_resource(ability_type, target_damage_absorbtion)
+			local _, actual_resource_consumed, _ = attacked_unit_ability_extension:consume_ability_resource(ability_type, target_damage_absorbtion * ABILITY_RESOURCE_COST_MULTIPLIER)
 
-			damage_absorbed = damage_absorbed + actual_resource_consumed
+			damage_absorbed = damage_absorbed + actual_resource_consumed / ABILITY_RESOURCE_COST_MULTIPLIER
 			damage_amount = damage_amount - damage_absorbed
 		end
 
@@ -347,9 +368,103 @@ function _calculate_toughness_damage_minion(damage_amount, damage_profile, attac
 	return attack_result, 0, clamped_damage_amount, damage_amount
 end
 
-function _calculate_health_damage(damage_amount, damage_profile, damage_type, current_health_damage, current_permanent_damage, max_health, max_wounds, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, health_setting, attacking_unit_stat_buffs)
+function _calculate_golden_health_damage(damage_amount, damage_profile, attack_type, damage_type, current_golden_health, max_golden_health, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, health_setting, attacking_unit_stat_buffs)
+	if current_golden_health <= 0 then
+		return nil, damage_amount, 0, current_golden_health
+	end
+
 	if health_setting == health_settings.player then
-		return _calculate_health_damage_player(damage_amount, damage_profile, damage_type, current_health_damage, current_permanent_damage, max_health, max_wounds, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, attacking_unit_stat_buffs)
+		return _calculate_golden_health_damage_player(damage_amount, damage_profile, attack_type, damage_type, current_golden_health, max_golden_health, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, health_setting, attacking_unit_stat_buffs)
+	elseif health_setting == health_settings.minion then
+		return _calculate_golden_health_damage_minion(damage_amount, damage_profile, attack_type, damage_type, current_golden_health, max_golden_health, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, health_setting, attacking_unit_stat_buffs)
+	end
+
+	return nil, damage_amount, 0, current_golden_health
+end
+
+function _calculate_golden_health_damage_player(damage_amount, damage_profile, attack_type, damage_type, current_golden_health, max_golden_health, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, health_setting, attacking_unit_stat_buffs)
+	if is_invulnerable then
+		return nil, 0, 0, current_golden_health
+	end
+
+	local health_damage = damage_amount
+	local buff_golden_damage_taken_multiplier = 1
+	local melee_attack = attack_type == "melee"
+	local ranged_attack = attack_type == "ranged"
+
+	if melee_attack then
+		local buff_melee_golden_health_damage_taken_multiplier = attacked_unit_stat_buffs and attacked_unit_stat_buffs.melee_golden_health_damage_taken_multiplier or 1
+
+		buff_golden_damage_taken_multiplier = buff_golden_damage_taken_multiplier * buff_melee_golden_health_damage_taken_multiplier
+	elseif ranged_attack then
+		local buff_ranged_golden_health_damage_taken_multiplier = attacked_unit_stat_buffs and attacked_unit_stat_buffs.ranged_golden_health_damage_taken_multiplier or 1
+
+		buff_golden_damage_taken_multiplier = buff_golden_damage_taken_multiplier * buff_ranged_golden_health_damage_taken_multiplier
+	end
+
+	local damage_taken_multiplier = buff_golden_damage_taken_multiplier
+
+	health_damage = health_damage * damage_taken_multiplier
+
+	if not instakill then
+		local has_max_damage_taken_buff = attacked_unit_keywords and attacked_unit_keywords[buff_keywords.limit_health_damage_taken]
+
+		if has_max_damage_taken_buff then
+			local limit = attacked_unit_stat_buffs.max_health_damage_taken_per_hit
+
+			health_damage = math.min(health_damage, limit)
+		end
+
+		local limit_ogryn_damage = attacked_unit_keywords and attacked_unit_keywords[buff_keywords.limit_health_damage_taken_from_ogryns]
+
+		if limit_ogryn_damage then
+			local limit = attacked_unit_stat_buffs.max_health_damage_taken_per_hit_from_ogryns
+
+			health_damage = math.min(health_damage, limit)
+		end
+
+		local limit_monster_damage = attacked_unit_keywords and attacked_unit_keywords[buff_keywords.limit_health_damage_taken_from_monsters]
+
+		if limit_monster_damage then
+			local limit = attacked_unit_stat_buffs.max_health_damage_taken_per_hit_from_monsters
+
+			health_damage = math.min(health_damage, limit)
+		end
+
+		local limit_captain_damage = attacked_unit_keywords and attacked_unit_keywords[buff_keywords.limit_health_damage_taken_from_captains]
+
+		if limit_captain_damage then
+			local limit = attacked_unit_stat_buffs.max_health_damage_taken_per_hit_from_captains
+
+			health_damage = math.min(health_damage, limit)
+		end
+	end
+
+	local remaining_golden_health = current_golden_health - health_damage
+	local absorbed_golden_health, attack_result
+
+	if remaining_golden_health >= 0 then
+		absorbed_golden_health = health_damage
+		health_damage = 0
+		attack_result = attack_results.golden_health_damaged
+	else
+		health_damage = math.abs(remaining_golden_health)
+		absorbed_golden_health = current_golden_health
+		attack_result = nil
+	end
+
+	remaining_golden_health = math.max(remaining_golden_health, 0)
+
+	return attack_result, health_damage, absorbed_golden_health, remaining_golden_health
+end
+
+function _calculate_golden_health_damage_minion(damage_amount, damage_profile, attack_type, damage_type, current_golden_health, max_golden_health, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, health_setting, attacking_unit_stat_buffs)
+	return nil, damage_amount, 0, current_golden_health
+end
+
+function _calculate_health_damage(damage_amount, damage_profile, damage_type, current_health_damage, current_permanent_damage, max_health, max_wounds, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, health_setting, attacking_unit_stat_buffs, attacked_unit)
+	if health_setting == health_settings.player then
+		return _calculate_health_damage_player(damage_amount, damage_profile, damage_type, current_health_damage, current_permanent_damage, max_health, max_wounds, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, attacking_unit_stat_buffs, attacked_unit)
 	elseif health_setting == health_settings.minion then
 		return _calculate_health_damage_minion(damage_amount, damage_profile, damage_type, current_health_damage, current_permanent_damage, max_health, max_wounds, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords)
 	end
@@ -357,7 +472,9 @@ function _calculate_health_damage(damage_amount, damage_profile, damage_type, cu
 	return attack_results.damaged, damage_amount, 0
 end
 
-function _calculate_health_damage_player(damage_amount, damage_profile, damage_type, current_health_damage, current_permanent_damage, max_health, max_wounds, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, attacking_unit_stat_buffs)
+local lethal_corruption_damage_types = {}
+
+function _calculate_health_damage_player(damage_amount, damage_profile, damage_type, current_health_damage, current_permanent_damage, max_health, max_wounds, instakill, is_invulnerable, attacked_unit_stat_buffs, attacked_unit_keywords, attacking_unit_stat_buffs, attacked_unit)
 	if is_invulnerable then
 		return attack_results.damaged, 0, 0
 	end
@@ -375,9 +492,12 @@ function _calculate_health_damage_player(damage_amount, damage_profile, damage_t
 
 	local permanent_damage = damage_amount * permanent_damage_ratio * buff_corruption_taken_multiplier * buff_corruption_taken_grimoire_multiplier
 	local health_damage = damage_amount * (1 - permanent_damage_ratio)
+	local is_lethal_corruption_damage = lethal_corruption_damage_types[damage_type]
+	local health_extension = ScriptUnit.extension(attacked_unit, "health_system")
+	local permanent_damage_max_health = health_extension.wound_max_health and health_extension:wound_max_health() or max_health
 
-	if is_grimoire_damage and max_health - (current_permanent_damage + permanent_damage) < 1 then
-		permanent_damage = math.max(0, max_health - current_permanent_damage - 1)
+	if not is_lethal_corruption_damage and permanent_damage_max_health - (current_permanent_damage + permanent_damage) < 1 then
+		permanent_damage = math.max(0, permanent_damage_max_health - current_permanent_damage - 1)
 	end
 
 	if current_health_damage < current_permanent_damage + permanent_damage then
@@ -387,7 +507,8 @@ function _calculate_health_damage_player(damage_amount, damage_profile, damage_t
 	local has_health_segement_buff = attacked_unit_keywords and attacked_unit_keywords[buff_keywords.health_segment_breaking_reduce_damage_taken]
 
 	if has_health_segement_buff then
-		local _, current_segement_health = Health.number_of_health_segements_damage_taken(current_health_damage, max_health, max_wounds)
+		local wound_max_health = ScriptUnit.extension(attacked_unit, "health_system"):wound_max_health()
+		local _, current_segement_health = Health.number_of_health_segements_damage_taken(current_health_damage, wound_max_health, max_wounds)
 
 		if current_segement_health < health_damage then
 			local damage_taken_multiplier = attacked_unit_stat_buffs.health_segment_damage_taken_multiplier
@@ -434,7 +555,8 @@ function _calculate_health_damage_player(damage_amount, damage_profile, damage_t
 		end
 	end
 
-	local remaining_health = max_health - current_health_damage - health_damage
+	local max_health_after_hit = health_extension.max_health_after_damage and health_extension:max_health_after_damage(health_damage, permanent_damage) or max_health
+	local remaining_health = max_health_after_hit - current_health_damage - health_damage
 	local will_die = remaining_health <= 0
 	local attack_result = will_die and attack_results.knock_down or attack_results.damaged
 

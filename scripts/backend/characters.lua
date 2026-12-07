@@ -189,6 +189,15 @@ Characters.get_character_height = function (self, character_id)
 	return self:get_data(character_id, "personal", "character_height")
 end
 
+Characters.set_character_body_build = function (self, character_id, value)
+	return BackendUtilities.make_account_title_request("characters", BackendUtilities.url_builder(character_id):path("/bodybuild"), {
+		method = "PUT",
+		body = {
+			body_build = value,
+		},
+	})
+end
+
 local function _process_narrative(data)
 	local result = {}
 

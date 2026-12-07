@@ -69,7 +69,6 @@ weapon_template.actions = {
 		chain_anim_event = "attack_swing_charge_left",
 		kind = "windup",
 		start_input = "start_attack",
-		stop_input = "attack_cancel",
 		total_time = 3,
 		weapon_handling_template = "time_scale_1",
 		action_movement_curve = {
@@ -117,6 +116,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_activate_special_left",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -299,7 +303,6 @@ weapon_template.actions = {
 		anim_event_3p = "attack_swing_charge_up_right",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		weapon_handling_template = "time_scale_1",
 		action_movement_curve = {
@@ -348,6 +351,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_activate_special_right",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -527,7 +535,6 @@ weapon_template.actions = {
 		chain_anim_event = "attack_swing_charge_left",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		weapon_handling_template = "time_scale_1",
 		action_movement_curve = {
@@ -575,6 +582,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_activate_special_left_2",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -944,7 +956,6 @@ weapon_template.actions = {
 		chain_anim_event = "attack_swing_charge_left",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		weapon_handling_template = "time_scale_1",
 		action_movement_curve = {
@@ -992,6 +1003,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_activate_special_left_pushfollow",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)

@@ -561,6 +561,7 @@ local ui_settings = {
 		adamant = "",
 		broker = "",
 		cryptic = "",
+		dauntless = "",
 		ogryn = "",
 		psyker = "",
 		veteran = "",
@@ -648,6 +649,13 @@ local ui_settings = {
 				},
 			},
 		},
+		dauntless = {
+			left_lower = "content/ui/materials/frames/screen/class_dauntless_01_lower_left",
+			left_upper = "content/ui/materials/frames/screen/class_dauntless_01_upper_left",
+			left_upper_inventory = "content/ui/materials/frames/screen/class_dauntless_01_inventory_upper_left",
+			right_lower = "content/ui/materials/frames/screen/class_dauntless_01_lower_right",
+			right_upper = "content/ui/materials/frames/screen/class_dauntless_01_upper_right",
+		},
 		ogryn = {
 			left_lower = "content/ui/materials/frames/screen/class_ogryn_01_lower_left",
 			left_upper = "content/ui/materials/frames/screen/class_ogryn_01_upper_left",
@@ -677,15 +685,6 @@ local ui_settings = {
 			right_upper = "content/ui/materials/frames/screen/class_zealot_01_upper_right",
 		},
 	},
-	archetype_badge_texture_by_name = {
-		adamant = "content/ui/textures/icons/class_badges/adamant_01",
-		broker = "content/ui/textures/icons/class_badges/broker_01",
-		cryptic = "content/ui/textures/icons/class_badges/cryptic_01",
-		ogryn = "content/ui/textures/icons/class_badges/ogryn_01",
-		psyker = "content/ui/textures/icons/class_badges/psyker_01",
-		veteran = "content/ui/textures/icons/class_badges/veteran_01",
-		zealot = "content/ui/textures/icons/class_badges/zealot_01",
-	},
 	weapon_patterns = UiWeaponPatternSettings,
 	assist_type_localization_lookup = {
 		assisted = "loc_notification_desc_assisted_by",
@@ -696,6 +695,33 @@ local ui_settings = {
 		saved = "loc_notification_desc_saved_by",
 		stimmed = "loc_notification_desc_stimmed_by",
 	},
+	player_assist_assisting_and_assisted_localization_lookup = {
+		syringe_corruption = {
+			enter_sound = "notification_assist_stimmed",
+			format = "loc_notification_desc_syringed_player_with_target_and_context",
+			name = "loc_pickup_pocketable_01",
+		},
+		syringe_power = {
+			enter_sound = "notification_assist_stimmed",
+			format = "loc_notification_desc_syringed_player_with_target_and_context",
+			name = "loc_pickup_syringe_pocketable_03",
+		},
+		syringe_speed = {
+			enter_sound = "notification_assist_stimmed",
+			format = "loc_notification_desc_syringed_player_with_target_and_context",
+			name = "loc_pickup_syringe_pocketable_04",
+		},
+		syringe_ability = {
+			enter_sound = "notification_assist_stimmed",
+			format = "loc_notification_desc_syringed_player_with_target_and_context",
+			name = "loc_pickup_syringe_pocketable_02",
+		},
+		syringe_dauntless = {
+			enter_sound = "notification_assist_stimmed",
+			format = "loc_notification_desc_syringed_player_with_target_and_context",
+			name = "loc_dauntless_ability_syringe_name",
+		},
+	},
 	assist_type_enter_sound_lookup = {
 		assisted = "notification_assist_assisted",
 		cleansed = "notification_assist_cleansed",
@@ -704,6 +730,7 @@ local ui_settings = {
 		revived = "notification_assist_revived",
 		saved = "notification_assist_saved",
 		stimmed = "notification_assist_stimmed",
+		syringed = "notification_assist_stimmed",
 	},
 }
 

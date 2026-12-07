@@ -109,8 +109,8 @@ damage_templates.light_combatsword_linesman = {
 		{
 			armor_damage_modifier = cutting_am,
 			boost_curve_multiplier_finesse = {
-				1,
-				2,
+				0.75,
+				1.5,
 			},
 			power_level_multiplier = {
 				0.5,
@@ -118,20 +118,36 @@ damage_templates.light_combatsword_linesman = {
 			},
 			power_distribution = {
 				attack = {
-					60,
-					100,
+					80,
+					130,
 				},
 				impact = {
-					4,
-					8,
+					5,
+					9,
 				},
 			},
 		},
 		{
 			power_distribution = {
 				attack = {
-					35,
-					75,
+					60,
+					100,
+				},
+				impact = {
+					4,
+					7,
+				},
+			},
+			boost_curve_multiplier_finesse = {
+				0.75,
+				1.5,
+			},
+		},
+		{
+			power_distribution = {
+				attack = {
+					50,
+					80,
 				},
 				impact = {
 					3,
@@ -146,12 +162,12 @@ damage_templates.light_combatsword_linesman = {
 		{
 			power_distribution = {
 				attack = {
-					30,
+					35,
 					60,
 				},
 				impact = {
-					2,
-					4,
+					3,
+					6,
 				},
 			},
 			boost_curve_multiplier_finesse = {
@@ -162,12 +178,12 @@ damage_templates.light_combatsword_linesman = {
 		default_target = {
 			power_distribution = {
 				attack = {
-					8,
-					12,
+					15,
+					30,
 				},
 				impact = {
-					2,
-					4,
+					3,
+					5,
 				},
 			},
 			boost_curve = PowerLevelSettings.boost_curves.default,
@@ -192,13 +208,25 @@ damage_templates.light_combatsword_linesman_p2 = {
 	targets = {
 		{
 			boost_curve_multiplier_finesse = {
-				0.5,
+				0.75,
 				1.5,
 			},
 			power_level_multiplier = {
 				0.5,
 				1.5,
 			},
+			power_distribution = {
+				attack = {
+					70,
+					110,
+				},
+				impact = {
+					4,
+					8,
+				},
+			},
+		},
+		{
 			power_distribution = {
 				attack = {
 					40,
@@ -213,24 +241,12 @@ damage_templates.light_combatsword_linesman_p2 = {
 		{
 			power_distribution = {
 				attack = {
-					35,
-					70,
-				},
-				impact = {
-					3,
-					6,
-				},
-			},
-		},
-		{
-			power_distribution = {
-				attack = {
 					30,
 					60,
 				},
 				impact = {
-					2,
-					4,
+					3,
+					6,
 				},
 			},
 		},
@@ -304,8 +320,8 @@ damage_templates.light_combatsword_linesman_tank_p2 = {
 			},
 			power_distribution = {
 				attack = {
-					35,
-					70,
+					45,
+					90,
 				},
 				impact = {
 					6,
@@ -316,8 +332,8 @@ damage_templates.light_combatsword_linesman_tank_p2 = {
 		{
 			power_distribution = {
 				attack = {
-					30,
-					60,
+					35,
+					70,
 				},
 				impact = {
 					5,
@@ -406,7 +422,7 @@ damage_templates.light_combatsword_p2_special_followup = {
 				},
 				impact = {
 					5,
-					9,
+					10,
 				},
 			},
 		},
@@ -417,8 +433,8 @@ damage_templates.light_combatsword_p2_special_followup = {
 					75,
 				},
 				impact = {
-					3,
-					6,
+					4,
+					8,
 				},
 			},
 			boost_curve_multiplier_finesse = {
@@ -433,8 +449,8 @@ damage_templates.light_combatsword_p2_special_followup = {
 					60,
 				},
 				impact = {
-					2,
-					4,
+					3,
+					6,
 				},
 			},
 			boost_curve_multiplier_finesse = {
@@ -1287,12 +1303,12 @@ damage_templates.heavy_combatsword = {
 			},
 			power_distribution = {
 				attack = {
-					90,
-					180,
+					110,
+					200,
 				},
 				impact = {
-					6,
-					12,
+					7,
+					14,
 				},
 			},
 		},
@@ -1303,8 +1319,8 @@ damage_templates.heavy_combatsword = {
 					160,
 				},
 				impact = {
-					5,
-					8,
+					6,
+					10,
 				},
 			},
 		},
@@ -1335,12 +1351,12 @@ damage_templates.heavy_combatsword = {
 		{
 			power_distribution = {
 				attack = {
-					20,
-					40,
+					30,
+					60,
 				},
 				impact = {
-					3,
-					6,
+					4,
+					8,
 				},
 			},
 		},
@@ -1351,8 +1367,8 @@ damage_templates.heavy_combatsword = {
 					40,
 				},
 				impact = {
-					2,
-					5,
+					3,
+					6,
 				},
 			},
 			boost_curve = PowerLevelSettings.boost_curves.default,
@@ -1362,6 +1378,16 @@ damage_templates.heavy_combatsword = {
 overrides.heavy_combatsword_linesman_p3 = {
 	parent_template_name = "heavy_combatsword",
 	overrides = {
+		{
+			"targets",
+			1,
+			"power_distribution",
+			"attack",
+			{
+				90,
+				180,
+			},
+		},
 		{
 			"cleave_distribution",
 			medium_cleave,
@@ -1503,8 +1529,8 @@ overrides.heavy_combatsword_smiter_stab = {
 			"power_distribution",
 			"attack",
 			{
-				200,
-				400,
+				165,
+				330,
 			},
 		},
 		{
@@ -1513,8 +1539,8 @@ overrides.heavy_combatsword_smiter_stab = {
 			"power_distribution",
 			"impact",
 			{
-				6,
-				12,
+				8,
+				14,
 			},
 		},
 		{
@@ -1522,8 +1548,8 @@ overrides.heavy_combatsword_smiter_stab = {
 			1,
 			"boost_curve_multiplier_finesse",
 			{
-				1.5,
-				3,
+				1.25,
+				2.5,
 			},
 		},
 		{
@@ -1531,24 +1557,8 @@ overrides.heavy_combatsword_smiter_stab = {
 			1,
 			"armor_damage_modifier",
 			"attack",
-			"unarmored",
-			damage_lerp_values.lerp_1,
-		},
-		{
-			"targets",
-			1,
-			"armor_damage_modifier",
-			"attack",
-			"resistant",
-			damage_lerp_values.lerp_1,
-		},
-		{
-			"targets",
-			1,
-			"armor_damage_modifier",
-			"attack",
 			"armored",
-			damage_lerp_values.lerp_0_8,
+			damage_lerp_values.lerp_0_9,
 		},
 		{
 			"targets",
@@ -1556,7 +1566,13 @@ overrides.heavy_combatsword_smiter_stab = {
 			"armor_damage_modifier",
 			"attack",
 			"super_armor",
-			damage_lerp_values.lerp_0_6,
+			damage_lerp_values.lerp_0_75,
+		},
+		{
+			"targets",
+			1,
+			"crit_boost",
+			0.4,
 		},
 		{
 			"gibbing_power",

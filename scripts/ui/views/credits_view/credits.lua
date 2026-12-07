@@ -3066,6 +3066,149 @@ local Credits = {
 			},
 			{
 				localized = true,
+				text = "loc_personality_name_cryptic_1",
+				type = "title",
+			},
+			{
+				text = "Dan Mersh",
+				type = "person",
+			},
+			{
+				text = "",
+				type = "person",
+			},
+			{
+				localized = true,
+				text = "loc_personality_name_cryptic_2",
+				type = "title",
+			},
+			{
+				text = "Sophie Wilkinson",
+				type = "person",
+			},
+			{
+				text = "",
+				type = "person",
+			},
+			{
+				localized = true,
+				text = "loc_personality_name_cryptic_3",
+				type = "title",
+			},
+			{
+				text = "Klara Kaliger",
+				type = "person",
+			},
+			{
+				text = "",
+				type = "person",
+			},
+			{
+				localized = true,
+				text = "loc_personality_name_cryptic_4",
+				type = "title",
+			},
+			{
+				text = "Greg Jones",
+				type = "person",
+			},
+			{
+				text = "",
+				type = "person",
+			},
+			{
+				localized = true,
+				text = "loc_personality_name_dauntless_1",
+				type = "title",
+			},
+			{
+				text = "Libby Alexandra-Cooper",
+				type = "person",
+			},
+			{
+				text = "",
+				type = "person",
+			},
+			{
+				localized = true,
+				text = "loc_personality_name_dauntless_2",
+				type = "title",
+			},
+			{
+				text = "Jasmine Sumner",
+				type = "person",
+			},
+			{
+				text = "",
+				type = "person",
+			},
+			{
+				localized = true,
+				text = "loc_personality_name_dauntless_3",
+				type = "title",
+			},
+			{
+				text = "Millicent Wong",
+				type = "person",
+			},
+			{
+				text = "",
+				type = "person",
+			},
+			{
+				localized = true,
+				text = "loc_personality_name_dauntless_4",
+				type = "title",
+			},
+			{
+				text = "Polly Frame",
+				type = "person",
+			},
+			{
+				text = "",
+				type = "person",
+			},
+			{
+				localized = true,
+				text = "loc_credits_view_sister_superior",
+				type = "title",
+			},
+			{
+				text = "Marta Svetek",
+				type = "person",
+			},
+			{
+				text = "",
+				type = "person",
+			},
+			{
+				localized = true,
+				text = "loc_npc_full_name_tank_commander_a",
+				type = "title",
+			},
+			{
+				text = "Toby Longworth",
+				type = "person",
+			},
+			{
+				text = "",
+				type = "person",
+			},
+			{
+				localized = true,
+				text = "loc_npc_full_name_past_ragged_king_a",
+				type = "title",
+			},
+			{
+				text = "Matthew Ward",
+				type = "person",
+			},
+			{
+				text = "",
+				type = "person",
+			},
+			{
+				localized = true,
 				text = "loc_credits_view_explicator_orgustine_zola_title",
 				type = "title",
 			},
@@ -3252,10 +3395,6 @@ local Credits = {
 			},
 			{
 				text = "Toby Longworth",
-				type = "person",
-			},
-			{
-				text = "Matthew Ward",
 				type = "person",
 			},
 			{

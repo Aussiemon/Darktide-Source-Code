@@ -83,6 +83,12 @@ local SPECIAL_ACTION = {
 local DISABLE = {
 	"BtSelectorNode",
 	{
+		"BtMinionCatapultedAction",
+		condition = "catapulted",
+		name = "catapulted",
+		action_data = action_data.catapulted,
+	},
+	{
 		"BtMinionVortexGrabbedAction",
 		condition = "vortex_grabbed",
 		name = "vortex_grabbed",

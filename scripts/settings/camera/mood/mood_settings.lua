@@ -333,7 +333,7 @@ mood_settings.moods = {
 				if not force_field_unit then
 					local player_owned_units = player.owned_units
 
-					for _, owned_unit in pairs(player_owned_units) do
+					for owned_unit, _ in pairs(player_owned_units) do
 						local force_field_extension = ScriptUnit.has_extension(owned_unit, "force_field_system")
 
 						if force_field_extension then
@@ -426,7 +426,7 @@ mood_settings.moods = {
 		blend_in_time = 0.03,
 		blend_out_time = 0.15,
 		shading_environment = "content/shading_environments/moods/psyker_shout_mood",
-		particle_effects_on_enter = {
+		particle_effects_looping = {
 			"content/fx/particles/screenspace/screen_psyker_shout",
 		},
 		blend_mask = ShadingEnvironmentBlendMask.OVERRIDES,

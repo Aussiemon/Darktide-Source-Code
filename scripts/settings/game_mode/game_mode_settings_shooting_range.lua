@@ -57,6 +57,9 @@ local settings = {
 		alias = "shooting_range",
 		name = "init",
 	},
+	flying_navigation = {
+		enable = false,
+	},
 }
 
 return settings

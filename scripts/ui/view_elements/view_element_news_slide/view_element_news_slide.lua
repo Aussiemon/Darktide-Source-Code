@@ -99,14 +99,8 @@ ViewElementNewsSlide._initialize_slides = function (self, backend_data)
 				}
 				slide_button_cta = slide_button_cta or slide_action.data
 
-				if slide_action.action == "open_survey" then
-					local has_completed_achivement, _ = Managers.achievements:achievement_completed(Managers.player:local_player(1), "path_of_trust_5")
-
-					should_skip = not has_completed_achivement
-
-					if not should_skip then
-						should_skip = not Managers.data_service.player_survey:has_survey(slide_action.target)
-					end
+				if slide_action.action == "open_survey" and not should_skip then
+					should_skip = not Managers.data_service.player_survey:has_survey(slide_action.target)
 				end
 			elseif type == "cta_button" then
 				slide_button_cta = content.data

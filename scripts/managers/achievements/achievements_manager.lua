@@ -1,23 +1,23 @@
 ﻿-- chunkname: @scripts/managers/achievements/achievements_manager.lua
 
-local AchievementDefinitions = require("scripts/managers/achievements/achievement_definitions")
+local AchievementDefinitions = require("scripts/managers/achievements/achievement_definitions_new")
 local AchievementFlags = require("scripts/settings/achievements/achievement_flags")
 local AchievementPlatforms = require("scripts/managers/achievements/achievement_platforms")
 local AchievementTypes = require("scripts/managers/achievements/achievement_types")
 local AchievementUIHelper = require("scripts/managers/achievements/utility/achievement_ui_helper")
 local MasterItems = require("scripts/backend/master_items")
 local Promise = require("scripts/foundation/utilities/promise")
-local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local Text = require("scripts/utilities/ui/text")
+local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local AchievementsManager = class("AchievementsManager")
 local CLIENT_RPCS = {
 	"rpc_unlock_achievement",
 	"rpc_ally_unlocked_achievement",
 }
-local PlayerStates = table.enum("loading", "ready")
-local RewardClaimStates = table.enum("idle", "pending", "active", "deactive")
+local PLAYER_STATES = table.enum("loading", "ready")
+local REWARD_CLAIM_STATES = table.enum("idle", "pending", "active", "deactive")
 
-AchievementsManager.player_states = PlayerStates
+AchievementsManager.player_states = PLAYER_STATES
 
 AchievementsManager.init = function (self, is_client, event_delegate, use_batched_saving, broadcast_unlocks)
 	self._definitions = nil
@@ -42,8 +42,8 @@ AchievementsManager.init = function (self, is_client, event_delegate, use_batche
 	if is_client then
 		self._event_delegate:register_connection_events(self, unpack(CLIENT_RPCS))
 
-		self._penance_claim_status = RewardClaimStates.idle
-		self._track_claim_status = RewardClaimStates.idle
+		self._penance_claim_status = REWARD_CLAIM_STATES.idle
+		self._track_claim_status = REWARD_CLAIM_STATES.idle
 
 		Managers.event:register(self, "event_update_reward_claim_state", "update_reward_claim_state")
 		Managers.event:register(self, "backend_achievement_complete", "_backend_achievement_complete")
@@ -92,8 +92,8 @@ AchievementsManager._setup_achievements = function (self, backend_data)
 
 	local backend_achievements = backend_data.commendations
 
-	for i = 1, #backend_achievements do
-		local backend_achievement = backend_achievements[i]
+	for ii = 1, #backend_achievements do
+		local backend_achievement = backend_achievements[ii]
 		local achievement_id = backend_achievement.id
 		local definition = definitions[achievement_id]
 
@@ -307,7 +307,7 @@ AchievementsManager.add_player = function (self, player)
 	self._players[player_id] = player_data
 	player_data.id = player_id
 	player_data.account_id = account_id
-	player_data.state = PlayerStates.loading
+	player_data.state = PLAYER_STATES.loading
 	player_data.remote = player.remote
 	player_data.peer_id = player:peer_id()
 	player_data.local_player_id = player:local_player_id()
@@ -362,7 +362,7 @@ AchievementsManager.add_player = function (self, player)
 			end
 		end
 
-		player_data.state = PlayerStates.ready
+		player_data.state = PLAYER_STATES.ready
 		player_data.promise = nil
 
 		if self._is_host then
@@ -434,8 +434,8 @@ AchievementsManager._save_succeded = function (self, player_data, assumed_comple
 
 	local player_id = player_data.id
 
-	for i = 1, #achievements_in_air do
-		local achievement_id = achievements_in_air[i]
+	for ii = 1, #achievements_in_air do
+		local achievement_id = achievements_in_air[ii]
 
 		self:_advertise_unlocked_achievement(player_id, achievement_id)
 	end
@@ -450,8 +450,8 @@ AchievementsManager._save_failed = function (self, player_data, ...)
 
 	player_data.achievements_in_air = nil
 
-	for i = 1, #achievements_in_air do
-		local achievement_id = achievements_in_air[i]
+	for ii = 1, #achievements_in_air do
+		local achievement_id = achievements_in_air[ii]
 
 		player_data.saved[achievement_id] = false
 	end
@@ -481,8 +481,8 @@ AchievementsManager._save_player_diff = function (self, player_id)
 
 	player_data.dirty = false
 
-	for i = 1, #completed do
-		local achievement_id = completed[i].id
+	for ii = 1, #completed do
+		local achievement_id = completed[ii].id
 
 		player_data.saved[achievement_id] = true
 	end
@@ -513,7 +513,7 @@ end
 
 AchievementsManager._update_dirty_player = function (self, player_id)
 	local player_data = self._players[player_id]
-	local is_ready = player_data.state == PlayerStates.ready
+	local is_ready = player_data.state == PLAYER_STATES.ready
 
 	if not is_ready then
 		return
@@ -574,7 +574,7 @@ AchievementsManager.remove_player = function (self, player_id)
 		self:_clear_platform()
 	end
 
-	if player_data.state == PlayerStates.loading then
+	if player_data.state == PLAYER_STATES.loading then
 		player_data.promise:cancel()
 
 		self._players[player_id] = nil
@@ -725,7 +725,7 @@ AchievementsManager._fetch_penance_track_account_state = function (self)
 end
 
 AchievementsManager.is_reward_to_claim = function (self)
-	return self._penance_claim_status == RewardClaimStates.active or self._track_claim_status == RewardClaimStates.active
+	return self._penance_claim_status == REWARD_CLAIM_STATES.active or self._track_claim_status == REWARD_CLAIM_STATES.active
 end
 
 AchievementsManager.update_reward_claim_state = function (self)
@@ -733,28 +733,28 @@ AchievementsManager.update_reward_claim_state = function (self)
 		return
 	end
 
-	self._track_claim_status = RewardClaimStates.pending
+	self._track_claim_status = REWARD_CLAIM_STATES.pending
 
 	self:_fetch_penance_track_account_state():next(function (rewards_exist)
-		self._track_claim_status = rewards_exist and RewardClaimStates.active or RewardClaimStates.deactive
+		self._track_claim_status = rewards_exist and REWARD_CLAIM_STATES.active or REWARD_CLAIM_STATES.deactive
 	end)
 
-	self._penance_claim_status = RewardClaimStates.pending
+	self._penance_claim_status = REWARD_CLAIM_STATES.pending
 
 	self:_fetch_unclaimed_penance_rewards():next(function (rewards_exist)
-		self._penance_claim_status = rewards_exist and RewardClaimStates.active or RewardClaimStates.deactive
+		self._penance_claim_status = rewards_exist and REWARD_CLAIM_STATES.active or REWARD_CLAIM_STATES.deactive
 	end)
 end
 
 AchievementsManager.deactive_reward_claim_state = function (self)
-	self._penance_claim_status = RewardClaimStates.deactive
-	self._track_claim_status = RewardClaimStates.deactive
+	self._penance_claim_status = REWARD_CLAIM_STATES.deactive
+	self._track_claim_status = REWARD_CLAIM_STATES.deactive
 end
 
 AchievementsManager._backend_achievement_complete = function (self, achievement_id)
 	self:_unlock_achievement(1, achievement_id, nil, true)
 
-	self._penance_claim_status = RewardClaimStates.active
+	self._penance_claim_status = REWARD_CLAIM_STATES.active
 end
 
 AchievementsManager._backend_achievement_progress = function (self, stat_name, value)
@@ -766,8 +766,8 @@ local item_rewards = {}
 AchievementsManager._show_item_rewards = function (self, rewards)
 	table.clear(item_rewards)
 
-	for i = 1, #rewards do
-		local reward = rewards[i]
+	for ii = 1, #rewards do
+		local reward = rewards[ii]
 
 		if reward.rewardType == "item" then
 			item_rewards[#item_rewards + 1] = reward.masterId
@@ -777,8 +777,8 @@ AchievementsManager._show_item_rewards = function (self, rewards)
 	if #item_rewards > 0 then
 		Managers.data_service.gear:invalidate_gear_cache()
 
-		for i = 1, #item_rewards do
-			local master_id = item_rewards[i]
+		for ii = 1, #item_rewards do
+			local master_id = item_rewards[ii]
 
 			if MasterItems.item_exists(master_id) then
 				local rewarded_master_item = MasterItems.get_item(master_id)
@@ -1012,8 +1012,8 @@ AchievementsManager._on_stat_trigger = function (self, listener_id, stat_name, v
 	local relevant_achievements = player_data.achievements_by_stat_name[stat_name]
 	local relevant_achievement_count = relevant_achievements and #relevant_achievements or 0
 
-	for i = relevant_achievement_count, 1, -1 do
-		local achievement_id = relevant_achievements[i]
+	for ii = relevant_achievement_count, 1, -1 do
+		local achievement_id = relevant_achievements[ii]
 		local achievement = definitions[achievement_id]
 		local achievement_type = achievement.type
 		local trigger = triggers[achievement_type]

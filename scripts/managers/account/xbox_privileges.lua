@@ -97,6 +97,12 @@ XboxPrivileges._send_batched_user_restrictions = function (self, batch_type, t)
 		return
 	end
 
+	if not XboxLive.has_user_context(Managers.account:user_id()) then
+		Log.warning("XboxPrivileges", "Skipping batch %q, Xbox Live context not created", batch_type)
+
+		return
+	end
+
 	Log.info("XboxPrivileges", "Sending batch %q, checking %s xuid's for restrictions %s", batch_type, #xuids, table.tostring(restrictions))
 
 	local async_task, error_code, error_message = XboxLivePrivacy.batch_check_permission(Managers.account:user_id(), restrictions, xuids, {})
@@ -264,7 +270,15 @@ XboxPrivileges.fetch_crossplay_restrictions = function (self)
 		return
 	end
 
-	local async_task, error_code, error_message = XboxLivePrivacy.batch_check_permission(Managers.account:user_id(), DEFAULT_PERMISSIONS, {}, DEFAULT_ANONYMOUS_USER_TYPES)
+	local user_id = Managers.account:user_id()
+
+	if not XboxLive.has_user_context(user_id) then
+		Log.warning("XboxPrivileges", "Skipping fetch_crossplay_restrictions, Xbox Live context not created")
+
+		return
+	end
+
+	local async_task, error_code, error_message = XboxLivePrivacy.batch_check_permission(user_id, DEFAULT_PERMISSIONS, {}, DEFAULT_ANONYMOUS_USER_TYPES)
 
 	if async_task then
 		Managers.xasync:wrap(async_task):next(function (async_task)

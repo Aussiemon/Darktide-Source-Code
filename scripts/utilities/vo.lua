@@ -163,12 +163,18 @@ Vo.player_interaction_vo_event = function (interactor_unit, interactee_unit, int
 		return
 	end
 
-	if query_concept and _can_player_trigger_vo(interactor_ext, query_concept) then
+	if _can_player_trigger_vo(interactor_ext, query_concept) then
 		local event_data = interactor_ext:get_event_data_payload()
 
 		event_data.interactor_class = interactor_ext:vo_class_name()
 		event_data.interactee_class = interactee_ext:vo_class_name()
 		event_data.trigger_id = interaction_vo_event
+
+		local relationship = Vo.get_player_relationship(interactor_ext, interactee_ext)
+
+		if relationship then
+			event_data.relationship = relationship
+		end
 
 		interactor_ext:trigger_dialogue_event(query_concept, event_data)
 
@@ -308,10 +314,17 @@ Vo.friendly_fire_event = function (attacking_unit, attacked_unit)
 		local event_data = dialogue_ext_attacking_unit:get_event_data_payload()
 
 		event_data.attacking_class = dialogue_ext_attacking_unit:vo_class_name()
+		event_data.attacking_voice = dialogue_ext_attacking_unit:get_profile_name()
 
 		local dialogue_ext_attacked_unit = ScriptUnit.extension(attacked_unit, "dialogue_system")
 
 		event_data.attacked_class = dialogue_ext_attacked_unit:vo_class_name()
+
+		local relationship = Vo.get_player_relationship(dialogue_ext_attacking_unit, dialogue_ext_attacked_unit)
+
+		if relationship then
+			event_data.relationship = relationship
+		end
 
 		local event_name = "friendly_fire"
 
@@ -501,6 +514,12 @@ Vo.player_death_event = function (dead_player_unit)
 		local event_data = closest_player_dialogue_ext:get_event_data_payload()
 
 		event_data.died_class = dead_player_dialogue_ext:vo_class_name()
+
+		local relationship = Vo.get_player_relationship(dead_player_dialogue_ext, closest_player_dialogue_ext)
+
+		if relationship then
+			event_data.relationship = relationship
+		end
 
 		closest_player_dialogue_ext:trigger_dialogue_event(event_name, event_data)
 	end
@@ -743,11 +762,16 @@ Vo.player_knocked_down_multiple_times_event = function (downed_unit)
 
 	if _can_player_trigger_vo(closest_dialogue_extension, vo_concept) then
 		local dialogue_extension = ScriptUnit.has_extension(downed_unit, "dialogue_system")
-		local query_data = dialogue_extension:get_event_data_payload()
+		local event_data = dialogue_extension:get_event_data_payload()
+		local relationship = Vo.get_player_relationship(dialogue_extension, closest_dialogue_extension)
 
-		query_data.player_class = dialogue_extension:vo_class_name()
+		if relationship then
+			event_data.relationship = relationship
+		end
 
-		closest_dialogue_extension:trigger_dialogue_event(vo_concept, query_data)
+		event_data.player_class = dialogue_extension:vo_class_name()
+
+		closest_dialogue_extension:trigger_dialogue_event(vo_concept, event_data)
 	end
 end
 
@@ -1549,6 +1573,28 @@ Vo.spawn_3d_unit = function (breed_name, voice_profile, position)
 
 		return vo_unit
 	end
+end
+
+Vo.get_player_relationship = function (player_extension_1, player_extension_2)
+	local class_name_1 = player_extension_1:vo_class_name()
+	local class_name_2 = player_extension_2:vo_class_name()
+	local relationship_settings_1 = DialogueBreedSettings[class_name_1] and DialogueBreedSettings[class_name_1].relationship
+	local relationship_settings_2 = DialogueBreedSettings[class_name_2] and DialogueBreedSettings[class_name_2].relationship
+	local chosen_relationship_settings, voice_to_evaluate
+
+	if not relationship_settings_1 and not relationship_settings_2 then
+		return false
+	elseif relationship_settings_1 then
+		voice_to_evaluate = player_extension_2:get_profile_name()
+		chosen_relationship_settings = relationship_settings_1
+	else
+		voice_to_evaluate = player_extension_1:get_profile_name()
+		chosen_relationship_settings = relationship_settings_2
+	end
+
+	local relationship = chosen_relationship_settings[voice_to_evaluate]
+
+	return relationship
 end
 
 Vo.cutscene_vo_event = function (unit, vo_line_id)

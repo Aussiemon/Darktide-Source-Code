@@ -11,6 +11,14 @@ local step_info_lookup = {
 			TrainingGroundsObjectivesLookup.armor_objective_2,
 		},
 	},
+	armor_types_long = {
+		description = "loc_armor_desc",
+		title = "loc_armor",
+		input_descriptions = TrainingGroundsActionsLookup.armor_heavy_attack,
+		objectives = {
+			TrainingGroundsObjectivesLookup.armor_objective_3,
+		},
+	},
 	stagger = {
 		description = "loc_stagger_desc",
 		title = "loc_stagger",
@@ -269,6 +277,33 @@ local step_info_lookup = {
 			TrainingGroundsObjectivesLookup.combat_ability_cryptic_3,
 		},
 	},
+	combat_ability_dauntless_crime_option_25 = {
+		description = "loc_ability_resource_tutorial_dauntless_description",
+		title = "loc_ability_resource_tutorial_dauntless_title",
+		input_descriptions = TrainingGroundsActionsLookup.activate_combat_ability_dauntless,
+		objectives = {
+			TrainingGroundsObjectivesLookup.combat_ability_dauntless_whip,
+			TrainingGroundsObjectivesLookup.combat_ability_dauntless_holy_grenade,
+		},
+	},
+	combat_ability_dauntless_crime_option_26 = {
+		description = "loc_ability_resource_tutorial_dauntless_description",
+		title = "loc_ability_resource_tutorial_dauntless_title",
+		input_descriptions = TrainingGroundsActionsLookup.activate_combat_ability_dauntless,
+		objectives = {
+			TrainingGroundsObjectivesLookup.combat_ability_dauntless_banner,
+			TrainingGroundsObjectivesLookup.combat_ability_dauntless_buff_drone,
+		},
+	},
+	combat_ability_dauntless_crime_option_27 = {
+		description = "loc_ability_resource_tutorial_dauntless_description",
+		title = "loc_ability_resource_tutorial_dauntless_title",
+		input_descriptions = TrainingGroundsActionsLookup.activate_combat_ability_dauntless,
+		objectives = {
+			TrainingGroundsObjectivesLookup.combat_ability_dauntless_prayer,
+			TrainingGroundsObjectivesLookup.combat_ability_dauntless_syringe,
+		},
+	},
 	adamant_companion_targeting = {
 		description = "loc_companion_tutorial_adamant_desc",
 		title = "loc_companion_tutorial_adamant_name",
@@ -313,6 +348,14 @@ local step_info_lookup = {
 		description = "loc_weapon_special_desc",
 		title = "loc_weapon_special",
 		input_descriptions = TrainingGroundsActionsLookup.weapon_special_powermaul_p3,
+		objectives = {
+			TrainingGroundsObjectivesLookup.weapon_special,
+		},
+	},
+	weapon_special_chainsword_2h_p2_m1 = {
+		description = "loc_weapon_special_desc",
+		title = "loc_weapon_special",
+		input_descriptions = TrainingGroundsActionsLookup.weapon_special_chainsword_2h_p2_m1,
 		objectives = {
 			TrainingGroundsObjectivesLookup.weapon_special,
 		},

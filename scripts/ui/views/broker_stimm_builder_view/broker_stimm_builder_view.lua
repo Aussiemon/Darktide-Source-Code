@@ -1,10 +1,10 @@
 ﻿-- chunkname: @scripts/ui/views/broker_stimm_builder_view/broker_stimm_builder_view.lua
 
-local NodeBuilderViewBase = require("scripts/ui/views/node_builder_view_base/node_builder_view_base")
-local broker_stimm_builder_view_definitions = require("scripts/ui/views/broker_stimm_builder_view/broker_stimm_builder_view_definitions")
 local Archetypes = require("scripts/settings/archetype/archetypes")
+local BrokerStimmBuilderViewDefinitions = require("scripts/ui/views/broker_stimm_builder_view/broker_stimm_builder_view_definitions")
 local Colors = require("scripts/utilities/ui/colors")
 local InputDevice = require("scripts/managers/input/input_device")
+local NodeBuilderViewBase = require("scripts/ui/views/node_builder_view_base/node_builder_view_base")
 local NodeLayout = require("scripts/ui/views/node_builder_view_base/utilities/node_layout")
 local PlayerAbilities = require("scripts/settings/ability/player_abilities/player_abilities")
 local ProfileUtils = require("scripts/utilities/profile_utils")
@@ -27,7 +27,7 @@ BrokerStimmBuilderView.init = function (self, settings, context)
 	self._local_player_id = self._preview_player:local_player_id()
 	self._is_own_player = self._preview_player == self:_player()
 
-	BrokerStimmBuilderView.super.init(self, broker_stimm_builder_view_definitions, settings, context)
+	BrokerStimmBuilderView.super.init(self, BrokerStimmBuilderViewDefinitions, settings, context)
 
 	local resolution_scale = RESOLUTION_LOOKUP.scale
 	local resolution_width = RESOLUTION_LOOKUP.width
@@ -78,7 +78,7 @@ BrokerStimmBuilderView.on_enter = function (self)
 					local selection_data = profile.selected_nodes[widget_name]
 
 					if selection_data then
-						talents[widget_name] = selection_data
+						talents[widget_name] = table.clone_instance(selection_data)
 					end
 				end
 			end
@@ -93,7 +93,7 @@ BrokerStimmBuilderView.on_enter = function (self)
 		for widget_name, selection_data in pairs(self._node_widget_tiers) do
 			local node = self:_node_by_name(widget_name)
 
-			if not node or type(selection_data) ~= "number" then
+			if not node or type(selection_data) ~= "table" then
 				self._node_widget_tiers[widget_name] = nil
 
 				if profile_preset_id then
@@ -110,7 +110,7 @@ BrokerStimmBuilderView.on_enter = function (self)
 			local selection_data = profile.selected_nodes[widget_name]
 
 			if selection_data then
-				widget_tiers[widget_name] = selection_data
+				widget_tiers[widget_name] = table.clone_instance(selection_data)
 			end
 		end
 	end
@@ -177,7 +177,7 @@ BrokerStimmBuilderView.event_on_profile_preset_changed = function (self, profile
 	for key, value in pairs(self._node_widget_tiers) do
 		local node = self:_node_by_name(key)
 
-		if not node or type(value) ~= "number" then
+		if not node or type(value) ~= "table" then
 			self._node_widget_tiers[key] = nil
 
 			if profile_preset_id then
@@ -391,7 +391,7 @@ BrokerStimmBuilderView._create_node_widget = function (self, node)
 		content.icon = "content/ui/materials/frames/talents/circle_center_stimm_frame"
 		content.center_texture = "content/ui/materials/frames/talents/stimm_center_globe"
 		content.fill_texture = "content/ui/materials/frames/talents/stimm_circular_filled"
-		content.center_texture_glass = "content/ui/materials/frames/talents/circular_glass_reflection"
+		content.center_texture_glass = "content/ui/materials/frames/talents/nodes/circular_glass_reflection"
 		widget.style.icon.vertical_alignment = "center"
 		widget.style.icon.offset[2] = 0
 	end
@@ -468,7 +468,7 @@ BrokerStimmBuilderView._draw_connection_between_widgets = function (self, ui_ren
 	local parent_node_requirements = parent_node.requirements
 	local children_unlock_points = parent_node_requirements and parent_node_requirements.children_unlock_points or 0
 	local parent_selection_data = node_widget_tiers[parent_node_name]
-	local points_spent_on_parent = (parent_selection_data or 0) * parent_node.cost
+	local points_spent_on_parent = (parent_selection_data and parent_selection_data.tier or 0) * parent_node.cost
 	local child_status = self:_node_availability_status(child_node) or BrokerStimmBuilderView.NODE_STATUS.available
 	local child_node_name = child_node.widget_name
 	local child_widget = widgets_by_name[child_node_name]
@@ -1055,7 +1055,7 @@ BrokerStimmBuilderView._update_center_progress = function (self, dt, t)
 			widgets_by_name.summary_header.content.viscocity_text = string.format("%s%%", math.round((1 - content.current_fill) * 100))
 
 			local syringe_ability = PlayerAbilities.broker_ability_syringe
-			local lerp_cooldown = syringe_ability.cooldown
+			local lerp_cooldown = syringe_ability.resource_cost_per_charge
 			local temp_profile = self._temp_profile or {}
 
 			self._temp_profile = temp_profile
@@ -1387,7 +1387,7 @@ BrokerStimmBuilderView._setup_tooltip_info = function (self, node, instant_toolt
 		if talent then
 			local max_points = node.max_points or 0
 			local selection_data = self._node_widget_tiers[node.widget_name]
-			local tier = is_base_talent_tooltip and 1 or selection_data
+			local tier = is_base_talent_tooltip and 1 or selection_data and selection_data.tier
 			local points_spent = (tier or 0) * node.cost
 			local text_vertical_offset = 14
 

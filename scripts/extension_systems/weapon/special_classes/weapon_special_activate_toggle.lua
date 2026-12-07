@@ -20,6 +20,7 @@ WeaponSpecialActivateToggle.init = function (self, context, init_data)
 
 	self._action_sweep_component = unit_data_extension:read_component("action_sweep")
 	self._locomotion_push_component = unit_data_extension:write_component("locomotion_push")
+	self._alternate_fire_component = unit_data_extension:read_component("alternate_fire")
 end
 
 WeaponSpecialActivateToggle.on_wieldable_slot_equipped = function (self)
@@ -45,6 +46,14 @@ WeaponSpecialActivateToggle.fixed_update = function (self, dt, t)
 		end
 	else
 		self._time_to_play_deactivation_animation = nil
+	end
+
+	local tweak_data = self._tweak_data
+	local alternate_fire_component = self._alternate_fire_component
+	local is_alternate_fire = alternate_fire_component.is_active
+
+	if special_active and tweak_data.special_only_during_alternate_fire and not is_alternate_fire then
+		self._weapon_extension:set_wielded_weapon_weapon_special_active(t, false, "manual_toggle")
 	end
 end
 

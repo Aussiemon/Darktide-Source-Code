@@ -47,6 +47,12 @@ local inventory_background_view = {
 		cryptic = {
 			initial_event = "character_apperance_idle",
 		},
+		dauntless = {
+			initial_event = "character_apperance_idle",
+		},
+		ogryn = {
+			initial_event = "character_apperance_idle",
+		},
 		psyker = {
 			initial_event = "character_apperance_idle",
 		},
@@ -54,9 +60,6 @@ local inventory_background_view = {
 			initial_event = "character_apperance_idle",
 		},
 		zealot = {
-			initial_event = "character_apperance_idle",
-		},
-		ogryn = {
 			initial_event = "character_apperance_idle",
 		},
 	},

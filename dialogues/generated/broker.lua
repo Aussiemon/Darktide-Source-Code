@@ -1121,7 +1121,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -1188,7 +1188,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -1269,7 +1269,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{

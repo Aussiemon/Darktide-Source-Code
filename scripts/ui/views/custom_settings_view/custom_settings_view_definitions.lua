@@ -15,6 +15,7 @@ local scrollbar_width = custom_settings_view_settings.scrollbar_width
 local settings_grid_width = custom_settings_view_settings.settings_grid_width
 local grid_height = custom_settings_view_settings.grid_height
 local grid_blur_edge_size = custom_settings_view_settings.grid_blur_edge_size
+local controller_image_size = custom_settings_view_settings.controller_image_size
 local mask_size = {
 	settings_grid_width + grid_blur_edge_size[1] * 2,
 	grid_height + grid_blur_edge_size[2] * 2,
@@ -169,6 +170,31 @@ local scenegraph_definitions = {
 			2,
 		},
 	},
+	controller_image = {
+		horizontal_alignment = "left",
+		parent = "setting_base",
+		vertical_alignment = "center",
+		size = controller_image_size,
+		position = {
+			0,
+			0,
+			2,
+		},
+	},
+	reset_custom_controller = {
+		horizontal_alignment = "center",
+		parent = "controller_image",
+		vertical_alignment = "bottom",
+		size = {
+			controller_image_size[1],
+			50,
+		},
+		position = {
+			0,
+			70,
+			3,
+		},
+	},
 }
 local widget_definitions = {
 	background = UIWidget.create_definition({
@@ -316,6 +342,10 @@ local widget_definitions = {
 			},
 		},
 	}, "screen"),
+	reset_custom_controller = UIWidget.create_definition(ButtonPassTemplates.input_legend_button, "reset_custom_controller", {
+		text = "",
+		visible = false,
+	}),
 }
 local legend_inputs = {
 	{

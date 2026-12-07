@@ -424,6 +424,7 @@ weapon_template.actions = {
 		weapon_handling_template = "immediate_single_shot",
 		crosshair = {
 			crosshair_type = "ironsight",
+			suppress_weapon_special_indicator = true,
 		},
 		action_movement_curve = {
 			{
@@ -526,6 +527,7 @@ weapon_template.actions = {
 		total_time = 0.35,
 		crosshair = {
 			crosshair_type = "ironsight",
+			suppress_weapon_special_indicator = true,
 		},
 		allowed_chain_actions = {
 			wield = BaseTemplateSettings.generate_wield_chain_actions(),
@@ -546,6 +548,7 @@ weapon_template.actions = {
 		total_time = 0.5,
 		crosshair = {
 			crosshair_type = "ironsight",
+			suppress_weapon_special_indicator = true,
 		},
 		allowed_chain_actions = {
 			wield = BaseTemplateSettings.generate_wield_chain_actions(),
@@ -565,6 +568,7 @@ weapon_template.actions = {
 		total_time = 0.2,
 		crosshair = {
 			crosshair_type = "ironsight",
+			suppress_weapon_special_indicator = true,
 		},
 		allowed_chain_actions = {
 			wield = BaseTemplateSettings.generate_wield_chain_actions(),
@@ -588,6 +592,7 @@ weapon_template.actions = {
 		total_time = 0.55,
 		crosshair = {
 			crosshair_type = "shotgun",
+			suppress_weapon_special_indicator = true,
 		},
 		allowed_chain_actions = {
 			wield = BaseTemplateSettings.generate_wield_chain_actions(),
@@ -616,6 +621,7 @@ weapon_template.actions = {
 		total_time = 0.95,
 		crosshair = {
 			crosshair_type = "dot",
+			suppress_weapon_special_indicator = true,
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
 			return end_reason ~= "new_interrupting_action" and end_reason ~= "action_complete"
@@ -708,6 +714,7 @@ weapon_template.actions = {
 		weapon_handling_template = "time_scale_1",
 		crosshair = {
 			crosshair_type = "dot",
+			suppress_weapon_special_indicator = true,
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
 			return end_reason ~= "new_interrupting_action" and end_reason ~= "action_complete"
@@ -805,6 +812,7 @@ weapon_template.fx_sources = {
 }
 weapon_template.crosshair = {
 	crosshair_type = "shotgun",
+	suppress_weapon_special_indicator = true,
 }
 weapon_template.alternate_fire_settings = {
 	look_delta_template = "lasgun_holo_aiming",
@@ -817,6 +825,7 @@ weapon_template.alternate_fire_settings = {
 	sway_template = "default_shotgun_killshot",
 	crosshair = {
 		crosshair_type = "ironsight",
+		suppress_weapon_special_indicator = true,
 	},
 	camera = {
 		custom_vertical_fov = 40,

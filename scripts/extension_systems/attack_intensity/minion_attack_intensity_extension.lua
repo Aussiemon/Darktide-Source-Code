@@ -123,6 +123,18 @@ MinionAttackIntensityExtension.monster_attacker = function (self)
 	return
 end
 
+MinionAttackIntensityExtension.add_attacker_unit = function (self, attacker_unit)
+	return
+end
+
+MinionAttackIntensityExtension.remove_attacker_unit = function (self, attacker_unit)
+	return
+end
+
+MinionAttackIntensityExtension.get_attacker_units = function (self)
+	return nil
+end
+
 MinionAttackIntensityExtension.add_intensity = function (self, intensity_type, intensity)
 	return
 end

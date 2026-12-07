@@ -6,10 +6,11 @@ local ArchetypeStaminaTemplates = require("scripts/settings/stamina/archetype_st
 local ArchetypeTalents = require("scripts/settings/ability/archetype_talents/archetype_talents")
 local ArchetypeToughnessTemplates = require("scripts/settings/toughness/archetype_toughness_templates")
 local ArchetypeWarpChargeTemplates = require("scripts/settings/warp_charge/archetype_warp_charge_templates")
+local OnboardingSettings = require("scripts/settings/onboarding_settings")
 local UiSoundEvents = require("scripts/settings/ui/ui_sound_events")
 local archetype_data = {
 	archetype_background_large = "content/ui/materials/icons/classes/large/adamant",
-	archetype_badge = "content/ui/materials/icons/class_badges/adamant_01",
+	archetype_badge = "content/ui/textures/icons/class_badges/adamant_01",
 	archetype_description = "loc_class_adamant_description",
 	archetype_icon_large = "content/ui/materials/icons/classes/adamant",
 	archetype_icon_selection_large = "content/ui/materials/icons/classes/adamant_terminal",
@@ -27,13 +28,14 @@ local archetype_data = {
 	character_creation_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_adamant",
 	companion_breed = "companion_dog",
 	deluxe_dlc = "adamant_deluxe",
+	golden_health = 0,
 	health = 200,
 	inventory_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/inventory/inventory_adamant",
 	knocked_down_health = 1000,
 	main_menu_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_adamant",
+	max_golden_health = 100,
 	mission_intro_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/mission_briefing/mission_briefing_adamant",
 	num_companions = 1,
-	onboarding_hub_destination_id_after_intro_video = "mission_board",
 	onboarding_intro_video_template_name = "adamant_intro",
 	portrait_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/portrait/portrait_adamant",
 	requires_dlc = "adamant",
@@ -42,6 +44,13 @@ local archetype_data = {
 	specialization_talent_package_path = nil,
 	talent_layout_file_path = "scripts/ui/views/talent_builder_view/layouts/adamant_tree",
 	talents_package_path = "packages/ui/views/talent_builder_view/adamant",
+	genders = {
+		"female",
+		"male",
+	},
+	body_builds = {
+		"standard",
+	},
 	toughness = ArchetypeToughnessTemplates.adamant,
 	dodge = ArchetypeDodgeTemplates.adamant,
 	sprint = ArchetypeSprintTemplates.default,
@@ -74,6 +83,7 @@ local archetype_data = {
 		training_reward = true,
 		visit_chapel = true,
 	},
+	onboarding_hub_destination_id_after_intro_video = OnboardingSettings.onboarding_hub_destinations.mission_board,
 	main_menu_camera_offsets = {
 		x = 0,
 		z = -0.05,
@@ -83,16 +93,14 @@ local archetype_data = {
 		},
 	},
 	selection_sound_event = UiSoundEvents.character_create_archetype_adamant,
-	name_input = {
-		error_loc_key = "loc_character_create_name_validation_failed_message",
+	name_limits = {
+		max_digits = nil,
 		max_length = 18,
 	},
-	companion_name_input = {
-		error_loc_key = "loc_character_create_name_validation_failed_message_alphanumerical",
+	companion_name_limits = {
+		allow_numbers = true,
+		max_digits = 6,
 		max_length = 15,
-		error_loc_variables = {
-			max_digits = 6,
-		},
 	},
 	defining_weapons = {
 		{

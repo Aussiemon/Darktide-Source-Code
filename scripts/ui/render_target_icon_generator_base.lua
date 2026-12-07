@@ -432,6 +432,8 @@ RenderTargetIconGeneratorBase._setup_viewport = function (self, custom_size)
 	local viewport_layer = render_settings.viewport_layer
 	local shading_environment = render_settings.shading_environment
 
+	self._world_spawner:destroy_viewport()
+
 	if self._capture_render_target then
 		Renderer.destroy_resource(self._capture_render_target)
 
@@ -478,16 +480,16 @@ RenderTargetIconGeneratorBase.destroy = function (self)
 		self._render_target_atlas_generator = nil
 	end
 
-	if self._capture_render_target then
-		Renderer.destroy_resource(self._capture_render_target)
-
-		self._capture_render_target = nil
-	end
-
 	if self._world_spawner then
 		self._world_spawner:destroy()
 
 		self._world_spawner = nil
+	end
+
+	if self._capture_render_target then
+		Renderer.destroy_resource(self._capture_render_target)
+
+		self._capture_render_target = nil
 	end
 end
 

@@ -24,6 +24,7 @@ breed_settings.tags = table.enum_from_array({
 	"mutator",
 	"ogryn",
 	"poxwalker",
+	"psyker",
 	"ritualist",
 	"roamer",
 	"scrambler",

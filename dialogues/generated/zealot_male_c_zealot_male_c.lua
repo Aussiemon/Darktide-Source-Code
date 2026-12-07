@@ -1629,6 +1629,39 @@ local zealot_male_c_zealot_male_c = {
 		},
 		randomize_indexes = {},
 	},
+	pimlico_bonding_conversation_bright_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_zealot_male_c__pimlico_bonding_conversation_bright_a_01",
+		},
+		sound_events_duration = {
+			[1] = 7.298281,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_bright_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_zealot_male_c__pimlico_bonding_conversation_bright_c_01",
+		},
+		sound_events_duration = {
+			[1] = 5.820354,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_bright_e = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_zealot_male_c__pimlico_bonding_conversation_bright_e_01",
+		},
+		sound_events_duration = {
+			[1] = 5.948948,
+		},
+		randomize_indexes = {},
+	},
 	pimlico_bonding_conversation_charge_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,
@@ -1912,6 +1945,39 @@ local zealot_male_c_zealot_male_c = {
 		},
 		sound_events_duration = {
 			[1] = 2.01999,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_smouldering_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_zealot_male_c__pimlico_bonding_conversation_smouldering_a_01",
+		},
+		sound_events_duration = {
+			[1] = 4.894438,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_smouldering_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_zealot_male_c__pimlico_bonding_conversation_smouldering_c_01",
+		},
+		sound_events_duration = {
+			[1] = 3.694885,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_smouldering_e = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_zealot_male_c__pimlico_bonding_conversation_smouldering_e_01",
+		},
+		sound_events_duration = {
+			[1] = 7.297135,
 		},
 		randomize_indexes = {},
 	},

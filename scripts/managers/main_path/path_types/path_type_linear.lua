@@ -32,6 +32,10 @@ PathTypeLinear.init = function (self, world, nav_world, num_sides)
 	self._previous_frame_group_index_by_unit = {}
 end
 
+PathTypeLinear.reset = function (self)
+	return
+end
+
 PathTypeLinear.destroy = function (self)
 	self._nav_triangle_group = nil
 end
@@ -155,7 +159,12 @@ PathTypeLinear.update_progress_on_path = function (self, t)
 		for j = 1, num_valid_player_units do
 			local player_unit = valid_player_units[j]
 			local player_position = POSITION_LOOKUP[player_unit]
-			local group_index = SpawnPointQueries.group_from_position(nav_world, nav_spawn_points, player_position)
+			local unit_data_extension = ScriptUnit.extension(player_unit, "unit_data_system")
+			local locomotion_component = unit_data_extension:read_component("locomotion")
+			local on_moving_platform = locomotion_component.parent_unit ~= nil
+			local group_index = on_moving_platform and previous_frame_group_index_by_unit[player_unit]
+
+			group_index = group_index or SpawnPointQueries.group_from_position(nav_world, nav_spawn_points, player_position)
 
 			if not group_index then
 				local navigation_extension = ScriptUnit.extension(player_unit, "navigation_system")

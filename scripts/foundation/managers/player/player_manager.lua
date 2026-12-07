@@ -12,6 +12,7 @@ PlayerManager.NO_ACCOUNT_ID = "no_account_id"
 
 local CLIENT_RPCS = {
 	"rpc_player_assisted",
+	"rpc_player_assisted_team",
 	"rpc_update_slot",
 }
 
@@ -377,7 +378,7 @@ PlayerManager.remove_player = function (self, peer_id, local_player_id)
 
 	self._num_players = self._num_players - 1
 
-	if Managers.event then
+	if Managers and Managers.event then
 		Managers.event:trigger("player_removed", player)
 	end
 
@@ -718,6 +719,25 @@ PlayerManager.rpc_update_slot = function (self, _, peer_id, local_player_id, slo
 	if player then
 		player:set_slot(slot)
 	end
+end
+
+PlayerManager.rpc_player_assisted_team = function (self, channel_id, assisting_peer_id, assisting_local_player_id, assisted_peer_id, assisted_local_player_id, assist_type_lookup)
+	local assist_type = NetworkLookup.assist_type_lookup[assist_type_lookup]
+
+	self:_show_team_assist_notification(assisting_peer_id, assisting_local_player_id, assisted_peer_id, assisted_local_player_id, assist_type)
+end
+
+PlayerManager._show_team_assist_notification = function (self, assisting_peer_id, assisting_local_player_id, assisted_peer_id, assisted_local_player_id, assist_type)
+	local assisting = Managers.player:player(assisting_peer_id, assisting_local_player_id)
+	local assisted = Managers.player:player(assisted_peer_id, assisted_local_player_id)
+
+	Managers.event:trigger("event_add_notification_message", "player_assist_assisting_and_assisted", {
+		assist_type = assist_type,
+		player = assisting,
+		player_name = assisting and assisting:name(),
+		other_player = assisted,
+		other_player_name = assisted and assisted:name(),
+	})
 end
 
 return PlayerManager

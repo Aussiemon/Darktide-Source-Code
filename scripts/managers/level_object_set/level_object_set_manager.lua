@@ -21,6 +21,7 @@ LevelObjectSetManager.init = function (self, world, level_name)
 		max_size = MAX_NUM_UNITS_IN_OBJECT_SETS,
 		units_per_frame = UNITS_PER_FRAME,
 	}
+	self._sub_levels_data = {}
 end
 
 LevelObjectSetManager.destroy = function (self)
@@ -234,6 +235,78 @@ LevelObjectSetManager._set_object_set_unit_visible = function (self, level, unit
 				Component.event(unit, "set_object_set_unit_visible", false)
 			end
 		end
+	end
+end
+
+LevelObjectSetManager.register_controllable_sub_level = function (self, sub_level_name, start_visible)
+	local main_level = self._main_level
+	local num_nested_levels = Level.num_nested_levels(main_level)
+	local nested_levels = Level.nested_levels(main_level)
+
+	for ii = 1, num_nested_levels do
+		local level_name = Level.name(nested_levels[ii])
+		local level_name_stripped = string.match(level_name, "(.+)%..+$")
+
+		if level_name_stripped == sub_level_name then
+			local nested_level = nested_levels[ii]
+
+			self._sub_levels_data[level_name_stripped] = {
+				visible = true,
+				level = nested_level,
+			}
+
+			break
+		end
+	end
+
+	self:set_controllable_sub_level_visible(sub_level_name, start_visible)
+end
+
+LevelObjectSetManager.set_controllable_sub_level_visible = function (self, sub_level_name, visible)
+	local sub_level_data = self._sub_levels_data[sub_level_name]
+
+	if sub_level_data.visible == visible then
+		return
+	end
+
+	local units = Level.units(sub_level_data.level, true)
+
+	for ii = 1, #units do
+		self:_update_unit(units[ii], visible)
+	end
+
+	Level.set_visibility(sub_level_data.level, visible)
+
+	sub_level_data.visible = visible
+end
+
+LevelObjectSetManager._update_unit = function (self, unit, enabled)
+	local actor_list
+
+	if enabled then
+		actor_list = Unit_get_data(unit, "flow_sub_level_visibility_actor_list")
+	else
+		actor_list = {}
+	end
+
+	for ii = 1, Unit.num_actors(unit) do
+		if enabled and actor_list and actor_list[ii] then
+			Unit.create_actor(unit, ii)
+		elseif not enabled and Unit.actor(unit, ii) then
+			Unit.destroy_actor(unit, ii)
+
+			actor_list[ii] = true
+		end
+	end
+
+	if enabled then
+		Unit.set_data(unit, "flow_sub_level_visibility_actor_list", nil)
+		Unit_flow_event(unit, "unit_object_set_enabled")
+		Component.event(unit, "set_object_set_unit_visible", true)
+	else
+		Unit.set_data(unit, "flow_sub_level_visibility_actor_list", actor_list)
+		Unit_flow_event(unit, "unit_object_set_disabled")
+		Component.event(unit, "set_object_set_unit_visible", false)
 	end
 end
 

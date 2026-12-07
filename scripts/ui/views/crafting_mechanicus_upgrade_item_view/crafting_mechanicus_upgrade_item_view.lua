@@ -141,12 +141,6 @@ CraftingMechanicusUpgradeItemView.update = function (self, dt, t, input_service)
 	return handle_input and pass_input, pass_draw
 end
 
-local _device_list = {
-	Keyboard,
-	Mouse,
-	Pad1,
-}
-
 CraftingMechanicusUpgradeItemView._handle_input = function (self, input_service)
 	if not self._craft_promise then
 		if self:_is_result_presentation_active() then

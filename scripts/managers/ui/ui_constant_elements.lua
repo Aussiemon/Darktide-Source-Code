@@ -219,7 +219,7 @@ UIConstantElements.update = function (self, dt, t, input_service)
 		end
 
 		if element:should_update() then
-			local handle_input = not using_input or element.using_input and element:using_input()
+			local handle_input = not using_input or element.ignores_input_blocking or element.using_input and element:using_input()
 
 			element:update(dt, t, ui_renderer, render_settings, handle_input and input_service or input_service:null_service())
 
@@ -257,7 +257,7 @@ UIConstantElements.draw = function (self, dt, t, input_service)
 		if element:should_draw() then
 			render_settings.alpha_multiplier = 1
 
-			local handle_input = not using_input or element.using_input and element:using_input()
+			local handle_input = not using_input or element.ignores_input_blocking or element.using_input and element:using_input()
 
 			element:draw(dt, t, ui_renderer, render_settings, handle_input and input_service or input_service:null_service())
 

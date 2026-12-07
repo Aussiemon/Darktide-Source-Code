@@ -364,6 +364,7 @@ weapon_template.actions = {
 		},
 		crosshair = {
 			crosshair_type = "ironsight",
+			suppress_weapon_special_indicator = true,
 		},
 		allowed_chain_actions = {
 			zoom_shoot = {
@@ -391,6 +392,7 @@ weapon_template.actions = {
 		total_time = 0.3,
 		crosshair = {
 			crosshair_type = "ironsight",
+			suppress_weapon_special_indicator = true,
 		},
 		smart_targeting_template = SmartTargetingTemplates.alternate_fire_assault,
 		allowed_chain_actions = {
@@ -411,6 +413,7 @@ weapon_template.actions = {
 		total_time = 0.2,
 		crosshair = {
 			crosshair_type = "ironsight",
+			suppress_weapon_special_indicator = true,
 		},
 		allowed_chain_actions = {
 			wield = BaseTemplateSettings.generate_wield_chain_actions(),
@@ -434,6 +437,7 @@ weapon_template.actions = {
 		weapon_handling_template = "time_scale_1_2",
 		crosshair = {
 			crosshair_type = "none",
+			suppress_weapon_special_indicator = true,
 		},
 		action_movement_curve = {
 			{
@@ -505,6 +509,7 @@ weapon_template.actions = {
 		total_time = 0.2,
 		crosshair = {
 			crosshair_type = "ironsight",
+			suppress_weapon_special_indicator = true,
 		},
 		allowed_chain_actions = {
 			wield = BaseTemplateSettings.generate_wield_chain_actions(),
@@ -531,6 +536,7 @@ weapon_template.actions = {
 		end,
 		crosshair = {
 			crosshair_type = "inspect",
+			suppress_weapon_special_indicator = true,
 		},
 		allowed_chain_actions = {
 			inspect_alt_start = {
@@ -557,6 +563,7 @@ weapon_template.actions = {
 		end,
 		crosshair = {
 			crosshair_type = "inspect",
+			suppress_weapon_special_indicator = true,
 		},
 		allowed_chain_actions = {
 			inspect_alt_stop = {
@@ -611,6 +618,7 @@ weapon_template.fx_sources = {
 }
 weapon_template.crosshair = {
 	crosshair_type = "assault",
+	suppress_weapon_special_indicator = true,
 }
 weapon_template.hit_marker_type = "center"
 weapon_template.alternate_fire_settings = {
@@ -626,6 +634,7 @@ weapon_template.alternate_fire_settings = {
 	sway_template = "fullauto_autogun_killshot",
 	crosshair = {
 		crosshair_type = "ironsight",
+		suppress_weapon_special_indicator = true,
 	},
 	camera = {
 		custom_vertical_fov = 40,

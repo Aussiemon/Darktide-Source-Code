@@ -1,6 +1,7 @@
 ﻿-- chunkname: @scripts/settings/liquid_area/liquid_area_templates/player_liquid_area_templates.lua
 
 local LiquidSpread = require("scripts/extension_systems/liquid_area/utilities/liquid_spread")
+local LiquidTypes = require("scripts/extension_systems/liquid_area/liquid_types")
 local templates = {
 	fire_grenade = {
 		buff_target_side_relation = "enemy",
@@ -18,6 +19,7 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/weapons/grenades/fire_grenade/fire_grenade_player_lingering_fire",
 		vfx_name_rim = "content/fx/particles/liquid_area/fire_lingering_edge",
+		liquid_type = LiquidTypes.fire,
 		spread_function = LiquidSpread.pour,
 	},
 	broker_tox_grenade = {
@@ -37,6 +39,7 @@ local templates = {
 		use_liquid_drawer = true,
 		vfx_name_filled = "content/fx/particles/liquid_area/chem_grenade_player_lingering",
 		vfx_name_rim = "content/fx/particles/liquid_area/chem_grenade_player_lingering_edge",
+		liquid_type = LiquidTypes.tox,
 		spread_function = LiquidSpread.pour,
 	},
 }

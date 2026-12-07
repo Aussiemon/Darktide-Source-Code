@@ -15,6 +15,7 @@ local Dodge = require("scripts/extension_systems/character_state_machine/charact
 local Explosion = require("scripts/utilities/attack/explosion")
 local ExplosionTemplates = require("scripts/settings/damage/explosion_templates")
 local FixedFrame = require("scripts/utilities/fixed_frame")
+local ImpactEffect = require("scripts/utilities/attack/impact_effect")
 local MinionState = require("scripts/utilities/minion_state")
 local PlayerCharacterConstants = require("scripts/settings/player_character/player_character_constants")
 local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
@@ -128,21 +129,6 @@ templates.ogryn_toughness_restored_aura_tracking_buff = {
 	proc_events = {
 		[proc_events.on_toughness_replenished] = 1,
 	},
-	check_proc_func = function (params, template_data, template_context, t)
-		if table.is_empty(params) or not params.amount or params.triggering_proc_event ~= "on_toughness_replenished" then
-			local error_string = string.format("Proc buff params table for %q scrambled or empty:\n", "ogryn_toughness_restored_aura_tracking_buff")
-
-			for key, value in pairs(params) do
-				error_string = string.format("%s\t%s:%s\n", error_string, key, value)
-			end
-
-			Log.exception("ProcBuff", error_string)
-
-			return false
-		end
-
-		return true
-	end,
 	start_func = function (template_data, template_context)
 		local unit = template_context.unit
 
@@ -539,9 +525,7 @@ templates.ogryn_windup_reduces_damage_taken = {
 	conditional_stat_buffs_func = function (template_data, template_context)
 		local weapon_action_component = template_data.weapon_action_component
 		local weapon_template = WeaponTemplate.current_weapon_template(weapon_action_component)
-		local _, action_settings = Action.current_action(weapon_action_component, weapon_template)
-		local action_kind = action_settings and action_settings.kind
-		local is_windup = action_kind == "windup" or action_kind == "block_windup"
+		local is_windup = Action.is_current_action_windup(weapon_action_component, weapon_template)
 
 		return is_windup
 	end,
@@ -564,9 +548,7 @@ templates.ogryn_windup_is_uninterruptible = {
 	conditional_stat_buffs_func = function (template_data, template_context)
 		local weapon_action_component = template_data.weapon_action_component
 		local weapon_template = WeaponTemplate.current_weapon_template(weapon_action_component)
-		local _, action_settings = Action.current_action(weapon_action_component, weapon_template)
-		local action_kind = action_settings and action_settings.kind
-		local is_windup = action_kind == "windup" or action_kind == "block_windup"
+		local is_windup = Action.is_current_action_windup(weapon_action_component, weapon_template)
 
 		return is_windup
 	end,
@@ -1136,21 +1118,7 @@ templates.ogryn_heavy_attacks_bleed = {
 	proc_events = {
 		[proc_events.on_hit] = 1,
 	},
-	check_proc_func = CheckProcFunctions.all(function (params, template_data, template_context, t)
-		if table.is_empty(params) or not params.damage or params.triggering_proc_event ~= "on_hit" then
-			local error_string = string.format("Proc buff params table for %q scrambled or empty:\n", "ogryn_heavy_attacks_bleed")
-
-			for key, value in pairs(params) do
-				error_string = string.format("%s\t%s:%s\n", error_string, key, value)
-			end
-
-			Log.exception("ProcBuff", error_string)
-
-			return false
-		end
-
-		return true
-	end, CheckProcFunctions.on_damaging_hit, CheckProcFunctions.on_melee_hit, CheckProcFunctions.on_non_kill),
+	check_proc_func = CheckProcFunctions.all(CheckProcFunctions.on_damaging_hit, CheckProcFunctions.on_melee_hit, CheckProcFunctions.on_non_kill),
 	proc_func = function (params, template_data, template_context, t)
 		if CheckProcFunctions.on_kill(params) then
 			return
@@ -1690,6 +1658,7 @@ local breed_name_size = {
 	chaos_plague_ogryn = 10,
 	chaos_poxwalker = 1,
 	chaos_poxwalker_bomber = 2,
+	chaos_poxwalker_spewer = 3,
 	chaos_spawn = 10,
 	companion_dog = 1,
 	cultist_assault = 1,
@@ -3063,7 +3032,11 @@ templates.ogryn_stacking_attack_speed_active_buff = {
 	},
 }
 
-local function dodge_update(template_data, template_context)
+local IMPACT_FX_DATA_PREDICTED_NON_PREDICTED = {
+	will_be_predicted = false,
+}
+
+local function _dodge_stagger_hit_detection_update(template_data, template_context)
 	local unit = template_context.unit
 	local radius = 1.5
 	local DAMAGE_COLLISION_FILTER = "filter_player_character_lunge"
@@ -3089,10 +3062,11 @@ local function dodge_update(template_data, template_context)
 			local distance_multiplier = max_distance - hit_distance
 			local hit_world_position = Actor.position(hit_actor)
 			local damage_profile = DamageProfileTemplates.ogryn_dodge_impact
-			local LUNGE_ATTACK_POWER_LEVEL = 500 * multiplier * distance_multiplier
+			local lunge_attack_power_level = 500 * multiplier * distance_multiplier
 			local damage_type = damage_types.ogryn_physical
+			local damage_dealt, attack_result, damage_efficiency, _ = Attack.execute(hit_unit, damage_profile, "power_level", lunge_attack_power_level, "hit_world_position", hit_world_position, "attack_direction", hit_direction, "attack_type", AttackSettings.attack_types.melee, "attacking_unit", unit, "damage_type", damage_type)
 
-			Attack.execute(hit_unit, damage_profile, "power_level", LUNGE_ATTACK_POWER_LEVEL, "hit_world_position", hit_world_position, "attack_direction", hit_direction, "attack_type", AttackSettings.attack_types.melee, "attacking_unit", unit, "damage_type", damage_type)
+			ImpactEffect.play(hit_unit, hit_actor, damage_dealt, damage_type, nil, attack_result, hit_world_position, nil, hit_direction, unit, IMPACT_FX_DATA_PREDICTED_NON_PREDICTED, nil, nil, damage_efficiency, damage_profile)
 
 			hit_enemy_units[hit_unit] = true
 		end
@@ -3132,7 +3106,7 @@ templates.ogryn_dodge_stagger = {
 
 			template_data.consecutive_dodges = consecutive_dodges
 
-			dodge_update(template_data, template_context)
+			_dodge_stagger_hit_detection_update(template_data, template_context)
 		end,
 		on_dodge_end = function (params, template_data, template_context)
 			template_data.active = false
@@ -3143,7 +3117,7 @@ templates.ogryn_dodge_stagger = {
 			return
 		end
 
-		dodge_update(template_data, template_context)
+		_dodge_stagger_hit_detection_update(template_data, template_context)
 	end,
 }
 templates.ogryn_weakspot_damage = {

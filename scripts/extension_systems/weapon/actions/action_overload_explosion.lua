@@ -23,6 +23,19 @@ ActionOverloadExplosion.init = function (self, action_context, action_params, ..
 
 	self._on_start_source_name = weapon.fx_sources._overheat
 	self._exploding_character_state_component = action_context.unit_data_extension:write_component("exploding_character_state")
+	self._breed_name = action_context.unit_data_extension:breed().name
+end
+
+ActionOverloadExplosion.trigger_anim_event = function (self, anim_event, anim_event_3p, ...)
+	local overrides_by_breed = self._action_settings.breed_anim_event_overrides
+	local overrides = overrides_by_breed and overrides_by_breed[self._breed_name]
+
+	if overrides then
+		anim_event = overrides.anim_events_1p[anim_event] or anim_event
+		anim_event_3p = anim_event_3p and (overrides.anim_events_3p[anim_event_3p] or anim_event_3p)
+	end
+
+	ActionOverloadExplosion.super.trigger_anim_event(self, anim_event, anim_event_3p, ...)
 end
 
 ActionOverloadExplosion.start = function (self, action_settings, ...)
@@ -116,8 +129,10 @@ ActionOverloadExplosion._explode = function (self, action_settings)
 		local item = weapon and weapon.item
 		local wielded_slot = weapon and self._inventory_component.wielded_slot
 		local queue_index = Explosion.create_explosion(self._world, self._physics_world, position, Quaternion.identity(), self._player_unit, explosion_template, power_level, charge_level, attack_types.explosion, is_critical_strike, ignore_cover, item, wielded_slot, explosion_results)
+		local player = Managers.state.player_unit_spawn:owner(self._player_unit)
+		local is_bot = not player:is_human_controlled()
 
-		if action_settings.overload_type == "warp_charge" then
+		if action_settings.overload_type == "warp_charge" and not is_bot then
 			Managers.state.extension:system("weapon_system"):queue_perils_of_the_warp_elite_kills_achievement(self._player, queue_index)
 		end
 	end

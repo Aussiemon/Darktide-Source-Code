@@ -10,11 +10,11 @@ local breed_tags = BreedSettings.tags
 local breed_types = BreedSettings.types
 local hit_zone_names = HitZone.hit_zone_names
 local DEFAULT_HEIGHT = 1.8
-local CRYPTIC_SIZE_VARIATION_RANGE = {
+local SIZE_VARIATION_RANGE = {
 	0.98,
 	1.05,
 }
-local AVERAGE_CRYPTIC_SIZE = CRYPTIC_SIZE_VARIATION_RANGE[1] + (CRYPTIC_SIZE_VARIATION_RANGE[2] - CRYPTIC_SIZE_VARIATION_RANGE[1]) * 0.5
+local AVERAGE_SIZE = SIZE_VARIATION_RANGE[1] + (SIZE_VARIATION_RANGE[2] - SIZE_VARIATION_RANGE[1]) * 0.5
 local breed_data = {
 	base_unit = "content/characters/player/human/third_person/base",
 	behavior_tree_name = "bot",
@@ -31,9 +31,6 @@ local breed_data = {
 	ladder_whole_movement_anim_distance = 1.4,
 	name = "cryptic",
 	breed_type = breed_types.player,
-	genders = {
-		"male",
-	},
 	hologram_units = {
 		consumed = "content/characters/player/human/attachments_base/shared/see_through_skeleton/cryptic_see_through_skeleton_bon",
 		default = "content/characters/player/human/attachments_base/shared/see_through_skeleton/cryptic_see_through_skeleton",
@@ -46,15 +43,15 @@ local breed_data = {
 	},
 	armor_type = armor_types.player,
 	heights = {
-		default = DEFAULT_HEIGHT / AVERAGE_CRYPTIC_SIZE,
-		sprint = 1.55 / AVERAGE_CRYPTIC_SIZE,
-		crouch = 1.15 / AVERAGE_CRYPTIC_SIZE,
-		slide = 0.95 / AVERAGE_CRYPTIC_SIZE,
-		vault = 1.05 / AVERAGE_CRYPTIC_SIZE,
+		default = DEFAULT_HEIGHT / AVERAGE_SIZE,
+		sprint = 1.55 / AVERAGE_SIZE,
+		crouch = 1.15 / AVERAGE_SIZE,
+		slide = 0.95 / AVERAGE_SIZE,
+		vault = 1.05 / AVERAGE_SIZE,
 	},
-	size_variation_range = CRYPTIC_SIZE_VARIATION_RANGE,
-	first_person_pose_scale = AVERAGE_CRYPTIC_SIZE * 0.95,
-	average_size = AVERAGE_CRYPTIC_SIZE,
+	size_variation_range = SIZE_VARIATION_RANGE,
+	first_person_pose_scale = AVERAGE_SIZE * 0.95,
+	average_size = AVERAGE_SIZE,
 	fade = {
 		max_distance = 0.9,
 		max_height_difference = 1.1,

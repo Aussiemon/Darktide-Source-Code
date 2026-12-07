@@ -105,6 +105,7 @@ BtEnterHooks = {
 
 		if fuse_timer > 0 and fuse_timer <= t then
 			death_component.hit_zone_name = "center_mass"
+			death_component.hit_actor_index = -1
 			death_component.damage_profile_name = "default"
 			death_component.herding_template_name = nil
 		end

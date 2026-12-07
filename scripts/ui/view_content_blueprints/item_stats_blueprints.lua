@@ -4,6 +4,7 @@ local Action = require("scripts/utilities/action/action")
 local DefaultViewInputSettings = require("scripts/settings/input/default_view_input_settings")
 local InputDevice = require("scripts/managers/input/input_device")
 local Items = require("scripts/utilities/items")
+local ItemSlotSettings = require("scripts/settings/item/item_slot_settings")
 local ProfileUtils = require("scripts/utilities/profile_utils")
 local Text = require("scripts/utilities/ui/text")
 local UIFontSettings = require("scripts/managers/ui/ui_font_settings")
@@ -2394,17 +2395,16 @@ local function _generate_blueprints_function(grid_size, optional_item)
 				content.display_name = display_name
 				content.sub_display_name = sub_display_name
 
-				local display_name_style = style.display_name
-				local sub_display_name_style = style.sub_display_name
+				local item_rarity = item.rarity
 
-				if item.rarity then
+				if item_rarity and item_rarity > 0 then
 					local rarity_color, rarity_color_dark = Items.rarity_color(item)
 
 					style.gradient_background.color = table.clone(rarity_color_dark)
 					style.gradient_background.material_values = {
 						invert = 1,
 					}
-					sub_display_name_style.text_color = table.clone(rarity_color)
+					style.sub_display_name.text_color = table.clone(rarity_color)
 				else
 					style.gradient_background.color = Color.terminal_grid_background(127, true)
 					style.gradient_background.material_values = {
@@ -2415,6 +2415,7 @@ local function _generate_blueprints_function(grid_size, optional_item)
 				style.background.visible = not not element.add_background
 				style.background_shadow.visible = not not element.add_background_shadow
 
+				local sub_display_name_style = style.sub_display_name
 				local display_name_text_height = Text.text_height(ui_renderer, display_name, item_display_name_style, nil, true)
 
 				sub_display_name_style.offset[2] = sub_display_name_style.offset[2] + display_name_text_height
@@ -2501,10 +2502,9 @@ local function _generate_blueprints_function(grid_size, optional_item)
 				content.display_name = display_name
 				content.sub_display_name = sub_display_name
 
-				local display_name_style = style.display_name
-				local sub_display_name_style = style.sub_display_name
+				local item_rarity = item.rarity
 
-				if item.rarity then
+				if item_rarity and item_rarity > -1 then
 					local rarity_color, rarity_color_dark = Items.rarity_color(item)
 
 					style.gradient_background.color = table.clone(rarity_color_dark)
@@ -2522,6 +2522,7 @@ local function _generate_blueprints_function(grid_size, optional_item)
 				style.background.visible = not not element.add_background
 				style.background_shadow.visible = not not element.add_background_shadow
 
+				local sub_display_name_style = style.sub_display_name
 				local display_name_text_height = Text.text_height(ui_renderer, display_name, item_display_name_style, nil, true)
 
 				sub_display_name_style.offset[2] = sub_display_name_style.offset[2] + display_name_text_height
@@ -2836,18 +2837,19 @@ local function _generate_blueprints_function(grid_size, optional_item)
 
 				local item = element.item
 				local sub_display_name = Items.sub_display_name(item)
-				local rarity_name_style = style.rarity_name
 
 				content.rarity_name = sub_display_name
 
-				if item.rarity then
+				local item_rarity = item.rarity
+
+				if item_rarity and item_rarity > -1 then
 					local rarity_color, rarity_color_dark = Items.rarity_color(item)
 
 					style.gradient_background.color = table.clone(rarity_color_dark)
 					style.gradient_background.material_values = {
 						invert = 1,
 					}
-					rarity_name_style.text_color = table.clone(rarity_color)
+					style.rarity_name.text_color = table.clone(rarity_color)
 				else
 					style.gradient_background.color = Color.terminal_grid_background(127, true)
 					style.gradient_background.material_values = {
@@ -2933,8 +2935,8 @@ local function _generate_blueprints_function(grid_size, optional_item)
 						horizontal_alignment = "center",
 						vertical_alignment = "center",
 						size = {
-							140,
-							160,
+							ItemSlotSettings.slot_portrait_frame.item_icon_size[1] * 1.6,
+							ItemSlotSettings.slot_portrait_frame.item_icon_size[2] * 1.6,
 						},
 						offset = {
 							0,
@@ -3037,8 +3039,8 @@ local function _generate_blueprints_function(grid_size, optional_item)
 						horizontal_alignment = "center",
 						vertical_alignment = "center",
 						size = {
-							60,
-							160,
+							ItemSlotSettings.slot_insignia.item_icon_size[1] * 1.6,
+							ItemSlotSettings.slot_insignia.item_icon_size[2] * 1.6,
 						},
 						offset = {
 							0,
@@ -4252,8 +4254,9 @@ local function _generate_blueprints_function(grid_size, optional_item)
 				content.element = element
 
 				local data = element.data
+				local loc_variables = data.loc_variables or nil
 
-				content.special_description = data.desc and Localize(data.desc) or ""
+				content.special_description = data.desc and Localize(data.desc, loc_variables ~= nil, loc_variables) or ""
 			end,
 			update = function (parent, widget, input_service, dt, t, ui_renderer)
 				return

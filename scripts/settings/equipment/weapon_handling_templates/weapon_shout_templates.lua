@@ -27,6 +27,19 @@ weapon_shout_templates.missile_launcher_knockback = {
 		lerp_perfect = 0.5,
 	},
 }
+weapon_shout_templates.maul_2h_p1_m1_special = {
+	owner = nil,
+	shape = "sphere",
+	close_radius = {
+		lerp_basic = 2,
+		lerp_perfect = 6,
+	},
+	enemies = {
+		damage_type = nil,
+		power_level = 500,
+		damage_profile = DamageProfileTemplates.maul_2h_p1_m1_special_shout,
+	},
+}
 weapon_shout_templates.powermaul_p3_pushfollow = {
 	close_radius = 4,
 	shape = "cone",

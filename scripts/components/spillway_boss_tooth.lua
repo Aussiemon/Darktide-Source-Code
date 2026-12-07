@@ -75,7 +75,7 @@ SpillwayBossTooth.init = function (self, unit, is_server, nav_world)
 	self._pending_should_raise = true
 
 	local unit_spawner = Managers.state.unit_spawner
-	local is_hot_joining_client = not is_server and not unit_spawner:fully_hot_join_synced()
+	local is_hot_joining_client = not is_server and not unit_spawner:is_hot_join_sync_complete()
 
 	self._hidden_until_spawn = is_hot_joining_client
 

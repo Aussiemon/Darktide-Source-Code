@@ -694,14 +694,22 @@ PlayerUnitVisualLoadoutExtension._equip_item_to_slot = function (self, item, slo
 	local equipment = self._equipment
 	local slot_config = self._slot_configuration[slot_name]
 	local slot = equipment[slot_name]
+	local profile = self._player:profile()
 	local parent_unit_3p = self._unit
 	local parent_unit_1p = self._first_person_unit
-	local deform_override_items = item.deform_override_items and table.clone(item.deform_override_items) or {}
-	local profile = self._player:profile()
-	local profile_wrap_deform_override_item_name = PlayerCharacterBody.wrap_deform_item_name_from_profile(profile)
+	local deform_override_items = {}
+	local profile_wrap_deform_override_item_name = PlayerCharacterBody.body_wrap_deform_item_name(profile)
 
 	if profile_wrap_deform_override_item_name then
 		deform_override_items[#deform_override_items + 1] = profile_wrap_deform_override_item_name
+	end
+
+	local profile_face_wrap_deform_override_item_names = PlayerCharacterBody.face_wrap_deform_item_names(item, profile)
+
+	if profile_face_wrap_deform_override_item_names then
+		for ii = 1, #profile_face_wrap_deform_override_item_names do
+			deform_override_items[#deform_override_items + 1] = profile_face_wrap_deform_override_item_names[ii]
+		end
 	end
 
 	local breed = self._unit_data_extension:breed()
@@ -1084,6 +1092,12 @@ PlayerUnitVisualLoadoutExtension.resolve_gear_decal = function (self, decal_alia
 	local properties = self._profile_properties
 
 	return PlayerCharacterDecals.resolve_decal(decal_alias, properties, optional_external_properties)
+end
+
+PlayerUnitVisualLoadoutExtension.send_slot_component_event = function (self, slot_name, event_name, ...)
+	local slot = self._equipment[slot_name]
+
+	EquipmentComponent.send_component_event(slot, event_name, ...)
 end
 
 PlayerUnitVisualLoadoutExtension.profile_properties = function (self)

@@ -64,18 +64,22 @@ PlayerCharacterStateJumping.on_enter = function (self, unit, dt, t, previous_sta
 		local weapon_extension = self._weapon_extension
 		local action_move_speed_modifier = weapon_extension:move_speed_modifier(t)
 		local jump_speed = self._constants.jump_speed
+		local vertical_jump_speed = jump_speed
+		local jump_height_multiplier = self._buff_extension:stat_buffs().jump_height_multiplier
+
+		vertical_jump_speed = jump_speed * math.sqrt(jump_height_multiplier)
 
 		if previous_state == "dodging" then
 			velocity_current = Vector3.normalize(velocity_current)
 
 			local modified_velocity = jump_speed * action_move_speed_modifier
 
-			jump_velocity = Vector3(velocity_current.x * modified_velocity, velocity_current.y * modified_velocity, jump_speed)
+			jump_velocity = Vector3(velocity_current.x * modified_velocity, velocity_current.y * modified_velocity, vertical_jump_speed)
 		else
 			local speed = Vector3.length(velocity_current)
 			local speed_mod = speed == 0 and 0 or 5 / math.max(speed, 5)
 
-			jump_velocity = Vector3(velocity_current.x * speed_mod, velocity_current.y * speed_mod, jump_speed)
+			jump_velocity = Vector3(velocity_current.x * speed_mod, velocity_current.y * speed_mod, vertical_jump_speed)
 		end
 	end
 

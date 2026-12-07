@@ -4,7 +4,7 @@ local BaseExpeditionTemplate = require("scripts/settings/expeditions/settings_te
 local base_settings = table.clone_instance(BaseExpeditionTemplate)
 local overrides = {
 	name = "oil",
-	events = {},
+	environmental_modifiers = {},
 	theme_tags = {
 		"default",
 	},

@@ -1,5 +1,6 @@
 ﻿-- chunkname: @scripts/extension_systems/buff/buff_extension_base.lua
 
+local BuffArgs = require("scripts/extension_systems/buff/utility/buff_args")
 local BuffClasses = require("scripts/settings/buff/buff_classes")
 local BuffExtensionInterface = require("scripts/extension_systems/buff/buff_extension_interface")
 local BuffSettings = require("scripts/settings/buff/buff_settings")
@@ -91,6 +92,7 @@ BuffExtensionBase.init = function (self, extension_init_context, unit, extension
 
 	self._param_tables_start_index_reference = 1
 	self._num_params_table_in_use = 0
+	self._out_of_proc_tables_reached = false
 	self._unique_frame_proc = {}
 
 	if pre_allocate_event_param_tables then
@@ -166,10 +168,31 @@ BuffExtensionBase.set_unit_local = function (self)
 	buff_context.is_local_unit = true
 
 	local buffs = self._buffs_by_index
+	local idx
+	local it_count = 0
+	local first_buff_instance
 
-	for index, buff_instance in pairs(buffs) do
-		self:_remove_buff(index)
-	end
+	repeat
+		local buff_instance
+
+		idx, buff_instance = next(buffs, idx)
+
+		if buff_instance then
+			if not buff_instance:keep_on_death() then
+				first_buff_instance = nil
+
+				self:_remove_buff(idx)
+			else
+				first_buff_instance = first_buff_instance or buff_instance
+			end
+
+			it_count = it_count + 1
+		end
+
+		if it_count > 1000 then
+			break
+		end
+	until not idx or buff_instance == first_buff_instance
 
 	local is_server = self._is_server
 
@@ -192,6 +215,10 @@ BuffExtensionBase._update_buffs = function (self, dt, t, fixed_frame)
 		buffs[i]:update(dt, t, portable_random, fixed_frame)
 	end
 
+	self:_remove_finished_buffs()
+end
+
+BuffExtensionBase._remove_finished_buffs = function (self)
 	for index, buff_instance in pairs(self._buffs_by_index) do
 		local finished = buff_instance:finished()
 		local should_remove_stack, last_stack = buff_instance:should_remove_stack()
@@ -204,6 +231,28 @@ BuffExtensionBase._update_buffs = function (self, dt, t, fixed_frame)
 			buff_instance:removed_stack_by_request()
 		end
 	end
+end
+
+BuffExtensionBase._pre_update_buffs = function (self, dt, t, fixed_frame)
+	local buffs = self._buffs
+	local portable_random = self._portable_random
+
+	for i = 1, #buffs do
+		buffs[i]:pre_update(dt, t, portable_random, fixed_frame)
+	end
+
+	self:_remove_finished_buffs()
+end
+
+BuffExtensionBase._post_update_buffs = function (self, dt, t, fixed_frame)
+	local buffs = self._buffs
+	local portable_random = self._portable_random
+
+	for i = 1, #buffs do
+		buffs[i]:post_update(dt, t, portable_random, fixed_frame)
+	end
+
+	self:_remove_finished_buffs()
 end
 
 BuffExtensionBase.progressbar = function (self)
@@ -239,6 +288,7 @@ BuffExtensionBase._update_proc_events = function (self, t)
 
 		self._proc_events = self._proc_events_backup
 		self._num_proc_events = 0
+		self._out_of_proc_tables_reached = false
 
 		local buffs = self._buffs
 		local portable_random = self._portable_random
@@ -448,7 +498,11 @@ BuffExtensionBase._add_buff = function (self, template, t, from_server_correctio
 			local previous_stack_count = existing_buff_instance:stack_count()
 
 			existing_buff_instance:add_stack()
-			self:_on_add_buff_stack(existing_buff_instance, previous_stack_count)
+
+			local buff_stack_context, buff_stack_additional_arguments = {}, {}
+
+			BuffArgs.add_args_to_context(buff_stack_context, buff_stack_additional_arguments, ...)
+			self:_on_add_buff_stack(existing_buff_instance, previous_stack_count, buff_stack_context, buff_stack_additional_arguments)
 
 			if template.refresh_duration_on_stack or template.refresh_start_time_on_stack or template.refresh_duration_on_stacks_increased then
 				existing_buff_instance:set_start_time(t)
@@ -503,7 +557,7 @@ BuffExtensionBase._add_buff = function (self, template, t, from_server_correctio
 			local source_player_buff_extension = ScriptUnit.has_extension(player_unit, "buff_system")
 			local source_player_buff_keywords = source_player_buff_extension and source_player_buff_extension:keywords()
 
-			Managers.stats:record_private("hook_buff", source_player, breed_name, template_name, stack_count, weapon_template_name, source_player_buff_keywords)
+			Managers.stats:record_private("hook_buff", source_player, self._unit, breed_name, template_name, stack_count, weapon_template_name, source_player_buff_keywords)
 		end
 	end
 
@@ -725,7 +779,7 @@ BuffExtensionBase._on_remove_buff_stack = function (self, buff_instance, previou
 	end
 end
 
-BuffExtensionBase._on_add_buff_stack = function (self, buff_instance, previous_stack_count)
+BuffExtensionBase._on_add_buff_stack = function (self, buff_instance, previous_stack_count, buff_stack_context, buff_stack_additional_arguments)
 	local template = buff_instance:template()
 	local shared_effects = template.effects
 
@@ -747,7 +801,7 @@ BuffExtensionBase._on_add_buff_stack = function (self, buff_instance, previous_s
 		local buff_data = buff_instance:template_data()
 		local current_stack_count = buff_instance:stack_count()
 
-		on_stack_added_func(buff_data, buff_context, current_stack_count)
+		on_stack_added_func(buff_data, buff_context, current_stack_count, buff_stack_context, buff_stack_additional_arguments)
 	end
 end
 
@@ -959,7 +1013,13 @@ BuffExtensionBase.request_proc_event_param_table = function (self)
 	local num_params_table_in_use = self._num_params_table_in_use + 1
 
 	if num_params_table_in_use > MAX_PROC_EVENTS then
-		Log.warning("BuffExtensionBase", "Out of proc event tables, ignoring proc!")
+		if not self._out_of_proc_tables_reached then
+			Log.error("BuffExtensionBase", "Reached Out of proc event tables, ignoring proc!\n%s", Script.callstack())
+
+			self._out_of_proc_tables_reached = true
+		else
+			Log.warning("BuffExtensionBase", "Out of proc event tables, ignoring proc!")
+		end
 
 		return nil
 	end
@@ -981,9 +1041,6 @@ end
 
 BuffExtensionBase.add_proc_event = function (self, event, params)
 	local num_proc_events = self._num_proc_events
-
-	params.triggering_proc_event = event
-
 	local proc_events = self._proc_events
 
 	proc_events[num_proc_events * PROC_EVENTS_STRIDE + 1] = event
@@ -1079,14 +1136,23 @@ BuffExtensionBase._start_node_effects = function (self, template_name, node_effe
 			local vfx = effect.vfx
 
 			if vfx then
-				if not active_node_vfx_effects[node_index] then
-					active_node_vfx_effects[node_index] = {}
-				end
-
 				local particle_effect = vfx.particle_effect
 				local active_node_vfx = active_node_vfx_effects[node_index]
+				local particle_already_playing = active_node_vfx and active_node_vfx[particle_effect]
+				local priority_surface_effect_active = self._surface_effect_priority_particle_id ~= nil
+				local is_non_priority_emission = vfx.material_emission and not vfx.surface_effect_priority
+				local blocked_by_priority_surface_effect = priority_surface_effect_active and is_non_priority_emission
 
-				if not active_node_vfx[particle_effect] then
+				if blocked_by_priority_surface_effect and not particle_already_playing then
+					break
+				end
+
+				if not active_node_vfx then
+					active_node_vfx = {}
+					active_node_vfx_effects[node_index] = active_node_vfx
+				end
+
+				if not particle_already_playing then
 					local effect_id = World.create_particles(world, particle_effect, node_position, nil, nil, buff_context.particle_group)
 
 					if vfx.material_emission then
@@ -1097,6 +1163,10 @@ BuffExtensionBase._start_node_effects = function (self, template_name, node_effe
 						World.set_particles_surface_effect(world, effect_id, unit, mesh_name_or_nil, material_name_or_nil, apply_for_children)
 
 						vfx_material_emission_applied = true
+
+						if vfx.surface_effect_priority then
+							self._surface_effect_priority_particle_id = effect_id
+						end
 					else
 						local orphaned_policy = vfx.orphaned_policy or "destroy"
 
@@ -1217,13 +1287,23 @@ BuffExtensionBase._stop_node_effects = function (self, removed_buff_template_nam
 			if vfx then
 				local active_node_vfx = active_node_vfx_effects[node_index]
 				local particle_effect = vfx.particle_effect
-				local active_particle_effect_data = active_node_vfx[particle_effect]
+				local active_particle_effect_data = active_node_vfx and active_node_vfx[particle_effect]
+
+				if not active_particle_effect_data then
+					break
+				end
+
 				local new_ref_count = (active_particle_effect_data.ref_count or 0) - 1
 
 				active_particle_effect_data.ref_count = new_ref_count
 
 				if new_ref_count < 1 then
 					local particle_id = active_particle_effect_data.particle_id
+
+					if particle_id == self._surface_effect_priority_particle_id then
+						self._surface_effect_priority_particle_id = nil
+					end
+
 					local stop_type = active_particle_effect_data.stop_type
 
 					if stop_type == "stop" then
@@ -1385,25 +1465,27 @@ BuffExtensionBase._clear_param_tables = function (self, number_of_elements_to_cl
 	self._param_tables_start_index_reference = (param_table_index + number_of_elements_to_clear - 1) % MAX_PROC_EVENTS + 1
 end
 
-BuffExtensionBase.rpc_add_buff = function (self, channel_id, game_object_id, buff_template_id, server_index, owner_unit_id, optional_lerp_value, optional_item_slot_id, optional_parent_buff_template_id, from_talent)
+BuffExtensionBase.rpc_add_buff = function (self, channel_id, game_object_id, buff_template_id, server_index, owner_unit_id, optional_lerp_value, optional_item_slot_id, optional_parent_buff_template_id, from_talent_id)
 	local template_name = NetworkLookup.buff_templates[buff_template_id]
 	local template = BuffTemplates[template_name]
 	local t = FixedFrame.get_latest_fixed_time()
 	local optional_item_slot_name = optional_item_slot_id and NetworkLookup.player_inventory_slot_names[optional_item_slot_id]
 	local optional_parent_buff_template = optional_parent_buff_template_id and NetworkLookup.buff_templates[optional_parent_buff_template_id]
 	local owner_unit = Managers.state.unit_spawner:unit(owner_unit_id)
+	local from_talent = NetworkLookup.archetype_talent_names[from_talent_id]
 	local index = self:_add_buff(template, t, false, "owner_unit", owner_unit, "buff_lerp_value", optional_lerp_value, "item_slot_name", optional_item_slot_name, "parent_buff_template", optional_parent_buff_template, "from_talent", from_talent)
 
 	self._buff_index_map[server_index] = index
 end
 
-BuffExtensionBase.rpc_add_buff_with_stacks = function (self, channel_id, game_object_id, buff_template_id, server_index_array, owner_unit_id, optional_lerp_value, optional_item_slot_id, optional_parent_buff_template_id)
+BuffExtensionBase.rpc_add_buff_with_stacks = function (self, channel_id, game_object_id, buff_template_id, server_index_array, owner_unit_id, optional_lerp_value, optional_item_slot_id, optional_parent_buff_template_id, from_talent_id)
 	local template_name = NetworkLookup.buff_templates[buff_template_id]
 	local template = BuffTemplates[template_name]
 	local t = FixedFrame.get_latest_fixed_time()
 	local optional_item_slot_name = optional_item_slot_id and NetworkLookup.player_inventory_slot_names[optional_item_slot_id]
 	local optional_parent_buff_template = optional_parent_buff_template_id and NetworkLookup.buff_templates[optional_parent_buff_template_id]
 	local owner_unit = Managers.state.unit_spawner:unit(owner_unit_id)
+	local from_talent = NetworkLookup.archetype_talent_names[from_talent_id]
 	local num_index = #server_index_array
 
 	if num_index == 0 then
@@ -1412,7 +1494,7 @@ BuffExtensionBase.rpc_add_buff_with_stacks = function (self, channel_id, game_ob
 
 	for i = 1, num_index do
 		local server_index = server_index_array[i]
-		local index = self:_add_buff(template, t, false, "owner_unit", owner_unit, "buff_lerp_value", optional_lerp_value, "item_slot_name", optional_item_slot_name, "parent_buff_template", optional_parent_buff_template)
+		local index = self:_add_buff(template, t, false, "owner_unit", owner_unit, "buff_lerp_value", optional_lerp_value, "item_slot_name", optional_item_slot_name, "parent_buff_template", optional_parent_buff_template, "from_talent", from_talent)
 
 		self._buff_index_map[server_index] = index
 	end

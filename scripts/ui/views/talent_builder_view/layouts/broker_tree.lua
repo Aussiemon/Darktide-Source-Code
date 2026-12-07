@@ -230,7 +230,7 @@ return {
 		},
 		{
 			cost = 1,
-			icon = "content/ui/textures/frames/talents/circular_small_frame",
+			icon = "content/ui/textures/frames/talents/nodes/circular_small_frame",
 			max_points = 1,
 			talent = "base_toughness_node_buff_medium_1",
 			type = "stat",
@@ -760,7 +760,7 @@ return {
 			type = "start",
 			widget_name = "node_960e594b-c6d9-4bac-aa73-31bfe2e2691f",
 			x = 1035,
-			y = 353,
+			y = 345,
 			children = {
 				"node_a8bc4def-415e-4b1b-9b1d-6f2783c5323d",
 				"node_61e47549-aaca-4298-977e-ece3e68e2372",
@@ -906,7 +906,7 @@ return {
 		},
 		{
 			cost = 1,
-			icon = "content/ui/textures/frames/talents/circular_small_frame",
+			icon = "content/ui/textures/frames/talents/nodes/circular_small_frame",
 			max_points = 1,
 			talent = "base_crit_chance_node_buff_low_1",
 			type = "stat",
@@ -935,7 +935,7 @@ return {
 		},
 		{
 			cost = 1,
-			icon = "content/ui/textures/frames/talents/circular_small_frame",
+			icon = "content/ui/textures/frames/talents/nodes/circular_small_frame",
 			max_points = 1,
 			talent = "base_melee_damage_node_buff_medium_1",
 			type = "stat",
@@ -969,7 +969,7 @@ return {
 		},
 		{
 			cost = 1,
-			icon = "content/ui/textures/frames/talents/circular_small_frame",
+			icon = "content/ui/textures/frames/talents/nodes/circular_small_frame",
 			max_points = 1,
 			talent = "base_toxin_power_boost_1",
 			type = "stat",

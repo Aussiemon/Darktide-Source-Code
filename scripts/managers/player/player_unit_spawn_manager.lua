@@ -258,7 +258,7 @@ end
 
 PlayerUnitSpawnManager.assign_unit_ownership = function (self, unit, player, is_player_unit)
 	self._unit_owners[unit] = player
-	player.owned_units[unit] = unit
+	player.owned_units[unit] = Managers.state.unit_spawner:add_destroy_listener(unit, callback(self, "relinquish_unit_ownership"))
 
 	if is_player_unit then
 		player.player_unit = unit
@@ -273,6 +273,10 @@ PlayerUnitSpawnManager.assign_unit_ownership = function (self, unit, player, is_
 end
 
 PlayerUnitSpawnManager.relinquish_unit_ownership = function (self, unit)
+	if not self._unit_owners[unit] then
+		return
+	end
+
 	local player = self._unit_owners[unit]
 
 	if unit == player.player_unit then
@@ -285,6 +289,9 @@ PlayerUnitSpawnManager.relinquish_unit_ownership = function (self, unit)
 	end
 
 	self._unit_owners[unit] = nil
+
+	Managers.state.unit_spawner:remove_destroy_listener(unit, player.owned_units[unit])
+
 	player.owned_units[unit] = nil
 end
 

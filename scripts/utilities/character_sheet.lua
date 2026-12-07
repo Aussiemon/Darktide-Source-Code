@@ -131,6 +131,7 @@ local ABILITIES_FOUND = {}
 local HANDLED_NODE_GROUPS = {}
 local NODES_BY_TALENT = {}
 local NON_BASE_TALENTS = {}
+local SELECTED_TALENTS = {}
 
 CharacterSheet.class_loadout = function (profile, destination, force_base_talents, optional_selected_talents, mute_log)
 	local ability, blitz, aura, pocketable = destination.ability or TRASH_TABLE, destination.blitz or TRASH_TABLE, destination.aura or TRASH_TABLE, destination.pocketable or TRASH_TABLE
@@ -147,8 +148,15 @@ CharacterSheet.class_loadout = function (profile, destination, force_base_talent
 	table.clear(HANDLED_NODE_GROUPS)
 	table.clear(NODES_BY_TALENT)
 	table.clear(NON_BASE_TALENTS)
+	table.clear(SELECTED_TALENTS)
 
 	TEMP_TABLE_INDEX = 1
+
+	if not force_base_talents then
+		table.merge(SELECTED_TALENTS, optional_selected_talents)
+	end
+
+	table.merge(SELECTED_TALENTS, profile.runtime_talents)
 
 	if not passives and coherency_buffs then
 		-- Nothing
@@ -182,7 +190,7 @@ CharacterSheet.class_loadout = function (profile, destination, force_base_talent
 	local found_base_combat_ability, found_base_grenade_ability, found_base_coherency_talent, found_base_pocketable_ability = false, false, false, false
 	local archetype = profile.archetype
 	local archetype_talents = archetype.talents
-	local base_talents = PlayerTalents.base_talents(archetype, not force_base_talents and optional_selected_talents)
+	local base_talents = PlayerTalents.base_talents(profile, SELECTED_TALENTS)
 	local base_talent_names = table.keys(base_talents)
 
 	table.sort(base_talent_names)
@@ -319,121 +327,119 @@ CharacterSheet.class_loadout = function (profile, destination, force_base_talent
 		end
 	end
 
-	if optional_selected_talents and not force_base_talents then
-		local num_talents = _filter_non_base_talents(optional_selected_talents, base_talents, NON_BASE_TALENTS)
+	local num_talents = _filter_non_base_talents(SELECTED_TALENTS, base_talents, NON_BASE_TALENTS)
 
-		for i = 1, num_talents do
-			local talent_name = NON_BASE_TALENTS[i]
-			local selected_talent_data = optional_selected_talents[talent_name]
-			local talent = archetype_talents[talent_name]
+	for i = 1, num_talents do
+		local talent_name = NON_BASE_TALENTS[i]
+		local selected_talent_data = SELECTED_TALENTS[talent_name]
+		local talent = archetype_talents[talent_name]
 
-			if talent then
-				if passives then
-					local passive = talent.passive
+		if talent then
+			if passives then
+				local passive = talent.passive
 
-					if passive then
-						local identifier = passive.identifier
+				if passive then
+					local identifier = passive.identifier
 
-						if type(identifier) == "table" then
-							local buff_template_names = passive.buff_template_name
+					if type(identifier) == "table" then
+						local buff_template_names = passive.buff_template_name
 
-							for jj = 1, #identifier do
-								local buff_template_name = buff_template_names[jj]
-								local sub_identifier = identifier[jj]
-								local prev_best_identifier = PASSIVE_IDENTIFIERS_FOUND[identifier]
-
-								PASSIVE_IDENTIFIERS_FOUND[sub_identifier] = _by_furthest_from_start(prev_best_identifier, talent, talent_name, selected_talent_data, buff_template_name, archetype, mute_log)
-							end
-						else
-							local buff_template_name = passive.buff_template_name
+						for jj = 1, #identifier do
+							local buff_template_name = buff_template_names[jj]
+							local sub_identifier = identifier[jj]
 							local prev_best_identifier = PASSIVE_IDENTIFIERS_FOUND[identifier]
 
-							PASSIVE_IDENTIFIERS_FOUND[identifier] = _by_furthest_from_start(prev_best_identifier, talent, talent_name, selected_talent_data, buff_template_name, archetype, mute_log)
+							PASSIVE_IDENTIFIERS_FOUND[sub_identifier] = _by_furthest_from_start(prev_best_identifier, talent, talent_name, selected_talent_data, buff_template_name, archetype, mute_log)
 						end
-					end
-				end
-
-				if coherency_buffs then
-					local coherency = talent.coherency
-
-					if coherency then
-						local buff_template_name = coherency.buff_template_name
-
-						if buff_template_name then
-							local identifier = coherency.identifier
-							local prev_best_identifier = COHERENCY_IDENTIFIERS_FOUND[identifier]
-
-							COHERENCY_IDENTIFIERS_FOUND[identifier] = _by_furthest_from_start(prev_best_identifier, talent, talent_name, selected_talent_data, buff_template_name, archetype, mute_log)
-						end
-					end
-				end
-
-				if special_rules then
-					local special_rule = talent.special_rule
-
-					if special_rule then
-						local identifier = special_rule.identifier
-						local special_rule_name = special_rule.special_rule_name
-
-						if type(identifier) == "table" then
-							for jj = 1, #identifier do
-								local sub_special_rule_name = special_rule_name[jj]
-								local sub_identifier = identifier[jj]
-								local prev_best_identifier = SPECIAL_RULE_IDENTIFIERS_FOUND[sub_identifier]
-
-								SPECIAL_RULE_IDENTIFIERS_FOUND[sub_identifier] = _by_furthest_from_start(prev_best_identifier, talent, talent_name, selected_talent_data, sub_special_rule_name, archetype, mute_log)
-							end
-						else
-							local prev_best_identifier = SPECIAL_RULE_IDENTIFIERS_FOUND[identifier]
-
-							SPECIAL_RULE_IDENTIFIERS_FOUND[identifier] = _by_furthest_from_start(prev_best_identifier, talent, talent_name, selected_talent_data, special_rule_name, archetype, mute_log)
-						end
-					end
-				end
-
-				local player_ability = talent.player_ability
-
-				if player_ability then
-					local is_main_ability = talent.is_main_ability
-
-					if selected_talent_data.target_slot == "slot_combat_ability" then
-						local previous_ability = ABILITIES_FOUND.ability
-						local chosen_ability = _by_furthest_from_start(previous_ability, talent, talent_name, selected_talent_data, talent, archetype, mute_log)
-
-						ABILITIES_FOUND.ability = chosen_ability
-						combat_ability = chosen_ability.value.player_ability.ability
-
-						if combat_ability ~= player_ability and is_main_ability == true then
-							_add_modifier(modifiers, "ability", talent)
-						else
-							_add_modifier(modifiers, "ability", chosen_ability.value)
-						end
-					elseif selected_talent_data.target_slot == "slot_grenade_ability" then
-						local previous_ability = ABILITIES_FOUND.blitz
-						local chosen_ability = _by_furthest_from_start(previous_ability, talent, talent_name, selected_talent_data, talent, archetype, mute_log)
-
-						ABILITIES_FOUND.blitz = chosen_ability
-						grenade_ability = chosen_ability.value.player_ability.ability
-
-						if grenade_ability ~= player_ability and is_main_ability == true then
-							_add_modifier(modifiers, "blitz", talent)
-						else
-							_add_modifier(modifiers, "blitz", chosen_ability.value)
-						end
-					elseif selected_talent_data.target_slot == "slot_pocketable_small" then
-						local previous_ability = ABILITIES_FOUND.pocketable
-						local chosen_ability = _by_furthest_from_start(previous_ability, talent, talent_name, selected_talent_data, talent, archetype, mute_log)
-
-						ABILITIES_FOUND.pocketable = chosen_ability
-						pocketable_ability = chosen_ability.value.player_ability.ability
-
-						_add_modifier(modifiers, "pocketable", chosen_ability.value)
 					else
-						Log.error("CharacterSheet", "Unhandled target slot %q", selected_talent_data.target_slot)
+						local buff_template_name = passive.buff_template_name
+						local prev_best_identifier = PASSIVE_IDENTIFIERS_FOUND[identifier]
+
+						PASSIVE_IDENTIFIERS_FOUND[identifier] = _by_furthest_from_start(prev_best_identifier, talent, talent_name, selected_talent_data, buff_template_name, archetype, mute_log)
 					end
-				elseif talent.coherency then
-					ABILITIES_FOUND.aura = _by_furthest_from_start(ABILITIES_FOUND.aura, talent, talent_name, selected_talent_data, talent, archetype, mute_log)
 				end
+			end
+
+			if coherency_buffs then
+				local coherency = talent.coherency
+
+				if coherency then
+					local buff_template_name = coherency.buff_template_name
+
+					if buff_template_name then
+						local identifier = coherency.identifier
+						local prev_best_identifier = COHERENCY_IDENTIFIERS_FOUND[identifier]
+
+						COHERENCY_IDENTIFIERS_FOUND[identifier] = _by_furthest_from_start(prev_best_identifier, talent, talent_name, selected_talent_data, buff_template_name, archetype, mute_log)
+					end
+				end
+			end
+
+			if special_rules then
+				local special_rule = talent.special_rule
+
+				if special_rule then
+					local identifier = special_rule.identifier
+					local special_rule_name = special_rule.special_rule_name
+
+					if type(identifier) == "table" then
+						for jj = 1, #identifier do
+							local sub_special_rule_name = special_rule_name[jj]
+							local sub_identifier = identifier[jj]
+							local prev_best_identifier = SPECIAL_RULE_IDENTIFIERS_FOUND[sub_identifier]
+
+							SPECIAL_RULE_IDENTIFIERS_FOUND[sub_identifier] = _by_furthest_from_start(prev_best_identifier, talent, talent_name, selected_talent_data, sub_special_rule_name, archetype, mute_log)
+						end
+					else
+						local prev_best_identifier = SPECIAL_RULE_IDENTIFIERS_FOUND[identifier]
+
+						SPECIAL_RULE_IDENTIFIERS_FOUND[identifier] = _by_furthest_from_start(prev_best_identifier, talent, talent_name, selected_talent_data, special_rule_name, archetype, mute_log)
+					end
+				end
+			end
+
+			local player_ability = talent.player_ability
+
+			if player_ability then
+				local is_main_ability = talent.is_main_ability
+
+				if selected_talent_data.target_slot == "slot_combat_ability" then
+					local previous_ability = ABILITIES_FOUND.ability
+					local chosen_ability = _by_furthest_from_start(previous_ability, talent, talent_name, selected_talent_data, talent, archetype, mute_log)
+
+					ABILITIES_FOUND.ability = chosen_ability
+					combat_ability = chosen_ability.value.player_ability.ability
+
+					if combat_ability ~= player_ability and is_main_ability == true then
+						_add_modifier(modifiers, "ability", talent)
+					else
+						_add_modifier(modifiers, "ability", chosen_ability.value)
+					end
+				elseif selected_talent_data.target_slot == "slot_grenade_ability" then
+					local previous_ability = ABILITIES_FOUND.blitz
+					local chosen_ability = _by_furthest_from_start(previous_ability, talent, talent_name, selected_talent_data, talent, archetype, mute_log)
+
+					ABILITIES_FOUND.blitz = chosen_ability
+					grenade_ability = chosen_ability.value.player_ability.ability
+
+					if grenade_ability ~= player_ability and is_main_ability == true then
+						_add_modifier(modifiers, "blitz", talent)
+					else
+						_add_modifier(modifiers, "blitz", chosen_ability.value)
+					end
+				elseif selected_talent_data.target_slot == "slot_pocketable_small" then
+					local previous_ability = ABILITIES_FOUND.pocketable
+					local chosen_ability = _by_furthest_from_start(previous_ability, talent, talent_name, selected_talent_data, talent, archetype, mute_log)
+
+					ABILITIES_FOUND.pocketable = chosen_ability
+					pocketable_ability = chosen_ability.value.player_ability.ability
+
+					_add_modifier(modifiers, "pocketable", chosen_ability.value)
+				else
+					Log.error("CharacterSheet", "Unhandled target slot %q", selected_talent_data.target_slot)
+				end
+			elseif talent.coherency and talent.coherency.is_aura then
+				ABILITIES_FOUND.aura = _by_furthest_from_start(ABILITIES_FOUND.aura, talent, talent_name, selected_talent_data, talent, archetype, mute_log)
 			end
 		end
 	end
@@ -447,7 +453,7 @@ CharacterSheet.class_loadout = function (profile, destination, force_base_talent
 			passives[talent_name] = passives[talent_name] or _temp_table()
 
 			table.insert(passives[talent_name], buff_template_name)
-			_handle_buff_tier(buff_template_tiers, data.is_base and base_talents or optional_selected_talents, talent_name, buff_template_name, HANDLED_NODE_GROUPS)
+			_handle_buff_tier(buff_template_tiers, data.is_base and base_talents or SELECTED_TALENTS, talent_name, buff_template_name, HANDLED_NODE_GROUPS)
 		end
 	end
 
@@ -460,7 +466,7 @@ CharacterSheet.class_loadout = function (profile, destination, force_base_talent
 			coherency_buffs[talent_name] = coherency_buffs[talent_name] or _temp_table()
 
 			table.insert(coherency_buffs[talent_name], buff_template_name)
-			_handle_buff_tier(buff_template_tiers, data.is_base and base_talents or optional_selected_talents, talent_name, buff_template_name, HANDLED_NODE_GROUPS)
+			_handle_buff_tier(buff_template_tiers, data.is_base and base_talents or SELECTED_TALENTS, talent_name, buff_template_name, HANDLED_NODE_GROUPS)
 		end
 	end
 
@@ -538,9 +544,15 @@ CharacterSheet.convert_selected_nodes_to_selected_talents = function (archetype,
 						tier = 0,
 					}
 
-					talent_data.tier = talent_data.tier + selection_data
+					talent_data.tier = talent_data.tier + selection_data.tier
 
 					local node_slot = node.target_slot
+
+					if node.choices then
+						local choice = node.choices[selection_data.choice]
+
+						node_slot = choice and choice.target_slot or node_slot
+					end
 
 					if talent_data.target_slot then
 						-- Nothing

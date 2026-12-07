@@ -914,16 +914,31 @@ HudElementMissionObjectiveFeed._align_objective_widgets = function (self)
 	self:set_scenegraph_position("live_event_background", nil, total_background_height + (total_background_height > 0 and 10 or 0))
 end
 
+HudElementMissionObjectiveFeed.bottom_right_position = function (self)
+	local position = self:scenegraph_world_position("background")
+	local size = self:scenegraph_size("background")
+	local right = position[1] + size[1]
+	local bottom = position[2] + (self._background_visible and size[2] or 0)
+
+	if self._widgets_by_name.live_event_background.content.visible then
+		local live_position = self:scenegraph_world_position("live_event_background")
+		local live_size = self:scenegraph_size("live_event_background")
+
+		right = math.max(right, live_position[1] + live_size[1])
+		bottom = math.max(bottom, live_position[2] + live_size[2])
+	end
+
+	return right, bottom
+end
+
 HudElementMissionObjectiveFeed._get_live_event_widget_name = function (self, event_id, local_index)
 	return string.format("live_event_%s_%d", tostring(event_id), local_index)
 end
 
 HudElementMissionObjectiveFeed._sorted_live_event_ids = function (self)
-	if not Managers.live_event then
-		return {}
-	end
+	local sorted_ids = Managers.live_event and LiveEventManager.sorted_active_event_ids(Managers.live_event:get_active_events()) or {}
 
-	return LiveEventManager.sorted_active_event_ids(Managers.live_event:get_active_events())
+	return sorted_ids
 end
 
 HudElementMissionObjectiveFeed._update_live_event_size = function (self)

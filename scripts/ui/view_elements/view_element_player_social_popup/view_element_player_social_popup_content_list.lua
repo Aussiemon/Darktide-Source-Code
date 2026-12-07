@@ -5,6 +5,7 @@ local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local FriendStatus = SocialConstants.FriendStatus
 local PartyStatus = SocialConstants.PartyStatus
 local Platforms = SocialConstants.Platforms
+local SHOW_ACCOUNT_RENAME_BUTTON = false
 local _popup_menu_items = {}
 local _num_menu_items = 0
 
@@ -287,7 +288,7 @@ view_element_player_social_popup_content_list.from_player_info = function (paren
 		_add_communication_management_items(parent, player_info, is_blocked)
 	end
 
-	if is_own_player then
+	if is_own_player and SHOW_ACCOUNT_RENAME_BUTTON then
 		local rename_item = _get_next_list_item()
 
 		rename_item.blueprint = "button"

@@ -3,7 +3,6 @@
 local MagazineAmmo = component("MagazineAmmo")
 
 MagazineAmmo.editor_init = function (self, unit)
-	self._top_bullet_visibility_group_name = self:get_data(unit, "top_bullet_visibility_group_name")
 	self._is_animated = self:get_data(unit, "is_animated")
 	self._anim_speed = self:get_data(unit, "anim_speed")
 	self._use_simple_animation_length = self:get_data(unit, "use_simple_animation_length")

@@ -37,6 +37,19 @@ local ui_weapon_patterns_settings = {
 			},
 		},
 	},
+	chainsword_2h_p2 = {
+		display_name = "loc_weapon_family_chainsword_2h_p2_m1",
+		overview_icon_texture = "content/ui/textures/icons/weapons/masteries/chainsword_2h_p2",
+		overview_icon_texture_complete = "content/ui/textures/icons/weapons/masteries/chainsword_2h_p2_complete",
+		overview_icon_texture_mask = "content/ui/textures/icons/weapons/masteries/chainsword_2h_p2_complete_mask",
+		marks = {
+			{
+				comparison_text = nil,
+				item = "content/items/weapons/player/melee/chainsword_2h_p2_m1",
+				name = "chainsword_2h_p2_m1",
+			},
+		},
+	},
 	chainsword_p1 = {
 		display_name = "loc_weapon_family_chainsword_p1_m1",
 		overview_icon_texture = "content/ui/textures/icons/weapons/masteries/chainsword_p1",
@@ -211,6 +224,42 @@ local ui_weapon_patterns_settings = {
 			},
 		},
 	},
+	combatsword_p4 = {
+		display_name = "loc_weapon_family_combatsword_p4_m1",
+		overview_icon_texture = "content/ui/textures/icons/weapons/masteries/combatsword_p4",
+		overview_icon_texture_complete = "content/ui/textures/icons/weapons/masteries/combatsword_p4_complete",
+		overview_icon_texture_mask = "content/ui/textures/icons/weapons/masteries/combatsword_p4_complete_mask",
+		marks = {
+			{
+				comparison_text = nil,
+				item = "content/items/weapons/player/melee/combatsword_p4_m1",
+				name = "combatsword_p4_m1",
+			},
+			{
+				comparison_text = "",
+				item = "content/items/weapons/player/melee/combatsword_p4_m2",
+				name = "combatsword_p4_m2",
+			},
+		},
+	},
+	combatsword_shield_p1 = {
+		display_name = "loc_weapon_family_combatsword_shield_p1_m1",
+		overview_icon_texture = "content/ui/textures/icons/weapons/masteries/combatsword_shield_p1",
+		overview_icon_texture_complete = "content/ui/textures/icons/weapons/masteries/combatsword_shield_p1_complete",
+		overview_icon_texture_mask = "content/ui/textures/icons/weapons/masteries/combatsword_shield_p1_complete_mask",
+		marks = {
+			{
+				comparison_text = nil,
+				item = "content/items/weapons/player/melee/combatsword_shield_p1_m1",
+				name = "combatsword_shield_p1_m1",
+			},
+			{
+				comparison_text = nil,
+				item = "content/items/weapons/player/melee/combatsword_shield_p1_m2",
+				name = "combatsword_shield_p1_m2",
+			},
+		},
+	},
 	crowbar_p1 = {
 		display_name = "loc_weapon_family_crowbar_p1_m1",
 		overview_icon_texture = "content/ui/textures/icons/weapons/masteries/crowbar_p1",
@@ -280,6 +329,19 @@ local ui_weapon_patterns_settings = {
 				comparison_text = nil,
 				item = "content/items/weapons/player/melee/forcesword_p1_m3",
 				name = "forcesword_p1_m3",
+			},
+		},
+	},
+	maul_2h_p1 = {
+		display_name = "loc_weapon_family_maul_2h_p1_m1",
+		overview_icon_texture = "content/ui/textures/icons/weapons/masteries/maul_2h_p1",
+		overview_icon_texture_complete = "content/ui/textures/icons/weapons/masteries/maul_2h_p1_complete",
+		overview_icon_texture_mask = "content/ui/textures/icons/weapons/masteries/maul_2h_p1_complete_mask",
+		marks = {
+			{
+				comparison_text = nil,
+				item = "content/items/weapons/player/melee/maul_2h_p1_m1",
+				name = "maul_2h_p1_m1",
 			},
 		},
 	},
@@ -763,6 +825,19 @@ local ui_weapon_patterns_settings = {
 			},
 		},
 	},
+	crossbow_p1 = {
+		display_name = "loc_weapon_family_crossbow_p1_m1",
+		overview_icon_texture = "content/ui/textures/icons/weapons/masteries/crossbow_p1",
+		overview_icon_texture_complete = "content/ui/textures/icons/weapons/masteries/crossbow_p1_complete",
+		overview_icon_texture_mask = "content/ui/textures/icons/weapons/masteries/crossbow_p1_complete_mask",
+		marks = {
+			{
+				comparison_text = nil,
+				item = "content/items/weapons/player/ranged/crossbow_p1_m1",
+				name = "crossbow_p1_m1",
+			},
+		},
+	},
 	dual_autopistols_p1 = {
 		display_name = "loc_weapon_family_dual_autopistols_p1_m1",
 		overview_icon_texture = "content/ui/textures/icons/weapons/masteries/dual_autopistols_p1",
@@ -799,6 +874,19 @@ local ui_weapon_patterns_settings = {
 				comparison_text = nil,
 				item = "content/items/weapons/player/ranged/flamer_p1_m1",
 				name = "flamer_p1_m1",
+			},
+		},
+	},
+	flamer_pistol_p1 = {
+		display_name = "loc_weapon_family_flamer_pistol_p1_m1",
+		overview_icon_texture = "content/ui/textures/icons/weapons/masteries/flamer_pistol_p1",
+		overview_icon_texture_complete = "content/ui/textures/icons/weapons/masteries/flamer_pistol_p1_complete",
+		overview_icon_texture_mask = "content/ui/textures/icons/weapons/masteries/flamer_pistol_p1_complete_mask",
+		marks = {
+			{
+				comparison_text = nil,
+				item = "content/items/weapons/player/ranged/flamer_pistol_p1_m1",
+				name = "flamer_pistol_p1_m1",
 			},
 		},
 	},
@@ -955,6 +1043,19 @@ local ui_weapon_patterns_settings = {
 				comparison_text = nil,
 				item = "content/items/weapons/player/ranged/laspistol_p1_m3",
 				name = "laspistol_p1_m3",
+			},
+		},
+	},
+	meltagun_p1 = {
+		display_name = "loc_weapon_family_meltagun_p1_m1",
+		overview_icon_texture = "content/ui/textures/icons/weapons/masteries/meltagun_p1",
+		overview_icon_texture_complete = "content/ui/textures/icons/weapons/masteries/meltagun_p1_complete",
+		overview_icon_texture_mask = "content/ui/textures/icons/weapons/masteries/meltagun_p1_complete_mask",
+		marks = {
+			{
+				comparison_text = nil,
+				item = "content/items/weapons/player/ranged/meltagun_p1_m1",
+				name = "meltagun_p1_m1",
 			},
 		},
 	},

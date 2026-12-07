@@ -24,6 +24,14 @@ local ARGS = {
 		component_type = "Unit",
 		name = "owner_unit",
 		default_value = NIL_VALUE,
+		additional_args = function (value)
+			return "owner_player", Managers.state.player_unit_spawn:owner(value)
+		end,
+	},
+	{
+		block_prediction = true,
+		name = "source_unit",
+		default_value = NIL_VALUE,
 	},
 	{
 		default_value = "not_equipped",
@@ -61,9 +69,19 @@ BuffArgs.add_args_to_context = function (context, added_args, ...)
 
 	for i = 1, num_args, 2 do
 		local arg, val = select(i, ...)
+		local arg_settings = ARGS[arg]
 
 		context[arg] = val
 		added_args[arg] = val
+
+		local additional_args = arg_settings.additional_args
+
+		if additional_args then
+			local k, v = arg_settings.additional_args(val)
+
+			context[k] = v
+			added_args[k] = v
+		end
 	end
 
 	local player = context.player

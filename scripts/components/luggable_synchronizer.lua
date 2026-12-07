@@ -24,8 +24,9 @@ LuggableSynchronizer.init = function (self, unit, is_server)
 		local luggable_consume_timer = self:get_data(unit, "luggable_consume_timer")
 		local is_side_mission_synchronizer = self:get_data(unit, "is_side_mission_synchronizer")
 		local automatic_start_on_level_spawned = self:get_data(unit, "automatic_start_on_level_spawned")
+		local override_group_locality = self:get_data(unit, "override_objective_group_locality")
 
-		luggable_synchronizer_extension:setup_from_component(objective_name, objective_stages, auto_start, shuffle_stages, use_safe_zone, manual_luggable_spawn, max_socket_target, keep_unused_sockets, luggable_should_respawn, luggable_respawn_timer, luggable_reset_timer, luggable_consume_timer, is_side_mission_synchronizer, automatic_start_on_level_spawned)
+		luggable_synchronizer_extension:setup_from_component(objective_name, objective_stages, auto_start, shuffle_stages, use_safe_zone, manual_luggable_spawn, max_socket_target, keep_unused_sockets, luggable_should_respawn, luggable_respawn_timer, luggable_reset_timer, luggable_consume_timer, is_side_mission_synchronizer, automatic_start_on_level_spawned, override_group_locality)
 
 		self._luggable_synchronizer_extension = luggable_synchronizer_extension
 	end
@@ -86,6 +87,23 @@ LuggableSynchronizer.component_data = {
 		ui_name = "Objective Name",
 		ui_type = "text_box",
 		value = "default",
+	},
+	override_objective_group_locality = {
+		ui_name = "Override Objective Group Locality",
+		ui_type = "combo_box",
+		value = false,
+		options_keys = {
+			"No Override",
+			"Global",
+			"Level",
+			"Sublevel",
+		},
+		options_values = {
+			false,
+			"global",
+			"level",
+			"sub_level",
+		},
 	},
 	objective_stages = {
 		decimals = 0,

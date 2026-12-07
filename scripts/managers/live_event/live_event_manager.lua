@@ -584,7 +584,7 @@ LiveEventManager._add_event = function (self, backend_data, ids)
 
 	local tiers = {}
 	local backend_tiers = backend_data.tiers
-	local tier_count = backend_tiers and #backend_tiers
+	local tier_count = backend_tiers and #backend_tiers or 0
 
 	for i = 1, tier_count do
 		local tier = backend_tiers[i]
@@ -704,7 +704,6 @@ LiveEventManager._get_current_xp = function (self, id, event_id)
 		return 0
 	end
 
-	local template = LiveEvents[event.template_name]
 	local segments, stat_values, banked = self:_get_segmented_progress(id, event_id)
 	local total = LiveEventManager.combine_progress(segments, stat_values, banked)
 
@@ -738,8 +737,14 @@ LiveEventManager.active_completion_rate = function (self, optional_id)
 
 	local player_progress = self:active_progress(optional_id)
 	local event_data = self._events[event_id]
-	local max_tier = event_data.tiers[#event_data.tiers]
-	local max_progress = max_tier.target
+	local tiers = event_data and event_data.tiers
+	local max_tier = tiers and tiers[#tiers]
+	local max_progress = max_tier and max_tier.target
+
+	if not max_progress or max_progress <= 0 then
+		return 0
+	end
+
 	local active_completion_rate = player_progress / max_progress
 
 	return active_completion_rate
@@ -883,8 +888,13 @@ LiveEventManager.event_completion_rate = function (self, optional_player_id, eve
 	local player_progress = self:event_progress(optional_player_id, event_id)
 	local event_tiers = self:get_event_tiers(event_id)
 	local event_data = self._events[event_id]
-	local max_tier = event_tiers[#event_tiers]
-	local max_progress = max_tier.target
+	local max_tier = event_tiers and event_tiers[#event_tiers]
+	local max_progress = max_tier and max_tier.target
+
+	if not max_progress or max_progress <= 0 then
+		return 0
+	end
+
 	local active_completion_rate = player_progress / max_progress
 
 	return active_completion_rate

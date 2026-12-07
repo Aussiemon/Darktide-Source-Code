@@ -71,14 +71,14 @@ HudElementPlayerWeapon.init = function (self, parent, draw_layer, start_scale, d
 	self._is_weapon = is_weapon
 
 	if data.icon then
-		self:set_icon(data.icon)
+		self:_set_icon(data.icon)
 	else
 		local item = data.item
 		local hud_icon = item.hud_icon
 
 		hud_icon = hud_icon or self._slot_name == "slot_primary" and "content/ui/materials/icons/weapons/hud/debug_primary" or "content/ui/materials/icons/weapons/hud/debug_secondary"
 
-		self:set_icon(hud_icon, is_weapon)
+		self:_set_icon(hud_icon, is_weapon)
 	end
 
 	local hud_configuration = weapon_template and weapon_template.hud_configuration or self._ability.hud_configuration
@@ -810,7 +810,7 @@ HudElementPlayerWeapon.set_input_text = function (self, text, faded)
 	widget.dirty = true
 end
 
-HudElementPlayerWeapon.set_icon = function (self, icon, is_weapon)
+HudElementPlayerWeapon._set_icon = function (self, icon, is_weapon)
 	local widgets_by_name = self._widgets_by_name
 	local widget = widgets_by_name.icon
 	local content = widget.content
@@ -823,7 +823,9 @@ HudElementPlayerWeapon.set_icon = function (self, icon, is_weapon)
 		local icon_style = widget.style.icon
 
 		icon_style.size[1] = weapon_icon_size[1]
+		icon_style.size[2] = weapon_icon_size[2]
 		icon_style.default_size[1] = weapon_icon_size[1]
+		icon_style.default_size[2] = weapon_icon_size[2]
 		widget.dirty = true
 	end
 end

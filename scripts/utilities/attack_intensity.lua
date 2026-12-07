@@ -101,14 +101,43 @@ AttackIntensity.monster_attacker = function (target_unit)
 	return target_attack_intensity_extension:monster_attacker()
 end
 
-AttackIntensity.player_can_be_attacked = function (player_unit, type)
-	local target_has_unit_data_extension = ScriptUnit.has_extension(player_unit, "unit_data_system")
+AttackIntensity.add_attacker_unit = function (target_unit, attacker_unit)
+	local target_attack_intensity_extension = ScriptUnit.has_extension(target_unit, "attack_intensity_system")
 
-	if not target_has_unit_data_extension then
+	if not target_attack_intensity_extension then
+		return
+	end
+
+	target_attack_intensity_extension:add_attacker_unit(attacker_unit)
+end
+
+AttackIntensity.remove_attacker_unit = function (target_unit, attacker_unit)
+	local target_attack_intensity_extension = ScriptUnit.has_extension(target_unit, "attack_intensity_system")
+
+	if not target_attack_intensity_extension then
+		return
+	end
+
+	target_attack_intensity_extension:remove_attacker_unit(attacker_unit)
+end
+
+AttackIntensity.get_attacker_units = function (target_unit)
+	local target_attack_intensity_extension = ScriptUnit.has_extension(target_unit, "attack_intensity_system")
+
+	if not target_attack_intensity_extension then
+		return nil
+	end
+
+	return target_attack_intensity_extension:get_attacker_units()
+end
+
+AttackIntensity.player_can_be_attacked = function (player_unit, type)
+	local target_unit_data_extension = ScriptUnit.has_extension(player_unit, "unit_data_system")
+
+	if not target_unit_data_extension then
 		return false
 	end
 
-	local target_unit_data_extension = ScriptUnit.has_extension(player_unit, "unit_data_system")
 	local breed = target_unit_data_extension:breed()
 
 	if Breed.is_player(breed) then

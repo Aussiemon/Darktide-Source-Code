@@ -6,6 +6,7 @@ local GameModeSettings = require("scripts/settings/game_mode/game_mode_settings"
 local MissionBuffsAllowedBuffs = require("scripts/managers/mission_buffs/mission_buffs_allowed_buffs")
 local CircumstanceTemplates = require("scripts/settings/circumstance/circumstance_templates")
 local MasterItems = require("scripts/backend/master_items")
+local MemoryResourcesParser = require("scripts/utilities/memory_resources_parser")
 local MissionObjectives = require("scripts/settings/mission_objective/mission_objective_templates")
 local Missions = require("scripts/settings/mission/mission_templates")
 local ParameterResolver = require("scripts/foundation/utilities/parameters/parameter_resolver")
@@ -250,11 +251,14 @@ local StateGameTestify = {
 	console_command_lua_trace = function ()
 		_console_command("lua", "trace")
 	end,
-	console_command_memory_resources_all = function (_)
-		_console_command("memory_resources", "all")
-	end,
-	console_command_memory_resources_list = function (_, resource_name)
-		_console_command("memory_resources", "list", resource_name)
+	memory_resources = function (_, max_resources_per_type)
+		local profiler_memory_resources = Profiler.memory_resources
+
+		if not profiler_memory_resources or Application.bundled() then
+			return nil
+		end
+
+		return MemoryResourcesParser.parse_list_all(profiler_memory_resources("list", "all"), max_resources_per_type)
 	end,
 	create_particles = function (_, world, particle_name, boxed_spawn_position, particle_life_time)
 		Log.info("StateGameTestify", "Creating particle %s", particle_name)

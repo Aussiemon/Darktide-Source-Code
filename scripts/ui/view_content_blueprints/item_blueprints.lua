@@ -298,9 +298,9 @@ local function _generate_blueprints_function(grid_size)
 						color[4] = icon_color[4]
 					end
 
-					local rarity = item and item.rarity
+					local item_rarity = item and item.rarity
 
-					if rarity then
+					if item_rarity and item_rarity > 0 then
 						local _, rarity_color_dark = Items.rarity_color(item)
 
 						if rarity_color_dark then
@@ -396,9 +396,9 @@ local function _generate_blueprints_function(grid_size)
 					content.item = item
 					content.display_name = ProfileUtils.title_item_name_no_color(item, element.profile)
 
-					local rarity = item and item.rarity
+					local item_rarity = item and item.rarity
 
-					if rarity then
+					if item_rarity and item_rarity > -1 then
 						local _, rarity_color_dark = Items.rarity_color(item)
 
 						if rarity_color_dark then
@@ -523,10 +523,10 @@ local function _generate_blueprints_function(grid_size)
 						content.sub_display_name = Items.sub_display_name(item)
 					end
 
-					local rarity = item and item.rarity
+					local item_rarity = item and item.rarity
 
-					if rarity then
-						local rarity_color, rarity_color_dark = Items.rarity_color(item)
+					if item_rarity and item_rarity > -1 then
+						local _, rarity_color_dark = Items.rarity_color(item)
 
 						style.background_gradient.color = table.clone(rarity_color_dark)
 					end
@@ -691,7 +691,6 @@ local function _generate_blueprints_function(grid_size)
 				content.element = element
 
 				local item = element.item
-				local rarity = item.rarity
 				local offer = element.offer
 
 				content.locked = element.locked
@@ -731,8 +730,10 @@ local function _generate_blueprints_function(grid_size)
 					end
 				end
 
-				if rarity then
-					local rarity_color, rarity_color_dark = Items.rarity_color(item)
+				local item_rarity = item and item.rarity
+
+				if item_rarity and item_rarity > -1 then
+					local _, rarity_color_dark = Items.rarity_color(item)
 
 					if rarity_color_dark then
 						style.background_gradient.color = table.clone(rarity_color_dark)
@@ -1033,10 +1034,11 @@ local function _generate_blueprints_function(grid_size)
 				content.element = element
 
 				local item = element.item
-				local rarity = item and item.rarity
-				local rarity_color, rarity_color_dark = Items.rarity_color(item)
+				local item_rarity = item and item.rarity
 
-				if rarity then
+				if item_rarity and item_rarity > -1 then
+					local _, rarity_color_dark = Items.rarity_color(item)
+
 					style.background_gradient.color = table.clone(rarity_color_dark)
 				end
 
@@ -1576,13 +1578,9 @@ local function _generate_blueprints_function(grid_size)
 
 				widget.content.title = display_name
 
-				local rarity = item.rarity
+				local item_rarity = item and item.rarity
 
-				if element.ignore_negative_rarity and rarity and rarity < 0 then
-					rarity = nil
-				end
-
-				if rarity then
+				if item_rarity and item_rarity > -1 then
 					local rarity_color, rarity_color_dark = Items.rarity_color(item)
 					local rarity_display_name = ignore_localization and item.rarity_name or Items.rarity_display_name(item)
 

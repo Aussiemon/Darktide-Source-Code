@@ -76,10 +76,15 @@ TestifyExpect._handle_expect = function (self, expect_data)
 		[expect_data.expect] = debug_fassert,
 		expect_data = expect_data,
 	}
-	local func = loadstring(string.format("%s(expect_data.condition, expect_data.message)", expect_data.expect))
+	local func = loadstring(string.format("%s(expect_data.condition, expect_data.message)", expect_data.expect), expect_data.expect)
 
 	setfenv(func, context)
-	func(expect_data)
+
+	local success, error_message = xpcall(func, expand_error_source)
+
+	if not success then
+		loadstring(string.format("error(%q, 0)", error_message), expect_data.expect)()
+	end
 end
 
 TestifyExpect._are_equal = function (self, o1, o2)

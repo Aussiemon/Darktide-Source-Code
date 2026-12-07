@@ -117,9 +117,6 @@ end)))
 local armor_breeds = table.set(table.keys(table.conditional_copy(Breeds, function (_, breed)
 	return breed.armor_type == "resistant" or breed.armor_type == "armored" or breed.armor_type == "super_armor"
 end)))
-local general_breed_lookup = table.set(table.keys(table.conditional_copy(Breeds, function (_, breed)
-	return breed.tags.minion
-end)))
 local weapon_names = _sorted(table.keys(WeaponTemplates))
 local weapons_with_activated_specials = table.set(table.keys(table.conditional_copy(WeaponTemplates, function (_, weapon)
 	return WeaponTemplate.has_keyword(weapon, "activated")
@@ -132,20 +129,6 @@ local function is_weakspot_hit(attack_data)
 	local is_weak_spot_hit = Weakspot.hit_weakspot(breed, hit_zone_name, attacking_unit)
 
 	return is_weak_spot_hit
-end
-
-local function is_ranged_close_hit(attack_data)
-	local CLOSE_RANGE_RANGED = DamageSettings.ranged_close
-	local is_close = CLOSE_RANGE_RANGED >= attack_data.distance_between_units
-
-	return is_close
-end
-
-local function non_horde_target(attack_data)
-	local breed = Breeds[attack_data.target_breed_name]
-	local non_horde = not breed.tags or not breed.tags.horde
-
-	return non_horde
 end
 
 local function read_stat(stat_definition, stat_data)
@@ -366,7 +349,17 @@ stat_definitions.hook_ability_charges_gained = {
 		StatFlags.hook,
 	},
 }
+stat_definitions.hook_ability_resource_gained = {
+	flags = {
+		StatFlags.hook,
+	},
+}
 stat_definitions.hook_ability_charges_consumed_from_ability_use = {
+	flags = {
+		StatFlags.hook,
+	},
+}
+stat_definitions.hook_ability_resource_consumed = {
 	flags = {
 		StatFlags.hook,
 	},
@@ -382,6 +375,14 @@ do
 		return function (self, stat_data, ability_type)
 			if ability_type == wanted_ability_type then
 				return increment(self, stat_data)
+			end
+		end
+	end
+
+	local function forward_ability_use(wanted_ability_type, ...)
+		return function (self, stat_data, ability_type, ...)
+			if ability_type == wanted_ability_type then
+				return self.id, ability_type, ...
 			end
 		end
 	end
@@ -429,6 +430,28 @@ do
 			{
 				id = "hook_ability_used",
 				trigger = increment_on_ability_type("combat_ability"),
+			},
+		},
+	}
+	stat_definitions.hook_combat_ability_used = {
+		flags = {
+			StatFlags.no_sync,
+		},
+		triggers = {
+			{
+				id = "hook_ability_used",
+				trigger = forward_ability_use("combat_ability"),
+			},
+		},
+	}
+	stat_definitions.hook_grenade_ability_used = {
+		flags = {
+			StatFlags.no_sync,
+		},
+		triggers = {
+			{
+				id = "hook_ability_used",
+				trigger = forward_ability_use("grenade_ability"),
 			},
 		},
 	}
@@ -1194,6 +1217,11 @@ do
 	}
 end
 
+stat_definitions.hook_on_tag = {
+	flags = {
+		StatFlags.hook,
+	},
+}
 stat_definitions.hook_buff = {
 	flags = {
 		StatFlags.hook,
@@ -5023,7 +5051,7 @@ do
 			triggers = {
 				{
 					id = "hook_buff",
-					trigger = function (self, stat_data, breed_name, template_name, stack_count, weapon_template_name)
+					trigger = function (self, stat_data, affected_unit, breed_name, template_name, stack_count, weapon_template_name)
 						if template_name == "shock_grenade_interval" then
 							return increment(self, stat_data)
 						end
@@ -7399,7 +7427,7 @@ do
 			triggers = {
 				{
 					id = "hook_buff",
-					trigger = function (self, stat_data, breed_name, template_name, stack_count, weapon_template_name, source_player_buff_keywords)
+					trigger = function (self, stat_data, affected_unit, breed_name, template_name, stack_count, weapon_template_name, source_player_buff_keywords)
 						local has_broker_syringe_active = source_player_buff_keywords and source_player_buff_keywords.syringe_broker
 
 						if has_broker_syringe_active and template_name == "neurotoxin_interval_buff3" then
@@ -7412,581 +7440,12 @@ do
 		}
 	end
 
-	local archetype_condition = archetype_include_condition("cryptic")
-
-	stat_definitions.hook_cryptic_servo_skull_medicae_helps_ally = {
-		flags = {
-			StatFlags.hook,
-		},
-	}
-	stat_definitions.hook_cryptic_servo_skull_hacking_completed = {
-		flags = {
-			StatFlags.hook,
-		},
-	}
-	stat_definitions.hook_cryptic_servo_skull_flame_attack_start = {
-		flags = {
-			StatFlags.hook,
-		},
-	}
-	stat_definitions.hook_cryptic_servo_skull_flame_attack_unique_minion_hit = {
-		flags = {
-			StatFlags.hook,
-		},
-	}
-	stat_definitions.hook_cryptic_overload_keystone_triggered = {
-		flags = {
-			StatFlags.hook,
-		},
-	}
-	stat_definitions.hook_cryptic_weapon_malfunction_applied_elite_ranged = {
-		flags = {
-			StatFlags.hook,
-		},
-	}
-	stat_definitions.hook_elite_chordclaw_kills = {
-		flags = {
-			StatFlags.never_log,
-			StatFlags.no_sync,
-		},
-		triggers = {
-			{
-				id = "hook_kill",
-				trigger = function (self, stat_data, attack_data)
-					local target_breed_name = attack_data.target_breed_name
-					local target_breed = target_breed_name and Breeds[target_breed_name]
-					local target_breed_tags = target_breed and target_breed.tags
-					local chordclaw_weapon_template_name = "cryptic_transonic_claw"
-
-					if attack_data.weapon_template_name == chordclaw_weapon_template_name and target_breed_tags and target_breed_tags.elite then
-						return self.id, attack_data
-					end
-				end,
-			},
-		},
-	}
-	stat_definitions.hook_weapon_chain_lightning_jump_triggered = {
-		flags = {
-			StatFlags.hook,
-		},
-	}
-	stat_definitions.hook_arc_grenade_chain_lightning_jump_triggered = {
-		flags = {
-			StatFlags.hook,
-		},
-	}
-	stat_definitions.hook_crytic_force_field_hit = {
-		flags = {
-			StatFlags.hook,
-		},
-	}
-	stat_definitions.hook_cryptic_dissector_update_time_at_required_stacks = {
-		flags = {
-			StatFlags.hook,
-		},
-	}
-
-	local _cryptic_servo_skull_medicae_help_states = {
-		"hogtied",
-		"knocked_down",
-		"netted",
-	}
-
-	for _, help_state in ipairs(_cryptic_servo_skull_medicae_help_states) do
-		local stat_name = string.format("cryptic_servo_skull_medicae_helps_%s_ally", help_state)
-
-		stat_definitions[stat_name] = {
-			flags = {
-				StatFlags.backend,
-			},
-			stat_name = string.format("loc_glossary_term_%s", help_state),
-			data = {},
-			triggers = {
-				{
-					id = "hook_cryptic_servo_skull_medicae_helps_ally",
-					trigger = function (self, stat_data, ally_character_state)
-						if ally_character_state == help_state then
-							return increment(self, stat_data)
-						end
-					end,
-				},
-			},
-			include_condition = archetype_condition,
-		}
-	end
-
-	local _cryptic_servo_skull_hacking_target_missions = {
-		"cm_habs",
-		"cm_raid",
-		"lm_cooling",
-		"op_train",
-	}
-
-	for _, mission_name in ipairs(_cryptic_servo_skull_hacking_target_missions) do
-		local stat_name = string.format("cryptic_servo_skull_hacking_on_mission_%s", mission_name)
-
-		stat_definitions[stat_name] = {
-			flags = {
-				StatFlags.backend,
-			},
-			stat_name = string.format("loc_mission_name_%s", mission_name),
-			data = {},
-			triggers = {
-				{
-					id = "hook_cryptic_servo_skull_hacking_completed",
-					trigger = StatMacros.set_flag,
-				},
-			},
-			include_condition = function (self, config)
-				local valid_archetype = archetype_condition(self, config)
-
-				return valid_archetype and config.mission_name == mission_name
-			end,
-		}
-	end
-
-	stat_definitions.cryptic_servo_skull_hacking_on_expeditions = {
-		stat_name = "loc_zone_expeditions",
-		flags = {
-			StatFlags.backend,
-		},
-		data = {},
-		triggers = {
-			{
-				id = "hook_cryptic_servo_skull_hacking_completed",
-				trigger = StatMacros.set_flag,
-			},
-		},
-		include_condition = function (self, config)
-			local valid_archetype = archetype_condition(self, config)
-
-			return valid_archetype and config.game_mode_name == "expedition"
-		end,
-	}
-	stat_definitions.cryptic_servo_skull_flamethrower_unique_kills_on_single_use = {
-		flags = {
-			StatFlags.backend,
-		},
-		data = {},
-		triggers = {
-			{
-				id = "hook_cryptic_servo_skull_flame_attack_start",
-				trigger = StatMacros.clear_flag,
-			},
-			{
-				id = "hook_cryptic_servo_skull_flame_attack_unique_minion_hit",
-				trigger = StatMacros.increment,
-			},
-		},
-		include_condition = archetype_condition,
-	}
-	stat_definitions.cryptic_overload_keystone_triggers_in_session = {
-		flags = {
-			StatFlags.never_log,
-		},
-		data = {},
-		triggers = {
-			{
-				id = "hook_cryptic_overload_keystone_triggered",
-				trigger = StatMacros.increment,
-			},
-		},
-		include_condition = archetype_condition,
-	}
-	stat_definitions.cryptic_weapon_malfunction_applied_on_elite_ranged = {
-		flags = {
-			StatFlags.backend,
-		},
-		data = {},
-		triggers = {
-			{
-				id = "hook_cryptic_weapon_malfunction_applied_elite_ranged",
-				trigger = StatMacros.increment,
-			},
-		},
-		include_condition = archetype_condition,
-	}
-	stat_definitions.cryptic_enemies_electrocuted = {
-		flags = {
-			StatFlags.backend,
-		},
-		data = {},
-		triggers = {
-			{
-				id = "hook_buff",
-				trigger = function (self, stat_data, breed_name, template_name, stack_count, weapon_template_name, source_player_buff_keywords)
-					local buff_template = BuffTemplates[template_name]
-					local buff_template_keywords = buff_template.keywords
-
-					if buff_template_keywords then
-						local has_electrocuted_keyword = false
-						local electrocuted_group_keywords = group_to_keywords[group_keywords.electrocuted]
-
-						for _, buff_keyword in ipairs(buff_template_keywords) do
-							if electrocuted_group_keywords[buff_keyword] then
-								has_electrocuted_keyword = true
-
-								break
-							end
-						end
-
-						if has_electrocuted_keyword then
-							return increment(self, stat_data)
-						end
-					end
-				end,
-			},
-		},
-		include_condition = archetype_condition,
-	}
-	stat_definitions.cryptic_arc_jumps = {
-		flags = {
-			StatFlags.backend,
-		},
-		data = {},
-		triggers = {
-			{
-				id = "hook_weapon_chain_lightning_jump_triggered",
-				trigger = StatMacros.increment,
-			},
-			{
-				id = "hook_arc_grenade_chain_lightning_jump_triggered",
-				trigger = StatMacros.increment,
-			},
-		},
-		include_condition = archetype_condition,
-	}
-	stat_definitions.cryptic_chordclaw_kills_within_time = {
-		flags = {
-			StatFlags.no_recover,
-		},
-		data = {
-			kill_counter = 1,
-			remove_counter = 1,
-		},
-		triggers = {
-			{
-				id = "hook_elite_chordclaw_kills",
-				trigger = StatMacros.increment,
-			},
-			{
-				id = "hook_elite_chordclaw_kills",
-				trigger = StatMacros.decrement,
-				delay = seconds(10),
-			},
-		},
-		include_condition = archetype_condition,
-	}
-	stat_definitions.cryptic_combat_ability_used_at_one_charge = {
-		flags = {
-			StatFlags.backend,
-		},
-		data = {},
-		triggers = {
-			{
-				id = "hook_ability_charges_consumed_from_ability_use",
-				trigger = function (self, stat_data, ability_type, ability_charges_used)
-					if ability_type == "combat_ability" and ability_charges_used == 1 then
-						return increment(self, stat_data)
-					end
-				end,
-			},
-		},
-		include_condition = archetype_condition,
-	}
-	stat_definitions.cryptic_combat_ability_used_at_three_charges = {
-		flags = {
-			StatFlags.backend,
-		},
-		data = {},
-		triggers = {
-			{
-				id = "hook_ability_charges_consumed_from_ability_use",
-				trigger = function (self, stat_data, ability_type, ability_charges_used)
-					if ability_type == "combat_ability" and ability_charges_used >= 2 then
-						return increment(self, stat_data)
-					end
-				end,
-			},
-		},
-		include_condition = archetype_condition,
-	}
-	stat_definitions.cryptic_precision_stance_weakspot_kills = {
-		flags = {
-			StatFlags.backend,
-		},
-		data = {},
-		triggers = {
-			{
-				id = "hook_kill",
-				trigger = function (self, stat_data, attack_data)
-					local attacker_owner_buff_keywords = attack_data.attacker_owner_buff_keywords
-					local is_ranged_attack = attack_data.attack_type == "ranged"
-
-					if is_ranged_attack and attack_data.hit_weakspot and attacker_owner_buff_keywords and attacker_owner_buff_keywords.cryptic_precision_stance then
-						return increment(self, stat_data)
-					end
-				end,
-			},
-		},
-		include_condition = archetype_condition,
-	}
-	stat_definitions.cryptic_force_field_ranged_attacks_blocked = {
-		flags = {
-			StatFlags.backend,
-		},
-		data = {},
-		triggers = {
-			{
-				id = "hook_crytic_force_field_hit",
-				trigger = function (self, stat_data, damage_amount, damage_profile, attack_type)
-					local is_ranged_attack = attack_type == "ranged" or damage_profile and damage_profile.count_as_ranged_attack
-
-					if is_ranged_attack then
-						return increment(self, stat_data)
-					end
-				end,
-			},
-		},
-		include_condition = archetype_condition,
-	}
-	stat_definitions.cryptic_ability_charges_gained_using_power_generation = {
-		flags = {
-			StatFlags.backend,
-		},
-		data = {},
-		triggers = {
-			{
-				id = "hook_ability_charges_gained",
-				trigger = function (self, stat_data, ability_type, num_charges_gained)
-					if ability_type == "combat_ability" and num_charges_gained > 0 then
-						return increment_by(self, stat_data, num_charges_gained)
-					end
-				end,
-			},
-		},
-		include_condition = function (self, config)
-			if not archetype_condition(self, config) then
-				return false
-			end
-
-			local player = Managers.player:player(config.peer_id, config.local_player_id)
-
-			if not player then
-				return false
-			end
-
-			local profile = player:profile()
-
-			if not profile then
-				return false
-			end
-
-			local talents = profile.talents
-
-			if not talents then
-				return false
-			end
-
-			return talents.cryptic_redline ~= nil
-		end,
-	}
-	stat_definitions.cryptic_time_spent_at_max_dissector_stacks = {
-		flags = {
-			StatFlags.never_log,
-			StatFlags.no_sync,
-		},
-		data = {},
-		triggers = {
-			{
-				id = "hook_cryptic_dissector_update_time_at_required_stacks",
-				trigger = function (self, stat_data, dt)
-					return increment_by(self, stat_data, dt)
-				end,
-			},
-		},
-		include_condition = archetype_condition,
-	}
-	stat_definitions.cryptic_percent_mission_won_at_max_dissector_stacks = {
-		flags = {
-			StatFlags.backend,
-		},
-		data = {
-			percent_at_max_stacks = 90,
-		},
-		triggers = {
-			{
-				id = "whole_mission_won",
-				trigger = function (self, stat_data, difficulty, mission_time, mission_play_time_since_in_game_state_reached)
-					local data = self.data
-					local target_percent = data.percent_at_max_stacks / 100
-					local time_spent_at_required_stacks = read_stat(stat_definitions.cryptic_time_spent_at_max_dissector_stacks, stat_data)
-
-					if time_spent_at_required_stacks >= target_percent * mission_play_time_since_in_game_state_reached then
-						return set_to(self, stat_data, 1)
-					end
-				end,
-			},
-		},
-		include_condition = archetype_condition,
-	}
-
-	local _cryptic_target_game_modes = {
-		{
-			game_mode_name = "coop_complete_objective",
-			stat_id = "coop",
-			stat_loc_string = "loc_group_finder_category_adventure",
-		},
-		{
-			game_mode_name = "expedition",
-			stat_id = "expeditions",
-			stat_loc_string = "loc_zone_expeditions",
-		},
-		{
-			game_mode_name = "survival",
-			stat_id = "hordes",
-			stat_loc_string = "loc_horde_title",
-		},
-	}
-
-	for _, target_game_mode_data in ipairs(_cryptic_target_game_modes) do
-		local stat_name = string.format("cryptic_win_in_game_mode_%s", target_game_mode_data.stat_id)
-
-		stat_definitions[stat_name] = {
-			flags = {
-				StatFlags.backend,
-			},
-			stat_name = target_game_mode_data.stat_loc_string,
-			data = {},
-			triggers = {
-				{
-					id = "mission_won",
-					trigger = function (self, stat_data, difficulty, mission_time)
-						return set_to(self, stat_data, 1)
-					end,
-				},
-			},
-			include_condition = function (self, config)
-				local valid_archetype = archetype_condition(self, config)
-
-				return valid_archetype and config.game_mode_name == target_game_mode_data.game_mode_name
-			end,
-		}
-	end
-
-	local _cryptic_combat_ability_talents = {
-		{
-			talent_id = "discharge",
-			talent_name = "cryptic_discharge",
-		},
-		{
-			talent_id = "precision_stance",
-			talent_name = "cryptic_precision_stance",
-		},
-		{
-			talent_id = "chordclaw",
-			talent_name = "cryptic_chordclaw",
-		},
-	}
-	local _cryptic_grenade_ability_talents = {
-		{
-			talent_id = "servo_skull",
-			talent_name = "cryptic_servo_skull_improved",
-		},
-		{
-			talent_id = "force_field",
-			talent_name = "cryptic_grenade_ability_force_field",
-		},
-		{
-			talent_id = "arc_grenade",
-			talent_name = "cryptic_grenade_ability_arc_grenade",
-		},
-	}
-	local _cryptic_keystone_talents = {
-		{
-			talent_id = "power_generation_keystone",
-			talent_name = "cryptic_redline",
-		},
-		{
-			talent_id = "dissector_keystone",
-			talent_name = "cryptic_dissector",
-		},
-		{
-			talent_id = "overload_keystone",
-			talent_name = "cryptic_overload_keystone",
-		},
-	}
-	local _cryptic_aura_talents = {
-		{
-			talent_id = "toughness_regen_aura",
-			talent_name = "cryptic_coherency_regen_aura_improved",
-		},
-		{
-			talent_id = "blitz_aura",
-			talent_name = "cryptic_ammo_aura",
-		},
-		{
-			talent_id = "weapon_improved_aura",
-			talent_name = "cryptic_aura_weapon_improved",
-		},
-	}
-	local _cryptic_all_main_talents = {}
-
-	table.append(_cryptic_all_main_talents, _cryptic_combat_ability_talents)
-	table.append(_cryptic_all_main_talents, _cryptic_grenade_ability_talents)
-	table.append(_cryptic_all_main_talents, _cryptic_keystone_talents)
-	table.append(_cryptic_all_main_talents, _cryptic_aura_talents)
-
-	for _, talent_data in ipairs(_cryptic_all_main_talents) do
-		local stat_name = string.format("cryptic_completed_missions_using_%s", talent_data.talent_id)
-		local talent = ArchetypeTalents.cryptic[talent_data.talent_name]
-		local stat_loc_string = talent.display_name
-
-		stat_definitions[stat_name] = {
-			flags = {
-				StatFlags.backend,
-			},
-			stat_name = stat_loc_string,
-			data = {},
-			triggers = {
-				{
-					id = "whole_mission_won",
-					trigger = StatMacros.set_flag,
-				},
-			},
-			include_condition = function (self, config)
-				if not archetype_condition(self, config) then
-					return false
-				end
-
-				local player = Managers.player:player(config.peer_id, config.local_player_id)
-
-				if not player then
-					return false
-				end
-
-				local profile = player:profile()
-
-				if not profile then
-					return false
-				end
-
-				local talents = profile.talents
-
-				if not talents then
-					return false
-				end
-
-				return talents[talent_data.talent_name] ~= nil
-			end,
-		}
-	end
-
-	for _, keystone_talent_data in ipairs(_cryptic_keystone_talents) do
-		for _, combat_ability_data in ipairs(_cryptic_combat_ability_talents) do
-			local combat_ability_talent = ArchetypeTalents.cryptic[combat_ability_data.talent_name]
-			local stat_name = string.format("cryptic_completed_missions_using_%s_and_%s", keystone_talent_data.talent_id, combat_ability_data.talent_id)
-			local stat_loc_string = combat_ability_talent.display_name
+	local function _generate_main_talent_achievements(archetype)
+		for _, talent_data in ipairs(AchievementTweakData[archetype .. "_all_main_talents"]) do
+			local stat_name = string.format(archetype .. "_completed_missions_using_%s", talent_data.talent_id)
+			local talent = ArchetypeTalents[archetype][talent_data.talent_name]
+			local stat_loc_string = talent.display_name
+			local archetype_condition = archetype_include_condition(archetype)
 
 			stat_definitions[stat_name] = {
 				flags = {
@@ -8023,11 +7482,897 @@ do
 						return false
 					end
 
-					return talents[keystone_talent_data.talent_name] ~= nil and talents[combat_ability_data.talent_name] ~= nil
+					return talents[talent_data.talent_name] ~= nil
 				end,
 			}
 		end
 	end
+
+	local function _generate_game_mode_achievements(archetype)
+		local target_game_modes = {
+			{
+				game_mode_name = "coop_complete_objective",
+				stat_id = "coop",
+				stat_loc_string = "loc_group_finder_category_adventure",
+			},
+			{
+				game_mode_name = "expedition",
+				stat_id = "expeditions",
+				stat_loc_string = "loc_zone_expeditions",
+			},
+			{
+				game_mode_name = "survival",
+				stat_id = "hordes",
+				stat_loc_string = "loc_horde_title",
+			},
+		}
+		local archetype_condition = archetype_include_condition(archetype)
+
+		for _, target_game_mode_data in ipairs(target_game_modes) do
+			local stat_name = string.format(archetype .. "_win_in_game_mode_%s", target_game_mode_data.stat_id)
+
+			stat_definitions[stat_name] = {
+				flags = {
+					StatFlags.backend,
+				},
+				stat_name = target_game_mode_data.stat_loc_string,
+				data = {},
+				triggers = {
+					{
+						id = "mission_won",
+						trigger = function (self, stat_data, difficulty, mission_time)
+							return set_to(self, stat_data, 1)
+						end,
+					},
+				},
+				include_condition = function (self, config)
+					local valid_archetype = archetype_condition(self, config)
+
+					return valid_archetype and config.game_mode_name == target_game_mode_data.game_mode_name
+				end,
+			}
+		end
+	end
+
+	do
+		local archetype_condition = archetype_include_condition("cryptic")
+
+		stat_definitions.hook_cryptic_servo_skull_medicae_helps_ally = {
+			flags = {
+				StatFlags.hook,
+			},
+		}
+		stat_definitions.hook_cryptic_servo_skull_hacking_completed = {
+			flags = {
+				StatFlags.hook,
+			},
+		}
+		stat_definitions.hook_cryptic_servo_skull_flame_attack_start = {
+			flags = {
+				StatFlags.hook,
+			},
+		}
+		stat_definitions.hook_cryptic_servo_skull_flame_attack_unique_minion_hit = {
+			flags = {
+				StatFlags.hook,
+			},
+		}
+		stat_definitions.hook_cryptic_overload_keystone_triggered = {
+			flags = {
+				StatFlags.hook,
+			},
+		}
+		stat_definitions.hook_cryptic_weapon_malfunction_applied_elite_ranged = {
+			flags = {
+				StatFlags.hook,
+			},
+		}
+		stat_definitions.hook_elite_chordclaw_kills = {
+			flags = {
+				StatFlags.never_log,
+				StatFlags.no_sync,
+			},
+			triggers = {
+				{
+					id = "hook_kill",
+					trigger = function (self, stat_data, attack_data)
+						local target_breed_name = attack_data.target_breed_name
+						local target_breed = target_breed_name and Breeds[target_breed_name]
+						local target_breed_tags = target_breed and target_breed.tags
+						local chordclaw_weapon_template_name = "cryptic_transonic_claw"
+
+						if attack_data.weapon_template_name == chordclaw_weapon_template_name and target_breed_tags and target_breed_tags.elite then
+							return self.id, attack_data
+						end
+					end,
+				},
+			},
+		}
+		stat_definitions.hook_weapon_chain_lightning_jump_triggered = {
+			flags = {
+				StatFlags.hook,
+			},
+		}
+		stat_definitions.hook_arc_grenade_chain_lightning_jump_triggered = {
+			flags = {
+				StatFlags.hook,
+			},
+		}
+		stat_definitions.hook_crytic_force_field_hit = {
+			flags = {
+				StatFlags.hook,
+			},
+		}
+		stat_definitions.hook_cryptic_dissector_update_time_at_required_stacks = {
+			flags = {
+				StatFlags.hook,
+			},
+		}
+
+		local _cryptic_servo_skull_medicae_help_states = {
+			"hogtied",
+			"knocked_down",
+			"netted",
+		}
+
+		for _, help_state in ipairs(_cryptic_servo_skull_medicae_help_states) do
+			local stat_name = string.format("cryptic_servo_skull_medicae_helps_%s_ally", help_state)
+
+			stat_definitions[stat_name] = {
+				flags = {
+					StatFlags.backend,
+				},
+				stat_name = string.format("loc_glossary_term_%s", help_state),
+				data = {},
+				triggers = {
+					{
+						id = "hook_cryptic_servo_skull_medicae_helps_ally",
+						trigger = function (self, stat_data, ally_character_state)
+							if ally_character_state == help_state then
+								return increment(self, stat_data)
+							end
+						end,
+					},
+				},
+				include_condition = archetype_condition,
+			}
+		end
+
+		local _cryptic_servo_skull_hacking_target_missions = {
+			"cm_habs",
+			"cm_raid",
+			"lm_cooling",
+			"op_train",
+		}
+
+		for _, mission_name in ipairs(_cryptic_servo_skull_hacking_target_missions) do
+			local stat_name = string.format("cryptic_servo_skull_hacking_on_mission_%s", mission_name)
+
+			stat_definitions[stat_name] = {
+				flags = {
+					StatFlags.backend,
+				},
+				stat_name = string.format("loc_mission_name_%s", mission_name),
+				data = {},
+				triggers = {
+					{
+						id = "hook_cryptic_servo_skull_hacking_completed",
+						trigger = StatMacros.set_flag,
+					},
+				},
+				include_condition = function (self, config)
+					local valid_archetype = archetype_condition(self, config)
+
+					return valid_archetype and config.mission_name == mission_name
+				end,
+			}
+		end
+
+		stat_definitions.cryptic_servo_skull_hacking_on_expeditions = {
+			stat_name = "loc_zone_expeditions",
+			flags = {
+				StatFlags.backend,
+			},
+			data = {},
+			triggers = {
+				{
+					id = "hook_cryptic_servo_skull_hacking_completed",
+					trigger = StatMacros.set_flag,
+				},
+			},
+			include_condition = function (self, config)
+				local valid_archetype = archetype_condition(self, config)
+
+				return valid_archetype and config.game_mode_name == "expedition"
+			end,
+		}
+		stat_definitions.cryptic_servo_skull_flamethrower_unique_kills_on_single_use = {
+			flags = {
+				StatFlags.backend,
+			},
+			data = {},
+			triggers = {
+				{
+					id = "hook_cryptic_servo_skull_flame_attack_start",
+					trigger = StatMacros.clear_flag,
+				},
+				{
+					id = "hook_cryptic_servo_skull_flame_attack_unique_minion_hit",
+					trigger = StatMacros.increment,
+				},
+			},
+			include_condition = archetype_condition,
+		}
+		stat_definitions.cryptic_overload_keystone_triggers_in_session = {
+			flags = {
+				StatFlags.never_log,
+			},
+			data = {},
+			triggers = {
+				{
+					id = "hook_cryptic_overload_keystone_triggered",
+					trigger = StatMacros.increment,
+				},
+			},
+			include_condition = archetype_condition,
+		}
+		stat_definitions.cryptic_weapon_malfunction_applied_on_elite_ranged = {
+			flags = {
+				StatFlags.backend,
+			},
+			data = {},
+			triggers = {
+				{
+					id = "hook_cryptic_weapon_malfunction_applied_elite_ranged",
+					trigger = StatMacros.increment,
+				},
+			},
+			include_condition = archetype_condition,
+		}
+		stat_definitions.cryptic_enemies_electrocuted = {
+			flags = {
+				StatFlags.backend,
+			},
+			data = {},
+			triggers = {
+				{
+					id = "hook_buff",
+					trigger = function (self, stat_data, affected_unit, breed_name, template_name, stack_count, weapon_template_name, source_player_buff_keywords)
+						local buff_template = BuffTemplates[template_name]
+						local buff_template_keywords = buff_template.keywords
+
+						if buff_template_keywords then
+							local has_electrocuted_keyword = false
+							local electrocuted_group_keywords = group_to_keywords[group_keywords.electrocuted]
+
+							for _, buff_keyword in ipairs(buff_template_keywords) do
+								if electrocuted_group_keywords[buff_keyword] then
+									has_electrocuted_keyword = true
+
+									break
+								end
+							end
+
+							if has_electrocuted_keyword then
+								return increment(self, stat_data)
+							end
+						end
+					end,
+				},
+			},
+			include_condition = archetype_condition,
+		}
+		stat_definitions.cryptic_arc_jumps = {
+			flags = {
+				StatFlags.backend,
+			},
+			data = {},
+			triggers = {
+				{
+					id = "hook_weapon_chain_lightning_jump_triggered",
+					trigger = StatMacros.increment,
+				},
+				{
+					id = "hook_arc_grenade_chain_lightning_jump_triggered",
+					trigger = StatMacros.increment,
+				},
+			},
+			include_condition = archetype_condition,
+		}
+		stat_definitions.cryptic_chordclaw_kills_within_time = {
+			flags = {
+				StatFlags.no_recover,
+			},
+			data = {
+				kill_counter = 1,
+				remove_counter = 1,
+			},
+			triggers = {
+				{
+					id = "hook_elite_chordclaw_kills",
+					trigger = StatMacros.increment,
+				},
+				{
+					id = "hook_elite_chordclaw_kills",
+					trigger = StatMacros.decrement,
+					delay = seconds(10),
+				},
+			},
+			include_condition = archetype_condition,
+		}
+		stat_definitions.cryptic_combat_ability_used_at_one_charge = {
+			flags = {
+				StatFlags.backend,
+			},
+			data = {},
+			triggers = {
+				{
+					id = "hook_ability_charges_consumed_from_ability_use",
+					trigger = function (self, stat_data, ability_type, ability_charges_used)
+						if ability_type == "combat_ability" and ability_charges_used == 1 then
+							return increment(self, stat_data)
+						end
+					end,
+				},
+			},
+			include_condition = archetype_condition,
+		}
+		stat_definitions.cryptic_combat_ability_used_at_three_charges = {
+			flags = {
+				StatFlags.backend,
+			},
+			data = {},
+			triggers = {
+				{
+					id = "hook_ability_charges_consumed_from_ability_use",
+					trigger = function (self, stat_data, ability_type, ability_charges_used)
+						if ability_type == "combat_ability" and ability_charges_used >= 2 then
+							return increment(self, stat_data)
+						end
+					end,
+				},
+			},
+			include_condition = archetype_condition,
+		}
+		stat_definitions.cryptic_precision_stance_weakspot_kills = {
+			flags = {
+				StatFlags.backend,
+			},
+			data = {},
+			triggers = {
+				{
+					id = "hook_kill",
+					trigger = function (self, stat_data, attack_data)
+						local attacker_owner_buff_keywords = attack_data.attacker_owner_buff_keywords
+						local is_ranged_attack = attack_data.attack_type == "ranged"
+
+						if is_ranged_attack and attack_data.hit_weakspot and attacker_owner_buff_keywords and attacker_owner_buff_keywords.cryptic_precision_stance then
+							return increment(self, stat_data)
+						end
+					end,
+				},
+			},
+			include_condition = archetype_condition,
+		}
+		stat_definitions.cryptic_force_field_ranged_attacks_blocked = {
+			flags = {
+				StatFlags.backend,
+			},
+			data = {},
+			triggers = {
+				{
+					id = "hook_crytic_force_field_hit",
+					trigger = function (self, stat_data, damage_amount, damage_profile, attack_type)
+						local is_ranged_attack = attack_type == "ranged" or damage_profile and damage_profile.count_as_ranged_attack
+
+						if is_ranged_attack then
+							return increment(self, stat_data)
+						end
+					end,
+				},
+			},
+			include_condition = archetype_condition,
+		}
+		stat_definitions.cryptic_ability_charges_gained_using_power_generation = {
+			flags = {
+				StatFlags.backend,
+			},
+			data = {},
+			triggers = {
+				{
+					id = "hook_ability_charges_gained",
+					trigger = function (self, stat_data, ability_type, num_charges_gained)
+						if ability_type == "combat_ability" and num_charges_gained > 0 then
+							return increment_by(self, stat_data, num_charges_gained)
+						end
+					end,
+				},
+			},
+			include_condition = function (self, config)
+				if not archetype_condition(self, config) then
+					return false
+				end
+
+				local player = Managers.player:player(config.peer_id, config.local_player_id)
+
+				if not player then
+					return false
+				end
+
+				local profile = player:profile()
+
+				if not profile then
+					return false
+				end
+
+				local talents = profile.talents
+
+				if not talents then
+					return false
+				end
+
+				return talents.cryptic_redline ~= nil
+			end,
+		}
+		stat_definitions.cryptic_time_spent_at_max_dissector_stacks = {
+			flags = {
+				StatFlags.never_log,
+				StatFlags.no_sync,
+			},
+			data = {},
+			triggers = {
+				{
+					id = "hook_cryptic_dissector_update_time_at_required_stacks",
+					trigger = function (self, stat_data, dt)
+						return increment_by(self, stat_data, dt)
+					end,
+				},
+			},
+			include_condition = archetype_condition,
+		}
+		stat_definitions.cryptic_percent_mission_won_at_max_dissector_stacks = {
+			flags = {
+				StatFlags.backend,
+			},
+			data = {
+				percent_at_max_stacks = 90,
+			},
+			triggers = {
+				{
+					id = "whole_mission_won",
+					trigger = function (self, stat_data, difficulty, mission_time, mission_play_time_since_in_game_state_reached)
+						local data = self.data
+						local target_percent = data.percent_at_max_stacks / 100
+						local time_spent_at_required_stacks = read_stat(stat_definitions.cryptic_time_spent_at_max_dissector_stacks, stat_data)
+
+						if time_spent_at_required_stacks >= target_percent * mission_play_time_since_in_game_state_reached then
+							return set_to(self, stat_data, 1)
+						end
+					end,
+				},
+			},
+			include_condition = archetype_condition,
+		}
+
+		_generate_game_mode_achievements("cryptic")
+		_generate_main_talent_achievements("cryptic")
+
+		for _, keystone_talent_data in ipairs(AchievementTweakData.cryptic_main_talents.keystones) do
+			for _, combat_ability_data in ipairs(AchievementTweakData.cryptic_main_talents.combat_abilities) do
+				local combat_ability_talent = ArchetypeTalents.cryptic[combat_ability_data.talent_name]
+				local stat_name = string.format("cryptic_completed_missions_using_%s_and_%s", keystone_talent_data.talent_id, combat_ability_data.talent_id)
+				local stat_loc_string = combat_ability_talent.display_name
+
+				stat_definitions[stat_name] = {
+					flags = {
+						StatFlags.backend,
+					},
+					stat_name = stat_loc_string,
+					data = {},
+					triggers = {
+						{
+							id = "whole_mission_won",
+							trigger = StatMacros.set_flag,
+						},
+					},
+					include_condition = function (self, config)
+						if not archetype_condition(self, config) then
+							return false
+						end
+
+						local player = Managers.player:player(config.peer_id, config.local_player_id)
+
+						if not player then
+							return false
+						end
+
+						local profile = player:profile()
+
+						if not profile then
+							return false
+						end
+
+						local talents = profile.talents
+
+						if not talents then
+							return false
+						end
+
+						return talents[keystone_talent_data.talent_name] ~= nil and talents[combat_ability_data.talent_name] ~= nil
+					end,
+				}
+			end
+		end
+	end
+
+	local archetype_condition = archetype_include_condition("dauntless")
+
+	stat_definitions.hook_dauntless_icon_of_purity_granted_golden_toughness = {
+		flags = {
+			StatFlags.hook,
+		},
+	}
+	stat_definitions.hook_dauntless_prayer_protect_allies = {
+		flags = {
+			StatFlags.hook,
+		},
+	}
+	stat_definitions.hook_dauntless_buff_drone_total_buffs_applied = {
+		flags = {
+			StatFlags.hook,
+		},
+	}
+	stat_definitions.hook_dauntless_syringe_total_heal = {
+		flags = {
+			StatFlags.hook,
+		},
+	}
+	stat_definitions.hook_dauntless_aura_restored_team_health = {
+		flags = {
+			StatFlags.hook,
+		},
+	}
+	stat_definitions.hook_auto_chastise_exited_time_spent = {
+		flags = {
+			StatFlags.hook,
+		},
+	}
+
+	_generate_game_mode_achievements("dauntless")
+	_generate_main_talent_achievements("dauntless")
+
+	stat_definitions.dauntless_whip_total_staggers = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_damage_dealt",
+				trigger = function (self, stat_data, attack_data)
+					local is_whip = attack_data.damage_type == "dauntless_whip"
+					local stagger_type = attack_data.stagger_type
+
+					if is_whip and stagger_type then
+						return increment(self, stat_data)
+					end
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_keystone_auto_chastise_time_spent = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_auto_chastise_exited_time_spent",
+				trigger = function (self, stat_data, time_at_max_stacks_rounded)
+					if time_at_max_stacks_rounded > 0 then
+						return increment_by(self, stat_data, time_at_max_stacks_rounded)
+					end
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
+
+	local function increment_if_has_talent(talent_name)
+		return function (self, stat_data, ability_type, player)
+			local talent_extension = ScriptUnit.has_extension(player.player_unit, "talent_system")
+
+			if talent_extension and talent_extension:has_talent(talent_name) then
+				return increment_by(self, stat_data, 1)
+			end
+		end
+	end
+
+	stat_definitions.dauntless_spell_slinger_primary = {
+		stat_name = "loc_term_glossary_dauntless_ability_primary",
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_combat_ability_used",
+				trigger = increment_if_has_talent("dauntless_keystone_spell_slinger"),
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_spell_slinger_secondary = {
+		stat_name = "loc_term_glossary_dauntless_ability_secondary",
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_grenade_ability_used",
+				trigger = increment_if_has_talent("dauntless_keystone_spell_slinger"),
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_keystone_radiance_activated = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_explosion",
+				trigger = function (self, stat_data, explosion_template)
+					if explosion_template.name == "dauntless_keystone_radiance_aoe_push_explosion" then
+						return increment_by(self, stat_data, 1)
+					end
+				end,
+			},
+		},
+	}
+	stat_definitions.dauntless_banner_total_toughness_replenished = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_dauntless_icon_of_purity_granted_golden_toughness",
+				trigger = function (self, stat_data, toughness_restored)
+					local toughness_restored_rounded = math.round(toughness_restored)
+
+					if toughness_restored_rounded > 0 then
+						return increment_by(self, stat_data, toughness_restored_rounded)
+					end
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_prayer_protect_allies = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_dauntless_prayer_protect_allies",
+				trigger = function (self, stat_data)
+					return increment_by(self, stat_data, 1)
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_buff_drone_total_buffs_applied = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_dauntless_buff_drone_total_buffs_applied",
+				trigger = function (self, stat_data)
+					return increment_by(self, stat_data, 1)
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_syringe_total_heal = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_dauntless_syringe_total_heal",
+				trigger = function (self, stat_data, heal_amount)
+					local heal_amount_rounded = math.round(heal_amount)
+
+					if heal_amount_rounded > 0 then
+						return increment_by(self, stat_data, heal_amount_rounded)
+					end
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_holy_grenade_extinguish_fire = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_liquid_cleared",
+				trigger = function (self, stat_data, explosion_template, num_affected, affected_liquids)
+					if explosion_template.name == "dauntless_holy_grenade" then
+						local count = 0
+
+						for i = 1, num_affected do
+							local liquid_extension = affected_liquids[i]
+
+							if liquid_extension:area_template_name() == "renegade_grenadier_fire_grenade" then
+								count = count + 1
+							end
+						end
+
+						return increment_by(self, stat_data, count)
+					end
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_aura_restored_team_health = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_dauntless_aura_restored_team_health",
+				trigger = function (self, stat_data, health_restored)
+					local health_restored_rounded = math.round(health_restored)
+
+					if health_restored_rounded > 0 then
+						return increment_by(self, stat_data, health_restored_rounded)
+					end
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_devotion_burn_enemies = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {
+			uniquely_affected_enemies = {},
+		},
+		triggers = {
+			{
+				id = "hook_damage_dealt",
+				trigger = function (self, stat_data, attack_data)
+					if attack_data.damage_type == "burning" then
+						local affected_enemies = self.data.uniquely_affected_enemies
+						local attacked_unit = attack_data.attacked_unit
+
+						if attacked_unit and not affected_enemies[attacked_unit] then
+							affected_enemies[attacked_unit] = true
+
+							return increment_by(self, stat_data, 1)
+						end
+					end
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_devotion_apply_holy = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {
+			uniquely_affected_enemies = {},
+		},
+		triggers = {
+			{
+				id = "hook_buff",
+				trigger = function (self, stat_data, affected_unit, breed_name, template_name, stack_count, weapon_template_name, source_player_buff_keywords)
+					if template_name == "holy" then
+						local affected_enemies = self.data.uniquely_affected_enemies
+
+						if not affected_enemies[affected_unit] then
+							affected_enemies[affected_unit] = true
+
+							return increment_by(self, stat_data, 1)
+						end
+					end
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_double_tag_taunt = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {
+			uniquely_affected_targets = {},
+		},
+		triggers = {
+			{
+				id = "hook_on_tag",
+				trigger = function (self, stat_data, tag)
+					local template = tag:template()
+
+					if template.name == "dauntless_enemy_companion_target" then
+						local target_unit = tag:target_unit()
+						local unique_targets = self.data.uniquely_affected_targets
+
+						if not unique_targets[target_unit] then
+							unique_targets[target_unit] = true
+
+							return increment_by(self, stat_data, 1)
+						end
+					end
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_ability_resource_regen = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_ability_resource_gained",
+				trigger = function (self, stat_data, ability_type, resource_to_record)
+					return increment_by(self, stat_data, math.round(resource_to_record))
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_ability_resource_big_spender = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_ability_resource_consumed",
+				trigger = function (self, stat_data, ability_type, target_resource_consumption, actual_resource_consumed)
+					if actual_resource_consumed >= AchievementTweakData.dauntless_ability_resource_big_spender.max_faith_cost then
+						return increment_by(self, stat_data, actual_resource_consumed)
+					end
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
+	stat_definitions.dauntless_ability_resource_small_spender = {
+		flags = {
+			StatFlags.backend,
+		},
+		data = {},
+		triggers = {
+			{
+				id = "hook_ability_resource_consumed",
+				trigger = function (self, stat_data, ability_type, target_resource_consumption, actual_resource_consumed)
+					return increment_by(self, stat_data, actual_resource_consumed)
+				end,
+			},
+		},
+		include_condition = archetype_condition,
+	}
 end
 
 do
@@ -9204,6 +9549,37 @@ stat_definitions.saint_points_acquired = {
 		return StatConfigMacros.circumstance_has_stat_override(config, self.data.stat_override)
 	end,
 }
+stat_definitions.hook_saints_grudge_shrine_challenge_completed = {
+	flags = {
+		StatFlags.hook,
+		StatFlags.team,
+	},
+	data = {
+		stat_override = "saints_grudge",
+	},
+	include_condition = function (self, config)
+		return StatConfigMacros.circumstance_has_stat_override(config, self.data.stat_override)
+	end,
+}
+stat_definitions.saints_grudge_shrine_challenges_completed = {
+	flags = {
+		StatFlags.team,
+		StatFlags.never_log,
+		StatFlags.no_sync,
+	},
+	triggers = {
+		{
+			id = "hook_saints_grudge_shrine_challenge_completed",
+			trigger = StatMacros.increment,
+		},
+	},
+	data = {
+		stat_override = "saints_grudge",
+	},
+	include_condition = function (self, config)
+		return StatConfigMacros.circumstance_has_stat_override(config, self.data.stat_override)
+	end,
+}
 stat_definitions.hook_on_syringe_use_team = {
 	flags = {
 		StatFlags.team,
@@ -9470,6 +9846,24 @@ stat_definitions.live_event_endless_hordes_mission_won = {
 		return StatConfigMacros.circumstance_has_stat_override(config, self.data.stat_override)
 	end,
 }
+stat_definitions.live_event_endless_hordes_grudge_mission_won = {
+	flags = {
+		StatFlags.team,
+		StatFlags.no_sync,
+	},
+	triggers = {
+		{
+			id = "mission_won",
+			trigger = StatMacros.increment,
+		},
+	},
+	data = {
+		stat_override = "live_event_endless_hordes_grudge",
+	},
+	include_condition = function (self, config)
+		return StatConfigMacros.circumstance_has_stat_override(config, self.data.stat_override)
+	end,
+}
 stat_definitions.live_event_torment_witch_kills = {
 	flags = {
 		StatFlags.team,
@@ -9618,6 +10012,29 @@ stat_definitions.live_event_nurgle_explosion_2026_won = {
 
 		return self.data.circumstances[circumstance_name]
 	end,
+}
+stat_definitions.live_event_barren_elites_mission_won = {
+	flags = {
+		StatFlags.team,
+		StatFlags.no_sync,
+	},
+	triggers = {
+		{
+			id = "mission_won",
+			trigger = StatMacros.increment,
+		},
+	},
+	data = {
+		stat_override = "live_event_barren_elites",
+	},
+	include_condition = function (self, config)
+		return StatConfigMacros.circumstance_has_stat_override(config, self.data.stat_override)
+	end,
+}
+stat_definitions.hook_liquid_cleared = {
+	flags = {
+		StatFlags.hook,
+	},
 }
 stat_definitions = _stat_data
 

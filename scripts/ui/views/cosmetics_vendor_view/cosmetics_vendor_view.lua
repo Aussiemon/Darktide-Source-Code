@@ -11,6 +11,7 @@ local ButtonPassTemplates = require("scripts/ui/pass_templates/button_pass_templ
 local CosmeticsVendorViewSettings = require("scripts/ui/views/cosmetics_vendor_view/cosmetics_vendor_view_settings")
 local Items = require("scripts/utilities/items")
 local ItemSlotSettings = require("scripts/settings/item/item_slot_settings")
+local MasterItems = require("scripts/backend/master_items")
 local ProfileUtils = require("scripts/utilities/profile_utils")
 local Promise = require("scripts/foundation/utilities/promise")
 local Text = require("scripts/utilities/ui/text")
@@ -23,6 +24,25 @@ local UIWorldSpawner = require("scripts/managers/ui/ui_world_spawner")
 local ViewElementMenuPanel = require("scripts/ui/view_elements/view_element_menu_panel/view_element_menu_panel")
 local ViewElementTabMenu = require("scripts/ui/view_elements/view_element_tab_menu/view_element_tab_menu")
 local WalletSettings = require("scripts/settings/wallet_settings")
+
+local function _item_preview_camera_id(item)
+	local preview_camera = item and item.optional_preview_camera
+
+	if type(preview_camera) == "string" and preview_camera ~= "" then
+		return preview_camera
+	end
+end
+
+local function _initial_rotation_for_item(item, fallback_rotation)
+	local preview_rotation = item and item.optional_initial_rotation_preview
+
+	if preview_rotation then
+		return math.degrees_to_radians(preview_rotation)
+	end
+
+	return fallback_rotation
+end
+
 local CosmeticsVendorView = class("CosmeticsVendorView", "VendorViewBase")
 
 CosmeticsVendorView.init = function (self, settings, context)
@@ -278,6 +298,14 @@ CosmeticsVendorView._preview_item = function (self, element)
 			self._gear_profile.loadout[slot_name] = self._previewed_item
 		end
 	end
+
+	local fallback_rotation = self._slot_initial_rotation
+
+	if fallback_rotation == nil then
+		fallback_rotation = self._initial_rotation or 0
+	end
+
+	self._initial_rotation = _initial_rotation_for_item(previewed_item, fallback_rotation)
 
 	self:_setup_item_texts(previewed_item)
 end
@@ -1076,10 +1104,13 @@ CosmeticsVendorView.on_option_button_pressed = function (self, index, option, fo
 
 		if slot_name == "slot_gear_extra_cosmetic" then
 			initial_rotation = math.pi
+		elseif slot_name == "slot_animation_end_of_round" then
+			initial_rotation = math.degrees_to_radians(25)
 		else
 			initial_rotation = 0
 		end
 
+		self._slot_initial_rotation = initial_rotation
 		self._initial_rotation = initial_rotation
 
 		profile_spawner:set_character_default_rotation(initial_rotation or 0)
@@ -1106,6 +1137,7 @@ CosmeticsVendorView._setup_background_world = function (self)
 	end
 
 	self._body_sizes_item_camera_by_slot_id = {}
+	self._body_sizes_preview_camera_by_id = {}
 	self._body_sizes_default_camera_settings = {}
 
 	local starting_camera_unit
@@ -1162,6 +1194,32 @@ CosmeticsVendorView._setup_background_world = function (self)
 					self:_register_event(item_camera_event_id)
 				end
 			end
+
+			self._body_sizes_preview_camera_by_id[body_size] = {}
+
+			if MasterItems.has_data() then
+				local registered_preview_cameras = {}
+				local master_items = MasterItems.get_cached()
+
+				for _, item in pairs(master_items) do
+					local camera_id = _item_preview_camera_id(item)
+
+					if camera_id and not registered_preview_cameras[camera_id] then
+						registered_preview_cameras[camera_id] = true
+
+						local captured_camera_id = camera_id
+						local event_id = string.format("event_register_%s_%s_preview_item_camera", body_size, captured_camera_id)
+
+						self[event_id] = function (instance, camera_unit)
+							instance._body_sizes_preview_camera_by_id[body_size][captured_camera_id] = camera_unit
+
+							instance:_unregister_event(event_id)
+						end
+
+						self:_register_event(event_id)
+					end
+				end
+			end
 		end
 	end
 
@@ -1201,7 +1259,10 @@ CosmeticsVendorView._set_camera_item_slot_focus = function (self, body_size, slo
 	local world_spawner = self._world_spawner
 	local body_sizes_item_camera_by_slot_id = self._body_sizes_item_camera_by_slot_id
 	local body_size_item_camera_by_slot_id = body_sizes_item_camera_by_slot_id[body_size]
-	local slot_camera = body_size_item_camera_by_slot_id and body_size_item_camera_by_slot_id[slot_name]
+	local preview_cameras = self._body_sizes_preview_camera_by_id[body_size]
+	local camera_id = _item_preview_camera_id(self._previewed_item)
+	local item_camera = camera_id and preview_cameras and preview_cameras[camera_id]
+	local slot_camera = item_camera or body_size_item_camera_by_slot_id and body_size_item_camera_by_slot_id[slot_name]
 
 	world_spawner:interpolate_to_camera(slot_camera, zoom_level, time, func_ptr)
 end

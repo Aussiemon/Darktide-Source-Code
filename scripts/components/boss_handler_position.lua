@@ -87,11 +87,6 @@ BossHandlerPosition.editor_validate = function (self, unit)
 	local success = true
 	local error_message = ""
 
-	if not Unit.has_node(unit, "main_path_connection") then
-		error_message = error_message .. "\nmissing unit node 'main_path_connection'"
-		success = false
-	end
-
 	return success, error_message
 end
 

@@ -2,6 +2,7 @@
 
 local MutatorMonsterSpawnerSettings = require("scripts/settings/mutator/mutator_monster_spawner_settings")
 local MainPathQueries = require("scripts/utilities/main_path_queries")
+local Component = require("scripts/utilities/component")
 local MutatorSpawnerLocationSources = {}
 local MISSION_SKIP_TESTIFY = {
 	km_enforcer_twins = true,
@@ -12,7 +13,35 @@ local MISSION_SKIP_TESTIFY = {
 
 MutatorSpawnerLocationSources.mission_provided_gizmo = function ()
 	return function ()
-		return {}
+		local component_system = Managers.state.extension:system("component_system")
+		local mutator_spawners = component_system:get_units_from_component_name("MutatorSpawner")
+
+		if not mutator_spawners or #mutator_spawners == 0 then
+			Log.warning("MutatorSpawn", "No MutatorSpawner components found in the level.")
+
+			return nil
+		end
+
+		local spawn_locations = {}
+
+		for i = 1, #mutator_spawners do
+			local unit = mutator_spawners[i]
+			local components = Component.get_components_by_name(unit, "MutatorSpawner")
+
+			for ii = 1, #components do
+				local component = components[ii]
+				local component_data = component:get_position_data()
+
+				spawn_locations[#spawn_locations + 1] = {
+					position = component_data.position,
+					rotation = component_data.rotation,
+					section = component_data.section,
+					level_size = component_data.level_size,
+				}
+			end
+		end
+
+		return spawn_locations
 	end
 end
 

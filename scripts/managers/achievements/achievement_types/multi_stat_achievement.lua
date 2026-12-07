@@ -47,30 +47,48 @@ end
 MultiStatAchievements.verifier = function (achievement_definition)
 	local target = achievement_definition.target
 	local stats = achievement_definition.stats
-	local has_target = type(target) == "number"
-	local has_stats = type(stats) == "table"
 
-	if not has_target or not has_stats then
-		return false
+	do
+		local has_target = type(target) == "number"
+
+		if not has_target then
+			return false, target == nil and "'target' is not defined" or "'target' is not a number"
+		end
+
+		local has_stats = type(stats) == "table"
+
+		if not has_stats then
+			return false, stats == nil and "'stats' is not defined" or "'stats' is not a table"
+		end
 	end
 
 	if target > table.size(stats) then
-		return false
+		return false, "Target greater than number of stats"
 	end
 
 	for stat_name, stat in pairs(stats) do
 		local has_increasing = type(stat.increasing) == "boolean"
+
+		if not has_increasing then
+			return false, stat.increasing == nil and string.format("Missing field 'increasing' in stat %s", stat_name) or string.format("Field 'increasing' in stat %s is not a boolean", stat_name)
+		end
+
 		local has_target = type(stat.target) == "number"
+
+		if not has_target then
+			return false, stat.target == nil and string.format("Missing field 'target' in stat %s", stat_name) or string.format("Field 'target' in stat %s is not a number", stat_name)
+		end
+
 		local has_name = type(stat_name) == "string"
 
-		if not has_increasing or not has_target or not has_name then
-			return false
+		if not has_name then
+			return false, string.format("Stat name '%s' is not a string", stat_name)
 		end
 
 		local stat_exists = StatDefinitions[stat_name] ~= nil
 
 		if not stat_exists then
-			return false
+			return false, string.format("Stat '%s' does not exist", stat_name)
 		end
 	end
 

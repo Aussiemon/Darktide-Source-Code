@@ -93,7 +93,7 @@ WwiseStateGroupGame.update = function (self, dt, t)
 						local unit_spawner_manager = Managers.state.unit_spawner
 						local cinematic_manager = Managers.state.cinematic
 
-						if unit_spawner_manager and unit_spawner_manager.is_fully_hot_join_synced and not cinematic_manager:is_loading_cinematic_levels() and not cinematic_manager:has_queued_stories() then
+						if unit_spawner_manager and unit_spawner_manager:is_hot_join_sync_complete() and not cinematic_manager:is_loading_cinematic_levels() and not cinematic_manager:has_queued_stories() then
 							self._initial_gameplay_setup = false
 						else
 							wwise_state = STATES.loading

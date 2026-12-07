@@ -607,6 +607,10 @@ CheckProcFunctions.attacked_unit_is_minion = function (params, template_data, te
 	return MinionState.is_minion(params.attacked_unit)
 end
 
+CheckProcFunctions.attacked_unit_is_burning_minion = function (params, template_data, template_context, t)
+	return MinionState.is_minion(params.attacked_unit) and MinionState.is_burning(params.attacked_unit)
+end
+
 CheckProcFunctions.is_weapon_special = function (params, template_data, template_context, t)
 	return params.weapon_special
 end

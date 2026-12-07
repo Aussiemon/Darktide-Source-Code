@@ -200,8 +200,13 @@ HudElementTeamPanelHandler._add_panel = function (self, unique_id, ui_renderer, 
 	local is_in_training_grounds = game_mode_name == "shooting_range" or game_mode_name == "training_grounds"
 
 	if is_in_training_grounds then
+		local players = Managers.player:players()
+		local is_session_player = players[unique_id]
+
 		if is_my_player then
 			panel = HudElementPersonalPlayerPanel:new(parent, draw_layer, scale, data)
+		elseif is_session_player then
+			panel = HudElementTeamPlayerPanel:new(parent, draw_layer, scale, data)
 		else
 			panel = HudElementTeamPlayerPanelHub:new(parent, draw_layer, scale, data)
 		end

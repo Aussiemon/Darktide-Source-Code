@@ -2,25 +2,14 @@
 
 require("scripts/extension_systems/weapon/actions/action_ability_base")
 
-local Action = require("scripts/utilities/action/action")
-local Ammo = require("scripts/utilities/ammo")
 local BuffSettings = require("scripts/settings/buff/buff_settings")
-local Interrupt = require("scripts/utilities/attack/interrupt")
 local Luggable = require("scripts/utilities/luggable")
 local PlayerUnitVisualLoadout = require("scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout")
-local ReloadStates = require("scripts/extension_systems/weapon/utilities/reload_states")
 local SpecialRulesSettings = require("scripts/settings/ability/special_rules_settings")
 local Suppression = require("scripts/utilities/attack/suppression")
-local TalentSettings = require("scripts/settings/talent/talent_settings")
-local Toughness = require("scripts/utilities/toughness/toughness")
 local Vo = require("scripts/utilities/vo")
-local WarpCharge = require("scripts/utilities/warp_charge")
-local WeaponTemplate = require("scripts/utilities/weapon/weapon_template")
-local buff_proc_events = BuffSettings.proc_events
 local proc_events = BuffSettings.proc_events
-local reload_kinds = ReloadStates.reload_kinds
 local special_rules = SpecialRulesSettings.special_rules
-local talent_settings = TalentSettings.cryptic
 local ActionPrecisionStanceToggle = class("ActionPrecisionStanceToggle", "ActionAbilityBase")
 
 ActionPrecisionStanceToggle.init = function (self, action_context, action_params, action_settings)

@@ -9,13 +9,28 @@ local SpawnPointQueries = require("scripts/managers/main_path/utilities/spawn_po
 local MinionMovement = require("scripts/utilities/minion_movement")
 local NavQueries = require("scripts/utilities/nav_queries")
 local Vo = require("scripts/utilities/vo")
+local PerceptionSettings = require("scripts/settings/perception/perception_settings")
+local aggro_states = PerceptionSettings.aggro_states
 local BtSummonMinionsAction = class("BtSummonMinionsAction", "BtNode")
 local _play_wwise, _has_active_minions_and_refill, _check_player_los
 
 BtSummonMinionsAction.enter = function (self, unit, breed, blackboard, scratchpad, action_data, t)
+	scratchpad.summoned_minions_extension = ScriptUnit.extension(unit, "summon_minions_system")
+	scratchpad.perception_extension = ScriptUnit.extension(unit, "perception_system")
+	scratchpad.perception_component = blackboard.perception
+	scratchpad.locomotion_extension = ScriptUnit.extension(unit, "locomotion_system")
+
+	local unit_aggro_state = scratchpad.perception_extension:aggro_state()
+	local is_aggroed = unit_aggro_state == aggro_states.aggroed or unit_aggro_state == aggro_states.alerted
+	local side_system = Managers.state.extension:system("side_system")
+	local side = side_system:get_side_from_name("villains")
+	local owner_in_player_view = _check_player_los(scratchpad, side)
+
+	scratchpad.skip_anim_delay = is_aggroed and not owner_in_player_view
+
 	local active_timer = _has_active_minions_and_refill(blackboard, action_data)
 
-	if not active_timer then
+	if not active_timer and not scratchpad.skip_anim_delay then
 		local events = action_data.anim_events
 		local event = Animation.random_event(events)
 		local animation_extension = ScriptUnit.extension(unit, "animation_system")
@@ -48,11 +63,6 @@ BtSummonMinionsAction.enter = function (self, unit, breed, blackboard, scratchpa
 	if summon_component.next_summon_t == 0 then
 		summon_component.next_summon_t = t + action_data.initial_delay
 	end
-
-	scratchpad.summoned_minions_extension = ScriptUnit.extension(unit, "summon_minions_system")
-	scratchpad.perception_extension = ScriptUnit.extension(unit, "perception_system")
-	scratchpad.perception_component = blackboard.perception
-	scratchpad.locomotion_extension = ScriptUnit.extension(unit, "locomotion_system")
 end
 
 BtSummonMinionsAction.init_values = function (self, blackboard, action_data)
@@ -90,7 +100,7 @@ BtSummonMinionsAction.run = function (self, unit, breed, blackboard, scratchpad,
 	local interval_til_next_summon = action_data.interval_til_next_summon
 
 	if not scratchpad.delay then
-		scratchpad.delay = t + stinger_delay
+		scratchpad.delay = scratchpad.skip_anim_delay and t or t + stinger_delay
 
 		return "running"
 	end
@@ -116,7 +126,7 @@ BtSummonMinionsAction.run = function (self, unit, breed, blackboard, scratchpad,
 			local perception_extension = scratchpad.perception_extension
 			local unit_aggro_state = perception_extension:aggro_state()
 
-			if unit_aggro_state and unit_aggro_state == ("aggroed" or "alerted") then
+			if unit_aggro_state == aggro_states.aggroed or unit_aggro_state == aggro_states.alerted then
 				scratchpad.pre_stinger = action_data.pre_stinger
 
 				_play_wwise(unit, scratchpad.pre_stinger)
@@ -144,8 +154,37 @@ end
 BtSummonMinionsAction._patrol_setup = function (self, unit, breed, blackboard, scratchpad, action_data, dt, t)
 	local summoned_minions = scratchpad.summoned_minions_extension:summoned_minions()
 
-	if #summoned_minions < 0 then
+	if #summoned_minions == 0 then
 		return
+	end
+
+	local owner_aggro_state = scratchpad.perception_extension:aggro_state()
+	local owner_is_passive = owner_aggro_state == aggro_states.passive
+
+	if not owner_is_passive then
+		return
+	end
+
+	local owner_patrol_component = Blackboard.write_component(blackboard, "patrol")
+	local owner_is_leader = owner_patrol_component.should_patrol and owner_patrol_component.patrol_index == 1
+
+	if not owner_is_leader then
+		if not ScriptUnit.has_extension(unit, "group_system") then
+			return
+		end
+
+		local walk_position = self:_patrol_leader_walk_position(unit)
+
+		if not walk_position then
+			return
+		end
+
+		owner_patrol_component.walk_position:store(walk_position)
+
+		owner_patrol_component.patrol_leader_unit = unit
+		owner_patrol_component.patrol_index = 1
+		owner_patrol_component.should_patrol = true
+		owner_patrol_component.auto_patrol = true
 	end
 
 	for i = 1, #summoned_minions do
@@ -154,15 +193,36 @@ BtSummonMinionsAction._patrol_setup = function (self, unit, breed, blackboard, s
 		local patrol_component = Blackboard.write_component(unit_blackboard, "patrol")
 
 		patrol_component.patrol_leader_unit = unit
-		patrol_component.patrol_index = i * 2
+		patrol_component.patrol_index = i + 1
 		patrol_component.should_patrol = true
 	end
+end
+
+local PATROL_LEADER_AHEAD_OFFSET = 15
+
+BtSummonMinionsAction._patrol_leader_walk_position = function (self, unit)
+	local main_path_manager = Managers.state.main_path
+
+	if not main_path_manager:is_main_path_ready() then
+		return nil
+	end
+
+	local _, ahead_travel_distance = main_path_manager:ahead_unit(1)
+
+	if not ahead_travel_distance then
+		return nil
+	end
+
+	local total_path_distance = MainPathQueries.total_path_distance()
+	local wanted_distance = math.clamp(ahead_travel_distance + PATROL_LEADER_AHEAD_OFFSET, 0, total_path_distance)
+
+	return MainPathQueries.position_from_distance(wanted_distance)
 end
 
 local TEMP_FLOOD_FILL_POSITONS = {}
 local BREEDS_TO_SPAWN = {}
 local MIN_DISTANCE_FROM_PLAYERS = 5
-local DEFAULT_MAIN_PATH_OFFSET = 20
+local DEFAULT_MAIN_PATH_OFFSET = 12
 local DEFAULT_OCCLUSION_SPAWN_RANGE = {
 	3,
 	6,
@@ -174,6 +234,10 @@ local DEFAULT_OCCLUSION_SPAWN_RANGE = {
 local DEFAULT_TRIES = 6
 
 BtSummonMinionsAction._summon_minions = function (self, unit, breed, blackboard, scratchpad, action_data, dt, t)
+	if GameParameters.testify and Managers.state.minion_spawn:testify_summoning_disabled() then
+		return
+	end
+
 	local side_system = Managers.state.extension:system("side_system")
 	local side = side_system:get_side_from_name("villains")
 	local enemy_side = side_system:get_side_from_name("heroes")
@@ -200,11 +264,21 @@ BtSummonMinionsAction._summon_minions = function (self, unit, breed, blackboard,
 		end
 
 		if not success then
-			return
+			Log.warning("BtSummonMinionsAction", "Failed to find an occluded spot after %s tries, spawning at owner position", DEFAULT_TRIES)
+
+			random_occluded_position = POSITION_LOOKUP[unit]
+			spawn_rotation = Quaternion.look(Vector3(0, 0, 0))
 		end
 	end
 
+	local owner_aggro_state = scratchpad.perception_extension:aggro_state()
+	local owner_is_aggroed = owner_aggro_state == aggro_states.aggroed or owner_aggro_state == aggro_states.alerted
 	local aggro_state = action_data.spawn_aggro_state
+
+	if aggro_state ~= "aggroed" then
+		aggro_state = owner_is_aggroed and "aggroed" or "passive"
+	end
+
 	local optional_target_unit
 
 	if aggro_state == "aggroed" then
@@ -222,12 +296,17 @@ BtSummonMinionsAction._summon_minions = function (self, unit, breed, blackboard,
 		breeds = Managers.state.difficulty:get_table_entry_by_resistance(breeds)
 	end
 
+	local amount_multiplier = scratchpad.summoned_minions_extension:amount_multiplier()
 	local min_amount = 0
 
 	for i = 1, #breeds do
 		local breed_data = breeds[i]
 		local breed_name, amount = breed_data.name, breed_data.amount
 		local _num = math.random(amount[1], amount[2])
+
+		if amount_multiplier ~= 1 and _num > 0 then
+			_num = math.max(1, math.floor(_num * amount_multiplier + 0.5))
+		end
 
 		min_amount = min_amount + amount[1]
 
@@ -298,7 +377,7 @@ BtSummonMinionsAction._summon_minions = function (self, unit, breed, blackboard,
 		local perception_extension = scratchpad.perception_extension
 		local unit_aggro_state = perception_extension:aggro_state()
 
-		if unit_aggro_state and unit_aggro_state == ("aggroed" or "alerted") then
+		if unit_aggro_state == aggro_states.aggroed or unit_aggro_state == aggro_states.alerted then
 			local stinger = action_data.stinger
 
 			_play_wwise(unit, stinger)
@@ -432,7 +511,7 @@ BtSummonMinionsAction._circle_placement = function (self, unit, spawn_position_b
 	local perception_extension = scratchpad.perception_extension
 	local unit_aggro_state = perception_extension:aggro_state()
 
-	if unit_aggro_state and unit_aggro_state == ("aggroed" or "alerted") then
+	if unit_aggro_state == aggro_states.aggroed or unit_aggro_state == aggro_states.alerted then
 		local stinger = action_data.stinger
 
 		_play_wwise(unit, stinger)

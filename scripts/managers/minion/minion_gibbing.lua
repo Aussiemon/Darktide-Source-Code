@@ -666,6 +666,7 @@ function _destroy_ragdoll_actors(unit, breed, hit_zone_name)
 			local actor = Unit.actor(unit, actor_name)
 
 			if actor ~= nil then
+				Managers.state.ragdoll_pinning:stop_listeners_and_destroy_joint_for_actor(unit, actor)
 				Unit.destroy_actor(unit, actor_name)
 			end
 		end

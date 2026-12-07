@@ -23,6 +23,7 @@ local home_planet_options = {
 			archetypes = {
 				"adamant",
 				"ogryn",
+				"dauntless",
 				"psyker",
 				"veteran",
 				"zealot",
@@ -49,6 +50,7 @@ local home_planet_options = {
 			archetypes = {
 				"adamant",
 				"ogryn",
+				"dauntless",
 				"psyker",
 				"veteran",
 				"zealot",
@@ -75,6 +77,7 @@ local home_planet_options = {
 			archetypes = {
 				"adamant",
 				"ogryn",
+				"dauntless",
 				"psyker",
 				"veteran",
 				"zealot",
@@ -101,6 +104,7 @@ local home_planet_options = {
 			archetypes = {
 				"adamant",
 				"ogryn",
+				"dauntless",
 				"psyker",
 				"veteran",
 				"zealot",
@@ -127,6 +131,7 @@ local home_planet_options = {
 			archetypes = {
 				"adamant",
 				"ogryn",
+				"dauntless",
 				"psyker",
 				"veteran",
 				"zealot",
@@ -153,6 +158,7 @@ local home_planet_options = {
 			archetypes = {
 				"adamant",
 				"ogryn",
+				"dauntless",
 				"psyker",
 				"veteran",
 				"zealot",
@@ -205,6 +211,7 @@ local home_planet_options = {
 			archetypes = {
 				"adamant",
 				"ogryn",
+				"dauntless",
 				"psyker",
 				"veteran",
 				"zealot",

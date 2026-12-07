@@ -47,6 +47,7 @@ SmokeFogAreaSpawner.spawn_smoke_fog = function (self)
 		block_line_of_sight = true,
 		in_fog_buff_template_name = "in_smoke_fog",
 		leaving_fog_buff_template_name = "left_smoke_fog",
+		smoke_fog_template_name = "area_smoke_fog",
 		duration = math.huge,
 		inner_radius = self._inner_radius,
 		outer_radius = self._outer_radius,

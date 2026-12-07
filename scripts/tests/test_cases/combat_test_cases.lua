@@ -65,7 +65,6 @@ CombatTestCases.equip_all_gears = function (case_settings)
 		TestifySnippets.wait_for_main_menu()
 		Testify:make_request("delete_character_by_name", "Testify")
 		TestifySnippets.create_character_from_main_menu(archetype)
-		Testify:make_request("wait_for_state_gameplay_reached")
 		TestifySnippets.wait(1)
 
 		local local_player = Testify:make_request("local_player", 1)
@@ -90,7 +89,7 @@ CombatTestCases.equip_all_gears = function (case_settings)
 
 					Testify:make_request("equip_item_backend", data)
 
-					local time = os.clock()
+					local time = TestifySnippets.time()
 
 					Testify:make_request("wait_for_item_equipped", data, time)
 					TestifySnippets.wait(0.1)
@@ -164,7 +163,7 @@ CombatTestCases.run_through_mission = function (case_settings)
 
 		local main_path_point = 0
 		local total_main_path_distance = Testify:make_request("total_main_path_distance")
-		local last_player_teleportation_time = os.clock()
+		local last_player_teleportation_time = TestifySnippets.time()
 		local memory_usage_measurement_count = 0
 		local num_memory_usage_measurements = 3
 		local memory_usage_main_path_increments = (total_main_path_distance - 10) / (num_memory_usage_measurements - 1)
@@ -188,14 +187,14 @@ CombatTestCases.run_through_mission = function (case_settings)
 			main_path_point = 0,
 			bots_stuck_data = bots_stuck_data,
 		}
-		local start_time = os.clock()
+		local start_time = TestifySnippets.time()
 		local assert = "player_died_assert"
 		local assert_message = "The player(s) has/have been killed, this shouldn't be possible. Please check the video in the Testify results."
 
 		local function mission_complete()
 			local game_mode_complete = Testify:make_request("end_conditions_met")
 			local ran_whole_mission = main_path_point >= total_main_path_distance
-			local out_of_time = max_time and max_time <= os.clock() - start_time
+			local out_of_time = max_time and max_time <= TestifySnippets.time() - start_time
 
 			return game_mode_complete or ran_whole_mission or out_of_time
 		end
@@ -227,8 +226,8 @@ CombatTestCases.run_through_mission = function (case_settings)
 			Testify:make_request("teleport_players_to_main_path_point", main_path_point)
 			Testify:make_request("teleport_bots_forward_on_main_path_if_blocked", bot_teleportation_data)
 
-			main_path_point = main_path_point + (os.clock() - last_player_teleportation_time) * player_teleportation_speed_factor
-			last_player_teleportation_time = os.clock()
+			main_path_point = main_path_point + (TestifySnippets.time() - last_player_teleportation_time) * player_teleportation_speed_factor
+			last_player_teleportation_time = TestifySnippets.time()
 			bot_teleportation_data.main_path_point = main_path_point
 		end
 
@@ -467,9 +466,9 @@ CombatTestCases.spawn_all_enemies = function (case_settings)
 			if spawn_simultaneously then
 				table.insert(spawned_minions, minion)
 			else
-				local minion_time_of_spawn = os.clock()
+				local minion_time_of_spawn = TestifySnippets.time()
 
-				while kill_timer > os.clock() - minion_time_of_spawn do
+				while kill_timer > TestifySnippets.time() - minion_time_of_spawn do
 					is_minion_alive = Testify:make_request("is_unit_alive", minion.unit)
 
 					if not is_minion_alive then
@@ -692,6 +691,7 @@ CombatTestCases.gib_all_minions = function (case_settings)
 		TestifySnippets.wait(1)
 		Testify:make_request("make_players_unkillable")
 		Testify:make_request("make_players_invulnerable")
+		Testify:make_request("set_minion_summoning_disabled", true)
 
 		local function _is_valid_breed(breed_name)
 			if not specific_breed then
@@ -741,9 +741,9 @@ CombatTestCases.gib_all_minions = function (case_settings)
 
 			local minion_unit = Testify:make_request("spawn_minion", minion_data)
 			local is_minion_alive
-			local minion_time_of_spawn = os.clock()
+			local minion_time_of_spawn = TestifySnippets.time()
 
-			while os.clock() - minion_time_of_spawn < gib_timer do
+			while TestifySnippets.time() - minion_time_of_spawn < gib_timer do
 				is_minion_alive = Testify:make_request("is_unit_alive", minion_unit)
 
 				if not is_minion_alive then
@@ -764,13 +764,24 @@ CombatTestCases.gib_all_minions = function (case_settings)
 				}
 
 				Testify:make_request("gib_minion", parameters)
+				TestifySnippets.wait(wait_timer)
+
+				if Testify:make_request("is_unit_alive", minion_unit) then
+					local gib_failure = string.format("Gib did not kill: %s, hit_zone_name: %s, gibbing_type: %s", breed_name, tostring(hit_zone_name), tostring(gibbing_type))
+
+					Log.info("Testify", "%s", gib_failure)
+
+					result = result .. gib_failure .. " \n"
+
+					Testify:make_request("kill_minion", minion_unit)
+				end
 			else
 				Log.info("Testify", "Faulty breed: %q", breed_name)
 
 				result = result .. string.format("Faulty breed: %s \n", breed_name)
-			end
 
-			TestifySnippets.wait(wait_timer)
+				TestifySnippets.wait(wait_timer)
+			end
 		end
 
 		for _, breed in ipairs(breeds) do
@@ -810,6 +821,7 @@ CombatTestCases.gib_all_minions = function (case_settings)
 		end
 
 		TestifySnippets.wait(2)
+		Testify:make_request("set_minion_summoning_disabled", false)
 
 		if string.value_or_nil(result) == nil then
 			result = "Success"

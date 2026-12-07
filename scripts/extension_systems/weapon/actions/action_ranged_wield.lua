@@ -13,6 +13,9 @@ ActionRangedWield.start = function (self, action_settings, t, time_scale, action
 	local weapon_tweak_templates_component = self._weapon_tweak_templates_component
 	local weapon_template = self._weapon_template
 	local reload_template = weapon_template.reload_template
+
+	inventory_slot_component.last_wield_t = t
+
 	local anim, anim_3p
 
 	anim = action_settings.wield_anim_event

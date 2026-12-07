@@ -628,6 +628,12 @@ BaseView._text_size = function (self, text, style, optional_size, use_max_extent
 	return Text.text_size(ui_renderer, text, style, optional_size, use_max_extents)
 end
 
+BaseView._text_word_wrap = function (self, text, style, text_width)
+	local ui_renderer = self._ui_renderer
+
+	return Text.word_wrap(ui_renderer, text, style, text_width)
+end
+
 BaseView._play_sound = function (self, event_name)
 	local ui_manager = Managers.ui
 

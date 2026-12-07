@@ -21,6 +21,25 @@ local UiWidgetGrid = require("scripts/ui/widget_logic/ui_widget_grid")
 local UiWorldSpawner = require("scripts/managers/ui/ui_world_spawner")
 local ViewElementInputLegend = require("scripts/ui/view_elements/view_element_input_legend/view_element_input_legend")
 local VoiceFxPresetSettings = require("scripts/settings/dialogue/voice_fx_preset_settings")
+
+local function _item_preview_camera_id(item)
+	local preview_camera = item and item.optional_preview_camera
+
+	if type(preview_camera) == "string" and preview_camera ~= "" then
+		return preview_camera
+	end
+end
+
+local function _initial_rotation_for_item(item, fallback_rotation)
+	local preview_rotation = item and item.optional_initial_rotation_preview
+
+	if preview_rotation then
+		return math.degrees_to_radians(preview_rotation)
+	end
+
+	return fallback_rotation
+end
+
 local CosmeticsInspectView = class("CosmeticsInspectView", "BaseView")
 local ANIMATION_SLOTS_MAP = {
 	slot_animation_emote_1 = true,
@@ -96,6 +115,8 @@ CosmeticsInspectView.init = function (self, settings, context)
 			if not self._initial_rotation and slot_name == "slot_gear_extra_cosmetic" then
 				self._initial_rotation = math.pi
 			end
+
+			self._initial_rotation = _initial_rotation_for_item(item, self._initial_rotation)
 
 			local preview_with_gear = context.preview_with_gear
 			local allow_preview = preview_with_gear and profile
@@ -962,13 +983,16 @@ CosmeticsInspectView._set_preview_widgets_visibility = function (self, visible)
 	return
 end
 
+local _cosmetic_title_words = {}
+
 CosmeticsInspectView._setup_title = function (self, item, ignore_localization)
 	self._widgets_by_name.title.content.text = ignore_localization and item.display_name or Localize(item.display_name) or ""
 
 	local item_type = ignore_localization and item.item_type or Items.type_display_name(item)
 	local sub_text = item_type
+	local item_rarity = item.rarity
 
-	if item.rarity then
+	if item_rarity and item_rarity > 0 then
 		local rarity_color, _ = Items.rarity_color(item)
 		local rarity_display_name = Items.rarity_display_name(item)
 
@@ -985,6 +1009,53 @@ CosmeticsInspectView._setup_title = function (self, item, ignore_localization)
 		title_style.material = "content/ui/materials/font_gradients/slug_font_gradient_gold"
 	else
 		title_style.material = "content/ui/materials/font_gradients/slug_font_gradient_header"
+	end
+
+	local title_word_wrap = self:_text_word_wrap(self._widgets_by_name.title.content.text, title_style, max_width)
+	local num_lines = #title_word_wrap
+
+	if num_lines > 1 then
+		local last_line_length = string.len(title_word_wrap[#title_word_wrap])
+		local previous_line_length = string.len(title_word_wrap[#title_word_wrap - 1])
+
+		if last_line_length / previous_line_length < 0.33 then
+			local replaced_string, num_replacements = string.gsub(self._widgets_by_name.title.content.text, "（", " (")
+
+			for word in string.gmatch(replaced_string, "%S+") do
+				table.insert(_cosmetic_title_words, word)
+			end
+
+			if num_replacements > 0 then
+				for index, word in ipairs(_cosmetic_title_words) do
+					_cosmetic_title_words[index] = string.gsub(word, "[(]", "（", 1)
+				end
+			end
+
+			local num_words_in_last_line = 0
+
+			for word in string.gmatch(title_word_wrap[#title_word_wrap], "%S+") do
+				num_words_in_last_line = num_words_in_last_line + 1
+			end
+
+			local num_words = #_cosmetic_title_words
+
+			if num_words > 1 then
+				local target_word_index_for_new_line = math.max(num_words - (num_words_in_last_line + 1), 1)
+				local new_string = ""
+
+				for index, word in ipairs(_cosmetic_title_words) do
+					new_string = new_string .. word
+
+					if index < num_words then
+						new_string = new_string .. (index == target_word_index_for_new_line and "\n" or " ")
+					end
+				end
+
+				self._widgets_by_name.title.content.text = new_string
+			end
+
+			table.clear(_cosmetic_title_words)
+		end
 	end
 
 	local _, title_height = self:_text_size(self._widgets_by_name.title.content.text, title_style, {
@@ -1361,6 +1432,7 @@ CosmeticsInspectView._setup_background_world = function (self)
 	self:_register_event(default_camera_event_id)
 
 	self._item_camera_by_slot_id = {}
+	self._preview_camera_by_id = {}
 
 	for slot_name, slot in pairs(ItemSlotSettings) do
 		local is_gear = slot.slot_type == "gear"
@@ -1388,6 +1460,30 @@ CosmeticsInspectView._setup_background_world = function (self)
 			end
 
 			self:_register_event(item_camera_event_id)
+		end
+	end
+
+	if MasterItems.has_data() then
+		local registered_preview_cameras = {}
+		local master_items = MasterItems.get_cached()
+
+		for _, item in pairs(master_items) do
+			local camera_id = _item_preview_camera_id(item)
+
+			if camera_id and not registered_preview_cameras[camera_id] then
+				registered_preview_cameras[camera_id] = true
+
+				local captured_camera_id = camera_id
+				local event_id = string.format("event_register_%s_%s_preview_item_camera", body_size, captured_camera_id)
+
+				self[event_id] = function (instance, camera_unit)
+					instance._preview_camera_by_id[captured_camera_id] = camera_unit
+
+					instance:_unregister_event(event_id)
+				end
+
+				self:_register_event(event_id)
+			end
 		end
 	end
 
@@ -1431,7 +1527,9 @@ end
 
 CosmeticsInspectView._set_camera_item_slot_focus = function (self, slot_name, time, func_ptr, zoom_percentage)
 	local world_spawner = self._world_spawner
-	local slot_camera = self._item_camera_by_slot_id[slot_name]
+	local camera_id = _item_preview_camera_id(self._preview_item)
+	local item_camera = camera_id and self._preview_camera_by_id[camera_id]
+	local slot_camera = item_camera or self._item_camera_by_slot_id[slot_name]
 
 	world_spawner:interpolate_to_camera(slot_camera or self._default_camera_unit, zoom_percentage, time, func_ptr)
 end

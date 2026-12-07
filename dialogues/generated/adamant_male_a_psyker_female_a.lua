@@ -155,6 +155,28 @@ local adamant_male_a_psyker_female_a = {
 		},
 		randomize_indexes = {},
 	},
+	adamant_male_a_psyker_bonding_conversation_38_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_female_a__adamant_male_a_psyker_bonding_conversation_38_a_01",
+		},
+		sound_events_duration = {
+			[1] = 5.285,
+		},
+		randomize_indexes = {},
+	},
+	adamant_male_a_psyker_bonding_conversation_38_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_female_a__adamant_male_a_psyker_bonding_conversation_38_c_01",
+		},
+		sound_events_duration = {
+			[1] = 2.744396,
+		},
+		randomize_indexes = {},
+	},
 	adamant_male_a_psyker_bonding_conversation_39_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,

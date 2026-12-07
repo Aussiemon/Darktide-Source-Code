@@ -55,6 +55,53 @@ end
 roamer_slot_placement_functions.circle_placement = _circle_placement_base(NavQueries.position_on_mesh)
 roamer_slot_placement_functions.circle_placement_guaranteed = _circle_placement_base(NavQueries.position_on_mesh_guaranteed)
 
+roamer_slot_placement_functions.circle_placement_doughnut = function (nav_world, spawn_position_boxed, roamer_placement_settings, traverse_logic, roamer_pacing)
+	local roamer_slots = {}
+	local num_slots = roamer_placement_settings.num_slots
+	local min_radius = roamer_placement_settings.min_radius or 0
+	local max_radius = roamer_placement_settings.max_radius or min_radius
+	local radius_per_band = (max_radius - min_radius) / num_slots
+	local random_func = roamer_pacing and function ()
+		return roamer_pacing:_random()
+	end or math.random
+	local angle_scatter = roamer_placement_settings.angle_scatter or 1
+	local radians_per_roamer_slot = TWO_PI / num_slots
+	local current_radians = random_func() * TWO_PI
+	local spawn_position = spawn_position_boxed:unbox()
+	local radius_bands = {}
+
+	for i = 1, num_slots do
+		radius_bands[i] = i - 1
+	end
+
+	for i = num_slots, 2, -1 do
+		local j = math.floor(random_func() * i) + 1
+
+		radius_bands[i], radius_bands[j] = radius_bands[j], radius_bands[i]
+	end
+
+	for i = 1, num_slots do
+		current_radians = current_radians + radians_per_roamer_slot
+
+		local slot_radians = current_radians + (random_func() - 0.5) * radians_per_roamer_slot * angle_scatter
+		local direction = Vector3(math.sin(slot_radians), math.cos(slot_radians), 0)
+		local radius = min_radius + (radius_bands[i] + random_func()) * radius_per_band
+		local position = spawn_position + direction * radius
+		local position_on_navmesh = NavQueries.position_on_mesh_guaranteed(nav_world, position, ABOVE, BELOW, traverse_logic)
+
+		if position_on_navmesh then
+			local roamer_slot = {
+				position = Vector3Box(position_on_navmesh),
+				rotation = QuaternionBox(Quaternion.look(-direction)),
+			}
+
+			roamer_slots[#roamer_slots + 1] = roamer_slot
+		end
+	end
+
+	return roamer_slots
+end
+
 roamer_slot_placement_functions.random_circle_placement = function (nav_world, spawn_position_boxed, roamer_placement_settings, traverse_logic, roamer_pacing)
 	local roamer_slots = {}
 	local num_slots = roamer_placement_settings.num_slots

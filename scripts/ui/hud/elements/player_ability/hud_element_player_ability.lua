@@ -1,9 +1,9 @@
 ﻿-- chunkname: @scripts/ui/hud/elements/player_ability/hud_element_player_ability.lua
 
-local PlayerCharacterConstants = require("scripts/settings/player_character/player_character_constants")
+local Colors = require("scripts/utilities/ui/colors")
 local HudElementPlayerAbilitySettings = require("scripts/ui/hud/elements/player_ability/hud_element_player_ability_settings")
-local ColorUtilities = require("scripts/utilities/ui/colors")
 local InputUtils = require("scripts/managers/input/input_utils")
+local PlayerCharacterConstants = require("scripts/settings/player_character/player_character_constants")
 local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local UIWidget = require("scripts/managers/ui/ui_widget")
 local HudElementPlayerAbility = class("HudElementPlayerAbility", "HudElementBase")
@@ -15,6 +15,7 @@ HudElementPlayerAbility.init = function (self, parent, draw_layer, start_scale, 
 	HudElementPlayerAbility.super.init(self, parent, draw_layer, start_scale, definitions)
 
 	self._data = data
+	self._player = data.player
 
 	local weapon_slots = {}
 	local slot_configuration = PlayerCharacterConstants.slot_configuration
@@ -30,10 +31,26 @@ HudElementPlayerAbility.init = function (self, parent, draw_layer, start_scale, 
 	self._slot_id = data.slot_id
 
 	self:set_charges_amount(99)
-	self:set_icon(data.icon, data.icon_ramp)
-	self:update_shape(data.icon_mask, data.frame, data.frame_glow, data.frame_glow_spin)
+	self:_set_icon(data.icon, data.icon_ramp)
+	self:_update_shape(data.icon_mask, data.frame, data.frame_glow, data.frame_glow_spin)
 	self:_update_input()
+
+	if data.is_empty then
+		self:_set_empty()
+	end
+
 	self:_register_events()
+end
+
+HudElementPlayerAbility._set_empty = function (self)
+	self._is_empty = true
+
+	local widget = self._widgets_by_name.ability
+
+	widget.content.is_empty = true
+	widget.dirty = true
+
+	self:_apply_state_colors(HudElementPlayerAbilitySettings.inactive)
 end
 
 HudElementPlayerAbility.destroy = function (self, ui_renderer)
@@ -54,6 +71,10 @@ end
 HudElementPlayerAbility.update = function (self, dt, t, ui_renderer, render_settings, input_service)
 	HudElementPlayerAbility.super.update(self, dt, t, ui_renderer, render_settings, input_service)
 
+	if self._is_empty then
+		return
+	end
+
 	local player = self._data.player
 	local parent = self._parent
 	local ability_extension = parent:get_player_extension(player, "ability_system")
@@ -67,6 +88,9 @@ HudElementPlayerAbility.update = function (self, dt, t, ui_renderer, render_sett
 	if ability_extension and ability_extension:ability_is_equipped(ability_type) then
 		local max_ability_resource = ability_extension:max_ability_resource(ability_type)
 		local ability_resource_regen_progress = ability_extension:get_ability_resource_regen_progress(ability_type)
+
+		ability_resource_regen_progress = self:_shared_resource_cost_progress(ability_extension) or ability_resource_regen_progress
+
 		local is_paused = ability_extension:is_ability_resource_regen_paused(ability_type)
 		local max_ability_charges = ability_extension:max_ability_charges(ability_type)
 
@@ -84,10 +108,10 @@ HudElementPlayerAbility.update = function (self, dt, t, ui_renderer, render_sett
 			cooldown_progress = has_more_than_one_charge and 1 or 0
 		end
 
-		local pause_cooldown_settings = ability_extension:ability_pause_cooldown_settings(ability_type)
+		local pause_resource_regen_settings = ability_extension:ability_pause_resource_regen_settings(ability_type)
 
-		if pause_cooldown_settings then
-			local duration_tracking_buff = pause_cooldown_settings.duration_tracking_buff
+		if pause_resource_regen_settings then
+			local duration_tracking_buff = pause_resource_regen_settings.duration_tracking_buff
 
 			if duration_tracking_buff then
 				if type(duration_tracking_buff) == "table" then
@@ -111,7 +135,7 @@ HudElementPlayerAbility.update = function (self, dt, t, ui_renderer, render_sett
 				end
 			end
 
-			local on_cooldown_tracking_buff = pause_cooldown_settings.on_cooldown_tracking_buff
+			local on_cooldown_tracking_buff = pause_resource_regen_settings.on_cooldown_tracking_buff
 
 			if on_cooldown_tracking_buff then
 				local buff_extension = parent:get_player_extension(player, "buff_system")
@@ -131,6 +155,8 @@ HudElementPlayerAbility.update = function (self, dt, t, ui_renderer, render_sett
 		end
 	end
 
+	self:_update_ability_resource_cost(ability_extension)
+
 	if cooldown_progress ~= self._ability_progress then
 		self:_set_progress(cooldown_progress)
 	end
@@ -140,7 +166,11 @@ HudElementPlayerAbility.update = function (self, dt, t, ui_renderer, render_sett
 
 	if on_cooldown ~= self._on_cooldown or has_more_than_one_charge ~= self._has_more_than_one_charge or has_charges_left ~= self._has_charges_left then
 		if not on_cooldown and self._on_cooldown and (not has_more_than_one_charge or has_charges_left) then
-			self:_play_sound(UISoundEvents.ability_off_cooldown)
+			if self:_archetype_name() == "dauntless" then
+				self:_play_sound(UISoundEvents.ability_off_cooldown_faith)
+			else
+				self:_play_sound(UISoundEvents.ability_off_cooldown)
+			end
 		end
 
 		self._on_cooldown = on_cooldown
@@ -157,6 +187,53 @@ HudElementPlayerAbility.update = function (self, dt, t, ui_renderer, render_sett
 	end
 end
 
+HudElementPlayerAbility._shared_resource_cost_progress = function (self, ability_extension)
+	local ability_type = self._ability_type
+	local equipped_ability = ability_extension:ability_is_equipped(ability_type)
+	local uses_shared_resource = equipped_ability and equipped_ability.show_ability_resource_bar and equipped_ability.usage_cost_type == "resource"
+
+	if not uses_shared_resource then
+		return nil
+	end
+
+	local cost = ability_extension:get_ability_resource_cost_per_use(ability_type)
+
+	if cost <= 0 then
+		return nil
+	end
+
+	local target_resource_pool = ability_extension:get_target_ability_resource_pool(ability_type)
+	local remaining_resource = ability_extension:remaining_ability_resource(target_resource_pool)
+
+	return math.clamp(remaining_resource / cost, 0, 1)
+end
+
+HudElementPlayerAbility._update_ability_resource_cost = function (self, ability_extension)
+	local equipped_ability = ability_extension and ability_extension:ability_is_equipped(self._ability_type)
+	local cost_text
+	local uses_resource = equipped_ability and equipped_ability.show_ability_resource_bar and equipped_ability.usage_cost_type == "resource"
+
+	if uses_resource then
+		local ability_type = self._ability_type
+		local target_resource_pool = ability_extension:get_target_ability_resource_pool(ability_type)
+
+		if target_resource_pool == "combat_ability" then
+			local ability_resource_cost = ability_extension:get_ability_resource_cost_per_use(ability_type)
+
+			cost_text = string.format("%i", math.floor(ability_resource_cost))
+		end
+	end
+
+	if cost_text ~= self._ability_resource_cost_text then
+		self._ability_resource_cost_text = cost_text
+
+		local widget = self._widgets_by_name.ability
+
+		widget.content.cost_text = cost_text
+		widget.dirty = true
+	end
+end
+
 HudElementPlayerAbility.set_charges_amount = function (self, amount)
 	local widgets_by_name = self._widgets_by_name
 	local widget = widgets_by_name.ability
@@ -167,8 +244,6 @@ HudElementPlayerAbility.set_charges_amount = function (self, amount)
 end
 
 HudElementPlayerAbility._set_widget_state_colors = function (self, on_cooldown, has_more_than_one_charge, has_charges_left)
-	local widgets_by_name = self._widgets_by_name
-	local widget = widgets_by_name.ability
 	local source_colors
 
 	if on_cooldown then
@@ -187,13 +262,18 @@ HudElementPlayerAbility._set_widget_state_colors = function (self, on_cooldown, 
 		source_colors = HudElementPlayerAbilitySettings.inactive
 	end
 
+	self:_apply_state_colors(source_colors)
+end
+
+HudElementPlayerAbility._apply_state_colors = function (self, source_colors)
+	local widget = self._widgets_by_name.ability
 	local style = widget.style
 
 	for pass_id, pass_style in pairs(style) do
 		local source_color = source_colors[pass_id]
 
 		if source_color then
-			ColorUtilities.color_copy(source_color, pass_style.color or pass_style.text_color)
+			Colors.color_copy(source_color, pass_style.color or pass_style.text_color)
 		end
 	end
 end
@@ -206,7 +286,7 @@ HudElementPlayerAbility.set_input_text = function (self, text)
 	widget.dirty = true
 end
 
-HudElementPlayerAbility.set_icon = function (self, icon, icon_ramp)
+HudElementPlayerAbility._set_icon = function (self, icon, icon_ramp)
 	local widgets_by_name = self._widgets_by_name
 	local widget = widgets_by_name.ability
 	local style = widget.style
@@ -222,13 +302,19 @@ HudElementPlayerAbility.set_icon = function (self, icon, icon_ramp)
 	widget.dirty = true
 end
 
-HudElementPlayerAbility.update_shape = function (self, icon_mask, frame, frame_glow, frame_glow_spin)
+HudElementPlayerAbility._update_shape = function (self, icon_mask, frame, frame_glow, frame_glow_spin)
 	local widgets_by_name = self._widgets_by_name
 	local widget = widgets_by_name.ability
 	local style = widget.style
 
 	if icon_mask then
 		style.icon.material_values.mask = icon_mask
+
+		local empty_background_style = style.empty_background
+
+		if empty_background_style then
+			empty_background_style.material_values.texture_map = icon_mask
+		end
 	end
 
 	if frame then
@@ -305,6 +391,12 @@ end
 
 HudElementPlayerAbility.event_on_input_changed = function (self)
 	self:_update_input()
+end
+
+HudElementPlayerAbility._archetype_name = function (self)
+	local profile = self._player:profile()
+
+	return profile.archetype.name
 end
 
 return HudElementPlayerAbility

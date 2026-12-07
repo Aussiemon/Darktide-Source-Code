@@ -90,7 +90,9 @@ MissionVotingView.init = function (self, settings, context)
 	end
 
 	if self._mission_data and self._mission_data.category and self._mission_data.category == "havoc" then
-		self._havoc_promise = Managers.data_service.havoc:summary():next(function (data)
+		self._havoc_promise = Managers.data_service.havoc:summary()
+
+		self._havoc_promise:next(function (data)
 			self._havoc_promise = nil
 
 			if not data.current_order then
@@ -202,12 +204,8 @@ end
 MissionVotingView.destroy = function (self)
 	self:_decline_pending_vote()
 
-	local havoc_promise = self._havoc_promise
-
-	if havoc_promise then
-		if havoc_promise:is_pending() then
-			havoc_promise:cancel()
-		end
+	if self._havoc_promise then
+		self._havoc_promise:cancel()
 
 		self._havoc_promise = nil
 	end

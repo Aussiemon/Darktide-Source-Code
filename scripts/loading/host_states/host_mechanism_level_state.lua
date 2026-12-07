@@ -10,6 +10,8 @@ HostMechanismLevelState.init = function (self, state_machine, shared_state)
 	local levels_spawner = mechanism.levels_spawner and mechanism:levels_spawner()
 
 	if levels_spawner then
+		levels_spawner:acquire()
+
 		self._levels_spawner = levels_spawner
 
 		local expedition = levels_spawner:expedition()
@@ -36,7 +38,11 @@ HostMechanismLevelState.init = function (self, state_machine, shared_state)
 end
 
 HostMechanismLevelState.destroy = function (self)
-	return
+	if self._levels_spawner then
+		self._levels_spawner:release()
+
+		self._levels_spawner = nil
+	end
 end
 
 HostMechanismLevelState.update = function (self, dt)

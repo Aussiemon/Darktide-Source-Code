@@ -256,6 +256,18 @@ local weapon_ammo_templates = {
 			lerp_perfect = 200,
 		},
 	},
+	flamer_pistol_p1_m1 = {
+		ammunition_clips = {
+			{
+				lerp_basic = 8,
+				lerp_perfect = 27,
+			},
+		},
+		ammunition_reserve = {
+			lerp_basic = 88,
+			lerp_perfect = 200,
+		},
+	},
 	galvanic_rifle_p1 = {
 		ammunition_clips = {
 			{
@@ -700,6 +712,18 @@ local weapon_ammo_templates = {
 			lerp_perfect = 100,
 		},
 	},
+	meltagun_p1_m1_ammo = {
+		ammunition_clips = {
+			{
+				lerp_basic = 20,
+				lerp_perfect = 20,
+			},
+		},
+		ammunition_reserve = {
+			lerp_basic = 40,
+			lerp_perfect = 40,
+		},
+	},
 	boltpistol_p1_m1 = {
 		ammunition_clips = {
 			{
@@ -722,6 +746,18 @@ local weapon_ammo_templates = {
 		ammunition_reserve = {
 			lerp_basic = 70,
 			lerp_perfect = 70,
+		},
+	},
+	crossbow_p1_m1 = {
+		ammunition_clips = {
+			{
+				lerp_basic = 16,
+				lerp_perfect = 16,
+			},
+		},
+		ammunition_reserve = {
+			lerp_basic = 64,
+			lerp_perfect = 64,
 		},
 	},
 	shotpistol_shield_p1_m1 = {

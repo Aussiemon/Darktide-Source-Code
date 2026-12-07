@@ -172,10 +172,9 @@ NavMeshManager._create_nav_tag_volumes_from_level_data = function (self, nav_tag
 	return layer_id_to_name
 end
 
-NavMeshManager.add_nav_tag_volumes_for_level = function (self, level, optional_position, optional_rotation)
+local function _add_nav_tag_volumes_for_level(self, level, level_index, optional_position, optional_rotation, optional_layer_suffix)
 	local nav_tag_volume_data = {}
 	local level_name = Level.name(level):match("(.+)%..+$")
-	local level_index = Managers.state.unit_spawner:index_by_level(level)
 	local file_path = level_name .. "_volume_data"
 
 	if Application.can_get_resource("lua", file_path) then
@@ -212,6 +211,11 @@ NavMeshManager.add_nav_tag_volumes_for_level = function (self, level, optional_p
 
 		local volume_name = data.name
 		local layer_name = volume_name .. "_level_" .. tostring(level_index)
+
+		if optional_layer_suffix then
+			layer_name = layer_name .. "_extra_" .. tostring(optional_layer_suffix)
+		end
+
 		local volume_allowed = true
 		local volume_type = data.type
 
@@ -219,6 +223,13 @@ NavMeshManager.add_nav_tag_volumes_for_level = function (self, level, optional_p
 	end
 
 	self._level_nav_tags[level] = level_nav_tag_volumes
+end
+
+NavMeshManager.add_nav_tag_volumes_for_level = function (self, level, optional_position, optional_rotation)
+	local level_name = Level.name(level):match("(.+)%..+$")
+	local level_index = Managers.state.unit_spawner:index_by_level(level)
+
+	_add_nav_tag_volumes_for_level(self, level, level_index, optional_position, optional_rotation)
 end
 
 NavMeshManager.remove_nav_tag_volumes_for_level = function (self, level)

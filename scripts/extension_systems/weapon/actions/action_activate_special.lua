@@ -52,6 +52,10 @@ ActionActivateSpecial.fixed_update = function (self, dt, t, time_in_action)
 
 		self._weapon_extension:set_wielded_weapon_weapon_special_active(t, true, "manual_toggle")
 
+		if action_settings.ability_resource_cost then
+			self._ability_extension:consume_ability_resource("combat_ability", action_settings.ability_resource_cost)
+		end
+
 		local weapon_special_tweak_data = self._weapon_special_tweak_data
 		local allow_reactivation_while_active = weapon_special_tweak_data and weapon_special_tweak_data.allow_reactivation_while_active
 		local clear_charges_on_activation = weapon_special_tweak_data and weapon_special_tweak_data.clear_charges_on_activation

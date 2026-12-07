@@ -1,7 +1,5 @@
 ﻿-- chunkname: @scripts/extension_systems/flying_navigation/flying_navigation_system.lua
 
-local FlyingSearchEngine = require("scripts/extension_systems/navigation/flying_search_engine")
-
 require("scripts/extension_systems/navigation/flying_nav_queries")
 
 local FlyingNavigationSystem = class("FlyingNavigationSystem", "ExtensionSystemBase")
@@ -34,7 +32,7 @@ end
 
 FlyingNavigationSystem.unregister = function (self, nav_bot)
 	self:clear_followed_path(nav_bot)
-	self:cancel_async_path_computation(nav_bot)
+	self:clear_async_path_computation(nav_bot)
 
 	self._nav_bot_data[nav_bot] = nil
 end
@@ -46,7 +44,7 @@ FlyingNavigationSystem.update = function (self, context, dt)
 end
 
 FlyingNavigationSystem._update_svo = function (self)
-	self._shared_svo:step_build(self._svo_build_step_max)
+	NavSVO.step_build(self._shared_svo, self._svo_build_step_max)
 end
 
 FlyingNavigationSystem._update_computes = function (self)
@@ -68,18 +66,11 @@ FlyingNavigationSystem._update_computes = function (self)
 		local index = math.index_wrapper(step_index + 1, num_computes)
 		local nav_bot = computes[index]
 		local search_engine = nav_bot_data[nav_bot].compute
-		local done, success = search_engine:step(timer, step_max)
+		local done, success = FlyingSearchEngine.step(search_engine, timer, step_max)
 
 		if done then
-			local last_nav_bot = computes[num_computes]
-
-			computes[index] = last_nav_bot
-			computes[last_nav_bot] = index
-			computes[num_computes] = nil
-			computes[nav_bot] = nil
-
 			if success then
-				local path = search_engine:claim_result()
+				local path = FlyingSearchEngine.claim_result(search_engine)
 
 				nav_bot_data[nav_bot].path = path
 
@@ -95,7 +86,8 @@ FlyingNavigationSystem._update_computes = function (self)
 				nav_bot_data[nav_bot].needs_recomputation = true
 			end
 
-			nav_bot_data[nav_bot].compute = nil
+			self:clear_async_path_computation(nav_bot)
+
 			index = index - 1
 			num_computes = num_computes - 1
 		end
@@ -132,7 +124,7 @@ FlyingNavigationSystem._update_velocities = function (self, nav_step_dt)
 		local real_position = bot_data.real_position:unbox()
 		local max_speed = bot_data.max_speed
 
-		bot_data.velocity:store(path:velocity_at(real_position, max_speed, nav_step_dt))
+		bot_data.velocity:store(FlyingNavPath.velocity_at(path, real_position, max_speed, nav_step_dt))
 
 		step_index = index
 
@@ -175,13 +167,17 @@ FlyingNavigationSystem.is_following_path = function (self, nav_bot)
 		return false
 	end
 
-	return not path:past_end(nav_data.real_position:unbox())
+	return not FlyingNavPath.past_end(path, nav_data.real_position:unbox())
 end
 
 FlyingNavigationSystem.clear_followed_path = function (self, nav_bot)
 	local nav_data = self._nav_bot_data[nav_bot]
 
-	nav_data.path = nil
+	if nav_data.path then
+		FlyingNavPath.destroy(nav_data.path)
+
+		nav_data.path = nil
+	end
 
 	local paths = self._paths
 	local idx = paths[nav_bot]
@@ -206,7 +202,7 @@ end
 FlyingNavigationSystem.compute_new_path = function (self, nav_bot, wanted_destination, far_pathing_allowed)
 	local nav_data = self._nav_bot_data[nav_bot]
 	local radius = nav_data.radius
-	local compute = FlyingSearchEngine:new(self._shared_svo, nav_data.real_position:unbox(), wanted_destination, radius)
+	local compute = FlyingSearchEngine.create(self._shared_svo, nav_data.real_position:unbox(), wanted_destination, radius)
 
 	nav_data.compute = compute
 	nav_data.needs_recomputation = false
@@ -234,7 +230,7 @@ FlyingNavigationSystem.update_position = function (self, nav_bot, position)
 	nav_data.real_position:store(position)
 end
 
-FlyingNavigationSystem.cancel_async_path_computation = function (self, nav_bot)
+FlyingNavigationSystem.clear_async_path_computation = function (self, nav_bot)
 	local computes = self._computes
 	local idx = computes[nav_bot]
 
@@ -248,7 +244,13 @@ FlyingNavigationSystem.cancel_async_path_computation = function (self, nav_bot)
 		computes[nav_bot] = nil
 	end
 
-	self._nav_bot_data[nav_bot].compute = nil
+	local compute = self._nav_bot_data[nav_bot].compute
+
+	if compute then
+		FlyingSearchEngine.destroy(compute)
+
+		self._nav_bot_data[nav_bot].compute = nil
+	end
 end
 
 FlyingNavigationSystem.has_reached_destination = function (self, nav_bot)
@@ -270,50 +272,50 @@ end
 FlyingNavigationSystem.get_path_nodes_count = function (self, nav_bot)
 	local nav_data = self._nav_bot_data[nav_bot]
 
-	return nav_data.path:num_nodes()
+	return FlyingNavPath.num_nodes(nav_data.path)
 end
 
 FlyingNavigationSystem.get_path_current_node_index = function (self, nav_bot)
 	local nav_data = self._nav_bot_data[nav_bot]
 	local position = nav_data.real_position:unbox()
 
-	return nav_data.path:node_index_from_position(position)
+	return FlyingNavPath.node_index_from_position(nav_data.path, position)
 end
 
 FlyingNavigationSystem.get_path_node_pos = function (self, nav_bot, node_index)
 	local nav_data = self._nav_bot_data[nav_bot]
 
-	return nav_data.path:node_position(node_index)
+	return FlyingNavPath.node_position(nav_data.path, node_index)
 end
 
 FlyingNavigationSystem.get_remaining_distance_from_progress_to_end_of_path = function (self, nav_bot)
 	local nav_data = self._nav_bot_data[nav_bot]
 	local position = nav_data.real_position:unbox()
 
-	return nav_data.path:remaining_distance_from_position(position)
+	return FlyingNavPath.remaining_distance_from_position(nav_data.path, position)
 end
 
 FlyingNavigationSystem.remaining_distance_to_position = function (self, nav_bot, to_position)
 	local nav_data = self._nav_bot_data[nav_bot]
 	local from_position = nav_data.real_position:unbox()
 
-	return nav_data.path:distance_between_positions(from_position, to_position)
+	return FlyingNavPath.distance_between_positions(nav_data.path, from_position, to_position)
 end
 
 FlyingNavigationSystem.distance_to_progress_on_path = function (self, nav_bot)
 	local nav_data = self._nav_bot_data[nav_bot]
 	local position = nav_data.real_position:unbox()
 
-	return nav_data.path:distance_to_progress_on_path(position)
+	return FlyingNavPath.distance_to_progress_on_path(nav_data.path, position)
 end
 
 FlyingNavigationSystem.cut_path_at_distance_from_current = function (self, nav_bot, distance)
 	local nav_data = self._nav_bot_data[nav_bot]
 	local position = nav_data.real_position:unbox()
-	local ahead_pos, is_goal, from_index = nav_data.path:position_ahead_on_path(position, distance)
+	local ahead_pos, is_goal, from_index = FlyingNavPath.position_ahead_on_path(nav_data.path, position, distance)
 
 	if not is_goal then
-		nav_data.path:cut_path_at_index(from_index + 1, ahead_pos)
+		FlyingNavPath.cut_path_at_index(nav_data.path, from_index + 1, ahead_pos)
 	end
 end
 
@@ -339,7 +341,7 @@ end
 
 FlyingNavigationSystem.register_nav_units = function (self, units)
 	if self._is_server and (DEDICATED_SERVER or IS_WINDOWS) then
-		self._shared_svo:register_units(units)
+		NavSVO.register_units(self._shared_svo, units)
 	end
 end
 
@@ -355,20 +357,24 @@ FlyingNavigationSystem.position_ahead_on_path = function (self, nav_bot, distanc
 	local nav_data = self._nav_bot_data[nav_bot]
 	local position = nav_data.real_position:unbox()
 
-	return nav_data.path:position_ahead_on_path(position, distance)
+	return FlyingNavPath.position_ahead_on_path(nav_data.path, position, distance)
 end
 
 FlyingNavigationSystem.position_ahead_on_path_from_position = function (self, nav_bot, position, distance)
 	local nav_data = self._nav_bot_data[nav_bot]
 
-	return nav_data.path:position_ahead_on_path(position, distance)
+	return FlyingNavPath.position_ahead_on_path(nav_data.path, position, distance)
 end
 
 FlyingNavigationSystem.ray_can_go = function (self, from_position, to_position, radius)
-	return not self._shared_svo:overlap_capsule(from_position, to_position, radius)
+	return not NavSVO.overlap_capsule(self._shared_svo, from_position, to_position, radius)
 end
 
 FlyingNavigationSystem.destroy = function (self)
+	for nav_bot, nav_data in pairs(self._nav_bot_data) do
+		self:unregister(nav_bot)
+	end
+
 	if NavSVO.destroy then
 		NavSVO.destroy(self._shared_svo)
 	end

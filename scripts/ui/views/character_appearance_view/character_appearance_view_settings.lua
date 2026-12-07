@@ -16,6 +16,9 @@ local LEVEL_NAMES_ARCHETYPE_OVERRIDES = {
 		default = "content/levels/ui/character_create_cryptic/character_create_cryptic",
 		home_planet = "content/levels/ui/forgeworld_selection/forgeworld_selection",
 	},
+	dauntless = {
+		crime = "content/levels/ui/devotion_selection/devotion_selection",
+	},
 }
 local BARBER_LEVEL_NAMES = {
 	appearance = "content/levels/ui/barber_character_appearance/barber_character_appearance",
@@ -31,6 +34,9 @@ local BARBER_LEVEL_NAMES_ARCHETYPE_OVERRIDES = {
 		home_planet = "content/levels/ui/forgeworld_selection/forgeworld_selection",
 		appearance = SET_TO_NIL,
 		companion_appearance = SET_TO_NIL,
+	},
+	dauntless = {
+		crime = "content/levels/ui/devotion_selection/devotion_selection",
 	},
 }
 local level_names = {}
@@ -69,6 +75,7 @@ local character_appearance_view_settings = {
 	character_spacing_width = 1.6,
 	icons_visual_margin = 1000,
 	scrollbar_width = 10,
+	talent_details_margin = 20,
 	timer_name = "ui",
 	total_blur_duration = 0.5,
 	viewport_layer = 1,
@@ -105,6 +112,9 @@ local character_appearance_view_settings = {
 				default = "content/shading_environments/ui/character_create",
 				home_planet = "content/shading_environments/ui/forge_world_selection",
 			},
+			dauntless = {
+				crime = "content/shading_environments/ui/devotion_selection",
+			},
 		},
 	},
 	barber_level_names = barber_level_names,
@@ -118,6 +128,9 @@ local character_appearance_view_settings = {
 			},
 			cryptic = {
 				home_planet = "content/shading_environments/ui/forge_world_selection",
+			},
+			dauntless = {
+				crime = "content/shading_environments/ui/devotion_selection",
 			},
 		},
 	},
@@ -150,6 +163,10 @@ local character_appearance_view_settings = {
 	area_grid_size = {
 		480,
 		670,
+	},
+	talent_details_size = {
+		480,
+		580,
 	},
 	ignored_slots = {
 		"slot_primary",
@@ -199,6 +216,16 @@ local character_appearance_view_settings = {
 					default_event = "character_creation_idle_standing",
 					zoom_events = {},
 					barber_zoom_events = {},
+				},
+			},
+		},
+		dauntless = {
+			animations_per_page = {
+				default = {
+					default_event = "character_creation_idle",
+					zoom_events = {
+						slot_body_face = "character_creation_idle_head",
+					},
 				},
 			},
 		},

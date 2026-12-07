@@ -106,6 +106,14 @@ AccountManagerXboxLive.platform_user_id = function (self)
 	return self._xuid
 end
 
+AccountManagerXboxLive.age_group = function (self)
+	return self._age_group
+end
+
+AccountManagerXboxLive.user_age_restricted = function (self)
+	return self._age_group ~= XUserAgeGroup.Adult
+end
+
 AccountManagerXboxLive.user_display_name = function (self)
 	return self._gamertag
 end
@@ -331,6 +339,10 @@ AccountManagerXboxLive.user_has_restriction = function (self, xuid, restriction)
 	return self._xbox_privileges:user_has_restriction(xuid, restriction)
 end
 
+AccountManagerXboxLive.user_generated_content_restricted = function (self)
+	return not self._xbox_privileges:has_privilege(XUserPrivilege.UserGeneratedContent)
+end
+
 AccountManagerXboxLive.user_restriction_verified = function (self, xuid, restriction)
 	return self._xbox_privileges:user_restriction_verified(xuid, restriction)
 end
@@ -379,11 +391,13 @@ end
 AccountManagerXboxLive._set_user_data = function (self, user_id)
 	local user_info = XUser.user_info(user_id)
 	local gamertag = XUser.get_gamertag(user_id)
+	local user_age_group = XUser.user_age_group(user_id)
 
 	self._is_guest = user_info.guest
 	self._xuid = user_info.xuid
 	self._user_id = user_id
 	self._gamertag = gamertag
+	self._age_group = user_age_group
 
 	Crashify.print_property("xbs_user_id", self._user_id)
 	Crashify.print_property("xbs_gamertag", self._gamertag)
@@ -749,7 +763,13 @@ AccountManagerXboxLive._handle_user_state_change = function (self)
 end
 
 AccountManagerXboxLive._handle_privilege_change = function (self)
+	local was_user_generated_content_restricted = self:user_generated_content_restricted()
+
 	self._xbox_privileges:update_privileges(self._user_id)
+
+	if self:user_generated_content_restricted() ~= was_user_generated_content_restricted then
+		Managers.event:trigger("event_update_player_name")
+	end
 
 	if not self._xbox_privileges:has_privilege(XUserPrivilege.Multiplayer) then
 		self:_show_fatal_error("loc_popup_header_error", "loc_signed_in_multiplayer_privilege_fail_desc")
@@ -966,6 +986,7 @@ AccountManagerXboxLive.open_to_store = function (self, product_id)
 
 	if not async_job then
 		return Promise.rejected({
+			error_code = error_code,
 			message = string.format("show_product_page_ui_async returned error_code=0x%x", error_code),
 		})
 	end
@@ -987,21 +1008,24 @@ AccountManagerXboxLive.open_to_store = function (self, product_id)
 			return false
 		end
 
-		local result = XboxLive.show_product_page_ui_async_result(async_job)
+		local status = XAsyncBlock.status(async_job)
 
-		if result == nil then
+		if status == HRESULT.E_PENDING then
 			return false
 		end
 
-		if result == 0 then
-			return {
-				success = true,
-			}
+		local result = status
+
+		if status == HRESULT.S_OK then
+			result = XboxLive.show_product_page_ui_async_result(async_job)
 		else
-			return {
-				success = false,
-			}
+			XAsyncBlock.release_block(async_job)
 		end
+
+		return {
+			success = result == HRESULT.S_OK,
+			error_code = result ~= HRESULT.S_OK and result or nil,
+		}
 	end)
 end
 

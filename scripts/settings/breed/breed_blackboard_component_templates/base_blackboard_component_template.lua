@@ -28,6 +28,7 @@ local base_template = {
 		damage_profile_name = "string",
 		force_instant_ragdoll = "boolean",
 		herding_template_name = "string",
+		hit_actor_index = "number",
 		hit_during_death = "boolean",
 		hit_zone_name = "string",
 		is_dead = "boolean",
@@ -65,6 +66,10 @@ local base_template = {
 		target_position = "Vector3Box",
 		target_speed_away = "number",
 		target_unit = "Unit",
+	},
+	catapulted = {
+		is_catapulted = "boolean",
+		velocity = "Vector3Box",
 	},
 	nav_smart_object = {
 		entrance_is_at_bot_progress_on_path = "boolean",

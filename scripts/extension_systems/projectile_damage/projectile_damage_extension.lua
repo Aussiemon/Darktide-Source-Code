@@ -203,6 +203,14 @@ ProjectileDamageExtension.fixed_update = function (self, unit, dt, t)
 	local charge_level = self._charge_level or 1
 	local skip_fuse_reset = fuse_damage_settings and fuse_damage_settings.skip_fuse_reset
 	local _, position = locomotion_extension:previous_and_current_positions()
+	local detonate_on_liquid_types = fuse_damage_settings and fuse_damage_settings.detonate_on_liquid_types
+	local detonating_in_liquid = false
+
+	if self._is_server and self._has_impacted and detonate_on_liquid_types then
+		local liquid_area_system = Managers.state.extension:system("liquid_area_system")
+
+		detonating_in_liquid = liquid_area_system:is_position_in_liquid(position, detonate_on_liquid_types)
+	end
 
 	if self._reset_time and not skip_fuse_reset then
 		life_time = 0
@@ -244,7 +252,10 @@ ProjectileDamageExtension.fixed_update = function (self, unit, dt, t)
 
 	local fuse_started = self._fuse_started
 
-	if min_lifetime then
+	if detonating_in_liquid then
+		fuse_started = true
+		fuse_time = 0
+	elseif min_lifetime then
 		if min_lifetime < new_life_time then
 			fuse_started = true
 		end
@@ -487,7 +498,7 @@ ProjectileDamageExtension.on_impact = function (self, hit_position, hit_unit, hi
 			hit_units[hit_unit] = true
 
 			if is_ragdolled then
-				MinionDeath.attack_ragdoll(hit_unit, direction, impact_damage_profile, impact_damage_type, hit_zone_name, hit_position, owner_unit, hit_actor, nil)
+				MinionDeath.attack_ragdoll(hit_unit, direction, impact_damage_profile, impact_damage_type, hit_zone_name, hit_position, owner_unit, hit_actor, nil, nil, nil)
 
 				impact_result = "continue_straight"
 			elseif impact_damage_profile and is_damagable then

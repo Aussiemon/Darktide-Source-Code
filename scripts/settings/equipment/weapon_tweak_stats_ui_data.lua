@@ -827,6 +827,16 @@ local stat_descriptions = {
 			display_name = "loc_weapon_stats_display_burn_apply_rate",
 			display_type = "default",
 		},
+		hit_num_charges_to_add_multiplier = {
+			display_name = "loc_weapon_stats_display_capacity_gain_efficiency",
+			display_type = "default",
+			prefix_display_units = "x",
+		},
+		charge_remove_time_multiplier = {
+			display_name = "loc_weapon_stats_display_capacity_loss_efficiency",
+			display_type = "default",
+			prefix_display_units = "x",
+		},
 	},
 	size_of_flame = {
 		range = {

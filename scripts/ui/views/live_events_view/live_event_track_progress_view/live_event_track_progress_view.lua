@@ -3,11 +3,14 @@
 require("scripts/ui/views/base_view")
 
 local ItemUtils = require("scripts/utilities/items")
+local Blueprints = require("scripts/ui/views/live_events_view/live_event_track_progress_view/live_event_track_progress_view_content_blueprints")
+local Definitions = require("scripts/ui/views/live_events_view/live_event_track_progress_view/live_event_track_progress_view_definitions")
 local LoadingStateData = require("scripts/ui/loading_state_data")
 local MasterItems = require("scripts/backend/master_items")
 local Promise = require("scripts/foundation/utilities/promise")
 local PromiseContainer = require("scripts/utilities/ui/promise_container")
 local ScriptWorld = require("scripts/foundation/utilities/script_world")
+local TextUtils = require("scripts/utilities/ui/text")
 local UIRenderer = require("scripts/managers/ui/ui_renderer")
 local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local UIWidget = require("scripts/managers/ui/ui_widget")
@@ -20,7 +23,7 @@ local LiveEventTrackProgressView = class("LiveEventTrackProgressView", "BaseView
 
 LiveEventTrackProgressView.init = function (self, config, settings, context)
 	self._config = config
-	self._content_blueprints = config.content_blueprints
+	self._content_blueprints = Blueprints.create_content_blueprints(config)
 	self._dynamic_elements = {}
 	self._context = context
 	self._promise_container = PromiseContainer:new()
@@ -28,8 +31,9 @@ LiveEventTrackProgressView.init = function (self, config, settings, context)
 	self._interpolation_time = 0
 	self._previous_stat_value = 0
 	self._stat_value = 0
+	Definitions.widget_definitions = Definitions.create_widget_definitions(config)
 
-	LiveEventTrackProgressView.super.init(self, config.definitions, settings, context)
+	LiveEventTrackProgressView.super.init(self, Definitions, settings, context)
 end
 
 LiveEventTrackProgressView._log_category = function (self)
@@ -73,6 +77,7 @@ LiveEventTrackProgressView.on_enter = function (self)
 		title_text = self._widgets_by_name.entry_title_text,
 		subtitle_text = self._widgets_by_name.entry_subtitle_text,
 		image = self._widgets_by_name.entry_image,
+		progress = self._widgets_by_name.entry_progress,
 		body_text = self._widgets_by_name.entry_body_text,
 	}
 end
@@ -310,7 +315,7 @@ LiveEventTrackProgressView._present_data = function (self, data)
 	end
 
 	grid:set_visibility(false)
-	Promise.delay(0):next(function ()
+	self._promise_container:cancel_on_destroy(Promise.delay(0)):next(function ()
 		grid:set_visibility(true)
 		self:_set_scenegraph_size("content_pivot", grid_size[1], grid_size[2])
 	end)
@@ -431,7 +436,7 @@ LiveEventTrackProgressView._claim_tiers_to = function (self, target_entry)
 
 		local entry = entries_to_claim[idx]
 
-		return Managers.backend.interfaces.tracks:claim_track_tier(entry.event_id, entry.tier_idx - 1):next(function (result)
+		return self._promise_container:cancel_on_destroy(Managers.backend.interfaces.tracks:claim_track_tier(entry.event_id, entry.tier_idx - 1)):next(function (result)
 			entry.reward_claimed = true
 
 			if result and result.body and result.body.rewards then
@@ -495,6 +500,7 @@ LiveEventTrackProgressView._show_result_notification = function (self, rewards)
 end
 
 LiveEventTrackProgressView._show_data_entry = function (self, data_entry)
+	self._selected_data_entry = data_entry
 	self._entry_widgets.title_text.content.text = data_entry.title
 	self._entry_widgets.subtitle_text.content.text = data_entry.subtitle
 	self._entry_widgets.body_text.content.text = data_entry.body
@@ -747,7 +753,29 @@ LiveEventTrackProgressView.update = function (self, dt, t, input_service)
 		return
 	end
 
-	self:_check_for_stat_updates(self:get_interpolated_stat(t))
+	local interpolated_stat = self:get_interpolated_stat(t)
+
+	self:_update_entry_progress(interpolated_stat)
+	self:_check_for_stat_updates(interpolated_stat)
+end
+
+LiveEventTrackProgressView._update_entry_progress = function (self, stat_value)
+	local progress_widget = self._entry_widgets.progress
+	local data_entry = self._selected_data_entry
+	local stat_required = data_entry and data_entry.stat_required
+
+	if not stat_required then
+		progress_widget.content.visible = false
+
+		return
+	end
+
+	local p = stat_required > 0 and math.clamp01(stat_value / stat_required) or 1
+	local bar_style = progress_widget.style.bar
+
+	bar_style.size[1] = bar_style.default_size[1] * p
+	progress_widget.content.bar_values_text = string.format("%s / %s", TextUtils.format_currency(stat_value), TextUtils.format_currency(stat_required))
+	progress_widget.content.visible = true
 end
 
 LiveEventTrackProgressView._draw_widgets = function (self, dt, t, input_service, ui_renderer, render_settings)

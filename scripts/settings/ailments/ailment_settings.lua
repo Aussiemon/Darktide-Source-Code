@@ -1,7 +1,7 @@
 ﻿-- chunkname: @scripts/settings/ailments/ailment_settings.lua
 
 local ailment_settings = {}
-local effects = table.enum("bleedfire", "broker_brittleness", "burning_fast", "burning_slow", "burning", "chain_lightning_ability", "chem_burning_fast", "chem_burning_slow", "chem_burning", "electrocution", "freezing_fast", "freezing_slow", "freezing", "gas_fast", "gas_slow", "gas", "phosphor", "stun", "toxin_gas", "warpfire")
+local effects = table.enum("bleedfire", "broker_brittleness", "burning_fast", "burning_slow", "burning", "chain_lightning_ability", "chem_burning_fast", "chem_burning_slow", "chem_burning", "electrocution", "freezing_fast", "freezing_slow", "freezing", "gas_fast", "gas_slow", "gas", "holy", "phosphor", "stun", "toxin_gas", "warpfire", "melting")
 
 ailment_settings.effects = effects
 ailment_settings.effect_templates = {
@@ -267,6 +267,34 @@ ailment_settings.effect_templates = {
 			},
 			{
 				resource = "content/fx/textures/ramps/metal_impact_ramp_01",
+				slot = "effect_gradient",
+			},
+		},
+	},
+	[effects.holy] = {
+		duration = 5.5,
+		offset_time = 0.5,
+		material_textures = {
+			{
+				resource = "content/textures/ailment_masks/holy_burnt_noise_05",
+				slot = "effect_mask",
+			},
+			{
+				resource = "content/fx/textures/ramps/holy_ramp_02",
+				slot = "effect_gradient",
+			},
+		},
+	},
+	[effects.melting] = {
+		duration = 1.75,
+		offset_time = 0.15,
+		material_textures = {
+			{
+				resource = "content/textures/ailment_masks/burn_mask_01",
+				slot = "effect_mask",
+			},
+			{
+				resource = "content/fx/textures/ramps/fire_ramp_03",
 				slot = "effect_gradient",
 			},
 		},

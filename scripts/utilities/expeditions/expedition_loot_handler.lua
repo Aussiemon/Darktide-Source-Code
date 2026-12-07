@@ -45,10 +45,13 @@ ExpeditionLootHandler.init = function (self, expedition_template, is_server, net
 	self._total_team_loot_collected = 0
 	self._highest_loot_held_this_run = 0
 	self._total_stashed_loot = 0
+	self._last_time_loot_collected = -math.huge
+	self._in_safe_zone = false
 
 	local event_manager = Managers.event
 
-	if self._is_server then
+	if is_server then
+		event_manager:register(self, "in_safe_volume", "in_safe_volume")
 		event_manager:register(self, "event_hogtied_player_rescued", "event_hogtied_player_rescued")
 		event_manager:register(self, "event_player_died", "event_player_died")
 		event_manager:register(self, "event_expedition_loot_collected", "event_expedition_loot_collected")
@@ -368,6 +371,8 @@ ExpeditionLootHandler.event_expedition_loot_collected = function (self, interact
 		self:_show_collected_materials_notification(peer_id, amount, loot_type)
 		self:_add_player_loot_by_type(amount, loot_type, peer_id)
 	end
+
+	self._last_time_loot_collected = Managers.time:time("gameplay")
 end
 
 ExpeditionLootHandler._add_player_loot_by_type = function (self, amount, loot_type, optional_peer_id)
@@ -501,7 +506,7 @@ ExpeditionLootHandler.add_external_player_pickup_unit = function (self, pickup_u
 	self._dropped_loot_by_pickup_unit[pickup_unit] = amount
 	self._dropped_reason_by_pickup_unit[pickup_unit] = reason
 
-	if amount >= 100 then
+	if amount >= 100 or reason == "reward" then
 		self:mark_loot_unit(pickup_unit, "default")
 	end
 
@@ -623,10 +628,6 @@ ExpeditionLootHandler.update = function (self, dt, t)
 		end
 	end
 
-	if self._is_server then
-		self:_server_update_loot_amounts(dt, t)
-	end
-
 	if self._loot_calculations_dirty then
 		self:_update_loot_calculations(dt, t)
 	end
@@ -653,10 +654,6 @@ ExpeditionLootHandler._update_loot_calculations = function (self, dt, t)
 			mission_objective_system:external_update_mission_objective("expedition_loot", nil, dt, self._total_team_loot_collected)
 		end
 	end
-end
-
-ExpeditionLootHandler._server_update_loot_amounts = function (self, dt, t)
-	return
 end
 
 ExpeditionLootHandler.server_drop_player_loot_on_death = function (self, player)
@@ -783,10 +780,19 @@ ExpeditionLootHandler.server_update_dropped_loot_pickups = function (self)
 	end
 end
 
+ExpeditionLootHandler.in_safe_volume = function (self, in_volume)
+	self._in_safe_zone = in_volume
+end
+
+ExpeditionLootHandler.last_time_loot_collected = function (self)
+	return self._last_time_loot_collected
+end
+
 ExpeditionLootHandler.destroy = function (self)
 	local event_manager = Managers.event
 
 	if self._is_server then
+		event_manager:unregister(self, "in_safe_volume")
 		event_manager:unregister(self, "event_hogtied_player_rescued")
 		event_manager:unregister(self, "event_player_died")
 		event_manager:unregister(self, "event_expedition_loot_collected")

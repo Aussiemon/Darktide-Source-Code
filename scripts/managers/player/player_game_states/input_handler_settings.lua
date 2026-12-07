@@ -63,6 +63,7 @@ local input_handler_settings = {
 		"stationary_dodge",
 		"diagonal_forward_dodge",
 		"always_dodge",
+		"disable_non_forward_dodges",
 		"toggle_ads",
 	},
 	action_network_type = {

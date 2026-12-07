@@ -5,6 +5,7 @@ local ability_size = {
 	80,
 }
 local hud_element_player_ability_handler_settings = {
+	resource_bar_ability_spacing = 100,
 	scan_delay = 0.25,
 	ability_size = ability_size,
 	item_slots = {},
@@ -18,6 +19,21 @@ local hud_element_player_ability_handler_settings = {
 				size = ability_size,
 				position = {
 					-450,
+					-40,
+					1,
+				},
+			},
+		},
+		slot_grenade_ability = {
+			definition_path = "scripts/ui/hud/elements/player_ability/hud_element_player_ability_vertical_definitions",
+			requires_ability_settings_flag = true,
+			scenegraph_definition = {
+				horizontal_alignment = "right",
+				parent = "screen",
+				vertical_alignment = "bottom",
+				size = ability_size,
+				position = {
+					-350,
 					-40,
 					1,
 				},

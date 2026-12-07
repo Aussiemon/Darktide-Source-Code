@@ -529,6 +529,28 @@ local ogryn_b_ogryn_b = {
 		},
 		randomize_indexes = {},
 	},
+	bonding_conversation_hammersmith_weak_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_ogryn_b__bonding_conversation_hammersmith_weak_a_01",
+		},
+		sound_events_duration = {
+			[1] = 2.00124,
+		},
+		randomize_indexes = {},
+	},
+	bonding_conversation_hammersmith_weak_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_ogryn_b__bonding_conversation_hammersmith_weak_c_01",
+		},
+		sound_events_duration = {
+			[1] = 2.418448,
+		},
+		randomize_indexes = {},
+	},
 	bonding_conversation_lex_three_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,
@@ -735,6 +757,17 @@ local ogryn_b_ogryn_b = {
 		},
 		sound_events_duration = {
 			[1] = 2.050406,
+		},
+		randomize_indexes = {},
+	},
+	bonding_conversation_metropolitan_civilised_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_ogryn_b__bonding_conversation_metropolitan_civilised_a_01",
+		},
+		sound_events_duration = {
+			[1] = 6.430656,
 		},
 		randomize_indexes = {},
 	},

@@ -28,6 +28,25 @@ local UIWorldSpawner = require("scripts/managers/ui/ui_world_spawner")
 local ViewElementInputLegend = require("scripts/ui/view_elements/view_element_input_legend/view_element_input_legend")
 local Vo = require("scripts/utilities/vo")
 local VoiceFxPresetSettings = require("scripts/settings/dialogue/voice_fx_preset_settings")
+
+local function _item_preview_camera_id(item)
+	local preview_camera = item and item.optional_preview_camera
+
+	if type(preview_camera) == "string" and preview_camera ~= "" then
+		return preview_camera
+	end
+end
+
+local function _initial_rotation_for_item(item, fallback_rotation)
+	local preview_rotation = item and item.optional_initial_rotation_preview
+
+	if preview_rotation then
+		return math.degrees_to_radians(preview_rotation)
+	end
+
+	return fallback_rotation
+end
+
 local WIDGET_TYPE_BY_SLOT = {
 	slot_animation_emote_1 = "ui_item",
 	slot_animation_emote_2 = "ui_item",
@@ -109,6 +128,7 @@ InventoryCosmeticsView.init = function (self, settings, context)
 		self._initial_rotation = 0
 	end
 
+	self._default_initial_rotation = self._initial_rotation
 	self._zoom_level = 1
 	self._zoom_speed = 0
 	self._pass_input = false
@@ -521,6 +541,9 @@ InventoryCosmeticsView._preview_element = function (self, element)
 	self:_stop_previewing()
 
 	local item = element.item
+
+	self._initial_rotation = _initial_rotation_for_item(item, self._default_initial_rotation)
+
 	local item_display_name = item and item.display_name or ""
 
 	if string.match(item_display_name, "unarmed") then
@@ -542,6 +565,10 @@ InventoryCosmeticsView._preview_element = function (self, element)
 	local presentation_loadout = presentation_profile.loadout
 
 	presentation_loadout[selected_slot_name] = item
+
+	if self._world_spawner then
+		self:_trigger_zoom_logic(selected_slot_name, 0.4)
+	end
 
 	local animation_slot = ANIMATION_SLOTS_MAP[selected_slot_name]
 
@@ -617,7 +644,6 @@ InventoryCosmeticsView._preview_element = function (self, element)
 	local template = Blueprints[widget_type]
 	local config = {
 		horizontal_alignment = "right",
-		ignore_negative_rarity = true,
 		vertical_alignment = "bottom",
 		size = item_size,
 		item = item,
@@ -1444,6 +1470,11 @@ InventoryCosmeticsView.update = function (self, dt, t, input_service)
 	if self._spawn_player then
 		if not self._player_spawned and self._spawn_point_unit and self._default_camera_unit then
 			local profile = self._presentation_profile
+			local slot_name = self._selected_slot and self._selected_slot.name
+			local loadout_item = slot_name and profile.loadout[slot_name]
+
+			self._initial_rotation = _initial_rotation_for_item(loadout_item, self._default_initial_rotation)
+
 			local initial_rotation = self._initial_rotation
 			local disable_rotation_input = self._disable_rotation_input
 
@@ -1527,6 +1558,7 @@ InventoryCosmeticsView._setup_background_world = function (self)
 	self:_register_event(default_camera_event_id)
 
 	self._item_camera_by_slot_id = {}
+	self._preview_camera_by_id = {}
 
 	for slot_name, slot in pairs(ItemSlotSettings) do
 		local is_gear = slot.slot_type == "gear"
@@ -1559,6 +1591,29 @@ InventoryCosmeticsView._setup_background_world = function (self)
 
 	self:_register_event("event_register_cosmetics_preview_character_spawn_point")
 
+	if MasterItems.has_data() then
+		local registered_preview_cameras = {}
+		local master_items = MasterItems.get_cached()
+
+		for _, item in pairs(master_items) do
+			local camera_id = _item_preview_camera_id(item)
+
+			if camera_id and not registered_preview_cameras[camera_id] then
+				registered_preview_cameras[camera_id] = true
+
+				local event_id = string.format("event_register_%s_%s_preview_item_camera", body_size, camera_id)
+
+				self[event_id] = function (instance, camera_unit)
+					instance._preview_camera_by_id[camera_id] = camera_unit
+
+					instance:_unregister_event(event_id)
+				end
+
+				self:_register_event(event_id)
+			end
+		end
+	end
+
 	local world_name = InventoryCosmeticsViewSettings.world_name
 	local world_layer = InventoryCosmeticsViewSettings.world_layer
 	local world_timer_name = InventoryCosmeticsViewSettings.timer_name
@@ -1590,7 +1645,9 @@ end
 
 InventoryCosmeticsView._set_camera_item_slot_focus = function (self, slot_name, time, func_ptr, zoom_level)
 	local world_spawner = self._world_spawner
-	local slot_camera = self._item_camera_by_slot_id[slot_name] or self._default_camera_unit
+	local camera_id = _item_preview_camera_id(self._previewed_item)
+	local item_camera = camera_id and self._preview_camera_by_id[camera_id]
+	local slot_camera = item_camera or self._item_camera_by_slot_id[slot_name] or self._default_camera_unit
 
 	world_spawner:interpolate_to_camera(slot_camera, zoom_level, time, func_ptr)
 end

@@ -8,6 +8,7 @@ local AimAssist = require("scripts/utilities/aim_assist")
 local Ammo = require("scripts/utilities/ammo")
 local BuffSettings = require("scripts/settings/buff/buff_settings")
 local Component = require("scripts/utilities/component")
+local DamageProfile = require("scripts/utilities/attack/damage_profile")
 local FixedFrame = require("scripts/utilities/fixed_frame")
 local LagCompensation = require("scripts/utilities/lag_compensation")
 local MultiFireModes = require("scripts/settings/equipment/weapon_templates/multi_fire_modes")
@@ -50,7 +51,7 @@ ActionShoot.init = function (self, action_context, action_params, action_setting
 	self._locomotion_component = unit_data_extension:read_component("locomotion")
 	self._recoil_component = unit_data_extension:read_component("recoil")
 	self._sway_component = unit_data_extension:read_component("sway")
-	self._action_component = unit_data_extension:write_component("action_shoot")
+	self._action_shoot_component = unit_data_extension:write_component("action_shoot")
 	self._action_module_charge_component = unit_data_extension:write_component("action_module_charge")
 	self._alternate_fire_component = unit_data_extension:write_component("alternate_fire")
 	self._block_component = unit_data_extension:write_component("block")
@@ -94,15 +95,15 @@ ActionShoot.init = function (self, action_context, action_params, action_setting
 		action_settings.fire_special_configuration,
 	} or nil
 	self._multi_fire_mode = action_settings.multi_fire_mode or MultiFireModes.single
-	self._action_component.current_fire_config = 1
+	self._action_shoot_component.current_fire_config = 1
 end
 
 ActionShoot.start = function (self, action_settings, t, time_scale, params)
 	ActionShoot.super.start(self, action_settings, t, time_scale, params)
 
-	local action_component = self._action_component
+	local action_shoot_component = self._action_shoot_component
 
-	action_component.current_fire_config = math.clamp(action_component.current_fire_config, 1, #self._base_fire_configurations)
+	action_shoot_component.current_fire_config = math.clamp(action_shoot_component.current_fire_config, 1, #self._base_fire_configurations)
 
 	local weapon_tweak_templates_component = self._weapon_tweak_templates_component
 	local fx_extension = self._fx_extension
@@ -164,14 +165,14 @@ ActionShoot.start = function (self, action_settings, t, time_scale, params)
 		local pre_shoot_sfx_alias = fx_settings.pre_shoot_sfx_alias
 
 		if pre_shoot_sfx_alias then
-			local reference_attachment_id = self:_reference_attachment_id(self:_fire_configurations()[action_component.current_fire_config])
+			local reference_attachment_id = self:_reference_attachment_id(self:_fire_configurations()[action_shoot_component.current_fire_config])
 
 			_trigger_gear_sound(fx_extension, muzzle_fx_source_name, pre_shoot_sfx_alias, self._action_module_charge_component, reference_attachment_id)
 		end
 	end
 
-	action_component.fire_at_time = math.max(t + fire_time, action_component.fire_at_time)
-	action_component.num_shots_fired = 0
+	action_shoot_component.fire_at_time = math.max(t + fire_time, action_shoot_component.fire_at_time)
+	action_shoot_component.num_shots_fired = 0
 
 	local fallback_template
 	local alternate_fire_settings = self._weapon_template.alternate_fire_settings
@@ -242,15 +243,15 @@ ActionShoot._update_delta_charge = function (self, fire_config, dt)
 end
 
 ActionShoot.fixed_update = function (self, dt, t, time_in_action, frame)
-	local action_component = self._action_component
+	local action_shoot_component = self._action_shoot_component
 	local action_settings = self._action_settings
 
 	self._has_shot_this_frame = false
 
 	local is_auto_fire_weapon = self._is_auto_fire_weapon
-	local fire_state = action_component.fire_state
+	local fire_state = action_shoot_component.fire_state
 	local is_not_auto_and_has_shot = not is_auto_fire_weapon and fire_state == "shot"
-	local fire_config = self:_fire_configurations()[action_component.current_fire_config]
+	local fire_config = self:_fire_configurations()[action_shoot_component.current_fire_config]
 
 	if action_settings.ammunition_usage and not is_not_auto_and_has_shot then
 		local is_critical_strike = self._critical_strike_component.is_active
@@ -258,6 +259,9 @@ ActionShoot.fixed_update = function (self, dt, t, time_in_action, frame)
 		local has_no_ammo_keyword = buff_extension:has_keyword(buff_keywords.no_ammo_consumption)
 		local has_no_ammo_on_crit_keyword = buff_extension:has_keyword(buff_keywords.no_ammo_consumption_on_crits)
 		local no_ammo_consumption = has_no_ammo_keyword or is_critical_strike and has_no_ammo_on_crit_keyword or self._leadbelcher_shot
+
+		no_ammo_consumption = no_ammo_consumption or action_settings.only_consume_ammo_on_first_shot and action_shoot_component.num_shots_fired >= 1
+
 		local current_ammunition_reserve = self:_current_ammunition_reserve()
 		local has_ammo = self:_has_ammo(fire_config)
 
@@ -267,14 +271,14 @@ ActionShoot.fixed_update = function (self, dt, t, time_in_action, frame)
 	end
 
 	if self._multi_fire_mode == MultiFireModes.simultaneous then
-		for i = 1, #self._base_fire_configurations do
+		for ii = 1, #self._base_fire_configurations do
 			self:_update_delta_charge(fire_config, dt)
 		end
 	else
 		self:_update_delta_charge(fire_config, dt)
 	end
 
-	if action_component.fire_state == "waiting_to_shoot" and t >= action_component.fire_at_time then
+	if action_shoot_component.fire_state == "waiting_to_shoot" and t >= action_shoot_component.fire_at_time then
 		self:_set_fire_state(t, "prepare_shooting")
 
 		local fire_rate_settings = self:_fire_rate_settings()
@@ -283,16 +287,19 @@ ActionShoot.fixed_update = function (self, dt, t, time_in_action, frame)
 		if auto_fire_time then
 			auto_fire_time = self:_scale_auto_fire_time_with_buffs(auto_fire_time)
 			auto_fire_time = FixedFrame.clamp_to_fixed_time(auto_fire_time)
-			action_component.fire_at_time = t + auto_fire_time
+			action_shoot_component.fire_at_time = t + auto_fire_time
 		end
 	end
 
-	if action_component.fire_state == "prepare_shooting" or action_component.fire_state == "prepare_simultaneous_shot" then
+	if action_shoot_component.fire_state == "prepare_shooting" or action_shoot_component.fire_state == "prepare_simultaneous_shot" then
 		local is_critical_strike = self._critical_strike_component.is_active
 		local buff_extension = self._buff_extension
 		local has_no_ammo_keyword = buff_extension:has_keyword(buff_keywords.no_ammo_consumption)
 		local has_no_ammo_on_crit_keyword = buff_extension:has_keyword(buff_keywords.no_ammo_consumption_on_crits)
 		local no_ammo_consumption = has_no_ammo_keyword or is_critical_strike and has_no_ammo_on_crit_keyword or self._leadbelcher_shot
+
+		no_ammo_consumption = no_ammo_consumption or action_settings.only_consume_ammo_on_first_shot and action_shoot_component.num_shots_fired >= 1
+
 		local has_ammo = self:_has_ammo(fire_config)
 
 		if no_ammo_consumption or has_ammo then
@@ -303,14 +310,14 @@ ActionShoot.fixed_update = function (self, dt, t, time_in_action, frame)
 		end
 	end
 
-	if action_component.fire_state == "start_shooting" or action_component.fire_state == "shooting" then
-		local position = self._action_component.shooting_position
-		local rotation = self._action_component.shooting_rotation
-		local charge_level = self._action_component.shooting_charge_level
+	if action_shoot_component.fire_state == "start_shooting" or action_shoot_component.fire_state == "shooting" then
+		local position = action_shoot_component.shooting_position
+		local rotation = action_shoot_component.shooting_rotation
+		local charge_level = action_shoot_component.shooting_charge_level
 
 		if not self._unit_data_extension.is_resimulating then
 			table.clear(self._shot_result)
-			self:_shoot(position, rotation, DEFAULT_POWER_LEVEL, charge_level, t, fire_config)
+			self:_shoot(dt, t, position, rotation, DEFAULT_POWER_LEVEL, charge_level, fire_config)
 
 			if IS_PLAYSTATION and self._is_local_unit and self._is_human_controlled then
 				local fire_rate_settings = self:_fire_rate_settings()
@@ -325,7 +332,7 @@ ActionShoot.fixed_update = function (self, dt, t, time_in_action, frame)
 		end
 
 		self._has_shot_this_frame = true
-		action_component.fire_last_t = t
+		action_shoot_component.fire_last_t = t
 
 		local aim_assist_ramp_template = action_settings.aim_assist_ramp_template
 
@@ -354,16 +361,16 @@ ActionShoot.fixed_update = function (self, dt, t, time_in_action, frame)
 end
 
 ActionShoot._next_fire_state = function (self, dt, t)
-	local action_component = self._action_component
+	local action_shoot_component = self._action_shoot_component
 	local fire_rate_settings = self:_fire_rate_settings()
 	local max_num_shots = fire_rate_settings.max_shots or math.huge
 	local auto_fire_time = fire_rate_settings.auto_fire_time
 
-	action_component.current_fire_config = math.index_wrapper(action_component.current_fire_config + 1, #self._base_fire_configurations)
+	action_shoot_component.current_fire_config = math.index_wrapper(action_shoot_component.current_fire_config + 1, #self._base_fire_configurations)
 
-	if max_num_shots <= action_component.num_shots_fired then
+	if max_num_shots <= action_shoot_component.num_shots_fired then
 		return "shot"
-	elseif self._multi_fire_mode == MultiFireModes.simultaneous and action_component.current_fire_config < #self._base_fire_configurations then
+	elseif self._multi_fire_mode == MultiFireModes.simultaneous and action_shoot_component.current_fire_config < #self._base_fire_configurations then
 		return "prepare_simultaneous_shot"
 	elseif auto_fire_time then
 		return "waiting_to_shoot"
@@ -383,7 +390,9 @@ ActionShoot._prepare_fire_config = function (self, fire_config, weapon_extension
 		anim_event_3p = anim_event_3p or anim_event
 	end
 
-	self:trigger_anim_event(anim_event, anim_event_3p)
+	if not fire_config.only_action_anim_event then
+		self:trigger_anim_event(anim_event, anim_event_3p)
+	end
 
 	local override_charge_level
 
@@ -404,7 +413,7 @@ ActionShoot._prepare_shooting = function (self, dt, t)
 	local player_unit = self._player_unit
 	local weapon_extension = self._weapon_extension
 	local weapon_template = self._weapon_template
-	local action_component = self._action_component
+	local action_shoot_component = self._action_shoot_component
 	local first_person_component = self._first_person_component
 	local movement_state_component = self._movement_state_component
 	local locomotion_component = self._locomotion_component
@@ -417,18 +426,18 @@ ActionShoot._prepare_shooting = function (self, dt, t)
 	local grenade_ability_action_component = self._grenade_ability_action_component
 	local position = first_person_component.position
 	local rotation = first_person_component.rotation
-	local fire_config = self:_fire_configurations()[action_component.current_fire_config]
+	local fire_config = self:_fire_configurations()[action_shoot_component.current_fire_config]
 	local charge_level = 1
 	local override_charge_level = self:_prepare_fire_config(fire_config)
 
 	charge_level = override_charge_level or charge_level
-	action_component.shooting_charge_level = charge_level
+	action_shoot_component.shooting_charge_level = charge_level
 
 	self:_set_charge_animation_variable(first_person_unit, charge_level)
 
 	local recoil_template = weapon_extension:recoil_template()
 	local sway_template = weapon_extension:sway_template()
-	local is_first_combo_bullet = self._multi_fire_mode ~= MultiFireModes.simultaneous or (action_component.num_shots_fired + 1) % #self._base_fire_configurations == 1
+	local is_first_combo_bullet = self._multi_fire_mode ~= MultiFireModes.simultaneous or (action_shoot_component.num_shots_fired + 1) % #self._base_fire_configurations == 1
 
 	if is_first_combo_bullet then
 		local smart_targeting_template = SmartTargeting.smart_targeting_template(t, weapon_action_component, combat_ability_action_component, grenade_ability_action_component)
@@ -446,8 +455,8 @@ ActionShoot._prepare_shooting = function (self, dt, t)
 		end
 
 		rotation = self._weapon_spread_extension:randomized_spread(rotation)
-		action_component.shooting_position = position
-		action_component.shooting_rotation = rotation
+		action_shoot_component.shooting_position = position
+		action_shoot_component.shooting_rotation = rotation
 	end
 
 	self:_update_sound_reflection()
@@ -475,11 +484,17 @@ ActionShoot._prepare_shooting = function (self, dt, t)
 		end
 	end
 
-	action_component.num_shots_fired = action_component.num_shots_fired + 1
+	action_shoot_component.num_shots_fired = action_shoot_component.num_shots_fired + 1
 end
 
 ActionShoot._spend_ammunition = function (self, dt, t, charge_level, fire_config)
+	local action_shoot_component = self._action_shoot_component
 	local action_settings = self._action_settings
+
+	if action_settings.only_consume_ammo_on_first_shot and action_shoot_component.num_shots_fired > 1 then
+		return
+	end
+
 	local use_charge = action_settings.use_charge
 	local is_critical_strike = self._critical_strike_component.is_active
 	local buff_extension = self._buff_extension
@@ -501,7 +516,12 @@ ActionShoot._spend_ammunition = function (self, dt, t, charge_level, fire_config
 			ammo_usage = math.round(charged_ammo)
 		end
 	else
-		ammo_usage = action_settings.ammunition_usage
+		local inventory_slot_component = self._inventory_slot_component
+		local is_special_active = inventory_slot_component.special_active
+		local ammunition_usage = action_settings.ammunition_usage
+		local ammunition_usage_special = action_settings.ammunition_usage_special
+
+		ammo_usage = is_special_active and ammunition_usage_special or ammunition_usage
 	end
 
 	if trigger_proc then
@@ -587,18 +607,18 @@ ActionShoot._trigger_new_charge = function (self, t)
 	end
 end
 
-ActionShoot._shoot = function (self, position, rotation, power_level, charge_level, t)
+ActionShoot._shoot = function (self, dt, t, position, rotation, power_level, charge_level, fire_config)
 	return
 end
 
 ActionShoot._set_fire_state = function (self, t, new_fire_state)
-	local action_component = self._action_component
+	local action_shoot_component = self._action_shoot_component
 	local shooting_status_component = self._shooting_status_component
 	local unit_data_extension = self._unit_data_extension
 	local recoil_control_component = self._recoil_control_component
 	local still_shooting = new_fire_state ~= "shot"
 
-	action_component.fire_state = new_fire_state
+	action_shoot_component.fire_state = new_fire_state
 	shooting_status_component.shooting = still_shooting
 
 	Recoil.set_shooting(recoil_control_component, still_shooting)
@@ -615,17 +635,17 @@ ActionShoot._set_fire_state = function (self, t, new_fire_state)
 		self:_check_for_auto_critical_strike_end()
 
 		if self._multi_fire_mode == MultiFireModes.simultaneous then
-			for i = 1, #self._base_fire_configurations do
-				self:_play_muzzle_smoke(self:_fire_configurations()[i])
+			for ii = 1, #self._base_fire_configurations do
+				self:_play_muzzle_smoke(self:_fire_configurations()[ii])
 			end
 		else
-			local fire_config = self:_fire_configurations()[action_component.current_fire_config]
+			local fire_config = self:_fire_configurations()[action_shoot_component.current_fire_config]
 
 			self:_play_muzzle_smoke(fire_config)
 		end
 	end
 
-	local fire_config = self:_fire_configurations()[action_component.current_fire_config]
+	local fire_config = self:_fire_configurations()[action_shoot_component.current_fire_config]
 
 	if not unit_data_extension.is_resimulating then
 		self:_play_shoot_sound(fire_config)
@@ -642,7 +662,7 @@ ActionShoot.server_correction_occurred = function (self, ...)
 	ActionShoot.super.server_correction_occurred(self, ...)
 
 	if IS_PLAYSTATION then
-		local fire_state = self._action_component.fire_state
+		local fire_state = self._action_shoot_component.fire_state
 
 		if fire_state == "shot" and self._is_local_unit and self._is_human_controlled then
 			Managers.input.haptic_trigger_effects:stop_vibration()
@@ -655,9 +675,9 @@ ActionShoot.finish = function (self, reason, data, t, time_in_action)
 
 	self._block_component.is_blocking = false
 
-	local action_component = self._action_component
+	local action_shoot_component = self._action_shoot_component
 
-	if action_component.fire_state ~= "shot" then
+	if action_shoot_component.fire_state ~= "shot" then
 		self:_set_fire_state(t, "shot")
 	end
 
@@ -681,19 +701,19 @@ ActionShoot.finish = function (self, reason, data, t, time_in_action)
 		local pre_shoot_abort_sfx_alias = fx_settings.pre_shoot_abort_sfx_alias
 
 		if pre_shoot_abort_sfx_alias and not past_fire_time then
-			local reference_attachment_id = self:_reference_attachment_id(self:_fire_configurations()[action_component.current_fire_config])
+			local reference_attachment_id = self:_reference_attachment_id(self:_fire_configurations()[action_shoot_component.current_fire_config])
 
 			_trigger_gear_sound(fx_extension, muzzle_fx_source_name, pre_shoot_abort_sfx_alias, self._action_module_charge_component, reference_attachment_id)
 		end
 	end
 
-	if fire_rate_settings.auto_fire_time and action_component.num_shots_fired > 0 then
+	if fire_rate_settings.auto_fire_time and action_shoot_component.num_shots_fired > 0 then
 		local semi_fire_factor = weapon_template.semi_auto_chain_factor or 1.5
 		local auto_fire_time = fire_rate_settings.auto_fire_time
 
 		auto_fire_time = self:_scale_auto_fire_time_with_buffs(auto_fire_time)
 		auto_fire_time = FixedFrame.clamp_to_fixed_time(auto_fire_time)
-		action_component.fire_at_time = action_component.fire_at_time + auto_fire_time * semi_fire_factor
+		action_shoot_component.fire_at_time = action_shoot_component.fire_at_time + auto_fire_time * semi_fire_factor
 	end
 
 	local buff_extension = self._buff_extension
@@ -704,7 +724,7 @@ ActionShoot.finish = function (self, reason, data, t, time_in_action)
 	end
 
 	self._leadbelcher_shot = false
-	action_component.num_shots_fired = 0
+	action_shoot_component.num_shots_fired = 0
 
 	if IS_PLAYSTATION and self._is_local_unit and self._is_human_controlled then
 		Managers.input.haptic_trigger_effects:stop_vibration()
@@ -722,7 +742,7 @@ ActionShoot._play_shoot_sound = function (self, fire_config)
 	local action_settings = self._action_settings
 	local muzzle_fx_source_name = self:_muzzle_fx_source()
 	local wwise_world = self._wwise_world
-	local action_component = self._action_component
+	local action_shoot_component = self._action_shoot_component
 	local action_module_charge_component = self._action_module_charge_component
 	local alternate_fire_component = self._alternate_fire_component
 	local critical_strike_component = self._critical_strike_component
@@ -740,8 +760,8 @@ ActionShoot._play_shoot_sound = function (self, fire_config)
 	local no_ammo_shoot_sfx_alias = fx_settings.no_ammo_shoot_sfx_alias
 	local charge_level_parameter_name = fx_settings.charge_level_parameter_name
 	local has_ammunition = self:_has_ammo(fire_config)
-	local fire_state = action_component.fire_state
-	local num_shots_fired = action_component.num_shots_fired
+	local fire_state = action_shoot_component.fire_state
+	local num_shots_fired = action_shoot_component.num_shots_fired
 	local is_looping_shoot_sound_playing = self._run_looping_sfx
 	local automatic_fire = is_looping_shoot_sound_playing and (fire_state == "waiting_to_shoot" or fire_state == "shooting" or fire_state == "prepare_shooting" or fire_state == "prepare_simultaneous_shot")
 	local shooting = fire_state == "start_shooting" or automatic_fire
@@ -810,7 +830,7 @@ ActionShoot._update_looping_shoot_sound = function (self, fire_config)
 		return
 	end
 
-	local action_component = self._action_component
+	local action_shoot_component = self._action_shoot_component
 	local fx_extension = self._fx_extension
 	local action_settings = self._action_settings
 	local muzzle_fx_source_name = self:_muzzle_fx_source()
@@ -822,8 +842,8 @@ ActionShoot._update_looping_shoot_sound = function (self, fire_config)
 	if self._multi_fire_mode == MultiFireModes.simultaneous then
 		reference_attachment_id = VisualLoadoutExtractData.ROOT_ATTACH_NAME
 
-		for i = 1, #self._base_fire_configurations do
-			if self:_has_ammo(self._base_fire_configurations[i]) then
+		for ii = 1, #self._base_fire_configurations do
+			if self:_has_ammo(self._base_fire_configurations[ii]) then
 				has_ammo = true
 
 				break
@@ -834,11 +854,13 @@ ActionShoot._update_looping_shoot_sound = function (self, fire_config)
 		has_ammo = self:_has_ammo(fire_config)
 	end
 
-	local fire_state = action_component.fire_state
+	has_ammo = has_ammo or not has_ammo and fire_config.allow_looping_sound_without_ammo
+
+	local fire_state = action_shoot_component.fire_state
 	local is_looping_shoot_sfx_playing = self._run_looping_sound
 	local automatic_fire = is_looping_shoot_sfx_playing and (fire_state == "waiting_to_shoot" or fire_state == "shooting" or fire_state == "prepare_shooting" or fire_state == "prepare_simultaneous_shot")
 	local shooting = fire_state == "start_shooting" or fire_state == "shooting" or automatic_fire
-	local num_shots_fired = action_component.num_shots_fired
+	local num_shots_fired = action_shoot_component.num_shots_fired
 	local started_shooting = shooting and has_ammo and not is_looping_shoot_sfx_playing and num_pre_loop_events <= num_shots_fired
 	local stopped_shooting = not shooting and is_looping_shoot_sfx_playing
 
@@ -977,7 +999,7 @@ ActionShoot._play_muzzle_smoke = function (self, fire_config)
 	end
 
 	local num_shots_for_muzzle_smoke = fx.num_shots_for_muzzle_smoke
-	local num_shots_fired = self._action_component.num_shots_fired
+	local num_shots_fired = self._action_shoot_component.num_shots_fired
 
 	if num_shots_for_muzzle_smoke and num_shots_fired < num_shots_for_muzzle_smoke then
 		return
@@ -1079,13 +1101,46 @@ ActionShoot._update_sound_reflection = function (self)
 	local action_settings = self._action_settings
 	local first_shot_only_sound_reflection = action_settings.first_shot_only_sound_reflection
 
-	if first_shot_only_sound_reflection and self._action_component.num_shots_fired > 0 then
+	if first_shot_only_sound_reflection and self._action_shoot_component.num_shots_fired > 0 then
 		do_sound_reflection = false
 	end
 
 	if do_sound_reflection then
 		Component.event(self._player_unit, "update_sound_reflection")
 	end
+end
+
+ActionShoot._set_target_distance_animation_variable = function (self, closest_hit_distance, damage_profile)
+	local fire_configuration = self:_fire_configurations()[self._action_shoot_component.current_fire_config]
+	local state_machine_variables = fire_configuration.state_machine_variables
+
+	if not state_machine_variables then
+		return
+	end
+
+	local target_distance_settings = state_machine_variables.target_distance
+
+	if not target_distance_settings then
+		return
+	end
+
+	local variable_name = target_distance_settings.variable_name
+	local target_distance_variable = Unit.animation_find_variable(self._first_person_unit, variable_name)
+
+	if not target_distance_variable then
+		return
+	end
+
+	local lerp_values = DamageProfile.lerp_values(damage_profile, self._player_unit)
+	local _, max_range = DamageProfile.ranges(damage_profile, lerp_values)
+	local variable_value = math.min(closest_hit_distance, max_range) / max_range
+	local easing_func = target_distance_settings.easing_func
+
+	if easing_func then
+		variable_value = easing_func(variable_value)
+	end
+
+	Unit.animation_set_variable(self._first_person_unit, target_distance_variable, variable_value)
 end
 
 ActionShoot._set_charge_animation_variable = function (self, first_person_unit, charge_level)
@@ -1133,8 +1188,8 @@ ActionShoot._muzzle_fx_source = function (self)
 	local double_barrel_shotgun_muzzle_flashes = fx.double_barrel_shotgun_muzzle_flashes
 
 	if alternate_muzzle_flashes then
-		local action_component = self._action_component
-		local num_shots_fired = action_component.num_shots_fired
+		local action_shoot_component = self._action_shoot_component
+		local num_shots_fired = action_shoot_component.num_shots_fired
 		local use_primary_node = num_shots_fired % 2 == 0
 
 		return use_primary_node and self._muzzle_fx_source_name or self._muzzle_fx_source_secondary_name
@@ -1158,8 +1213,8 @@ ActionShoot._eject_fx_source = function (self)
 		return self._eject_fx_spawner_name
 	end
 
-	local action_component = self._action_component
-	local num_shots_fired = action_component.num_shots_fired
+	local action_shoot_component = self._action_shoot_component
+	local num_shots_fired = action_shoot_component.num_shots_fired
 	local use_primary_node = num_shots_fired % 2 == 0
 
 	return use_primary_node and self._eject_fx_spawner_name or self._eject_fx_spawner_secondary_name
@@ -1247,6 +1302,20 @@ ActionShoot._scale_auto_fire_time_with_buffs = function (self, auto_fire_time)
 	local scaled_auto_fire_time = auto_fire_time * 1 / attack_speed_factor
 
 	return scaled_auto_fire_time
+end
+
+ActionShoot.running_action_state = function (self, t, time_in_action)
+	local fire_config = self._base_fire_configurations[self._action_shoot_component.current_fire_config]
+
+	if fire_config.charge_cost then
+		local charge_component = self._action_module_charge_component
+
+		if charge_component.charge_level <= 0 then
+			return "charge_depleted"
+		end
+	end
+
+	return nil
 end
 
 ActionShoot._fire_configurations = function (self)

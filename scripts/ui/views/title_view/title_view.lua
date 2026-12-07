@@ -112,29 +112,8 @@ TitleView.update = function (self, dt, t, input_service)
 		return
 	end
 
-	if not self._continue_triggered and input_service and not input_service:is_null_service() then
-		local continue_input_name = self._continue_input_name
-
-		if IS_XBS or IS_PLAYSTATION then
-			local input_device_list = InputUtils.platform_device_list()
-			local button_index = IS_XBS and "a" or IS_PLAYSTATION and "cross"
-
-			for i = 1, #input_device_list do
-				local device = input_device_list[i]
-
-				if device.active() and (Managers.account:do_re_signin() or device.pressed(device.button_index(button_index))) then
-					self:_continue(nil, device)
-				end
-			end
-		else
-			for i = 1, #device_list do
-				local device = device_list[i]
-
-				if device and device.active() and input_service:get(continue_input_name) then
-					self:_continue()
-				end
-			end
-		end
+	if not self._continue_triggered then
+		self:_check_for_continue_input(input_service)
 	end
 
 	if self._continue_triggered then
@@ -144,6 +123,39 @@ TitleView.update = function (self, dt, t, input_service)
 		if loading and (force_refresh or loading_reason ~= self._loading_reason) then
 			self._loading_reason = loading_reason
 			self._widgets_by_name.title_text.content.text = Localize(loading_reason, no_cache, context)
+		end
+	end
+end
+
+TitleView._check_for_continue_input = function (self, input_service)
+	if not input_service or input_service:is_null_service() then
+		return
+	end
+
+	local continue_input_name = self._continue_input_name
+
+	if IS_XBS or IS_PLAYSTATION then
+		local input_device_list = InputUtils.platform_device_list()
+		local button_index = IS_XBS and "a" or IS_PLAYSTATION and "cross"
+
+		for i = 1, #input_device_list do
+			local device = input_device_list[i]
+
+			if device.active() and (Managers.account:do_re_signin() or device.pressed(device.button_index(button_index))) then
+				self:_continue(nil, device)
+
+				return
+			end
+		end
+	end
+
+	for i = 1, #device_list do
+		local device = device_list[i]
+
+		if device and device.active() and input_service:get(continue_input_name) then
+			self:_continue()
+
+			return
 		end
 	end
 end

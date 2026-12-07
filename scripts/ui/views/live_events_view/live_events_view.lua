@@ -621,21 +621,40 @@ LiveEventsView._update_reward_tooltip = function (self, dt, t, input_service, ui
 
 				if reward then
 					if reward.type == "item" then
-						local item = reward_widget.content.item
-						local item_type = item.item_type or "default"
-						local item_type_localization_lookup = UISettings.item_type_localization_lookup
+						do
+							local item = reward_widget.content.item
 
-						reward_tooltip_content.reward_tooltip_type = Localize(item_type_localization_lookup[item_type] or "loc_item_type_default")
-						reward_tooltip_content.reward_tooltip_info = Localize(item.display_name)
+							if item then
+								do
+									local item_type = item.item_type or "default"
+									local item_type_localization_lookup = UISettings.item_type_localization_lookup
 
-						local rarity_settings = RaritySettings[item.rarity] or RaritySettings[0]
+									reward_tooltip_content.reward_tooltip_type = Localize(item_type_localization_lookup[item_type] or "loc_item_type_default")
+									reward_tooltip_content.reward_tooltip_info = Localize(item.display_name)
 
-						reward_tooltip_content.reward_tooltip_rarity = string.format("{#color(%d, %d, %d)}%s{#reset()}", rarity_settings.color[2], rarity_settings.color[3], rarity_settings.color[4], Localize(rarity_settings.display_name))
-						reward_tooltip_style.reward_tooltip_info.visible = true
-						reward_tooltip_style.reward_tooltip_rarity.visible = true
-						reward_tooltip_content.reward_tooltip_target_xp = self:_reward_progress_text(reward_widget)
-						reward_tooltip_style.reward_tooltip_target_xp.visible = true
-					else
+									local rarity_settings = RaritySettings[item.rarity] or RaritySettings[0]
+
+									reward_tooltip_content.reward_tooltip_rarity = string.format("{#color(%d, %d, %d)}%s{#reset()}", rarity_settings.color[2], rarity_settings.color[3], rarity_settings.color[4], Localize(rarity_settings.display_name))
+									reward_tooltip_content.reward_tooltip_target_xp = self:_reward_progress_text(reward_widget)
+									reward_tooltip_style.reward_tooltip_info.visible = true
+									reward_tooltip_style.reward_tooltip_rarity.visible = true
+									reward_tooltip_style.reward_tooltip_target_xp.visible = true
+									visible = true
+								end
+
+								break
+							end
+
+							reward_tooltip_style.reward_tooltip_info.visible = false
+							reward_tooltip_style.reward_tooltip_rarity.visible = false
+							reward_tooltip_style.reward_tooltip_target_xp.visible = false
+							visible = false
+						end
+
+						break
+					end
+
+					do
 						local currency_settings = WalletSettings[reward.currency]
 
 						reward_tooltip_content.reward_tooltip_type = tostring(reward.amount) .. " " .. Localize(currency_settings.display_name)
@@ -644,25 +663,41 @@ LiveEventsView._update_reward_tooltip = function (self, dt, t, input_service, ui
 						reward_tooltip_style.reward_tooltip_info.visible = false
 						reward_tooltip_content.reward_tooltip_target_xp = self:_reward_progress_text(reward_widget)
 						reward_tooltip_style.reward_tooltip_target_xp.visible = true
+						visible = true
 					end
-				elseif not reward and reward_widget.content.item then
-					local item = reward_widget.content.item
-					local item_type = item.item_type or "default"
-					local item_type_localization_lookup = UISettings.item_type_localization_lookup
 
-					reward_tooltip_content.reward_tooltip_type = Localize(item_type_localization_lookup[item_type] or "loc_item_type_default")
-					reward_tooltip_content.reward_tooltip_info = Localize(item.display_name)
-
-					local rarity_settings = RaritySettings[item.rarity] or RaritySettings[0]
-
-					reward_tooltip_content.reward_tooltip_rarity = string.format("{#color(%d, %d, %d)}%s{#reset()}", rarity_settings.color[2], rarity_settings.color[3], rarity_settings.color[4], Localize(rarity_settings.display_name))
-					reward_tooltip_style.reward_tooltip_info.visible = true
-					reward_tooltip_style.reward_tooltip_rarity.visible = true
-					reward_tooltip_style.reward_tooltip_target_xp.visible = false
-					reward_tooltip_content.reward_tooltip_target_xp = ""
+					break
 				end
 
-				visible = true
+				if not reward and reward_widget.content.item then
+					local item = reward_widget.content.item
+
+					if item then
+						do
+							local item_type = item.item_type or "default"
+							local item_type_localization_lookup = UISettings.item_type_localization_lookup
+
+							reward_tooltip_content.reward_tooltip_type = Localize(item_type_localization_lookup[item_type] or "loc_item_type_default")
+							reward_tooltip_content.reward_tooltip_info = Localize(item.display_name)
+
+							local rarity_settings = RaritySettings[item.rarity] or RaritySettings[0]
+
+							reward_tooltip_content.reward_tooltip_rarity = string.format("{#color(%d, %d, %d)}%s{#reset()}", rarity_settings.color[2], rarity_settings.color[3], rarity_settings.color[4], Localize(rarity_settings.display_name))
+							reward_tooltip_style.reward_tooltip_info.visible = true
+							reward_tooltip_style.reward_tooltip_rarity.visible = true
+							reward_tooltip_style.reward_tooltip_target_xp.visible = false
+							reward_tooltip_content.reward_tooltip_target_xp = ""
+							visible = true
+						end
+
+						break
+					end
+
+					reward_tooltip_style.reward_tooltip_info.visible = false
+					reward_tooltip_style.reward_tooltip_rarity.visible = false
+					reward_tooltip_style.reward_tooltip_target_xp.visible = false
+					visible = false
+				end
 
 				break
 			end

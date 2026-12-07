@@ -18,7 +18,7 @@ FlamerGasEffects.init = function (self, context, slot, weapon_template, fx_sourc
 	local unit_data_extension = ScriptUnit.extension(owner_unit, "unit_data_system")
 
 	self._action_module_position_finder_component = unit_data_extension:read_component("action_module_position_finder")
-	self._action_flamer_gas_component = unit_data_extension:read_component("action_flamer_gas")
+	self._action_shoot_flamer_gas_component = unit_data_extension:read_component("action_shoot_flamer_gas")
 	self._first_person_component = unit_data_extension:read_component("first_person")
 	self._weapon_action_component = unit_data_extension:read_component("weapon_action")
 	self._locomotion_extension = ScriptUnit.has_extension(owner_unit, "locomotion_system")
@@ -81,10 +81,10 @@ FlamerGasEffects._update_effects = function (self, dt, t)
 	local from_pos = Matrix4x4.translation(spawner_pose)
 	local first_person_rotation = self._first_person_component.rotation
 	local position_finder_component = self._action_module_position_finder_component
-	local to_pos = position_finder_component.position
+	local to_pos = position_finder_component.very_low_precision_position
 	local position_valid = position_finder_component.position_valid
 	local stream_effect_id = self._stream_effect_id
-	local max_length = self._action_flamer_gas_component.range
+	local max_length = self._action_shoot_flamer_gas_component.range
 	local direction = Vector3.normalize(from_pos + Vector3.multiply(Quaternion.forward(first_person_rotation), max_length) - from_pos)
 	local rotation = Quaternion.look(direction)
 
@@ -155,6 +155,18 @@ FlamerGasEffects._update_effects = function (self, dt, t)
 					self._source_position:store(new_pos)
 					WwiseWorld.set_source_position(self._wwise_world, self._looping_source_id, new_pos)
 				end
+			end
+
+			local size_variable = stream_effect_data.size_variable
+
+			if size_variable then
+				local variable_name = size_variable.variable_name
+				local min = size_variable.min
+				local max = size_variable.max
+				local variable_valu = math.lerp(min, max, distance / max_length)
+				local variable_index = World.find_particles_variable(self._world, stream_effect_name, variable_name)
+
+				World.set_particles_variable(self._world, self._stream_effect_id, variable_index, Vector3(variable_valu, variable_valu, variable_valu))
 			end
 
 			local speed = stream_effect_data.speed

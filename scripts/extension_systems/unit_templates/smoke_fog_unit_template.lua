@@ -27,12 +27,16 @@ local smoke_fog_unit_template = {
 		})
 		config:add("SmokeFogExtension", {
 			owner_unit = owner_unit,
+			smoke_fog_template_name = smoke_fog_template.smoke_fog_template_name,
 			duration = smoke_fog_template.duration,
+			effect_fade_duration = smoke_fog_template.effect_fade_duration,
 			inner_radius = smoke_fog_template.inner_radius,
 			outer_radius = smoke_fog_template.outer_radius,
 			block_line_of_sight = smoke_fog_template.block_line_of_sight,
+			block_line_of_sight_special_rule = smoke_fog_template.block_line_of_sight_special_rule,
 			in_fog_buff_template_name = smoke_fog_template.in_fog_buff_template_name,
 			leaving_fog_buff_template_name = smoke_fog_template.leaving_fog_buff_template_name,
+			sticky_buff_template = smoke_fog_template.sticky_buff_template,
 		})
 
 		local rotation = Unit.local_rotation(unit, 1)

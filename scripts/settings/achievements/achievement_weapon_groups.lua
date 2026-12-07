@@ -13,6 +13,9 @@ AchievementWeaponGroups.weapons = {
 		pattern = "chainsword_2h_p1",
 	},
 	{
+		pattern = "chainsword_2h_p2",
+	},
+	{
 		pattern = "combataxe_p1",
 	},
 	{
@@ -34,6 +37,12 @@ AchievementWeaponGroups.weapons = {
 		pattern = "combatsword_p3",
 	},
 	{
+		pattern = "combatsword_p4",
+	},
+	{
+		pattern = "combatsword_shield_p1",
+	},
+	{
 		pattern = "crowbar_p1",
 	},
 	{
@@ -44,6 +53,9 @@ AchievementWeaponGroups.weapons = {
 	},
 	{
 		pattern = "forcesword_2h_p1",
+	},
+	{
+		pattern = "maul_2h_p1",
 	},
 	{
 		pattern = "powermaul_p1",
@@ -130,6 +142,9 @@ AchievementWeaponGroups.weapons = {
 		pattern = "bolter_p1",
 	},
 	{
+		pattern = "crossbow_p1",
+	},
+	{
 		pattern = "dual_autopistols_p1",
 	},
 	{
@@ -137,6 +152,9 @@ AchievementWeaponGroups.weapons = {
 	},
 	{
 		pattern = "flamer_p1",
+	},
+	{
+		pattern = "flamer_pistol_p1",
 	},
 	{
 		pattern = "forcestaff_p1",
@@ -167,6 +185,9 @@ AchievementWeaponGroups.weapons = {
 	},
 	{
 		pattern = "lasgun_p3",
+	},
+	{
+		pattern = "meltagun_p1",
 	},
 	{
 		pattern = "phosphor_pistol_p1",

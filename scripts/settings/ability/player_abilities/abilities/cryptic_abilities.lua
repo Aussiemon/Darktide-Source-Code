@@ -16,7 +16,6 @@ local abilities = {
 		ability_group = "cryptic_servo_skull_order",
 		ability_template = "cryptic_servo_skull_order",
 		hud_icon = "content/ui/textures/icons/throwables/hud/cryptic_servo_skull_order_shooting",
-		icon = "content/ui/materials/icons/abilities/combat/default",
 		inventory_item_name = "content/items/weapons/player/cryptic_servo_skull_order",
 		max_charges = 3,
 		max_charges_usage_cost = 1,
@@ -36,7 +35,6 @@ local abilities = {
 		ability_template = "cryptic_servo_skull_order_base",
 		hud_icon = "content/ui/materials/icons/throwables/hud/cryptic_servo_skull_order_shooting",
 		hud_icon_small = "content/ui/materials/icons/throwables/hud/small/party_non_grenade",
-		icon = "content/ui/materials/icons/abilities/combat/default",
 		max_charges = 1,
 		max_charges_usage_cost = 1,
 		min_charges_usage_cost = 1,
@@ -46,12 +44,11 @@ local abilities = {
 		hud_configuration = {
 			uses_ammunition = false,
 		},
-		cooldown = servo_skull_shooting_base_settings.cooldown,
 		resource_cost_per_charge = servo_skull_shooting_base_settings.cooldown,
 		archetypes = {
 			"cryptic",
 		},
-		pause_cooldown_settings = {
+		pause_resource_regen_settings = {
 			pause_fulfilled_func = function (context)
 				local player_unit = context.unit
 				local companion_spawner_extension = ScriptUnit.has_extension(player_unit, "companion_spawner_system")
@@ -76,7 +73,6 @@ local abilities = {
 		hud_icon_frame_glow_spin = "content/ui/textures/effects/hud/combat_ability_battery_glow_spin",
 		hud_icon_mask = "content/ui/textures/icons/abilities/hud/ability_mask_battery",
 		hud_icon_ramp = "content/fx/textures/ramps/warp_ramp_03",
-		icon = "content/ui/materials/icons/abilities/combat/default",
 		max_charges_usage_cost = 3,
 		min_charges_usage_cost = 1,
 		resource_regen_per_second = 1,
@@ -86,7 +82,6 @@ local abilities = {
 		archetypes = {
 			"cryptic",
 		},
-		cooldown = discharge_ability_talent_settings.cooldown,
 		max_charges = discharge_ability_talent_settings.max_charges,
 		resource_cost_per_charge = discharge_ability_talent_settings.cooldown,
 	},
@@ -99,7 +94,6 @@ local abilities = {
 		hud_icon_frame_glow_spin = "content/ui/textures/effects/hud/combat_ability_battery_glow_spin",
 		hud_icon_mask = "content/ui/textures/icons/abilities/hud/ability_mask_battery",
 		hud_icon_ramp = "content/fx/textures/ramps/warp_ramp_03",
-		icon = "content/ui/materials/icons/abilities/combat/default",
 		max_charges_usage_cost = 3,
 		min_charges_usage_cost = 1,
 		resource_regen_per_second = 1,
@@ -109,7 +103,6 @@ local abilities = {
 		archetypes = {
 			"cryptic",
 		},
-		cooldown = discharge_ability_talent_settings.cooldown,
 		max_charges = discharge_ability_talent_settings.max_charges,
 		resource_cost_per_charge = discharge_ability_talent_settings.cooldown,
 	},
@@ -122,7 +115,6 @@ local abilities = {
 		hud_icon_frame_glow_spin = "content/ui/textures/effects/hud/combat_ability_battery_glow_spin",
 		hud_icon_mask = "content/ui/textures/icons/abilities/hud/ability_mask_battery",
 		hud_icon_ramp = "content/fx/textures/ramps/warp_ramp_03",
-		icon = "content/ui/materials/icons/abilities/combat/default",
 		resource_cost_per_second_while_active = 1,
 		resource_regen_per_second = 1,
 		stat_buff = "ability_extra_charges",
@@ -134,7 +126,6 @@ local abilities = {
 		archetypes = {
 			"cryptic",
 		},
-		cooldown = precision_stance_talent_settings.cooldown,
 		max_charges = precision_stance_talent_settings.max_charges,
 		resource_cost_per_charge = precision_stance_talent_settings.cooldown,
 		min_charges_percent_usage_cost = precision_stance_talent_settings.cooldown_percent_cost_on_activation,
@@ -151,7 +142,6 @@ local abilities = {
 		hud_icon_frame_glow_spin = "content/ui/textures/effects/hud/combat_ability_battery_glow_spin",
 		hud_icon_mask = "content/ui/textures/icons/abilities/hud/ability_mask_battery",
 		hud_icon_ramp = "content/fx/textures/ramps/warp_ramp_03",
-		icon = "content/ui/materials/icons/abilities/combat/default",
 		inventory_item_name = "content/items/weapons/player/melee/transonic_claw_p1_m1",
 		max_charges_usage_cost = 1,
 		min_charges_usage_cost = 1,
@@ -162,7 +152,6 @@ local abilities = {
 		archetypes = {
 			"cryptic",
 		},
-		cooldown = chordclaw_ability_talent_settings.cooldown,
 		max_charges = chordclaw_ability_talent_settings.max_charges,
 		resource_cost_per_charge = chordclaw_ability_talent_settings.cooldown,
 	},
@@ -172,7 +161,6 @@ local abilities = {
 		can_be_previously_wielded_to = false,
 		can_be_wielded_when_depleted = false,
 		hud_icon = "content/ui/materials/icons/throwables/hud/cryptic_force_field",
-		icon = "content/ui/materials/icons/abilities/combat/default",
 		inventory_item_reference = "content/items/generic/cryptic_force_field",
 		max_charges_usage_cost = 1,
 		min_charges_usage_cost = 1,
@@ -185,7 +173,6 @@ local abilities = {
 		hud_configuration = {
 			uses_ammunition = true,
 		},
-		cooldown = force_field_talent_settings.cooldown,
 		max_charges = force_field_talent_settings.max_charges,
 		resource_cost_per_charge = force_field_talent_settings.cooldown,
 		archetypes = {
@@ -193,8 +180,6 @@ local abilities = {
 		},
 	},
 	arc_grenade = {
-		hud_icon = "content/ui/materials/icons/abilities/throwables/default",
-		icon = "content/ui/materials/icons/abilities/combat/default",
 		inventory_item_name = "content/items/weapons/player/grenade_arc",
 		max_charges_usage_cost = 1,
 		min_charges_usage_cost = 1,

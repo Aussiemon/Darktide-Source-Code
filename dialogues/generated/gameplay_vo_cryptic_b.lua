@@ -945,6 +945,25 @@ local gameplay_vo_cryptic_b = {
 		},
 		randomize_indexes = {},
 	},
+	enemy_kill_scab_flamer_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 5,
+		sound_events = {
+			"loc_cryptic_b__enemy_kill_scab_flamer_a_01",
+			"loc_cryptic_b__enemy_kill_scab_flamer_a_02",
+			"loc_cryptic_b__enemy_kill_scab_flamer_a_03",
+			"loc_cryptic_b__enemy_kill_scab_flamer_a_04",
+			"loc_cryptic_b__enemy_kill_scab_flamer_a_05",
+		},
+		sound_events_duration = {
+			1.815188,
+			1.712083,
+			1.351781,
+			1.709042,
+			2.274646,
+		},
+		randomize_indexes = {},
+	},
 	enemy_kill_scab_flamer_quick_agnostic = {
 		randomize_indexes_n = 0,
 		sound_events_n = 8,
@@ -1895,7 +1914,7 @@ local gameplay_vo_cryptic_b = {
 		},
 		randomize_indexes = {},
 	},
-	seen_enemy_houndmaster = {
+	seen_enemy_houndmaster_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 5,
 		sound_events = {
@@ -1952,7 +1971,7 @@ local gameplay_vo_cryptic_b = {
 		},
 		randomize_indexes = {},
 	},
-	seen_enemy_scab_flamer = {
+	seen_enemy_scab_flamer_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 5,
 		sound_events = {

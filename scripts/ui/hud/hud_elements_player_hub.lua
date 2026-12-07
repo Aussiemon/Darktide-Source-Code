@@ -105,6 +105,9 @@ local elements = {
 		filename = "scripts/ui/hud/elements/mission_speaker_popup/hud_element_mission_speaker_popup",
 		package = "packages/ui/hud/mission_speaker_popup/mission_speaker_popup",
 		use_hud_scale = true,
+		context = {
+			align_below_objectives = true,
+		},
 		visibility_groups = {
 			"dead",
 			"alive",

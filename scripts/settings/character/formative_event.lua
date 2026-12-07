@@ -1,6 +1,7 @@
 ﻿-- chunkname: @scripts/settings/character/formative_event.lua
 
 local FORMATIVE_EVENT_CRYPTIC = require("scripts/settings/character/formative_event_cryptic")
+local FORMATIVE_EVENT_DAUNTLESS = require("scripts/settings/character/formative_event_dauntless")
 local formative_event_options = {
 	{
 		description = "loc_character_event_01_description",
@@ -339,6 +340,7 @@ local formative_event_options = {
 }
 
 table.append(formative_event_options, FORMATIVE_EVENT_CRYPTIC)
+table.append(formative_event_options, FORMATIVE_EVENT_DAUNTLESS)
 
 local formative_event = {}
 

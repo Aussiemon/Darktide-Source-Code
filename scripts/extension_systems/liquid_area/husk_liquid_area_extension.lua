@@ -95,7 +95,7 @@ HuskLiquidAreaExtension.destroy = function (self)
 
 		if filled_particle_id then
 			if self._drawer then
-				self._drawer:remove_cell(filled_particle_id)
+				self._drawer:remove_cell(filled_particle_id, true)
 			else
 				World.stop_spawning_particles(world, filled_particle_id)
 			end
@@ -138,6 +138,11 @@ HuskLiquidAreaExtension._calculate_liquid_size = function (self)
 	local temp_positions = Managers.frame_table:get_table()
 	local flow = self._flow
 	local _, first_liquid = next(flow)
+
+	if not first_liquid then
+		return
+	end
+
 	local first_position = first_liquid.position:unbox()
 	local max_position, min_position = first_position, first_position
 	local num_liquid = 0
@@ -171,7 +176,7 @@ HuskLiquidAreaExtension._calculate_liquid_size = function (self)
 	self._liquid_radius = math.sqrt(max_distance_sq)
 end
 
-local NAV_MESH_ABOVE, NAV_MESH_BELOW = LiquidAreaSettings.NAV_MESH_ABOVE, LiquidAreaSettings.nav_mesh_below
+local NAV_MESH_ABOVE, NAV_MESH_BELOW = LiquidAreaSettings.nav_mesh_above, LiquidAreaSettings.nav_mesh_below
 
 HuskLiquidAreaExtension._rotation_from_nav_mesh = function (self, position)
 	local altitude, vertex_1, vertex_2, vertex_3 = GwNavQueries.triangle_from_position(self._nav_world, position, NAV_MESH_ABOVE, NAV_MESH_BELOW, self._traverse_logic)
@@ -244,7 +249,7 @@ HuskLiquidAreaExtension.rpc_remove_liquid_multiple = function (self, channel, go
 
 		if filled_particle_id then
 			if self._drawer then
-				self._drawer:remove_cell(filled_particle_id)
+				self._drawer:remove_cell(filled_particle_id, false)
 			else
 				World.stop_spawning_particles(self._world, filled_particle_id)
 			end

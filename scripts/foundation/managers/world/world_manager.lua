@@ -11,6 +11,7 @@ WorldManager.init = function (self)
 	self._scene_update_callbacks = {}
 	self._post_scene_update_callbacks = {}
 	self._queued_worlds_to_release = {}
+	self._pending_physics_query_worlds = {}
 	self._dlss_reset_by_world = {}
 	self._scale = 1
 end
@@ -89,6 +90,8 @@ WorldManager.destroy_world = function (self, world_or_name)
 		world = self._disabled_worlds[name]
 	end
 
+	self:finish_physics_queries(world)
+
 	local free_overlaps = PhysicsWorld.free_overlaps
 
 	if free_overlaps and World.get_data(world, "has_physics_world") then
@@ -134,21 +137,33 @@ WorldManager.is_world_enabled = function (self, name)
 	end
 end
 
-WorldManager.join_physics = function (self)
-	for _, world in pairs(self._worlds) do
-		local is_physics_thread_locked = ScriptWorld.is_physics_thread_locked(world)
+WorldManager.request_physics_queries = function (self, world)
+	self._pending_physics_query_worlds[world] = true
+end
 
-		if is_physics_thread_locked then
-			ScriptWorld.physics_fetch_queries(world)
-		end
+WorldManager.start_physics_queries = function (self)
+	for world in pairs(self._pending_physics_query_worlds) do
+		self._pending_physics_query_worlds[world] = nil
+
+		ScriptWorld.physics_run_queries(world)
+	end
+end
+
+WorldManager.finish_physics_queries = function (self, world)
+	self._pending_physics_query_worlds[world] = nil
+
+	if ScriptWorld.is_physics_thread_locked(world) then
+		ScriptWorld.physics_fetch_queries(world)
+	end
+end
+
+WorldManager.finish_all_physics_queries = function (self)
+	for _, registered_world in pairs(self._worlds) do
+		self:finish_physics_queries(registered_world)
 	end
 
-	for _, world in pairs(self._disabled_worlds) do
-		local is_physics_thread_locked = ScriptWorld.is_physics_thread_locked(world)
-
-		if is_physics_thread_locked then
-			ScriptWorld.physics_fetch_queries(world)
-		end
+	for _, registered_world in pairs(self._disabled_worlds) do
+		self:finish_physics_queries(registered_world)
 	end
 end
 

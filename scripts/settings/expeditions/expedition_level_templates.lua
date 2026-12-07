@@ -208,7 +208,7 @@ local level_templates = {
 			local position = Unit.world_position(level_slot_unit, 1)
 			local level_index = Managers.state.unit_spawner:index_by_level(level_data.level)
 
-			Managers.event:trigger("exit_level_spawned", level_index, position)
+			Managers.event:trigger("exit_level_spawned", level_index, position, level_data.tags)
 			Unit.flow_event(level_slot_unit, "lua_is_level_exit")
 		end,
 		on_spawned_function = function (level_data, world, settings)
@@ -277,7 +277,7 @@ local level_templates = {
 			local position = Unit.world_position(level_slot_unit, 1)
 			local level_index = Managers.state.unit_spawner:index_by_level(level_data.level)
 
-			Managers.event:trigger("extraction_level_spawned", level_index, position)
+			Managers.event:trigger("extraction_level_spawned", level_index, position, level_data.tags)
 		end,
 	},
 	main_objective_level = {
@@ -313,6 +313,25 @@ local level_templates = {
 					end
 				end
 			end
+		end,
+		on_registered_function = function (level_data, world)
+			local section = level_data.section
+			local parent_level_reference_name = level_data.parent_level_reference_name or "level"
+			local parent_level_data = Expedition.get_level_data_by_reference_name(section, parent_level_reference_name)
+			local parent_level = parent_level_data.level
+			local custom_data = level_data.custom_data
+			local level_slot_id = custom_data.level_slot_id
+			local level_slot_unit = Level.unit_by_id(parent_level, level_slot_id)
+			local position = Unit.world_position(level_slot_unit, 1)
+			local level_index = Managers.state.unit_spawner:index_by_level(level_data.level)
+			local level_tags = level_data.tags
+			local has_required_objective = level_tags and table.contains(level_tags, "required_objective") and true or false
+
+			if has_required_objective then
+				Managers.event:trigger("expedition_disable_transition_activators")
+			end
+
+			Managers.event:trigger("opportunity_level_spawned", level_index, position, level_data.tags)
 		end,
 	},
 	opportunity_level = {
@@ -366,14 +385,14 @@ local level_templates = {
 			local level_slot_unit = Level.unit_by_id(parent_level, level_slot_id)
 			local position = Unit.world_position(level_slot_unit, 1)
 			local level_index = Managers.state.unit_spawner:index_by_level(level_data.level)
-			local location_tags = level_data.tags
-			local has_required_objective = location_tags and table.contains(location_tags, "required_objective") and true or false
+			local level_tags = level_data.tags
+			local has_required_objective = level_tags and table.contains(level_tags, "required_objective") and true or false
 
 			if has_required_objective then
-				Managers.state.game_mode:game_mode():expedition_disable_transition_activators()
+				Managers.event:trigger("expedition_disable_transition_activators")
 			end
 
-			Managers.event:trigger("opportunity_level_spawned", level_index, position)
+			Managers.event:trigger("opportunity_level_spawned", level_index, position, level_data.tags)
 		end,
 	},
 	traversal_level = {
@@ -396,45 +415,6 @@ local level_templates = {
 				local random_rotation = Quaternion.from_euler_angles_xyz(0, 0, random_rotation_degree)
 
 				rotation = Quaternion.multiply(rotation, random_rotation)
-			end
-
-			return position, rotation
-		end,
-		pre_spawn_function = function (level_data, world)
-			local level_name = level_data.level_name
-			local excluded_object_sets = level_data.excluded_object_sets
-			local object_set_names = LevelResource.object_set_names(level_name)
-
-			if object_set_names and #object_set_names > 0 then
-				local object_set_index_to_keep = Expedition.random(1, #object_set_names)
-
-				for i = 1, #object_set_names do
-					if i ~= object_set_index_to_keep then
-						local object_set_name = object_set_names[i]
-
-						excluded_object_sets[#excluded_object_sets + 1] = object_set_name
-					end
-				end
-			end
-		end,
-	},
-	toxic_gas = {
-		visibility_function = function (level_data, belongs_to_current_safe_zone_section, in_safe_zone)
-			return not in_safe_zone
-		end,
-		position_and_rotation_function = function (level_data, world)
-			local custom_data = level_data.custom_data
-			local position = Vector3.from_array(custom_data.position)
-			local rotation = Quaternion.identity()
-			local physics_world = World.physics_world(world)
-			local to = Vector3(position.x, position.y, -100)
-			local from = Vector3(position.x, position.y, 100)
-			local to_target = to - from
-			local direction, distance = Vector3.normalize(to_target), Vector3.length(to_target)
-			local result, hit_position, hit_distance, normal, _ = PhysicsWorld.raycast(physics_world, from, direction, distance, "closest", "collision_filter", "filter_player_mover")
-
-			if hit_position then
-				position = hit_position
 			end
 
 			return position, rotation

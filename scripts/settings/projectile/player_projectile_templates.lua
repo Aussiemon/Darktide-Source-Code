@@ -10,6 +10,7 @@ local DamageSettings = require("scripts/settings/damage/damage_settings")
 local DeployableLocomotion = require("scripts/extension_systems/locomotion/utilities/deployable_locomotion")
 local ExplosionTemplates = require("scripts/settings/damage/explosion_templates")
 local LiquidAreaTemplates = require("scripts/settings/liquid_area/liquid_area_templates")
+local LiquidTypes = require("scripts/extension_systems/liquid_area/liquid_types")
 local ProjectileLocomotionTemplates = require("scripts/settings/projectile_locomotion/projectile_locomotion_templates")
 local ProjectileSettings = require("scripts/settings/projectile/projectile_settings")
 local SpecialRulesSettings = require("scripts/settings/ability/special_rules_settings")
@@ -22,6 +23,7 @@ local armor_types = ArmorSettings.types
 local projectile_types = ProjectileSettings.projectile_types
 local special_rules = SpecialRulesSettings.special_rules
 local adamant_talent_settings = TalentSettings.adamant
+local dauntless_talent_settings = TalentSettings.dauntless
 local projectile_templates = {}
 
 projectile_templates.ogryn_gauntlet_grenade = {
@@ -749,6 +751,7 @@ projectile_templates.smoke_grenade = {
 					inner_radius = 4.5,
 					leaving_fog_buff_template_name = "left_smoke_fog",
 					outer_radius = 5.5,
+					smoke_fog_template_name = "smoke_grenade_smoke_fog",
 				},
 			},
 		},
@@ -860,8 +863,13 @@ projectile_templates.artillery_strike_grenade = {
 			local unit_template_parameters = {
 				aoe_template_name = "expeditions_artillery_strike",
 			}
+			local aoe_unit = Managers.state.unit_spawner:spawn_network_unit(unit_name, unit_template, position, rotation, material, husk_unit_name, placed_on_unit, projectile_unit, unit_template_parameters)
+			local owner_player = Managers.state.player_unit_spawn:owner(owner_unit)
 
-			Managers.state.unit_spawner:spawn_network_unit(unit_name, unit_template, position, rotation, material, husk_unit_name, placed_on_unit, projectile_unit, unit_template_parameters)
+			if owner_player then
+				Managers.state.player_unit_spawn:assign_unit_ownership(aoe_unit, owner_player, false)
+			end
+
 			Vo.mission_giver_mission_info_vo("selected_voice", "pilot_a", "expeditions_artillery_support_a")
 		end,
 	},
@@ -1301,6 +1309,73 @@ projectile_templates.arc_grenade = {
 				looping_stop_event_name = "wwise/events/weapon/stop_player_combat_weapon_grenader_loop",
 			},
 		},
+	},
+}
+projectile_templates.holy_grenade = {
+	item_name = "content/items/weapons/player/grenade_holy",
+	locomotion_template = ProjectileLocomotionTemplates.grenade,
+	projectile_type = projectile_types.player_grenade,
+	damage = {
+		fuse = {
+			fuse_time = 1.7,
+			impact_fuse_time = 0.45,
+			impact_triggered = true,
+			detonate_on_liquid_types = {
+				[LiquidTypes.fire] = true,
+			},
+			explosion_template = ExplosionTemplates.dauntless_holy_grenade,
+			spawn_unit = {
+				unit_name = "content/characters/player/human/attachments_combat/smoke_fog/smoke_fog_volume_holy_grenade",
+				unit_template = "smoke_fog",
+				unit_template_parameters = {
+					in_fog_buff_template_name = "dauntless_in_holy_vapor",
+					leaving_fog_buff_template_name = "dauntless_left_holy_vapor",
+					smoke_fog_template_name = "holy_grenade_smoke_fog",
+					duration = dauntless_talent_settings.abilities.holy_grenade.duration,
+					inner_radius = dauntless_talent_settings.abilities.holy_grenade.radius,
+					outer_radius = dauntless_talent_settings.abilities.holy_grenade.radius,
+					block_line_of_sight_special_rule = special_rules.dauntless_holy_grenade_smoke,
+					sticky_buff_template = {
+						name = "dauntless_holy_grenade_corruption_cleanse",
+						special_rule = "dauntless_holy_grenade_cleanse",
+					},
+				},
+			},
+		},
+		impact = {
+			damage_profile = DamageProfileTemplates.frag_grenade_impact,
+			damage_type = damage_types.grenade_holy,
+		},
+	},
+	effects = {
+		spawn = {
+			vfx = {
+				link = true,
+				orphaned_policy = "destroy",
+				particle_name = "content/fx/particles/weapons/grenades/grenade_trail",
+			},
+			sfx = {
+				looping_event_name = "wwise/events/weapon/play_player_combat_weapon_grenader_loop",
+				looping_stop_event_name = "wwise/events/weapon/stop_player_combat_weapon_grenader_loop",
+			},
+		},
+	},
+}
+projectile_templates.dauntless_area_buff_drone = {
+	item_name = "content/items/weapons/player/dauntless_drone_area_buff",
+	locomotion_template = ProjectileLocomotionTemplates.dauntless_area_buff_drone,
+	projectile_type = projectile_types.player_grenade,
+	damage = {},
+	deployable = {
+		deploy_func = function (world, physics_world, unit, is_server)
+			if is_server then
+				local can_place, _, _, placed_on_unit = AimPlacement.from_unit(physics_world, unit)
+
+				if can_place and placed_on_unit then
+					DeployableLocomotion.set_placed_on_unit(world, unit, placed_on_unit)
+				end
+			end
+		end,
 	},
 }
 

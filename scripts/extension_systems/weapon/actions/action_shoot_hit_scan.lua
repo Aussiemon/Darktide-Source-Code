@@ -23,7 +23,7 @@ local ActionShootHitScan = class("ActionShootHitScan", "ActionShoot")
 local IMPACT_FX_DATA = {
 	will_be_predicted = true,
 }
-local ALL_HITS = {}
+local _temp_all_hits = {}
 local INDEX_DISTANCE = 2
 local _hit_sort_function, _find_line_effect
 
@@ -142,7 +142,7 @@ ActionShootHitScan.finish = function (self, reason, data, t, time_in_action, act
 	ActionShootHitScan.super.finish(self, reason, data, t, time_in_action)
 end
 
-ActionShootHitScan._shoot = function (self, position, rotation, power_level, charge_level, t, fire_config)
+ActionShootHitScan._shoot = function (self, dt, t, position, rotation, power_level, charge_level, fire_config)
 	local debug_drawer = self._debug_drawer
 	local is_local_unit = self._is_local_unit
 	local is_server = self._is_server
@@ -158,7 +158,7 @@ ActionShootHitScan._shoot = function (self, position, rotation, power_level, cha
 	local is_critical_strike = self._critical_strike_component.is_active
 	local direction = Quaternion.forward(rotation)
 	local instakill = false
-	local end_position, hit_elite, hit_weakspot, killing_blow, hit_minion, num_hit_units, hit_scan_result, hit_results_per_unit
+	local closest_hit_distance, end_position, hit_elite, hit_weakspot, killing_blow, hit_minion, num_hit_units, hit_scan_result, hit_results_per_unit
 	local rewind_ms = self:_rewind_ms(is_local_unit, player, position, direction, max_distance)
 
 	power_level = hit_scan_template.power_level or power_level or DEFAULT_POWER_LEVEL
@@ -166,10 +166,10 @@ ActionShootHitScan._shoot = function (self, position, rotation, power_level, cha
 	local collision_tests = hit_scan_template.collision_tests
 
 	if collision_tests then
-		table.clear(ALL_HITS)
+		table.clear(_temp_all_hits)
 
-		for i = 1, #collision_tests do
-			local config = collision_tests[i]
+		for ii = 1, #collision_tests do
+			local config = collision_tests[ii]
 			local test = config.test
 			local against = config.against
 			local collision_filter = config.collision_filter
@@ -179,37 +179,60 @@ ActionShootHitScan._shoot = function (self, position, rotation, power_level, cha
 				local hits = HitScan.raycast(physics_world, position, direction, max_distance, against, collision_filter, rewind_ms, is_local_unit, player, is_server)
 
 				if hits then
-					table.append(ALL_HITS, hits)
+					table.append(_temp_all_hits, hits)
 				end
 			elseif test == "sphere" then
 				local hits = HitScan.sphere_sweep(physics_world, position, direction, max_distance, against, collision_filter, rewind_ms, radius)
 
 				if hits then
-					table.append(ALL_HITS, hits)
+					table.append(_temp_all_hits, hits)
 				end
 			end
 		end
 
-		table.sort(ALL_HITS, _hit_sort_function)
+		table.sort(_temp_all_hits, _hit_sort_function)
 
-		end_position, hit_elite, hit_weakspot, killing_blow, hit_minion, num_hit_units, hit_scan_result, hit_results_per_unit = HitScan.process_hits(is_server, world, physics_world, player_unit, fire_config, ALL_HITS, position, direction, power_level, charge_level, IMPACT_FX_DATA, max_distance, debug_drawer, is_local_unit, player, instakill, is_critical_strike, weapon_item, wielded_slot, true)
+		closest_hit_distance, end_position, hit_elite, hit_weakspot, killing_blow, hit_minion, num_hit_units, hit_scan_result, hit_results_per_unit = HitScan.process_hits(is_server, world, physics_world, player_unit, fire_config, _temp_all_hits, position, direction, power_level, charge_level, IMPACT_FX_DATA, max_distance, debug_drawer, is_local_unit, player, instakill, is_critical_strike, weapon_item, wielded_slot, true)
+
+		local damage_config = hit_scan_template.damage
+		local damage_profile = damage_config.impact.damage_profile
+
+		self:_set_target_distance_animation_variable(closest_hit_distance, damage_profile)
 	else
 		local hits = HitScan.raycast(physics_world, position, direction, max_distance, nil, nil, rewind_ms, is_local_unit, player, is_server)
 
-		end_position, hit_elite, hit_weakspot, killing_blow, hit_minion, num_hit_units, hit_scan_result, hit_results_per_unit = HitScan.process_hits(is_server, world, physics_world, player_unit, fire_config, hits, position, direction, power_level, charge_level, IMPACT_FX_DATA, max_distance, debug_drawer, is_local_unit, player, instakill, is_critical_strike, weapon_item, wielded_slot, true)
+		closest_hit_distance, end_position, hit_elite, hit_weakspot, killing_blow, hit_minion, num_hit_units, hit_scan_result, hit_results_per_unit = HitScan.process_hits(is_server, world, physics_world, player_unit, fire_config, hits, position, direction, power_level, charge_level, IMPACT_FX_DATA, max_distance, debug_drawer, is_local_unit, player, instakill, is_critical_strike, weapon_item, wielded_slot, true)
+
+		local damage_config = hit_scan_template.damage
+		local damage_profile = damage_config.impact.damage_profile
+
+		self:_set_target_distance_animation_variable(closest_hit_distance, damage_profile)
 	end
 
 	if self._do_chain_lightning_on_shoot and #hit_results_per_unit > 0 then
 		self:_try_make_chain_from_shoot(hit_results_per_unit, t)
 	end
 
-	local action_component = self._action_component
+	local inventory_slot_component = self._inventory_slot_component
+
+	end_position = end_position or position + direction * max_distance
+
+	local fx_settings = action_settings.fx
+	local line_effect = _find_line_effect(inventory_slot_component, fx_settings, charge_level)
+
+	self:_play_line_fx(line_effect, position, end_position, self:_reference_attachment_id(fire_config))
+
+	if inventory_slot_component.special_active and action_settings.disable_special_on_shoot then
+		self._weapon_extension:set_wielded_weapon_weapon_special_active(t, false, "shot_complete")
+	end
+
+	local action_shoot_component = self._action_shoot_component
 	local attacker_buff_extension = ScriptUnit.extension(player_unit, "buff_system")
 	local param_table = attacker_buff_extension:request_proc_event_param_table()
 
 	if param_table then
 		param_table.attacking_unit = player_unit
-		param_table.num_shots_fired = action_component.num_shots_fired
+		param_table.num_shots_fired = action_shoot_component.num_shots_fired
 		param_table.combo_count = self._combo_count
 		param_table.hit_elite = hit_elite
 		param_table.hit_weakspot = hit_weakspot
@@ -218,13 +241,6 @@ ActionShootHitScan._shoot = function (self, position, rotation, power_level, cha
 
 		attacker_buff_extension:add_proc_event(proc_events.on_shoot, param_table)
 	end
-
-	end_position = end_position or position + direction * max_distance
-
-	local fx_settings = action_settings.fx
-	local line_effect = _find_line_effect(fx_settings, charge_level)
-
-	self:_play_line_fx(line_effect, position, end_position, self:_reference_attachment_id(fire_config))
 
 	local shot_result = self._shot_result
 
@@ -241,21 +257,24 @@ function _hit_sort_function(entry_1, entry_2)
 	return distance_1 < distance_2
 end
 
-function _find_line_effect(fx_settings, charge_level)
+function _find_line_effect(inventory_slot_component, fx_settings, charge_level)
 	if not fx_settings then
 		return nil
 	end
 
 	local line_effect_to_play = fx_settings.line_effect
 	local is_charge_dependant = fx_settings.is_charge_dependant
+	local weapon_special_line_effect = fx_settings.weapon_special_line_effect
+
+	line_effect_to_play = inventory_slot_component.special_active and weapon_special_line_effect or line_effect_to_play
 
 	if is_charge_dependant then
 		local line_effect_table = line_effect_to_play
 
 		line_effect_to_play = nil
 
-		for i = 1, #line_effect_table do
-			local entry = line_effect_table[i]
+		for ii = 1, #line_effect_table do
+			local entry = line_effect_table[ii]
 			local required_charge = entry.charge_level
 			local line_effect = entry.line_effect
 

@@ -5,48 +5,34 @@ local AilmentSettings = require("scripts/settings/ailments/ailment_settings")
 local Ammo = require("scripts/utilities/ammo")
 local Attack = require("scripts/utilities/attack/attack")
 local AttackSettings = require("scripts/settings/damage/attack_settings")
-local Breeds = require("scripts/settings/breed/breeds")
 local BuffSettings = require("scripts/settings/buff/buff_settings")
 local CheckProcFunctions = require("scripts/settings/buff/helper_functions/check_proc_functions")
-local CoherencyUtils = require("scripts/extension_systems/coherency/coherency_utils")
-local ConditionalFunctions = require("scripts/settings/buff/helper_functions/conditional_functions")
 local DamageProfileTemplates = require("scripts/settings/damage/damage_profile_templates")
 local DamageSettings = require("scripts/settings/damage/damage_settings")
-local EffectTemplates = require("scripts/settings/fx/effect_templates")
 local Explosion = require("scripts/utilities/attack/explosion")
 local ExplosionTemplates = require("scripts/settings/damage/explosion_templates")
 local FixedFrame = require("scripts/utilities/fixed_frame")
-local Health = require("scripts/utilities/health")
 local MinionState = require("scripts/utilities/minion_state")
 local PerceptionSettings = require("scripts/settings/perception/perception_settings")
 local PlayerCharacterConstants = require("scripts/settings/player_character/player_character_constants")
 local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
-local PlayerUnitVisualLoadout = require("scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout")
-local PowerLevelSettings = require("scripts/settings/damage/power_level_settings")
-local PushAttack = require("scripts/utilities/attack/push_attack")
 local ReloadStates = require("scripts/extension_systems/weapon/utilities/reload_states")
 local SpecialRulesSettings = require("scripts/settings/ability/special_rules_settings")
-local Sprint = require("scripts/extension_systems/character_state_machine/character_states/utilities/sprint")
 local Stamina = require("scripts/utilities/attack/stamina")
-local Suppression = require("scripts/utilities/attack/suppression")
-local Sway = require("scripts/utilities/sway")
 local TalentSettings = require("scripts/settings/talent/talent_settings")
 local Toughness = require("scripts/utilities/toughness/toughness")
 local WeaponTemplate = require("scripts/utilities/weapon/weapon_template")
-local aggro_states = PerceptionSettings.aggro_states
 local ailment_effects = AilmentSettings.effects
-local attack_results = AttackSettings.attack_results
 local attack_types = AttackSettings.attack_types
-local stagger_results = AttackSettings.stagger_results
 local buff_categories = BuffSettings.buff_categories
-local damage_efficiencies = AttackSettings.damage_efficiencies
 local damage_types = DamageSettings.damage_types
-local slot_configuration = PlayerCharacterConstants.slot_configuration
-local special_rules = SpecialRulesSettings.special_rules
 local keywords = BuffSettings.keywords
 local proc_events = BuffSettings.proc_events
+local slot_configuration = PlayerCharacterConstants.slot_configuration
+local special_rules = SpecialRulesSettings.special_rules
 local stat_buffs = BuffSettings.stat_buffs
 local talent_settings = TalentSettings.adamant
+local TOUGHNESS_SHARING_REASON = "shared"
 local templates = {}
 
 table.make_unique(templates)
@@ -733,7 +719,7 @@ templates.adamant_hunt_stance = {
 		keywords.adamant_hunt_stance,
 	},
 	proc_events = {
-		[proc_events.on_hit] = 1,
+		[proc_events.on_kill] = 1,
 	},
 	check_proc_func = CheckProcFunctions.on_kill,
 	start_func = function (template_data, template_context)
@@ -850,8 +836,10 @@ local function _adamant_mark_enemies_select_unit(template_data, template_context
 			local marked_unit_position = POSITION_LOOKUP[marked_unit]
 			local distance_sq = Vector3.distance_squared(player_position, marked_unit_position)
 			local check_distance = broadphase_distance * broadphase_distance
+			local perception_extension = ScriptUnit.has_extension(marked_unit, "perception_system")
+			local perception_disabled = perception_extension and perception_extension:is_perception_disabled()
 
-			if check_distance < distance_sq then
+			if check_distance < distance_sq or perception_disabled then
 				local direction_to_player = Vector3.normalize(marked_unit_position - player_position)
 				local dot = Vector3.dot(player_horizontal_look_direction, direction_to_player)
 
@@ -859,7 +847,7 @@ local function _adamant_mark_enemies_select_unit(template_data, template_context
 					local target_blackboard = BLACKBOARDS[marked_unit]
 					local aggro_state = target_blackboard and target_blackboard.perception.aggro_state
 
-					if aggro_state ~= PerceptionSettings.aggro_states.aggroed then
+					if aggro_state ~= PerceptionSettings.aggro_states.aggroed or perception_disabled then
 						local unit_id = Managers.state.unit_spawner:game_object_id(marked_unit)
 						local outline_name = "adamant_mark_target"
 						local outline_id = NetworkLookup.outline_types[outline_name]
@@ -917,13 +905,22 @@ local function _adamant_mark_enemies_select_unit(template_data, template_context
 
 				if dot > 0.5 then
 					local perception_extension = ScriptUnit.has_extension(enemy_unit, "perception_system")
-					local has_line_of_sight = perception_extension and perception_extension:has_line_of_sight(player_unit)
+					local has_line_of_sight = false
+
+					if perception_extension then
+						local perception_disabled = perception_extension:is_perception_disabled()
+
+						if perception_disabled then
+							has_line_of_sight = perception_extension:immediate_line_of_sight_check(player_unit)
+						else
+							has_line_of_sight = perception_extension:has_line_of_sight(player_unit)
+						end
+					end
 
 					if has_line_of_sight then
 						local distance_to_unit = Vector3.distance_squared(enemy_pos, player_position)
 
 						if distance_to_unit < chosen_distance then
-							chosen_distance = distance_to_unit
 							chosen_unit = enemy_unit
 
 							break
@@ -989,17 +986,17 @@ local function _execution_order_proc(template_data, template_context, t)
 end
 
 templates.adamant_execution_order = {
-	class_name = "proc_buff",
+	class_name = "server_only_proc_buff",
 	hide_in_hud = true,
 	predicted = false,
 	proc_events = {
 		[proc_events.on_hit] = 1,
+		[proc_events.on_kill] = 1,
 		[proc_events.on_minion_death] = 1,
 	},
 	start_func = function (template_data, template_context)
 		local broadphase_system = Managers.state.extension:system("broadphase_system")
 		local broadphase = broadphase_system.broadphase
-		local template = template_context.template
 
 		template_data.broadphase = broadphase
 		template_data.broadphase_results = {}
@@ -1046,48 +1043,53 @@ templates.adamant_execution_order = {
 	update_func = function (template_data, template_context, dt, t)
 		_adamant_mark_enemies_select_unit(template_data, template_context, nil, t)
 	end,
+	specific_check_proc_funcs = {
+		[proc_events.on_hit] = function (params, template_data, template_context, t)
+			local is_non_kill = CheckProcFunctions.on_non_kill(params, template_data, template_context, t)
+			local attacker_is_my_companion = CheckProcFunctions.attacker_is_my_companion(params, template_data, template_context, t)
+
+			return is_non_kill and attacker_is_my_companion
+		end,
+		[proc_events.on_kill] = function (params, template_data, template_context, t)
+			local victim_unit = params.attacked_unit
+
+			return template_data.targets[victim_unit] or template_data.deleted_units[victim_unit]
+		end,
+	},
 	specific_proc_func = {
 		on_hit = function (params, template_data, template_context, t)
-			if not template_context.is_server then
-				return
+			local victim_unit = params.attacked_unit
+
+			if template_data.targets[victim_unit] or template_data.deleted_units[victim_unit] then
+				local pounce = params.damage_profile and params.damage_profile.initial_pounce
+
+				if pounce then
+					template_context.buff_extension:add_internally_controlled_buff("adamant_execution_order_companion_buff", t)
+				end
 			end
 
+			if template_data.adamant_execution_order_monster_debuff then
+				local tags = params.tags
+
+				if tags.monster then
+					local buff_extension = ScriptUnit.has_extension(victim_unit, "buff_system")
+
+					if buff_extension then
+						buff_extension:add_internally_controlled_buff("adamant_execution_order_monster_debuff", t)
+					end
+				end
+			end
+		end,
+		on_kill = function (params, template_data, template_context, t)
 			local victim_unit = params.attacked_unit
-			local kill = params.attack_result == attack_results.died
 
-			if kill then
-				if not template_data.targets[victim_unit] and not template_data.deleted_units[victim_unit] then
-					return
-				end
+			_execution_order_proc(template_data, template_context, t)
 
-				_execution_order_proc(template_data, template_context, t)
+			template_data.targets[victim_unit] = nil
+			template_data.deleted_units[victim_unit] = nil
 
-				template_data.targets[victim_unit] = nil
-				template_data.deleted_units[victim_unit] = nil
-
-				if template_context.player then
-					Managers.stats:record_private("hook_adamant_killed_enemy_marked_by_execution_order", template_context.player)
-				end
-			elseif CheckProcFunctions.attacker_is_my_companion(params, template_data, template_context) then
-				if template_data.targets[victim_unit] or template_data.deleted_units[victim_unit] then
-					local pounce = params.damage_profile and params.damage_profile.initial_pounce
-
-					if pounce then
-						template_context.buff_extension:add_internally_controlled_buff("adamant_execution_order_companion_buff", t)
-					end
-				end
-
-				if template_data.adamant_execution_order_monster_debuff then
-					local tags = params.tags
-
-					if tags.monster then
-						local buff_extension = ScriptUnit.has_extension(victim_unit, "buff_system")
-
-						if buff_extension then
-							buff_extension:add_internally_controlled_buff("adamant_execution_order_monster_debuff", t)
-						end
-					end
-				end
+			if template_context.player then
+				Managers.stats:record_private("hook_adamant_killed_enemy_marked_by_execution_order", template_context.player)
 			end
 		end,
 		on_minion_death = function (params, template_data, template_context, t)
@@ -1358,7 +1360,6 @@ templates.adamant_forceful_stacks = {
 
 		if template_data.toughness_talent then
 			local unit = template_context.unit
-			local stacks = math.min(template_context.stack_count, talent_settings.forceful.stacks)
 			local toughness = talent_settings.forceful.toughness * dt * template_context.stack_count
 
 			Toughness.replenish_percentage(unit, toughness)
@@ -1499,6 +1500,9 @@ templates.adamant_forceful_strength_stacks = {
 }
 templates.adamant_forceful_offensive = {
 	class_name = "buff",
+	hud_icon = "content/ui/textures/icons/buffs/hud/adamant/adamant_forceful_ranged",
+	hud_icon_gradient_map = "content/ui/textures/color_ramps/talent_keystone",
+	hud_priority = 3,
 	predicted = false,
 	stat_buffs = {
 		[stat_buffs.attack_speed] = talent_settings.forceful.attack_speed,
@@ -1506,6 +1510,7 @@ templates.adamant_forceful_offensive = {
 	},
 }
 templates.adamant_forceful_offensive_duration = {
+	always_show_in_hud = true,
 	class_name = "buff",
 	hud_icon = "content/ui/textures/icons/buffs/hud/adamant/adamant_forceful_ranged",
 	hud_icon_gradient_map = "content/ui/textures/color_ramps/talent_keystone",
@@ -1521,7 +1526,12 @@ templates.adamant_forceful_offensive_duration = {
 	},
 }
 templates.adamant_forceful_stun_immune = {
+	always_active = true,
+	always_show_in_hud = true,
 	class_name = "buff",
+	hud_icon = "content/ui/textures/icons/buffs/hud/adamant/adamant_forceful_melee",
+	hud_icon_gradient_map = "content/ui/textures/color_ramps/talent_keystone",
+	hud_priority = 3,
 	predicted = false,
 	keywords = {
 		keywords.stun_immune,
@@ -1541,12 +1551,14 @@ templates.adamant_forceful_stun_immune = {
 	end,
 }
 templates.adamant_forceful_stun_immune_duration = {
+	always_active = true,
 	always_show_in_hud = true,
 	class_name = "buff",
 	hud_icon = "content/ui/textures/icons/buffs/hud/adamant/adamant_forceful_melee",
 	hud_icon_gradient_map = "content/ui/textures/color_ramps/talent_keystone",
 	hud_priority = 3,
 	predicted = false,
+	duration = talent_settings.forceful.stun_immune_linger_time,
 	keywords = {
 		keywords.stun_immune,
 		keywords.slowdown_immune,
@@ -1554,7 +1566,6 @@ templates.adamant_forceful_stun_immune_duration = {
 	conditional_keywords = {
 		keywords.block_unblockable,
 	},
-	duration = talent_settings.forceful.stun_immune_linger_time,
 	start_func = function (template_data, template_context)
 		local unit_data = ScriptUnit.extension(template_context.unit, "unit_data_system")
 		local block_component = unit_data:read_component("block")
@@ -1861,7 +1872,7 @@ templates.adamant_terminus_warrant_melee_stat_buff = {
 
 			local reason = params.reason
 
-			if reason == "shared" then
+			if reason == TOUGHNESS_SHARING_REASON then
 				return
 			end
 
@@ -1872,7 +1883,7 @@ templates.adamant_terminus_warrant_melee_stat_buff = {
 
 			for unit, _ in pairs(units_in_coherency) do
 				if unit ~= template_context.unit then
-					Toughness.replenish_flat(unit, toughness_to_restore, false, "shared")
+					Toughness.replenish_flat(unit, toughness_to_restore, false, TOUGHNESS_SHARING_REASON)
 				end
 			end
 		end,
@@ -1978,7 +1989,10 @@ templates.adamant_melee_weakspot_hits_count_as_stagger = {
 }
 templates.adamant_melee_weakspot_hits_count_as_stagger_debuff = {
 	class_name = "buff",
+	max_stacks = 1,
+	max_stacks_cap = 1,
 	predicted = false,
+	refresh_duration_on_stack = true,
 	duration = talent_settings.melee_weakspot_hits_count_as_stagger.duration,
 	keywords = {
 		keywords.count_as_staggered,
@@ -2052,7 +2066,7 @@ templates.adamant_weapon_handling = {
 		template_data.next_t = 0
 	end,
 	update_func = function (template_data, template_context, dt, t)
-		local is_active, is_alternate_fire_active = _is_in_weapon_alternate_fire(template_data, template_context)
+		local is_active, _ = _is_in_weapon_alternate_fire(template_data, template_context)
 
 		if is_active and t > template_data.next_t then
 			template_data.next_t = t + talent_settings.weapon_handling.time
@@ -2156,7 +2170,7 @@ local grenade_replenishment_cooldown = talent_settings.disable_companion.grenade
 local mine_replenishment_cooldown = talent_settings.disable_companion.mine_blitz_replenish_time
 local ABILITY_TYPE = "grenade_ability"
 local grenades_restored = 1
-local external_properties = {}
+local external_properties_2 = {}
 
 templates.adamant_grenade_replenishment = {
 	class_name = "buff",
@@ -2223,9 +2237,9 @@ templates.adamant_grenade_replenishment = {
 				local first_person_extension = template_data.first_person_extension
 
 				if first_person_extension and first_person_extension:is_in_first_person_mode() then
-					external_properties.indicator_type = "human_grenade"
+					external_properties_2.indicator_type = "human_grenade"
 
-					template_data.fx_extension:trigger_gear_wwise_event("charge_ready_indicator", external_properties)
+					template_data.fx_extension:trigger_gear_wwise_event("charge_ready_indicator", external_properties_2)
 				end
 			end
 
@@ -2437,7 +2451,6 @@ templates.adamant_verispex = {
 					local special_position = Unit.world_position(enemy_unit, 1)
 					local from_player = special_position - player_position
 					local distance_squared = Vector3.length_squared(from_player)
-					local distance_score_low_enough = distance_squared < distance_verispex_sq
 
 					if distance_squared < distance_verispex_sq then
 						outline_system:add_outline(enemy_unit, OUTLINE_NAME)
@@ -2556,8 +2569,6 @@ templates.adamant_heavy_attacks_increase_damage = {
 		[proc_events.on_sweep_finish] = 1,
 	},
 	check_proc_func = function (params, template_data, template_context)
-		local is_heavy = params.is_heavy or params.melee_attack_strength == "heavy"
-
 		if not params.is_heavy then
 			return false
 		end
@@ -2603,7 +2614,7 @@ templates.adamant_elite_special_kills_offensive_boost = {
 	predicted = true,
 	active_duration = talent_settings.elite_special_kills_offensive_boost.duration,
 	proc_events = {
-		[proc_events.on_hit] = 1,
+		[proc_events.on_kill] = 1,
 	},
 	check_proc_func = CheckProcFunctions.on_elite_or_special_kill,
 	proc_stat_buffs = {
@@ -2761,8 +2772,6 @@ templates.adamant_pinning_dog_elite_damage = {
 			template_data.pounced_unit = pounced_unit
 		end,
 		on_player_companion_pounce_finish = function (params, template_data, template_context)
-			local pounced_unit = params.pounced_unit
-
 			template_data.pounced_unit = nil
 		end,
 		on_kill = function (params, template_data, template_context, t)
@@ -2812,8 +2821,6 @@ templates.adamant_pinning_dog_kills_cdr = {
 			template_data.pounced_unit = pounced_unit
 		end,
 		on_player_companion_pounce_finish = function (params, template_data, template_context)
-			local pounced_unit = params.pounced_unit
-
 			template_data.pounced_unit = nil
 		end,
 		on_kill = function (params, template_data, template_context, t)
@@ -2879,8 +2886,6 @@ templates.adamant_pinning_dog_permanent_stacks = {
 			template_data.pounced_unit = pounced_unit
 		end,
 		on_player_companion_pounce_finish = function (params, template_data, template_context)
-			local pounced_unit = params.pounced_unit
-
 			template_data.pounced_unit = nil
 		end,
 		on_kill = function (params, template_data, template_context, t)
@@ -2958,8 +2963,6 @@ templates.adamant_pinning_dog_kills_buff_allies = {
 			template_data.pounced_unit = pounced_unit
 		end,
 		on_player_companion_pounce_finish = function (params, template_data, template_context)
-			local pounced_unit = params.pounced_unit
-
 			template_data.pounced_unit = nil
 		end,
 		on_kill = function (params, template_data, template_context, t)
@@ -3116,16 +3119,13 @@ templates.adamant_stamina_spent_replenish_toughness = {
 	update_func = function (template_data, template_context, dt, t)
 		local unit = template_context.unit
 		local current_stamina, max_stamina = Stamina.current_and_max_value(unit, template_data.stamina_component, template_data.base_stamina_template)
+		local max_dif = template_data.max_stamina - max_stamina
 		local dif = template_data.last_stamina - current_stamina
 
-		if dif > 0 then
-			local max_dif = template_data.max_stamina - max_stamina
-
-			if max_dif ~= 0 then
-				template_data.max_stamina = max_stamina
-			else
-				template_data.spent_stamina = template_data.spent_stamina + dif
-			end
+		if max_dif ~= 0 then
+			template_data.max_stamina = max_stamina
+		elseif dif > 0 then
+			template_data.spent_stamina = template_data.spent_stamina + dif
 		end
 
 		if template_data.spent_stamina >= talent_settings.stamina_spent_replenish_toughness.stamina then
@@ -3298,7 +3298,7 @@ templates.adamant_damage_reduction_after_elite_kill = {
 	predicted = false,
 	active_duration = talent_settings.damage_reduction_after_elite_kill.duration,
 	proc_events = {
-		[proc_events.on_hit] = 1,
+		[proc_events.on_kill] = 1,
 	},
 	proc_stat_buffs = {
 		[stat_buffs.damage_taken_multiplier] = talent_settings.damage_reduction_after_elite_kill.damage_taken_multiplier,
@@ -3450,7 +3450,7 @@ templates.adamant_crit_chance_on_kill = {
 	class_name = "proc_buff",
 	predicted = false,
 	proc_events = {
-		[proc_events.on_hit] = 1,
+		[proc_events.on_kill] = 1,
 	},
 	proc_func = function (params, template_data, template_context)
 		local unit = template_context.unit
@@ -3462,7 +3462,6 @@ templates.adamant_crit_chance_on_kill = {
 			buff_extension:add_internally_controlled_buff("adamant_crit_chance_on_kill_effect", t)
 		end
 	end,
-	check_proc_func = CheckProcFunctions.on_kill,
 }
 templates.adamant_crit_chance_on_kill_effect = {
 	class_name = "buff",
@@ -3492,7 +3491,7 @@ templates.adamant_elite_special_kills_reload_speed = {
 	class_name = "proc_buff",
 	predicted = false,
 	proc_events = {
-		[proc_events.on_hit] = 1,
+		[proc_events.on_kill] = 1,
 	},
 	check_proc_func = CheckProcFunctions.on_elite_or_special_kill,
 	proc_func = function (params, template_data, template_context, t)

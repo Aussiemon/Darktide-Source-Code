@@ -51,7 +51,7 @@ ActionTargetAlly._find_target = function (self, time_in_action)
 	local action_module_target_finder_component = self._action_module_target_finder_component
 	local validate_target_func = action_setting.validate_target_func
 	local is_player_unit = target_unit == self._player_unit
-	local is_valid_target = target_unit and not is_player_unit and (not validate_target_func or validate_target_func(target_unit))
+	local is_valid_target = target_unit and not is_player_unit and (not validate_target_func or validate_target_func(target_unit, self._player_unit))
 	local old_target = action_module_target_finder_component.target_unit_1
 	local has_target_anim_event = action_setting.has_target_anim_event
 	local no_target_anim_event = action_setting.no_target_anim_event

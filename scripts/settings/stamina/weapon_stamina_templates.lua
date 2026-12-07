@@ -436,5 +436,26 @@ weapon_stamina_templates.tank_pickaxe_m3 = {
 		lerp_perfect = 0.6,
 	},
 }
+weapon_stamina_templates.tank_maul_2h_p1 = {
+	stamina_modifier = 4.5,
+	sprint_cost_per_second = {
+		lerp_basic = 2,
+		lerp_perfect = 1,
+	},
+	block_cost_default = {
+		inner = {
+			lerp_basic = 1.5,
+			lerp_perfect = 0.5,
+		},
+		outer = {
+			lerp_basic = 3,
+			lerp_perfect = 1,
+		},
+	},
+	push_cost = {
+		lerp_basic = 3,
+		lerp_perfect = 1,
+	},
+}
 
 return settings("WeaponStaminaTemplates", weapon_stamina_templates)

@@ -45,7 +45,7 @@ local cryptic_a_veteran_male_b = {
 		},
 		randomize_indexes = {},
 	},
-	combat_pause_limited_cryptic_a_18_b = {
+	combat_pause_limited_cryptic_a_17_b = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,
 		sound_events = {

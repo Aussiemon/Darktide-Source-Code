@@ -300,7 +300,7 @@ ActionHandler.start_action = function (self, id, action_objects, action_name, ac
 
 	local time_scale = self:_calculate_time_scale(action_settings)
 	local sprint_ready_time = t + (action_settings.sprint_ready_time or 0)
-	local total_time = self:_calculate_action_total_time(action_settings, action_params, time_scale)
+	local total_time = self:_calculate_action_total_time(action_settings, action_params, condition_func_params, time_scale)
 
 	component.current_action_name = action_name
 	component.start_t = t
@@ -353,13 +353,16 @@ ActionHandler.start_action = function (self, id, action_objects, action_name, ac
 	end
 end
 
-ActionHandler._calculate_action_total_time = function (self, action_settings, action_params, time_scale)
+ActionHandler._calculate_action_total_time = function (self, action_settings, action_params, condition_func_params, time_scale)
 	local action_kind = action_settings.kind
 	local action_kind_total_time_funcs = self._action_kind_total_time_funcs
 	local total_time_func = action_kind_total_time_funcs[action_kind]
+	local action_total_time_func = action_settings.total_time_func
 
 	if total_time_func then
-		return total_time_func(action_settings, action_params) / time_scale
+		return total_time_func(action_settings, action_params, condition_func_params) / time_scale
+	elseif action_total_time_func then
+		return action_total_time_func(action_settings, action_params, condition_func_params) / time_scale
 	else
 		return action_settings.total_time / time_scale
 	end
@@ -382,18 +385,20 @@ local WIELD_ACTION_KINDS = {
 
 ActionHandler._calculate_time_scale = function (self, action_settings)
 	local time_scale = 1
+	local weapon_handling_time_scale
 
 	if self._weapon_extension then
 		local weapon_handling_template = self._weapon_extension:weapon_handling_template() or EMPTY_TABLE
-		local weapon_handling_time_scale = weapon_handling_template.time_scale or 1
 
+		weapon_handling_time_scale = weapon_handling_template.time_scale or 1
 		time_scale = time_scale * weapon_handling_time_scale
 	end
 
 	local buff_extension = self._buff_extension
 	local stat_buffs = buff_extension:stat_buffs()
+	local action_kind = action_settings.kind
 
-	if WIELD_ACTION_KINDS[action_settings.kind] then
+	if WIELD_ACTION_KINDS[action_kind] then
 		local stat_buff_value = stat_buffs[buff_stat_buffs.wield_speed]
 
 		time_scale = time_scale * stat_buff_value

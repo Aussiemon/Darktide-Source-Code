@@ -17,8 +17,9 @@ MissionObjectiveTarget.init = function (self, unit)
 		local add_marker_on_objective_start = self:get_data(unit, "add_marker_on_objective_start")
 		local unit_enabled = self:get_data(unit, "unit_enabled")
 		local enabled_only_during_mission = unit_enabled == "only_mission"
+		local override_group_locality = self:get_data(unit, "override_objective_group_locality")
 
-		mission_objective_target_extension:setup_from_component(objective_name, ui_target_type, objective_stage, register_self, add_marker_on_registration, add_marker_on_objective_start, enabled_only_during_mission)
+		mission_objective_target_extension:setup_from_component(objective_name, ui_target_type, objective_stage, register_self, add_marker_on_registration, add_marker_on_objective_start, enabled_only_during_mission, override_group_locality)
 
 		self._mission_objective_target_extension = mission_objective_target_extension
 
@@ -99,6 +100,12 @@ MissionObjectiveTarget.editor_init = function (self, unit)
 end
 
 MissionObjectiveTarget.editor_validate = function (self, unit)
+	local objective_name = self:_retrieve_objective_name(unit)
+
+	if objective_name == "" then
+		return false, "Objective name must not be an empty string. Please use a valid string, such as 'default'."
+	end
+
 	return true, ""
 end
 
@@ -159,6 +166,23 @@ MissionObjectiveTarget.component_data = {
 		ui_name = "Objective Name",
 		ui_type = "text_box",
 		value = "default",
+	},
+	override_objective_group_locality = {
+		ui_name = "Override Objective Group Locality",
+		ui_type = "combo_box",
+		value = false,
+		options_keys = {
+			"No Override",
+			"Global",
+			"Level",
+			"Sublevel",
+		},
+		options_values = {
+			false,
+			"global",
+			"level",
+			"sub_level",
+		},
 	},
 	register_self = {
 		ui_name = "Register Self",

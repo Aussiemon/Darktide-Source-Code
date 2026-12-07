@@ -303,6 +303,13 @@ local action_data = {
 	exit_spawner = {
 		run_anim_event = "move_fwd",
 	},
+	catapulted = {
+		anim_event = "stagger_fwd",
+		explode_on_impact = true,
+		gravity = 9.82,
+		max_air_time = 2,
+		min_air_time = 0.15,
+	},
 	teleport = {
 		max_wait_time = 8,
 		min_wait_time = 6,

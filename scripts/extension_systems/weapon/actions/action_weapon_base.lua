@@ -5,6 +5,7 @@ require("scripts/extension_systems/weapon/actions/action_base")
 local AimAssist = require("scripts/utilities/aim_assist")
 local AlternateFire = require("scripts/utilities/alternate_fire")
 local AttackSettings = require("scripts/settings/damage/attack_settings")
+local Ammo = require("scripts/utilities/ammo")
 local Breed = require("scripts/utilities/breed")
 local BuffSettings = require("scripts/settings/buff/buff_settings")
 local CriticalStrike = require("scripts/utilities/attack/critical_strike")
@@ -46,10 +47,16 @@ end
 ActionWeaponBase.start = function (self, action_settings, t, time_scale, action_start_params)
 	ActionWeaponBase.super.start(self, action_settings, t, time_scale, action_start_params)
 
+	local wielded_slot = self._inventory_component.wielded_slot
+
+	if wielded_slot == "slot_primary" or wielded_slot == "slot_secondary" then
+		self._inventory_slot_component.ammunition_at_action_start = Ammo.current_ammo_in_clips(self._inventory_slot_component)
+	end
+
 	local ability_type = self._ability_type
 
 	if ability_type then
-		self._ability_pause_cooldown_setting = self._ability_extension:ability_pause_cooldown_settings(ability_type)
+		self._ability_pause_resource_regen_settings = self._ability_extension:ability_pause_resource_regen_settings(ability_type)
 	end
 
 	local weapon_lock_view_component = self._weapon_lock_view_component
@@ -75,7 +82,7 @@ ActionWeaponBase.start = function (self, action_settings, t, time_scale, action_
 	if action_settings.stop_alternate_fire and self._alternate_fire_component.is_active then
 		local from_action_input = true
 
-		AlternateFire.stop(self._alternate_fire_component, self._peeking_component, self._first_person_extension, self._weapon_tweak_templates_component, self._animation_extension, self._weapon_template, self._player_unit, from_action_input)
+		AlternateFire.stop(self._inventory_slot_component, self._alternate_fire_component, self._peeking_component, self._first_person_extension, self._weapon_tweak_templates_component, self._animation_extension, self._weapon_template, self._player_unit, from_action_input)
 	end
 
 	local consume_ability_usage_cost = action_settings.consume_ability_usage_cost
@@ -91,7 +98,7 @@ ActionWeaponBase.start = function (self, action_settings, t, time_scale, action_
 
 	self:_set_haptic_trigger_template(self._action_settings, self._weapon_template)
 
-	if self._ability_pause_cooldown_setting and not self._ability_pause_cooldown_setting.manual_pause then
+	if self._ability_pause_resource_regen_settings and not self._ability_pause_resource_regen_settings.manual_pause then
 		self._ability_extension:pause_ability_resource_regen(ability_type)
 	end
 end

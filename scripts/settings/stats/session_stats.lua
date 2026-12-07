@@ -139,5 +139,13 @@ SessionStats.torment = {
 		witch_damage_dealt = "live_event_torment_witch_damage_dealt",
 	},
 }
+SessionStats.saints_grudge = {
+	fill_with_default = true,
+	split_across_players = true,
+	type = BackendTypes.statistic_by,
+	stats = {
+		shrine_challenges_completed = "saints_grudge_shrine_challenges_completed",
+	},
+}
 
 return SessionStats

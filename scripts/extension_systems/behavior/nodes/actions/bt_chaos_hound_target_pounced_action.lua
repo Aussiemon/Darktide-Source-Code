@@ -77,6 +77,7 @@ BtChaosHoundTargetPouncedAction.init_values = function (self, blackboard)
 	local pounce_component = Blackboard.write_component(blackboard, "pounce")
 
 	pounce_component.pounce_target = nil
+	pounce_component.instant_pounce = false
 	pounce_component.pounce_cooldown = 0
 	pounce_component.started_leap = false
 
@@ -119,11 +120,12 @@ end
 
 BtChaosHoundTargetPouncedAction.run = function (self, unit, breed, blackboard, scratchpad, action_data, dt, t)
 	local pounce_target = scratchpad.pounce_component.pounce_target
+	local is_disableable = PlayerUnitStatus.is_disableable(pounce_target)
 
 	if scratchpad.attempting_pounce then
 		local disabled_character_state_component = scratchpad.disabled_character_state_component
 		local is_pounced, pouncing_unit = PlayerUnitStatus.is_pounced(disabled_character_state_component)
-		local success = is_pounced and pouncing_unit == unit
+		local success = is_pounced and is_disableable and pouncing_unit == unit
 
 		if success then
 			scratchpad.attempting_pounce = false
@@ -164,7 +166,7 @@ BtChaosHoundTargetPouncedAction.run = function (self, unit, breed, blackboard, s
 			local disabled_state_input_component = scratchpad.disabled_state_input_component
 			local attempting_pounce = disabled_state_input_component.wants_disable
 			local pouncing_unit_is_me = unit == disabled_state_input_component.disabling_unit
-			local failed = not attempting_pounce or not pouncing_unit_is_me
+			local failed = not attempting_pounce or not pouncing_unit_is_me or not is_disableable
 
 			if failed then
 				return "failed"
@@ -195,7 +197,7 @@ BtChaosHoundTargetPouncedAction.run = function (self, unit, breed, blackboard, s
 	end
 
 	local target_character_state = scratchpad.target_character_state_component.state_name
-	local target_is_incapacitated = target_character_state == "dead" or target_character_state == "knocked_down"
+	local target_is_incapacitated = target_character_state == "dead" or target_character_state == "knocked_down" or not is_disableable
 
 	if target_is_incapacitated then
 		return "done"

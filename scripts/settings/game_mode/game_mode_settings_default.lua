@@ -57,6 +57,9 @@ local settings = {
 	hotkeys = {
 		hotkey_system = "system_view",
 	},
+	flying_navigation = {
+		enable = false,
+	},
 }
 
 return settings

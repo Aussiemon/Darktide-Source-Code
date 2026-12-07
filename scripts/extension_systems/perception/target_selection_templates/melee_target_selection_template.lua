@@ -73,14 +73,14 @@ target_selection_template.melee = function (unit, side, perception_component, bu
 	local lock_target = perception_component.lock_target
 
 	if not lock_target then
-		local taunter_unit = buff_extension:owner_of_buff_with_id("taunted")
+		local forced_target_unit = MinionTargetSelection.forced_target_unit(buff_extension, target_units)
 
-		if target_units[taunter_unit] then
-			local target_position = POSITION_LOOKUP[taunter_unit]
+		if forced_target_unit then
+			local target_position = POSITION_LOOKUP[forced_target_unit]
 			local distance_to_target_sq = vector3_distance_squared(position, target_position)
 			local z_distance = math.abs(position.z - target_position.z)
 
-			best_target_unit, closest_distance_sq, closest_z_distance = taunter_unit, distance_to_target_sq, z_distance
+			best_target_unit, closest_distance_sq, closest_z_distance = forced_target_unit, distance_to_target_sq, z_distance
 		else
 			local aggro_state = perception_component.aggro_state
 

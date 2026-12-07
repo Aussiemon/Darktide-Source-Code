@@ -270,8 +270,8 @@ weapon_template.actions = {
 			start_modifier = 1,
 		},
 		charge_effects = {
-			looping_effect_alias = "ranged_charging",
-			looping_sound_alias = "ranged_fast_charging",
+			looping_effect_alias = "ranged_charging_loop",
+			looping_sound_alias = "ranged_fast_charging_loop",
 			sfx_parameter = "charge_level",
 			sfx_source_name = "_overheat",
 			vfx_source_name = "_muzzle",
@@ -427,8 +427,8 @@ weapon_template.actions = {
 			start_modifier = 1,
 		},
 		charge_effects = {
-			looping_effect_alias = "ranged_charging",
-			looping_sound_alias = "ranged_charging",
+			looping_effect_alias = "ranged_charging_loop",
+			looping_sound_alias = "ranged_charging_loop",
 			sfx_parameter = "charge_level",
 			sfx_source_name = "_overheat",
 			vfx_source_name = "_muzzle",

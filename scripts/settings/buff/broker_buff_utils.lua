@@ -169,6 +169,11 @@ BrokerBuffUtils.bespoke_needle_pistol_close_range_kill_check_proc_minion_death =
 	end
 
 	local attacking_unit = params.attacking_unit
+
+	if not attacking_unit or not ALIVE[attacking_unit] then
+		return false
+	end
+
 	local close_range_squared = DamageSettings.ranged_close_squared
 	local attacking_pos = POSITION_LOOKUP[attacking_unit] or Unit.world_position(attacking_unit, 1)
 	local distance_squared = Vector3.distance_squared(hit_world_position, attacking_pos)

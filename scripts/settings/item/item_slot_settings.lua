@@ -14,6 +14,7 @@ local item_slot_settings = {
 			"slot_body_skin_color_secondary",
 			"slot_body_skin_discoloration",
 			"slot_body_hair_color",
+			"slot_body_hair_color_secondary",
 			"slot_body_hair",
 			"slot_gear_head",
 			"slot_body_face_makeup",
@@ -84,6 +85,7 @@ local item_slot_settings = {
 		slot_type = "body",
 		slot_dependencies = {
 			"slot_body_hair_color",
+			"slot_body_hair_color_secondary",
 		},
 	},
 	slot_body_tattoo = {
@@ -107,6 +109,13 @@ local item_slot_settings = {
 	slot_body_hair_color = {
 		show_in_character_create = true,
 		slot_type = "body",
+	},
+	slot_body_hair_color_secondary = {
+		show_in_character_create = true,
+		slot_type = "body",
+		archetype_restrictions = {
+			"dauntless",
+		},
 	},
 	slot_body_face_hair_color = {
 		show_in_character_create = true,

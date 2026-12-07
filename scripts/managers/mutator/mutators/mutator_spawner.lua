@@ -2,7 +2,6 @@
 
 require("scripts/managers/mutator/mutators/mutator_base")
 
-local Component = require("scripts/utilities/component")
 local MainPathQueries = require("scripts/utilities/main_path_queries")
 local NavQueries = require("scripts/utilities/nav_queries")
 local LoadedDice = require("scripts/utilities/loaded_dice")
@@ -174,29 +173,7 @@ MutatorSpawner.on_spawn_points_generated = function (self, level, themes)
 		return
 	end
 
-	local component_system = Managers.state.extension:system("component_system")
-	local mutator_spawners = component_system:get_units_from_component_name("MutatorSpawner")
-
-	if #mutator_spawners == 0 then
-		Log.warning("MutatorSpawn", "No MutatorSpawner components found in the level.")
-	end
-
-	for i = 1, #mutator_spawners do
-		local fog_unit = mutator_spawners[i]
-		local components = Component.get_components_by_name(fog_unit, "MutatorSpawner")
-
-		for ii = 1, #components do
-			local component = components[ii]
-			local component_data = component:get_position_data()
-
-			self._dirty_spawn_locations[#self._dirty_spawn_locations + 1] = {
-				position = component_data.position,
-				rotation = component_data.rotation,
-				section = component_data.section,
-				level_size = component_data.level_size,
-			}
-		end
-	end
+	self._dirty_spawn_locations = self._dirty_spawn_locations or self._template.spawn_locations()
 
 	self:_sort_dirty_spawn_locations()
 

@@ -1,5 +1,7 @@
 ﻿-- chunkname: @scripts/extension_systems/mission_objective/mission_objective_system.lua
 
+require("scripts/foundation/managers/extension/extension_system_base")
+
 local BuffSettings = require("scripts/settings/buff/buff_settings")
 local MissionObjectiveCollect = require("scripts/extension_systems/mission_objective/utilities/mission_objective_collect")
 local MissionObjectiveDecode = require("scripts/extension_systems/mission_objective/utilities/mission_objective_decode")
@@ -14,6 +16,11 @@ local MissionObjectiveZone = require("scripts/extension_systems/mission_objectiv
 local WwiseGameSyncSettings = require("scripts/settings/wwise_game_sync/wwise_game_sync_settings")
 local WWISE_MUSIC_STATE_NONE = WwiseGameSyncSettings.state_groups.music_game_state.none
 local GLOBAL_GROUP_ID = 0
+local GROUP_LOCALITIES = table.enum("global", "level", "sub_level")
+local LEVEL_ID_BITS = 9
+local LEVEL_ID_RANGE = 2^LEVEL_ID_BITS
+local SUBLEVEL_ID_BITS = 5
+local SUBLEVEL_ID_RANGE = 2^SUBLEVEL_ID_BITS
 local proc_events = BuffSettings.proc_events
 local mission_objectives = {
 	collect = MissionObjectiveCollect,
@@ -60,8 +67,12 @@ MissionObjectiveSystem.init = function (self, context, system_init_data, ...)
 	MissionObjectiveSystem.super.init(self, context, system_init_data, ...)
 
 	self._is_server = context.is_server
-	self._support_objective_groups = false
-	self._support_objective_groups = Managers.mechanism:mechanism_name() == "expedition"
+	self._default_group_locality = GROUP_LOCALITIES.global
+
+	if Managers.mechanism:mechanism_name() == "expedition" then
+		self._default_group_locality = GROUP_LOCALITIES.level
+	end
+
 	self._objective_groups = {
 		[GLOBAL_GROUP_ID] = create_objective_group(),
 	}
@@ -119,47 +130,51 @@ MissionObjectiveSystem.objective_definition = function (self, objective_name)
 end
 
 MissionObjectiveSystem.get_override_group_id_from_objective = function (self, objective_name)
-	if self._support_objective_groups then
-		local objective_definitions = self._objective_definitions[objective_name]
+	local objective_definitions = self._objective_definitions[objective_name]
 
-		return objective_definitions and objective_definitions.group_id
-	end
-
-	return nil
+	return objective_definitions and objective_definitions.group_id
 end
 
-MissionObjectiveSystem.get_objective_group_id_from_unit = function (self, unit)
-	if self._support_objective_groups and unit then
-		local level = Unit.level(unit)
+MissionObjectiveSystem.group_locality = function (self, override_group_locality)
+	return override_group_locality or self._default_group_locality
+end
 
-		if level then
-			return Managers.state.unit_spawner:index_by_level(level)
+MissionObjectiveSystem.group_id_from_level = function (level, group_locality)
+	if level and group_locality ~= GROUP_LOCALITIES.global then
+		local level_id, sublevel_id = Managers.state.unit_spawner:index_by_level(level)
+
+		if level_id then
+			local packed_sublevel_id = 0
+
+			if group_locality == GROUP_LOCALITIES.sub_level and sublevel_id then
+				packed_sublevel_id = sublevel_id
+			end
+
+			return level_id + LEVEL_ID_RANGE * packed_sublevel_id
 		end
 	end
 
 	return GLOBAL_GROUP_ID
 end
 
-MissionObjectiveSystem.get_objective_group_id_from_level = function (self, level)
-	if self._support_objective_groups and level then
-		return Managers.state.unit_spawner:index_by_level(level)
-	end
+MissionObjectiveSystem.get_objective_group_id_from_unit = function (self, unit, override_group_locality)
+	local level = unit and Unit.level(unit)
 
-	return GLOBAL_GROUP_ID
+	return MissionObjectiveSystem.group_id_from_level(level, self:group_locality(override_group_locality))
 end
 
-MissionObjectiveSystem._get_objective_group = function (self, level_index, add_if_new)
-	if not self._support_objective_groups then
-		return self._objective_groups[GLOBAL_GROUP_ID]
-	else
-		local group_id = level_index or GLOBAL_GROUP_ID
+MissionObjectiveSystem.get_objective_group_id_from_level = function (self, level, override_group_locality)
+	return MissionObjectiveSystem.group_id_from_level(level, self:group_locality(override_group_locality))
+end
 
-		if add_if_new and not self._objective_groups[group_id] then
-			self._objective_groups[group_id] = create_objective_group()
-		end
+MissionObjectiveSystem._get_objective_group = function (self, group_id, add_if_new)
+	group_id = group_id or GLOBAL_GROUP_ID
 
-		return self._objective_groups[group_id]
+	if add_if_new and not self._objective_groups[group_id] then
+		self._objective_groups[group_id] = create_objective_group()
 	end
+
+	return self._objective_groups[group_id]
 end
 
 MissionObjectiveSystem.pre_update = function (self, dt, t)
@@ -820,13 +835,17 @@ MissionObjectiveSystem.register_music_event_listener = function (self, listener)
 	self._music_event_listener = listener
 end
 
-MissionObjectiveSystem.register_objective_synchronizer = function (self, objective_name, objective_unit)
+MissionObjectiveSystem.register_objective_synchronizer = function (self, objective_name, objective_unit, override_group_locality)
 	if not self._objective_definitions[objective_name] then
 		return
 	end
 
-	local group_id = self:get_override_group_id_from_objective(objective_name) or self:get_objective_group_id_from_unit(objective_unit)
+	local group_id = self:get_override_group_id_from_objective(objective_name) or self:get_objective_group_id_from_unit(objective_unit, override_group_locality)
 	local objective_group = self:_get_objective_group(group_id, true)
+
+	if objective_group.objective_registered_synchronizer[objective_name] then
+		Log.error("mission_objective", "Objective %q already has a synchronizer.", objective_name)
+	end
 
 	objective_group.objective_registered_synchronizer[objective_name] = objective_unit
 
@@ -843,14 +862,14 @@ MissionObjectiveSystem.objective_synchronizer_unit = function (self, objective_n
 	return objective_group.objective_registered_synchronizer[objective_name]
 end
 
-MissionObjectiveSystem.register_objective_unit = function (self, objective_name, objective_unit, objective_stage)
+MissionObjectiveSystem.register_objective_unit = function (self, objective_name, objective_unit, objective_stage, override_group_locality)
 	objective_stage = objective_stage or 1
 
 	if not self._objective_definitions[objective_name] then
 		return
 	end
 
-	local group_id = self:get_override_group_id_from_objective(objective_name) or self:get_objective_group_id_from_unit(objective_unit)
+	local group_id = self:get_override_group_id_from_objective(objective_name) or self:get_objective_group_id_from_unit(objective_unit, override_group_locality)
 	local objective_group = self:_get_objective_group(group_id, true)
 	local objective_units = objective_group.objective_registered_units[objective_name]
 
@@ -875,8 +894,8 @@ MissionObjectiveSystem.register_objective_unit = function (self, objective_name,
 	end
 end
 
-MissionObjectiveSystem.unregister_objective_unit = function (self, objective_name, objective_unit, objective_stage)
-	local group_id = self:get_override_group_id_from_objective(objective_name) or self:get_objective_group_id_from_unit(objective_unit)
+MissionObjectiveSystem.unregister_objective_unit = function (self, objective_name, objective_unit, objective_stage, override_group_locality)
+	local group_id = self:get_override_group_id_from_objective(objective_name) or self:get_objective_group_id_from_unit(objective_unit, override_group_locality)
 	local objective_group = self:_get_objective_group(group_id)
 
 	if not self._objective_definitions[objective_name] then
@@ -1096,13 +1115,13 @@ MissionObjectiveSystem.hot_join_sync = function (self, sender, channel)
 	end
 end
 
-MissionObjectiveSystem.flow_callback_register_objective_unit = function (self, objective_name, objective_unit)
+MissionObjectiveSystem.flow_callback_register_objective_unit = function (self, objective_name, objective_unit, override_group_locality)
 	local objective_target = ScriptUnit.has_extension(objective_unit, "mission_objective_target_system")
 
 	if objective_target then
-		objective_target:setup_from_external(objective_name, nil, nil, nil, nil, nil, false)
+		objective_target:setup_from_external(objective_name, nil, nil, nil, nil, nil, false, override_group_locality)
 	else
-		self:register_objective_unit(objective_name, objective_unit)
+		self:register_objective_unit(objective_name, objective_unit, nil, override_group_locality)
 	end
 end
 

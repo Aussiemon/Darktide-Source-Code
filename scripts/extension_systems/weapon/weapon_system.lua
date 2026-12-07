@@ -16,7 +16,7 @@ local MinionDeath = require("scripts/utilities/minion_death")
 local WeaponTemplates = require("scripts/settings/equipment/weapon_templates/weapon_templates")
 local attack_results = AttackSettings.attack_results
 local WeaponSystem = class("WeaponSystem", "ExtensionSystemBase")
-local _trigger_training_grounds_events
+local _trigger_liquid_cleared, _trigger_training_grounds_events
 local TRAINING_GROUNDS_GAME_MODE_NAME = "training_grounds"
 local CLIENT_RPCS = {
 	"rpc_player_blocked_attack",
@@ -197,6 +197,11 @@ end
 local MAX_UNIT_DEATHS_PROCESSED_PER_FRAME = 8
 local MAX_UNITS_PROCESSED_PER_FRAME = 30
 local HIT_DISTANCE_EPSILON = 0.001
+local CLEAR_LIQUID_DEFAULT_SIDE_RELATIONS = {
+	"enemy",
+	"neutral",
+}
+local _cleared_liquids_scratch = {}
 
 WeaponSystem._update_queued_explosions = function (self, dt, t)
 	local queued_explosions = self._queued_explosions
@@ -225,9 +230,27 @@ WeaponSystem._update_queued_explosions = function (self, dt, t)
 		local sticking_to_unit = data.sticking_to_unit
 		local optional_attacking_unit_owner_unit = data.optional_attacking_unit_owner_unit
 		local optional_apply_owner_buffs = data.optional_apply_owner_buffs
+		local clear_liquid = explosion_template.clear_liquid
 		local target_number = 1
 		local num_hit_units = data.num_hit_units
 		local is_new_explosion = data[0] == 1
+
+		if clear_liquid then
+			table.clear(_cleared_liquids_scratch)
+
+			local clear_time = data.explosion_template.clear_time or 0
+			local owner_unit = optional_attacking_unit_owner_unit or attacking_unit_owner_unit or attacking_unit
+			local side_system = Managers.state.extension:system("side_system")
+			local side = side_system.side_by_unit[owner_unit]
+			local liquids_to_clear_or_nil = explosion_template.liquids_to_clear_or_nil
+			local liquid_area_system = Managers.state.extension:system("liquid_area_system")
+			local num_affected = liquid_area_system:externally_clear_liquid(source_position, radius, clear_time, side, side and CLEAR_LIQUID_DEFAULT_SIDE_RELATIONS or nil, liquids_to_clear_or_nil, _cleared_liquids_scratch)
+
+			if num_affected > 0 then
+				_trigger_liquid_cleared(owner_unit, explosion_template, num_affected, _cleared_liquids_scratch)
+			end
+		end
+
 		local targeted_template_effect = explosion_template.targeted_template_effect
 
 		if num_hit_units > 0 and is_new_explosion and targeted_template_effect then
@@ -265,9 +288,9 @@ WeaponSystem._update_queued_explosions = function (self, dt, t)
 
 					if Health.is_ragdolled(hit_unit) then
 						if close_hit then
-							MinionDeath.attack_ragdoll(hit_unit, direction, explosion_template.close_damage_profile, nil, hit_zone_name_or_nil, nil, nil)
+							MinionDeath.attack_ragdoll(hit_unit, direction, explosion_template.close_damage_profile, nil, hit_zone_name_or_nil, nil, nil, nil, nil, nil, nil)
 						else
-							MinionDeath.attack_ragdoll(hit_unit, direction, explosion_template.damage_profile, nil, hit_zone_name_or_nil, nil, nil)
+							MinionDeath.attack_ragdoll(hit_unit, direction, explosion_template.damage_profile, nil, hit_zone_name_or_nil, nil, nil, nil, nil, nil, nil)
 						end
 					elseif has_health then
 						local is_prop = breed_or_nil == nil or Breed.is_prop(breed_or_nil)
@@ -379,6 +402,14 @@ function _trigger_training_grounds_events(explosion_template, num_hit_units)
 	tg_on_attack_execute_data.num_hit_units = num_hit_units
 
 	Managers.event:trigger("tg_on_explosion_triggered", tg_on_attack_execute_data)
+end
+
+function _trigger_liquid_cleared(owner_unit, explosion_template, num_affected, affected_liquids)
+	local owner_player = Managers.state.player_unit_spawn:owner(owner_unit)
+
+	if owner_player then
+		Managers.stats:record_private("hook_liquid_cleared", owner_player, explosion_template, num_affected, affected_liquids)
+	end
 end
 
 WeaponSystem._update_perils_of_the_warp_elite_kills_achievement = function (self)

@@ -96,7 +96,7 @@ HudElementPlayerWeaponHandler._weapon_scan = function (self, extensions, ui_rend
 		if weapon_template and not player_weapons[slot_id] then
 			local ability_type = item_slot_settings.ability_type
 			local ability = ability_type and ability_extension:ability_is_equipped(ability_type)
-			local can_add_weapons = num_weapons < self._max_slots and not weapon_template.hide_slot
+			local can_add_weapons = num_weapons < self._max_slots and not weapon_template.hide_slot and (not ability or not ability.show_in_ability_hud)
 
 			if can_add_weapons then
 				local order_index = settings.order_index
@@ -121,7 +121,7 @@ HudElementPlayerWeaponHandler._weapon_scan = function (self, extensions, ui_rend
 				force_update_positions = true
 			end
 		elseif not player_weapons[slot_id] and settings.ability and grenade_ability then
-			local can_add_ability = num_weapons < self._max_slots
+			local can_add_ability = num_weapons < self._max_slots and not grenade_ability.show_in_ability_hud
 
 			if can_add_ability then
 				local ability_template = grenade_ability.ability_template and AbilityTemplates[grenade_ability.ability_template]

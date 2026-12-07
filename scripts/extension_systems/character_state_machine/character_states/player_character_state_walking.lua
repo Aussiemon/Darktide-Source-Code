@@ -207,17 +207,21 @@ PlayerCharacterStateWalking._check_transition = function (self, unit, t, next_st
 	end
 
 	local base_dodge_template = self._archetype_dodge_template
-	local should_dodge, local_dodge_direction = Dodge.check(t, self._unit_data_extension, base_dodge_template, input_source)
-
-	if should_dodge then
-		next_state_params.dodge_direction = local_dodge_direction
-
-		return "dodging"
-	end
-
 	local _, weapon_action_setting = Action.current_action(weapon_action_component, weapon_template)
 	local action_prevents_jump = weapon_action_setting and weapon_action_setting.action_prevents_jump
 	local jump_input = not action_prevents_jump and movement_state_component.can_jump and input_source:get("jump")
+	local can_jump_in_move_direction = self:_can_jump_in_move_direction(input_source)
+	local reserve_forward_jump = jump_input and self:_should_reserve_forward_jump(input_source)
+
+	if not reserve_forward_jump then
+		local should_dodge, local_dodge_direction = Dodge.check(t, self._unit_data_extension, base_dodge_template, input_source)
+
+		if should_dodge then
+			next_state_params.dodge_direction = local_dodge_direction
+
+			return "dodging"
+		end
+	end
 
 	if jump_input then
 		local can_vault, ledge = LedgeVaulting.can_enter(self._ledge_finder_extension, self._ledge_vault_tweak_values, self._unit_data_extension, self._input_extension, self._visual_loadout_extension)
@@ -231,7 +235,7 @@ PlayerCharacterStateWalking._check_transition = function (self, unit, t, next_st
 
 	local is_crouching = movement_state_component.is_crouching
 
-	if jump_input and (not is_crouching or Crouch.can_exit(unit)) then
+	if jump_input and can_jump_in_move_direction and (not is_crouching or Crouch.can_exit(unit)) then
 		if is_crouching then
 			Crouch.exit(unit, self._first_person_extension, self._animation_extension, self._weapon_extension, movement_state_component, locomotion_component, inair_state_component, self._sway_control_component, self._sway_component, self._spread_control_component, t)
 		end

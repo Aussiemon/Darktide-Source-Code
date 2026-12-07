@@ -9,6 +9,7 @@ require("scripts/extension_systems/weapon/special_classes/weapon_special_explode
 require("scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact")
 require("scripts/extension_systems/weapon/special_classes/weapon_special_fake_separate_ammo_pool")
 require("scripts/extension_systems/weapon/special_classes/weapon_special_hit_charges")
+require("scripts/extension_systems/weapon/special_classes/weapon_special_hit_charges_decrease_with_time")
 require("scripts/extension_systems/weapon/special_classes/weapon_special_interface")
 require("scripts/extension_systems/weapon/special_classes/weapon_special_kill_count_charges")
 require("scripts/extension_systems/weapon/special_classes/weapon_special_self_disorientation")
@@ -29,7 +30,6 @@ Weapon.init = function (self, init_data)
 	self.weapon_unit = init_data.optional_weapon_unit
 	self.item = init_data.item
 	self.inventory_slot_component = init_data.inventory_slot_component
-	self.weapon_special_implementation = self:_init_weapon_special_implementation(self.weapon_template, init_data.weapon_special_context)
 
 	local optional_trait_lerp_value_override = init_data.optional_trait_lerp_value_override
 	local optional_tweak_template_lerp_value_override = init_data.optional_tweak_template_lerp_value_override
@@ -39,6 +39,7 @@ Weapon.init = function (self, init_data)
 	self.damage_profile_lerp_values = damage_profile_lerp_values
 	self.explosion_template_lerp_values = explosion_template_lerp_values
 	self.buffs = buffs
+	self.weapon_special_implementation = self:_init_weapon_special_implementation(self.weapon_template, init_data.weapon_special_context)
 	self.special_rules = init_data.weapon_template.special_rules
 	self.actions = {}
 end

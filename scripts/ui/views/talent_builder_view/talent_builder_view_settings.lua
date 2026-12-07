@@ -17,6 +17,21 @@ local tutorial_grid_size = {
 	tutorial_window_size[1] - 420,
 	tutorial_window_size[2] - 225,
 }
+local choice_window_size = {
+	560,
+	600,
+}
+local choice_window_top_padding = 40
+local choice_header_height = 310
+local choice_grid_size = {
+	choice_window_size[1] - 40,
+	choice_window_size[2] - choice_header_height - 20,
+}
+local choice_slot_size = {
+	170,
+	220,
+}
+local choice_slot_spacing = 40
 local talent_builder_view_settings = {
 	tooltip_fade_delay = 0.3,
 	tooltip_fade_speed = 7,
@@ -24,6 +39,11 @@ local talent_builder_view_settings = {
 	summary_grid_size = summary_grid_size,
 	tutorial_window_size = tutorial_window_size,
 	tutorial_grid_size = tutorial_grid_size,
+	choice_window_size = choice_window_size,
+	choice_window_top_padding = choice_window_top_padding,
+	choice_grid_size = choice_grid_size,
+	choice_slot_size = choice_slot_size,
+	choice_slot_spacing = choice_slot_spacing,
 	tutorial_popup_pages = {
 		{
 			button_1 = "loc_skip",
@@ -54,6 +74,7 @@ local talent_builder_view_settings = {
 		"content/ui/textures/color_ramps/talent_blitz",
 		"content/ui/textures/color_ramps/talent_default",
 		"content/ui/textures/color_ramps/talent_keystone",
+		"content/ui/textures/color_ramps/talent_ability_choice",
 	},
 	settings_by_node_type = {
 		start = {
@@ -65,7 +86,7 @@ local talent_builder_view_settings = {
 		},
 		stat = {
 			display_name = "loc_glossary_talent_stat",
-			frame = "content/ui/textures/frames/talents/circular_small_frame",
+			frame = "content/ui/textures/frames/talents/nodes/circular_small_frame",
 			sort_order = 10,
 			node_definition = node_definitions.node_definition_stat,
 			size = {
@@ -75,7 +96,7 @@ local talent_builder_view_settings = {
 		},
 		iconic = {
 			display_name = "loc_class_selection_class_iconic",
-			frame = "content/ui/textures/frames/talents/circular_small_frame",
+			frame = "content/ui/textures/frames/talents/nodes/circular_small_frame",
 			sort_order = 10,
 			node_definition = node_definitions.node_definition_stat,
 			size = {
@@ -85,11 +106,11 @@ local talent_builder_view_settings = {
 		},
 		tactical = {
 			display_name = "loc_glossary_term_tactical",
-			frame = "content/ui/textures/frames/talents/square_frame",
+			frame = "content/ui/textures/frames/talents/nodes/square_frame",
 			gradient_map = "content/ui/textures/color_ramps/talent_blitz",
-			icon_mask = "content/ui/textures/frames/talents/square_frame_mask",
+			icon_mask = "content/ui/textures/frames/talents/nodes/square_frame_mask",
 			mutually_exclusive_tooltip_string = "loc_talent_mechanic_exclusive_tactical",
-			selected_material = "content/ui/materials/frames/talents/square_frame_selected",
+			selected_material = "content/ui/materials/frames/talents/nodes/square_frame_selected",
 			sort_order = 3,
 			node_definition = node_definitions.node_definition_tactical,
 			size = {
@@ -99,10 +120,10 @@ local talent_builder_view_settings = {
 		},
 		tactical_modifier = {
 			display_name = "loc_glossary_term_tactical",
-			frame = "content/ui/textures/frames/talents/square_frame",
+			frame = "content/ui/textures/frames/talents/nodes/square_frame",
 			gradient_map = "content/ui/textures/color_ramps/talent_blitz",
-			icon_mask = "content/ui/textures/frames/talents/square_frame_mask",
-			selected_material = "content/ui/materials/frames/talents/square_frame_selected",
+			icon_mask = "content/ui/textures/frames/talents/nodes/square_frame_mask",
+			selected_material = "content/ui/materials/frames/talents/nodes/square_frame_selected",
 			sort_order = 4,
 			node_definition = node_definitions.node_definition_tactical_modifier,
 			size = {
@@ -112,11 +133,11 @@ local talent_builder_view_settings = {
 		},
 		ability = {
 			display_name = "loc_glossary_term_class_ability",
-			frame = "content/ui/textures/frames/talents/hex_frame",
+			frame = "content/ui/textures/frames/talents/nodes/hex_frame",
 			gradient_map = "content/ui/textures/color_ramps/talent_ability",
-			icon_mask = "content/ui/textures/frames/talents/hex_frame_mask",
+			icon_mask = "content/ui/textures/frames/talents/nodes/hex_frame_mask",
 			mutually_exclusive_tooltip_string = "loc_talent_mechanic_exclusive_ability",
-			selected_material = "content/ui/materials/frames/talents/hex_frame_selected",
+			selected_material = "content/ui/materials/frames/talents/nodes/hex_frame_selected",
 			sort_order = 1,
 			node_definition = node_definitions.node_definition_ability,
 			size = {
@@ -126,10 +147,10 @@ local talent_builder_view_settings = {
 		},
 		ability_modifier = {
 			display_name = "loc_glossary_talent_ability_modifier",
-			frame = "content/ui/textures/frames/talents/hex_frame",
+			frame = "content/ui/textures/frames/talents/nodes/hex_frame",
 			gradient_map = "content/ui/textures/color_ramps/talent_ability",
-			icon_mask = "content/ui/textures/frames/talents/hex_frame_mask",
-			selected_material = "content/ui/materials/frames/talents/hex_frame_selected",
+			icon_mask = "content/ui/textures/frames/talents/nodes/hex_frame_mask",
+			selected_material = "content/ui/materials/frames/talents/nodes/hex_frame_selected",
 			sort_order = 2,
 			node_definition = node_definitions.node_definition_ability_modifier,
 			size = {
@@ -137,13 +158,40 @@ local talent_builder_view_settings = {
 				80,
 			},
 		},
+		ability_choice = {
+			display_name = "loc_term_glossary_dauntless_act_of_faith",
+			frame = "content/ui/textures/frames/talents/nodes/quatrefoil_frame",
+			gradient_map = "content/ui/textures/color_ramps/talent_ability_choice",
+			icon_mask = "content/ui/textures/frames/talents/nodes/quatrefoil_frame_mask",
+			mutually_exclusive_tooltip_string = "loc_talent_mechanic_exclusive_ability",
+			selected_material = "content/ui/materials/frames/talents/nodes/quatrefoil_frame_selected",
+			sort_order = 1,
+			node_definition = node_definitions.node_definition_ability_choice,
+			size = {
+				132,
+				132,
+			},
+		},
+		ability_choice_modifier = {
+			display_name = "loc_term_glossary_dauntless_act_of_faith_modifier",
+			frame = "content/ui/textures/frames/talents/nodes/quatrefoil_frame",
+			gradient_map = "content/ui/textures/color_ramps/talent_ability_choice",
+			icon_mask = "content/ui/textures/frames/talents/nodes/quatrefoil_frame_mask",
+			selected_material = "content/ui/materials/frames/talents/nodes/quatrefoil_frame_selected",
+			sort_order = 2,
+			node_definition = node_definitions.node_definition_ability_choice_modifier,
+			size = {
+				80,
+				80,
+			},
+		},
 		aura = {
 			display_name = "loc_glossary_term_aura",
-			frame = "content/ui/textures/frames/talents/circular_frame",
+			frame = "content/ui/textures/frames/talents/nodes/circular_frame",
 			gradient_map = "content/ui/textures/color_ramps/talent_aura",
-			icon_mask = "content/ui/textures/frames/talents/circular_frame_mask",
+			icon_mask = "content/ui/textures/frames/talents/nodes/circular_frame_mask",
 			mutually_exclusive_tooltip_string = "loc_talent_mechanic_exclusive_aura",
-			selected_material = "content/ui/materials/frames/talents/circular_frame_selected",
+			selected_material = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
 			sort_order = 5,
 			node_definition = node_definitions.node_definition_aura,
 			size = {
@@ -153,10 +201,10 @@ local talent_builder_view_settings = {
 		},
 		aura_modifier = {
 			display_name = "loc_glossary_talent_aura_modifier",
-			frame = "content/ui/textures/frames/talents/circular_frame",
+			frame = "content/ui/textures/frames/talents/nodes/circular_frame",
 			gradient_map = "content/ui/textures/color_ramps/talent_aura",
-			icon_mask = "content/ui/textures/frames/talents/circular_frame_mask",
-			selected_material = "content/ui/materials/frames/talents/circular_frame_selected",
+			icon_mask = "content/ui/textures/frames/talents/nodes/circular_frame_mask",
+			selected_material = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
 			sort_order = 6,
 			node_definition = node_definitions.node_definition,
 			size = {
@@ -166,11 +214,11 @@ local talent_builder_view_settings = {
 		},
 		keystone = {
 			display_name = "loc_glossary_talent_keystone",
-			frame = "content/ui/textures/frames/talents/circular_frame",
+			frame = "content/ui/textures/frames/talents/nodes/circular_frame",
 			gradient_map = "content/ui/textures/color_ramps/talent_keystone",
-			icon_mask = "content/ui/textures/frames/talents/circular_frame_mask",
+			icon_mask = "content/ui/textures/frames/talents/nodes/circular_frame_mask",
 			mutually_exclusive_tooltip_string = "loc_talent_mechanic_exclusive_keystone",
-			selected_material = "content/ui/materials/frames/talents/circular_frame_selected",
+			selected_material = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
 			sort_order = 7,
 			node_definition = node_definitions.node_definition_keystone,
 			size = {
@@ -178,12 +226,25 @@ local talent_builder_view_settings = {
 				110,
 			},
 		},
+		keystone_small = {
+			display_name = "loc_glossary_talent_keystone",
+			frame = "content/ui/textures/frames/talents/nodes/circular_frame",
+			gradient_map = "content/ui/textures/color_ramps/talent_keystone",
+			icon_mask = "content/ui/textures/frames/talents/nodes/circular_frame_mask",
+			selected_material = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
+			sort_order = 8,
+			node_definition = node_definitions.node_definition_keystone,
+			size = {
+				80,
+				80,
+			},
+		},
 		keystone_modifier = {
 			display_name = "loc_glossary_talent_keystone_modifier",
-			frame = "content/ui/textures/frames/talents/circular_frame",
+			frame = "content/ui/textures/frames/talents/nodes/circular_frame",
 			gradient_map = "content/ui/textures/color_ramps/talent_keystone",
-			icon_mask = "content/ui/textures/frames/talents/circular_frame_mask",
-			selected_material = "content/ui/materials/frames/talents/circular_frame_selected",
+			icon_mask = "content/ui/textures/frames/talents/nodes/circular_frame_mask",
+			selected_material = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
 			sort_order = 8,
 			node_definition = node_definitions.node_definition,
 			size = {
@@ -193,10 +254,10 @@ local talent_builder_view_settings = {
 		},
 		default = {
 			display_name = "loc_glossary_talent_default",
-			frame = "content/ui/textures/frames/talents/circular_frame",
+			frame = "content/ui/textures/frames/talents/nodes/circular_frame",
 			gradient_map = "content/ui/textures/color_ramps/talent_default",
-			icon_mask = "content/ui/textures/frames/talents/circular_frame_mask",
-			selected_material = "content/ui/materials/frames/talents/circular_frame_selected",
+			icon_mask = "content/ui/textures/frames/talents/nodes/circular_frame_mask",
+			selected_material = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
 			sort_order = 9,
 			node_definition = node_definitions.node_definition,
 			size = {
@@ -206,10 +267,10 @@ local talent_builder_view_settings = {
 		},
 		broker_stimm = {
 			display_name = "loc_stimm_lab_recipe",
-			frame = "content/ui/textures/frames/talents/diamond_frame",
+			frame = "content/ui/textures/frames/talents/nodes/diamond_frame",
 			gradient_map = "content/ui/textures/color_ramps/talent_default",
-			icon_mask = "content/ui/textures/frames/talents/diamond_frame_mask",
-			selected_material = "content/ui/materials/frames/talents/diamond_frame_selected",
+			icon_mask = "content/ui/textures/frames/talents/nodes/diamond_frame_mask",
+			selected_material = "content/ui/materials/frames/talents/nodes/diamond_frame_selected",
 			sort_order = 9,
 			node_definition = node_definitions.node_definition_broker_stimm,
 			size = {
@@ -228,6 +289,10 @@ local talent_builder_view_settings = {
 			0,
 		},
 		cryptic = {
+			0,
+			0,
+		},
+		dauntless = {
 			0,
 			0,
 		},
@@ -252,10 +317,17 @@ local talent_builder_view_settings = {
 		adamant = "content/ui/materials/frames/talents/talent_bg_top_gradient_adamant",
 		broker = "content/ui/materials/frames/talents/talent_bg_top_gradient_broker",
 		cryptic = "content/ui/materials/frames/talents/talent_bg_top_gradient_cryptic",
+		dauntless = "content/ui/materials/frames/talents/talent_bg_top_gradient_dauntless",
 		ogryn = "content/ui/materials/frames/talents/talent_bg_top_gradient_ogryn",
 		psyker = "content/ui/materials/frames/talents/talent_bg_top_gradient_psyker",
 		veteran = "content/ui/materials/frames/talents/talent_bg_top_gradient_veteran",
 		zealot = "content/ui/materials/frames/talents/talent_bg_top_gradient_zealot",
+	},
+	archetype_middle_coins_by_name = {
+		cryptic = "content/ui/materials/frames/talents/talent_center_bg_cryptic",
+	},
+	archetype_node_backgrounds_by_name = {
+		dauntless = "content/ui/materials/backgrounds/talent_tree_background_stained_glass",
 	},
 	node_text_colors = {
 		default = {
@@ -308,6 +380,36 @@ local talent_builder_view_settings = {
 				},
 			},
 		},
+		broker = {
+			line_chosen = {
+				fill_color = {
+					255,
+					224,
+					250,
+					255,
+				},
+				blur_color = {
+					150,
+					99,
+					167,
+					176,
+				},
+			},
+			line_available = {
+				fill_color = {
+					255,
+					39,
+					74,
+					78,
+				},
+				blur_color = {
+					127,
+					42,
+					55,
+					59,
+				},
+			},
+		},
 		cryptic = {
 			line_chosen = {
 				fill_color = {
@@ -338,7 +440,37 @@ local talent_builder_view_settings = {
 				},
 			},
 		},
-		psyker = {
+		dauntless = {
+			line_chosen = {
+				fill_color = {
+					255,
+					224,
+					250,
+					255,
+				},
+				blur_color = {
+					150,
+					99,
+					167,
+					176,
+				},
+			},
+			line_available = {
+				fill_color = {
+					255,
+					39,
+					74,
+					78,
+				},
+				blur_color = {
+					127,
+					42,
+					55,
+					59,
+				},
+			},
+		},
+		ogryn = {
 			line_chosen = {
 				fill_color = {
 					255,
@@ -368,7 +500,7 @@ local talent_builder_view_settings = {
 				},
 			},
 		},
-		ogryn = {
+		psyker = {
 			line_chosen = {
 				fill_color = {
 					255,
@@ -429,36 +561,6 @@ local talent_builder_view_settings = {
 			},
 		},
 		zealot = {
-			line_chosen = {
-				fill_color = {
-					255,
-					224,
-					250,
-					255,
-				},
-				blur_color = {
-					150,
-					99,
-					167,
-					176,
-				},
-			},
-			line_available = {
-				fill_color = {
-					255,
-					39,
-					74,
-					78,
-				},
-				blur_color = {
-					127,
-					42,
-					55,
-					59,
-				},
-			},
-		},
-		broker = {
 			line_chosen = {
 				fill_color = {
 					255,

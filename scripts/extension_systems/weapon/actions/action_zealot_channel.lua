@@ -115,7 +115,7 @@ ActionZealotChannel.start = function (self, action_settings, t, time_scale, acti
 	self._total_num_ticks = math.ceil((action_settings.total_time - 0.5) / TICK_RATE)
 	self._zealot_channel_corruption_healing_per_tick = HordesBuffsData.hordes_buff_zealot_channel_heals_corruption.buff_stats.health.value / self._total_num_ticks
 
-	local target_cost, actual_consumption = self:_consume_ability_usage_cost()
+	local target_cost, _ = self:_consume_ability_usage_cost()
 	local param_table = buff_extension:request_proc_event_param_table()
 
 	if param_table then
@@ -172,12 +172,6 @@ ActionZealotChannel.fixed_update = function (self, dt, t, time_in_action)
 
 	self:_update_tick_stagger_targets(time_in_action)
 end
-
-local SUPPRESSION_DECAY_DELAY = {
-	3.2,
-	3,
-	5,
-}
 
 ActionZealotChannel._on_channel_tick = function (self, dt, in_coherence_units, t, time_in_action)
 	for in_coherence_unit, _ in pairs(in_coherence_units) do
@@ -259,9 +253,9 @@ ActionZealotChannel._on_channel_tick = function (self, dt, in_coherence_units, t
 		local minion_position = POSITION_LOOKUP[minion_unit]
 		local distance_sq = Vector3.distance_squared(player_position, minion_position)
 		local in_close_range = distance_sq <= distance_to_check_sq
-		local valid_target = first_tick or in_close_range
+		local valid_target = (first_tick or in_close_range) and enemy_breed.suppress_config
 
-		if enemy_breed.suppress_config and valid_target then
+		if valid_target then
 			local perception_extension = ScriptUnit.extension(minion_unit, "perception_system")
 
 			if perception_extension:has_line_of_sight(self._player_unit) then

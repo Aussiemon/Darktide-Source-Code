@@ -1,6 +1,5 @@
 ﻿-- chunkname: @scripts/extension_systems/unit_templates/player_character_unit_template.lua
 
-local BreedBlackboardComponentTemplates = require("scripts/settings/breed/breed_blackboard_component_templates")
 local Breeds = require("scripts/settings/breed/breeds")
 local NetworkLookup = require("scripts/network_lookup/network_lookup")
 local PlayerCharacterConstants = require("scripts/settings/player_character/player_character_constants")
@@ -11,6 +10,7 @@ local UnitTemplate = require("scripts/extension_systems/unit_templates/utilities
 local GAME_OBJECT_TYPE = "player_unit"
 local PLAYER_AIM_CONSTRAINT_DISTANCE = 5
 local player_character_unit_template = {
+	requires_unit_sync = true,
 	local_unit = function (unit_name, position, rotation, material, player, breed, side_id, optional_starting_state, input_handler, random_seed, ...)
 		unit_name = unit_name or breed.base_unit
 
@@ -223,6 +223,8 @@ local player_character_unit_template = {
 
 		local archetype_name = archetype.name
 		local health = archetype.health
+		local golden_health = archetype.golden_health
+		local max_golden_health = archetype.max_golden_health
 		local knocked_down_health = archetype.knocked_down_health
 		local wounds = Managers.state.difficulty:player_wounds(archetype_name)
 		local is_unkillable = false
@@ -238,6 +240,8 @@ local player_character_unit_template = {
 			is_invulnerable = is_invulnerable,
 			optional_damage = optional_damage,
 			optional_permanent_damage = optional_permanent_damage,
+			golden_health = golden_health,
+			max_golden_health = max_golden_health,
 		})
 		config:add("PlayerUnitToughnessExtension", {
 			toughness_template = toughness_template,

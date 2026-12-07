@@ -96,6 +96,14 @@ Stagger.apply_stagger = function (unit, damage_profile, damage_profile_lerp_valu
 		end
 	end
 
+	local random_stagger_immunity_chance = target_stat_buffs.random_stagger_immunity_chance or 0
+
+	if stagger_type and not always_stagger_on_melee_push and random_stagger_immunity_chance > 0 and random_stagger_immunity_chance > math.random() then
+		stagger_component.stagger_strength_pool = 0
+
+		return false
+	end
+
 	if stagger_type then
 		stagger_component.stagger_strength_pool = 0
 
@@ -392,6 +400,17 @@ function _apply_stagger(unit, attacker_unit, breed, stagger_type, attack_directi
 		if melee_push_stagger then
 			should_trigger_stagger = true
 		end
+
+		local no_immune_time_stagger_categories = damage_profile.no_immune_time_stagger_categories
+
+		if no_immune_time_stagger_categories then
+			local immune_time = stagger_component.immune_time
+			local within_immune_time = t < immune_time
+
+			if within_immune_time and no_immune_time_stagger_categories[stagger_component.type] then
+				should_trigger_stagger = true
+			end
+		end
 	end
 
 	if should_trigger_stagger then
@@ -409,11 +428,6 @@ function _apply_stagger(unit, attacker_unit, breed, stagger_type, attack_directi
 
 		local stagger_immune_times = breed.stagger_immune_times
 		local immune_time = stagger_immune_times[stagger_type]
-
-		if damage_profile.no_immune_time then
-			immune_time = nil
-		end
-
 		local staggered_by_melee_push = false
 
 		if damage_profile and damage_profile.is_push then

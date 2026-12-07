@@ -126,12 +126,17 @@ function _handle_enemy_targets(t, radius, target_settings, player_unit, locomoti
 				local ignored_breeds = target_settings.buff_ignored_breeds
 				local is_monster = breed.tags.monster
 				local buff_name = buff_to_add or not is_monster and buff_to_add_non_monster
+				local stacks_to_add = target_settings.stacks_to_add
 				local should_add = not ignored_breeds or not ignored_breeds[breed.name]
 
 				if buff_name and should_add then
 					local buff_extension = ScriptUnit.extension(enemy_unit, "buff_system")
 
-					buff_extension:add_internally_controlled_buff(buff_name, t, "owner_unit", player_unit)
+					if stacks_to_add then
+						buff_extension:add_internally_controlled_buff_with_stacks(buff_name, stacks_to_add, t, "owner_unit", player_unit)
+					else
+						buff_extension:add_internally_controlled_buff(buff_name, t, "owner_unit", player_unit)
+					end
 
 					local source_player = player_unit and Managers.state.player_unit_spawn:owner(player_unit)
 

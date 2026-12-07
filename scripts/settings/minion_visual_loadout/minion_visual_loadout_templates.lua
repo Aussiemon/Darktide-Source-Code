@@ -18,6 +18,7 @@ end
 
 _extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_armored_hound_visual_loadout_templates")
 _extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_armored_infected_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_poxwalker_spewer_visual_loadout_templates")
 _extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_beast_of_nurgle_visual_loadout_templates")
 _extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_daemonhost_visual_loadout_templates")
 _extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_hound_mutator_visual_loadout_templates")
@@ -29,7 +30,6 @@ _extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos
 _extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_ogryn_executor_visual_loadout_templates")
 _extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_ogryn_gunner_visual_loadout_template")
 _extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_ogryn_houndmaster_visual_loadout_templates")
-_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_plague_ogryn_sprayer_visual_loadout_templates")
 _extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_plague_ogryn_visual_loadout_templates")
 _extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_poxwalker_bomber_visual_loadout_templates")
 _extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_poxwalker_visual_loadout_templates")

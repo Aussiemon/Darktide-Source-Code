@@ -826,6 +826,62 @@ local grenade_projectile_locomotion_templates = {
 			},
 		},
 	},
+	dauntless_area_buff_drone = {
+		trajectory_parameters = {
+			spawn = {
+				locomotion_state = locomotion_states.true_flight,
+			},
+		},
+		spawn_projectile_parameters = {
+			initial_speed = 5,
+			spawn_offset = Vector3Box(0, 0, 0),
+			rotation = Vector3Box(0, 0, 0),
+			has_target_yaw_offset = {
+				max = 2,
+				min = -2,
+			},
+			has_target_pitch_offset = {
+				max = 2,
+				min = -1,
+			},
+			pitch_offset = {
+				max = 1,
+				min = -1,
+			},
+			yaw_offset = {
+				max = 1,
+				min = -1,
+			},
+		},
+		integrator_parameters = {
+			air_density = 0.7,
+			coefficient_of_restitution = 0.2,
+			collision_filter = "filter_player_character_shooting_projectile",
+			collision_types = "both",
+			drag_coefficient = 0.2,
+			gravity = 8,
+			mass = 0.8,
+			max_hit_count = 10,
+			radius = 0.35,
+			upright_rate = 4,
+			use_actor_mass_radius = false,
+			true_flight_template = TrueFlightTemplates.drone,
+			glide = {
+				ground_clearance = 1,
+				ground_clearance_time = 0.45,
+				ground_friction = 3,
+				min_ground_normal_dot = 0.7,
+				rest_speed = 0.2,
+				spring_damping_ratio = 0.8,
+				spring_frequency = 6,
+			},
+		},
+		vfx = {
+			trajectory = {
+				material_name = "content/fx/materials/master/trajectory",
+			},
+		},
+	},
 }
 
 return grenade_projectile_locomotion_templates

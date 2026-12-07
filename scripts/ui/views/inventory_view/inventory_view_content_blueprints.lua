@@ -371,9 +371,9 @@ local blueprints = {
 					content.icon_load_id = Managers.ui:load_item_icon(equipped_item, cb)
 				end
 
-				local rarity = equipped_item and equipped_item.rarity
+				local item_rarity = equipped_item and equipped_item.rarity
 
-				if rarity then
+				if item_rarity and item_rarity > 0 then
 					local _, rarity_color_dark = Items.rarity_color(equipped_item)
 
 					if rarity_color_dark then
@@ -421,9 +421,9 @@ local blueprints = {
 					end
 
 					local style = widget.style
-					local rarity = equipped_item and equipped_item.rarity
+					local item_rarity = equipped_item and equipped_item.rarity
 
-					if rarity then
+					if item_rarity and item_rarity > 0 then
 						local _, rarity_color_dark = Items.rarity_color(equipped_item)
 
 						if rarity_color_dark then
@@ -557,9 +557,9 @@ local blueprints = {
 					content.sub_display_name = Items.sub_display_name(equipped_item)
 				end
 
-				local rarity = equipped_item and equipped_item.rarity
+				local item_rarity = equipped_item and equipped_item.rarity
 
-				if rarity then
+				if item_rarity and item_rarity > 0 then
 					local _, rarity_color_dark = Items.rarity_color(equipped_item)
 
 					if rarity_color_dark then
@@ -604,9 +604,9 @@ local blueprints = {
 						content.sub_display_name = Items.sub_display_name(equipped_item)
 					end
 
-					local rarity = equipped_item and equipped_item.rarity
+					local item_rarity = equipped_item and equipped_item.rarity
 
-					if rarity then
+					if item_rarity and item_rarity > 0 then
 						local _, rarity_color_dark = Items.rarity_color(equipped_item)
 
 						if rarity_color_dark then
@@ -672,9 +672,9 @@ local blueprints = {
 				end
 
 				local style = widget.style
-				local rarity = item and item.rarity
+				local item_rarity = item and item.rarity
 
-				if rarity then
+				if item_rarity and item_rarity > 0 then
 					local _, rarity_color_dark = Items.rarity_color(item)
 
 					if rarity_color_dark then
@@ -789,9 +789,9 @@ local blueprints = {
 					content.icon_load_id = Managers.ui:load_item_icon(equipped_item, cb, render_context)
 				end
 
-				local rarity = equipped_item and equipped_item.rarity
+				local item_rarity = equipped_item and equipped_item.rarity
 
-				if rarity then
+				if item_rarity and item_rarity > 0 then
 					local _, rarity_color_dark = Items.rarity_color(equipped_item)
 
 					if rarity_color_dark then
@@ -826,9 +826,9 @@ local blueprints = {
 						content.sub_display_name = Items.sub_display_name(equipped_item)
 					end
 
-					local rarity = equipped_item and equipped_item.rarity
+					local item_rarity = equipped_item and equipped_item.rarity
 
-					if rarity then
+					if item_rarity and item_rarity > 0 then
 						local _, rarity_color_dark = Items.rarity_color(equipped_item)
 
 						if rarity_color_dark then
@@ -912,9 +912,9 @@ local blueprints = {
 					content.icon_load_id = Managers.ui:load_item_icon(equipped_item, cb, render_context, player_profile)
 				end
 
-				local rarity = equipped_item and equipped_item.rarity
+				local item_rarity = equipped_item and equipped_item.rarity
 
-				if rarity then
+				if item_rarity and item_rarity > 0 then
 					local _, rarity_color_dark = Items.rarity_color(equipped_item)
 
 					if rarity_color_dark then
@@ -949,9 +949,9 @@ local blueprints = {
 						content.sub_display_name = Items.sub_display_name(equipped_item)
 					end
 
-					local rarity = equipped_item and equipped_item.rarity
+					local item_rarity = equipped_item and equipped_item.rarity
 
-					if rarity then
+					if item_rarity and item_rarity > 0 then
 						local _, rarity_color_dark = Items.rarity_color(equipped_item)
 
 						if rarity_color_dark then
@@ -1020,9 +1020,9 @@ local blueprints = {
 				content.item = equipped_item
 				content.display_name = equipped_item and ProfileUtils.title_item_name_no_color(equipped_item, player_profile) or ""
 
-				local rarity = equipped_item and equipped_item.rarity
+				local item_rarity = equipped_item and equipped_item.rarity
 
-				if rarity then
+				if item_rarity and item_rarity > 0 then
 					local _, rarity_color_dark = Items.rarity_color(equipped_item)
 
 					if rarity_color_dark then
@@ -1055,9 +1055,9 @@ local blueprints = {
 
 					content.display_name = equipped_item and ProfileUtils.title_item_name_no_color(equipped_item, player_profile) or ""
 
-					local rarity = equipped_item and equipped_item.rarity
+					local item_rarity = equipped_item and equipped_item.rarity
 
-					if rarity then
+					if item_rarity and item_rarity > 0 then
 						local _, rarity_color_dark = Items.rarity_color(equipped_item)
 
 						if rarity_color_dark then

@@ -6,10 +6,11 @@ local ArchetypeStaminaTemplates = require("scripts/settings/stamina/archetype_st
 local ArchetypeTalents = require("scripts/settings/ability/archetype_talents/archetype_talents")
 local ArchetypeToughnessTemplates = require("scripts/settings/toughness/archetype_toughness_templates")
 local ArchetypeWarpChargeTemplates = require("scripts/settings/warp_charge/archetype_warp_charge_templates")
+local OnboardingSettings = require("scripts/settings/onboarding_settings")
 local UiSoundEvents = require("scripts/settings/ui/ui_sound_events")
 local archetype_data = {
 	archetype_background_large = "content/ui/materials/icons/classes/large/broker",
-	archetype_badge = "content/ui/materials/icons/class_badges/broker_01",
+	archetype_badge = "content/ui/textures/icons/class_badges/broker_01",
 	archetype_description = "loc_class_broker_description",
 	archetype_icon_large = "content/ui/materials/icons/classes/broker",
 	archetype_icon_selection_large = "content/ui/materials/icons/classes/broker_terminal",
@@ -26,15 +27,16 @@ local archetype_data = {
 	character_appearance_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_broker",
 	character_creation_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_broker",
 	companion_breed = nil,
-	companion_name_input = nil,
+	companion_name_limits = nil,
 	deluxe_dlc = "broker_deluxe",
+	golden_health = 0,
 	health = 150,
 	inventory_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/inventory/inventory_broker",
 	knocked_down_health = 1000,
 	main_menu_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_broker",
+	max_golden_health = 100,
 	mission_intro_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/mission_briefing/mission_briefing_broker",
 	num_companions = 0,
-	onboarding_hub_destination_id_after_intro_video = "mission_board",
 	onboarding_intro_video_template_name = "broker_intro",
 	onboarding_skip_intro_video = false,
 	portrait_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/portrait/portrait_broker",
@@ -44,6 +46,13 @@ local archetype_data = {
 	specialization_talent_package_path = "packages/ui/views/talent_builder_view/broker",
 	talent_layout_file_path = "scripts/ui/views/talent_builder_view/layouts/broker_tree",
 	talents_package_path = "packages/ui/views/talent_builder_view/broker",
+	genders = {
+		"female",
+		"male",
+	},
+	body_builds = {
+		"standard",
+	},
 	toughness = ArchetypeToughnessTemplates.broker,
 	dodge = ArchetypeDodgeTemplates.broker,
 	sprint = ArchetypeSprintTemplates.default,
@@ -97,8 +106,8 @@ local archetype_data = {
 		},
 	},
 	selection_sound_event = UiSoundEvents.character_create_archetype_broker,
-	name_input = {
-		error_loc_key = "loc_character_create_name_validation_failed_message",
+	name_limits = {
+		max_digits = nil,
 		max_length = 18,
 	},
 	skip_onboarding_chapters = {
@@ -108,6 +117,7 @@ local archetype_data = {
 		training_reward = true,
 		visit_chapel = true,
 	},
+	onboarding_hub_destination_id_after_intro_video = OnboardingSettings.onboarding_hub_destinations.mission_board,
 	defining_weapons = {
 		{
 			display_name = "loc_weapon_family_dual_shivs_p1_m1",

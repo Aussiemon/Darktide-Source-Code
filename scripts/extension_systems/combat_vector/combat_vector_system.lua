@@ -111,6 +111,7 @@ CombatVectorSystem.init = function (self, ...)
 		self._current_update_unit = nil
 		self._current_update_extension = nil
 		self._unit_extension_data = {}
+		self._num_aggroed_combat_vector_minions = 0
 	end
 end
 

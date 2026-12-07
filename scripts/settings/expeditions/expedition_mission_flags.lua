@@ -111,6 +111,11 @@ local expedition_mission_flags = {
 			display_string = "loc_expeditions_circumstance_more_resistance_title",
 		},
 	},
+	drops_01 = {
+		ui = {
+			display_string = "loc_expeditions_modifier_simple_store_items_in_locations",
+		},
+	},
 }
 
 return settings("ExpeditionMissionFlags", expedition_mission_flags)

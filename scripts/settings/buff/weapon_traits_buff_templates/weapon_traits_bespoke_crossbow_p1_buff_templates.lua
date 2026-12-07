@@ -1,0 +1,31 @@
+﻿-- chunkname: @scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_crossbow_p1_buff_templates.lua
+
+local BaseWeaponTraitBuffTemplates = require("scripts/settings/buff/weapon_traits_buff_templates/base_weapon_trait_buff_templates")
+local BuffSettings = require("scripts/settings/buff/buff_settings")
+local ConditionalFunctions = require("scripts/settings/buff/helper_functions/conditional_functions")
+local FireStepFunctions = require("scripts/settings/buff/fire_step_functions")
+local stat_buffs = BuffSettings.stat_buffs
+local templates = {}
+
+table.make_unique(templates)
+
+templates.weapon_trait_bespoke_crossbow_p1_crit_chance_based_on_aim_time = table.clone(BaseWeaponTraitBuffTemplates.chance_based_on_aim_time)
+templates.weapon_trait_bespoke_crossbow_p1_suppression_on_close_kill = table.clone(BaseWeaponTraitBuffTemplates.suppression_on_close_kill)
+templates.weapon_trait_bespoke_crossbow_p1_toughness_on_elite_kills = table.clone(BaseWeaponTraitBuffTemplates.toughness_on_elite_kills)
+templates.weapon_trait_bespoke_crossbow_p1_bleed_on_ranged = table.clone(BaseWeaponTraitBuffTemplates.bleed_on_ranged)
+templates.weapon_trait_bespoke_crossbow_p1_stagger_bonus_damage = table.clone(BaseWeaponTraitBuffTemplates.stagger_bonus_damage)
+templates.weapon_trait_bespoke_crossbow_p1_power_bonus_on_continuous_fire = table.merge({
+	use_combo = true,
+	conditional_stat_buffs = {
+		[stat_buffs.power_level_modifier] = 0.02,
+	},
+	continuous_fire_step_func = FireStepFunctions.default_continuous_fire_step_func,
+}, BaseWeaponTraitBuffTemplates.stacking_buff_on_continuous_fire)
+templates.weapon_trait_bespoke_crossbow_p1_toughness_on_close_range_kills = table.clone(BaseWeaponTraitBuffTemplates.toughness_recovery_on_close_kill)
+templates.weapon_trait_bespoke_crossbow_p1_chained_weakspot_hits_increases_crit_chance_parent = table.clone(BaseWeaponTraitBuffTemplates.chained_weakspot_hits_increases_crit_chance_ranged_parent)
+templates.weapon_trait_bespoke_crossbow_p1_chained_weakspot_hits_increases_crit_chance_parent.child_buff_template = "weapon_trait_bespoke_crossbow_p1_chained_weakspot_hits_increases_crit_chance_child"
+templates.weapon_trait_bespoke_crossbow_p1_chained_weakspot_hits_increases_crit_chance_child = table.clone(BaseWeaponTraitBuffTemplates.chained_weakspot_hits_increases_crit_chance_child)
+templates.weapon_trait_bespoke_crossbow_p1_negate_stagger_reduction_on_weakspot = table.clone(BaseWeaponTraitBuffTemplates.negate_stagger_reduction_on_weakspot)
+templates.weapon_trait_bespoke_crossbow_p1_count_as_dodge_vs_ranged_on_weakspot = table.clone(BaseWeaponTraitBuffTemplates.count_as_dodge_vs_ranged_on_weakspot)
+
+return templates

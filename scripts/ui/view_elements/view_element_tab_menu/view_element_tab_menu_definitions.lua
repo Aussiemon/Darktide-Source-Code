@@ -1,9 +1,9 @@
 ﻿-- chunkname: @scripts/ui/view_elements/view_element_tab_menu/view_element_tab_menu_definitions.lua
 
-local ViewElementTabMenuSettings = require("scripts/ui/view_elements/view_element_tab_menu/view_element_tab_menu_settings")
-local UIWorkspaceSettings = require("scripts/settings/ui/ui_workspace_settings")
-local UIWidget = require("scripts/managers/ui/ui_widget")
 local UIFontSettings = require("scripts/managers/ui/ui_font_settings")
+local UIWidget = require("scripts/managers/ui/ui_widget")
+local UIWorkspaceSettings = require("scripts/settings/ui/ui_workspace_settings")
+local ViewElementTabMenuSettings = require("scripts/ui/view_elements/view_element_tab_menu/view_element_tab_menu_settings")
 local button_size = ViewElementTabMenuSettings.button_size
 local panel_size = UIWorkspaceSettings.top_panel.size
 local scenegraph_definition = {

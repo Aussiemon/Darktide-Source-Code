@@ -2,24 +2,28 @@
 
 local Archetypes = require("scripts/settings/archetype/archetypes")
 local ArchetypeSettings = require("scripts/settings/archetype/archetype_settings")
+local BackendError = require("scripts/managers/error/errors/backend_error")
 local BreedQueries = require("scripts/utilities/breed_queries")
 local Breeds = require("scripts/settings/breed/breeds")
+local CharacterSettings = require("scripts/settings/character/character_settings")
 local Childhood = require("scripts/settings/character/childhood")
 local Crimes = require("scripts/settings/character/crimes")
 local CrimesCompabilityMap = require("scripts/settings/character/crimes_compability_mapping")
+local CrimesCompabilityMapping = require("scripts/settings/character/crimes_compability_mapping")
 local FormativeEvent = require("scripts/settings/character/formative_event")
 local GrowingUp = require("scripts/settings/character/growing_up")
 local HomePlanets = require("scripts/settings/character/home_planets")
-local Items = require("scripts/utilities/items")
 local ItemSlotSettings = require("scripts/settings/item/item_slot_settings")
 local ItemSourceSettings = require("scripts/settings/item/item_source_settings")
 local ItemUtils = require("scripts/utilities/items")
 local MasterItems = require("scripts/backend/master_items")
 local Personalities = require("scripts/settings/character/personalities")
+local PersonalitiesCompatibilityMapping = require("scripts/settings/character/personalities_compatibility_mapping")
+local PlayerCharacterBody = require("scripts/utilities/player_character_body")
 local PlayerCharacterCreatorPresets = require("scripts/settings/player_character/player_character_creator_presets")
 local ProfileUtils = require("scripts/utilities/profile_utils")
 local Voices = require("scripts/settings/character/voice_effects_cryptic")
-local CrimesCompabilityMapping = require("scripts/settings/character/crimes_compability_mapping")
+local WorkflowState = require("scripts/utilities/workflow_state")
 local CharacterCreate = class("CharacterCreate")
 local EMPTY_TABLE = {}
 local FALLBACK_SLOTS_TO_STRIP = {
@@ -46,14 +50,7 @@ local CAN_USE_EMPTY_ITEM = table.set({
 	"slot_body_skin_discoloration",
 	"slot_body_eye_color_secondary",
 })
-local BACKSTORY_FIELD_TO_OPTIONS = {
-	childhood = Childhood,
-	crime = Crimes,
-	formative_event = FormativeEvent,
-	growing_up = GrowingUp,
-	personality = Personalities,
-	planet = HomePlanets,
-}
+local backstory_field_to_options = CharacterSettings.backstory_field_to_options
 local BACKSTORY_FIELD_TO_ITEM_FIELD = {
 	childhood = "childhoods",
 	crime = "crimes",
@@ -147,6 +144,7 @@ CharacterCreate.init = function (self, item_definitions, owned_gear, optional_re
 		local selected_voice = optional_real_profile.selected_voice
 		local gender = optional_real_profile.gender
 		local breed = optional_real_profile.archetype.breed
+		local body_build = optional_real_profile.body_build
 
 		self._profile = {
 			character_height = nil,
@@ -161,6 +159,8 @@ CharacterCreate.init = function (self, item_definitions, owned_gear, optional_re
 			archetype = archetype,
 			gender = gender,
 			breed = breed,
+			body_build = body_build,
+			runtime_talents = {},
 		}
 
 		local breed_height_range = self:get_height_values_range()
@@ -208,6 +208,7 @@ CharacterCreate.init = function (self, item_definitions, owned_gear, optional_re
 	else
 		self._profile = {
 			archetype = nil,
+			body_build = nil,
 			breed = nil,
 			character_height = nil,
 			companion_name = nil,
@@ -223,6 +224,7 @@ CharacterCreate.init = function (self, item_definitions, owned_gear, optional_re
 				combat_ability = "dash",
 				support_ability = "grenade",
 			},
+			runtime_talents = {},
 		}
 		self._character_height = 1
 
@@ -511,6 +513,13 @@ CharacterCreate._randomize_archetype_properties = function (self)
 	local randomized_gender = self:_random_gender_option()
 
 	self:set_gender(randomized_gender)
+	self:randomize_body_build_properties()
+end
+
+CharacterCreate.randomize_body_build_properties = function (self)
+	local randomized_body_build = self:_random_body_build_option()
+
+	self:set_body_build(randomized_body_build)
 end
 
 CharacterCreate.profile = function (self)
@@ -632,6 +641,13 @@ CharacterCreate._random_gender_option = function (self)
 	return gender
 end
 
+CharacterCreate._random_body_build_option = function (self)
+	local body_builds = self:body_build_options()
+	local body_build = body_builds[math.random(1, #body_builds)]
+
+	return body_build
+end
+
 CharacterCreate._available_character_apperance_presets = function (self)
 	local profile = self._profile
 	local archetype_name = profile.archetype.name
@@ -653,7 +669,7 @@ CharacterCreate._filter_relevant_items = function (self, source_items, owned_gea
 		end
 	end
 
-	local PROTOTYPE_STATE = Items.workflow_state_index("PROTOTYPE")
+	local PROTOTYPE_STATE = WorkflowState.workflow_state_index("PROTOTYPE")
 
 	for item_name, item in pairs(source_items) do
 		local slots = item.slots
@@ -663,7 +679,7 @@ CharacterCreate._filter_relevant_items = function (self, source_items, owned_gea
 				local slot_name = slots[ii]
 				local is_fallback = _is_fallback_item(slot_name, item_name)
 
-				if PROTOTYPE_STATE < Items.workflow_state_index(item.workflow_state) and table.contains(inventory_slots_array, slot_name) and (item.always_owned or owned_gear_by_master_id[item_name] or ItemSourceSettings[item.source]) and not is_fallback then
+				if PROTOTYPE_STATE < WorkflowState.workflow_state_index(item.workflow_state) and table.contains(inventory_slots_array, slot_name) and (item.always_owned or owned_gear_by_master_id[item_name] or ItemSourceSettings[item.source]) and not is_fallback then
 					filtered_items[item_name] = item
 
 					break
@@ -762,7 +778,13 @@ CharacterCreate.gender = function (self)
 	return self._profile.gender
 end
 
+CharacterCreate.body_build = function (self)
+	return self._profile.body_build
+end
+
 CharacterCreate.randomize_character_apperance_preset = function (self)
+	self:randomize_body_build_properties()
+
 	local presets = self:_available_character_apperance_presets()
 	local num_presets = #presets
 	local preset_index
@@ -790,6 +812,8 @@ CharacterCreate.randomize_character_apperance_preset = function (self)
 			self:set_item_per_slot(slot_name, body_part)
 		end
 	end
+
+	self:_set_body_build_items()
 end
 
 CharacterCreate.randomize_personality = function (self)
@@ -855,6 +879,8 @@ CharacterCreate.set_gender = function (self, gender)
 			end
 		end
 
+		self:_set_body_build_items()
+
 		local personality_option = self:_random_personality_option()
 
 		self:set_personality(personality_option)
@@ -863,6 +889,27 @@ CharacterCreate.set_gender = function (self, gender)
 	end
 
 	self:_increase_value_version("gender")
+end
+
+CharacterCreate.set_body_build = function (self, body_build)
+	self._profile.body_build = body_build
+
+	self:_set_body_build_items()
+	self:_increase_value_version("body_build")
+end
+
+CharacterCreate._set_body_build_items = function (self)
+	local body_build_items = PlayerCharacterBody.body_build_item_names_from_profile(self._profile)
+
+	if not body_build_items then
+		return
+	end
+
+	for slot_name, item_name in pairs(body_build_items) do
+		local item = self._item_definitions[item_name]
+
+		self:set_item_per_slot(slot_name, item)
+	end
 end
 
 CharacterCreate.set_archetype = function (self, archetype)
@@ -1021,10 +1068,17 @@ CharacterCreate.set_item_per_slot_preview = function (self, slot_name, item, pro
 end
 
 CharacterCreate.gender_options = function (self)
-	local breed = self._profile.archetype.breed
-	local genders = Breeds[breed].genders
+	local archetype = self._profile.archetype
+	local genders = archetype.genders
 
 	return genders
+end
+
+CharacterCreate.body_build_options = function (self)
+	local archetype = self._profile.archetype
+	local body_builds = archetype.body_builds
+
+	return body_builds
 end
 
 CharacterCreate.archetype_options = function (self)
@@ -1427,7 +1481,7 @@ CharacterCreate._generate_backend_profile = function (self)
 	end
 
 	local personality = self:personality()
-	local personality_settings = Personalities[personality.id]
+	local personality_settings = Personalities[personality.id] or Personalities[PersonalitiesCompatibilityMapping[personality.id]]
 	local character_voice = personality_settings.character_voice
 
 	new_profile.selected_voice = character_voice
@@ -1448,17 +1502,69 @@ end
 CharacterCreate.upload_profile = function (self)
 	local parsed_profile = self:_generate_backend_profile()
 	local profiles_service = Managers.data_service.profiles
-
-	profiles_service:create_profile(parsed_profile):next(function (character)
+	local promise = profiles_service:create_profile(parsed_profile):next(function (character)
 		return profiles_service:new_character_to_profile(character)
 	end):next(function (profile)
 		self._created_profile = profile
+
+		return profile
+	end)
+
+	if self._selected_talents then
+		promise = promise:next(function (profile)
+			local layout = require(self._profile.archetype.talent_layout_file_path)
+			local layout_nodes = layout.nodes
+			local node_tiers = {}
+
+			for node_i = 1, #layout_nodes do
+				local node = layout_nodes[node_i]
+				local talent_data = self._selected_talents[node.talent]
+
+				if talent_data then
+					local selection_data = {
+						tier = talent_data.tier,
+					}
+
+					if talent_data.target_slot and node.choices then
+						for choice_i = 1, #node.choices do
+							local choice = node.choices[choice_i]
+
+							if choice.target_slot == talent_data.target_slot then
+								selection_data.choice = choice_i
+
+								break
+							end
+						end
+					end
+
+					node_tiers[node.widget_name] = selection_data
+				end
+			end
+
+			local talent_info = {
+				layout = layout,
+				node_tiers = node_tiers,
+			}
+			local talents_service = Managers.data_service.talents
+			local player = Managers.player:local_player(1)
+
+			return talents_service:set_talents_v2(player, profile.character_id, talent_info, nil):next(function ()
+				table.merge(profile.talents, self._selected_talents)
+				table.merge(profile.selected_nodes, node_tiers)
+
+				return profile
+			end)
+		end)
+	end
+
+	promise:next(function ()
 		self._done = true
-	end):catch(function (errors)
+	end):catch(function (error)
 		self._done = true
 		self._failed = true
 
 		Log.error("CharacterCreate", "Uploading character profile failed")
+		Managers.error:report_error(BackendError:new(error))
 	end)
 end
 
@@ -1477,7 +1583,7 @@ CharacterCreate._add_backstory_items = function (self)
 	local items = {}
 
 	for backstory_field, option_id in pairs(backstory) do
-		local option_settings = BACKSTORY_FIELD_TO_OPTIONS[backstory_field]
+		local option_settings = backstory_field_to_options[backstory_field]
 		local option = option_settings[option_id]
 		local slot_items = option and option.slot_items
 
@@ -1535,17 +1641,18 @@ CharacterCreate.filter_changed_items = function (self, real_profile)
 end
 
 CharacterCreate.has_modifications = function (self, real_profile, whitelist)
-	local use_height = false
 	local use_loadout = false
 	local use_voice = false
 	local use_backstory = false
+	local use_height = false
+	local use_body_build = false
 	local use_name = false
 	local use_companion_name = false
 	local use_voice_effects = false
 
 	if whitelist then
-		for i = 1, #whitelist do
-			local whitelist_id = whitelist[i]
+		for ii = 1, #whitelist do
+			local whitelist_id = whitelist[ii]
 
 			if whitelist_id == "loadout" then
 				use_loadout = true
@@ -1555,6 +1662,8 @@ CharacterCreate.has_modifications = function (self, real_profile, whitelist)
 				use_backstory = true
 			elseif whitelist_id == "height" then
 				use_height = true
+			elseif whitelist_id == "body_build" then
+				use_body_build = true
 			elseif whitelist_id == "name" then
 				use_name = true
 			elseif whitelist_id == "companion_name" then
@@ -1564,28 +1673,56 @@ CharacterCreate.has_modifications = function (self, real_profile, whitelist)
 			end
 		end
 	else
-		use_height = true
 		use_loadout = true
 		use_voice = true
 		use_backstory = true
+		use_height = true
+		use_body_build = true
 		use_name = true
 		use_companion_name = true
 		use_voice_effects = true
 	end
 
+	local transformed_loadout = false
 	local transformed_voice = false
+	local transformed_backstory = false
+	local transformed_height = false
+	local transformed_body_build = false
 	local transformed_name = false
 	local transformed_companion_name = false
-	local transformed_loadout = false
-	local transformed_height = false
-	local transformed_backstory = false
 	local transformed_voice_effects = false
+
+	if use_loadout then
+		transformed_loadout = not not self:filter_changed_items(real_profile)
+	end
 
 	if use_voice then
 		local voice = self._profile.selected_voice
 		local real_voice = real_profile.selected_voice
 
 		transformed_voice = voice ~= real_voice
+	end
+
+	if use_backstory then
+		local backstory = self._profile.lore.backstory
+		local real_backstory = real_profile.lore.backstory
+		local equal_backstory = table.equals(backstory, real_backstory)
+
+		transformed_backstory = not equal_backstory
+	end
+
+	if use_height then
+		local height = self._character_height
+		local real_height = real_profile.character_height
+
+		transformed_height = real_height < height - 0.001 or real_height > height + 0.001
+	end
+
+	if use_body_build then
+		local body_build = self._profile.body_build
+		local real_body_build = real_profile.body_build
+
+		transformed_body_build = real_body_build ~= body_build
 	end
 
 	if use_name then
@@ -1606,25 +1743,6 @@ CharacterCreate.has_modifications = function (self, real_profile, whitelist)
 		end
 	end
 
-	if use_height then
-		local height = self._character_height
-		local real_height = real_profile.character_height
-
-		transformed_height = real_height < height - 0.001 or real_height > height + 0.001
-	end
-
-	if use_loadout then
-		transformed_loadout = not not self:filter_changed_items(real_profile)
-	end
-
-	if use_backstory then
-		local backstory = self._profile.lore.backstory
-		local real_backstory = real_profile.lore.backstory
-		local equal_backstory = table.equals(backstory, real_backstory)
-
-		transformed_backstory = not equal_backstory
-	end
-
 	if use_voice_effects then
 		local voice_effects = self._profile.voice_effects
 
@@ -1636,7 +1754,7 @@ CharacterCreate.has_modifications = function (self, real_profile, whitelist)
 		end
 	end
 
-	return transformed_voice or transformed_name or transformed_loadout or transformed_height or transformed_backstory or transformed_companion_name or transformed_voice_effects
+	return transformed_loadout or transformed_voice or transformed_backstory or transformed_height or transformed_body_build or transformed_name or transformed_companion_name or transformed_voice_effects
 end
 
 CharacterCreate.transform = function (self, character_id, operation_cost)
@@ -1717,12 +1835,16 @@ CharacterCreate.reload_real_character = function (self)
 	end
 end
 
+CharacterCreate.select_talents = function (self, talents_to_select)
+	self._selected_talents = talents_to_select
+end
+
 CharacterCreate._get_current_backstory_items_ids = function (self, backstory_items)
 	local backstory = self._profile.lore.backstory
 	local items = {}
 
 	for backstory_field, option_id in pairs(backstory) do
-		local option_settings = BACKSTORY_FIELD_TO_OPTIONS[backstory_field]
+		local option_settings = backstory_field_to_options[backstory_field]
 		local option = option_settings[option_id]
 		local slot_items = option and option.slot_items
 

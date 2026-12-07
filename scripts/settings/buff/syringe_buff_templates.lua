@@ -18,7 +18,8 @@ local function _calulcate_coruption_buff_healing(template_data, heal_settings, h
 
 	if number_of_health_segments then
 		local max_wounds = health_extension.max_wounds and health_extension:max_wounds() or 1
-		local health_per_segment = max_health / max_wounds
+		local segment_max_health = health_extension.wound_max_health and health_extension:wound_max_health() or max_health
+		local health_per_segment = segment_max_health / max_wounds
 
 		total_healing = health_per_segment * number_of_health_segments
 	end
@@ -56,7 +57,7 @@ templates.syringe_heal_corruption_buff = {
 	},
 	heal_settings = {
 		heal_duration = 0,
-		min_percentage_of_heal = 0.25,
+		min_percentage_of_heal = 0.5,
 		number_of_health_segments = 1,
 		heal_type_permanent = DamageSettings.heal_types.blessing_syringe,
 		heal_type_normal = DamageSettings.heal_types.syringe,

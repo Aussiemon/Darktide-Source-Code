@@ -1,11 +1,11 @@
 ﻿-- chunkname: @scripts/settings/damage/explosion_templates/expedition_explosion_templates.lua
 
 local DamageProfileTemplates = require("scripts/settings/damage/damage_profile_templates")
-local ExpeditionEventSettings = require("scripts/settings/expeditions/expedition_event_settings")
+local ExpeditionEnvironmentalModifierSettings = require("scripts/settings/expeditions/expedition_environmental_modifier_settings")
 local DamageSettings = require("scripts/settings/damage/damage_settings")
 local Breed = require("scripts/utilities/breed")
 local damage_types = DamageSettings.damage_types
-local lightning_strikes_event_settings = ExpeditionEventSettings.lightning_strikes
+local lightning_strikes_environmental_modifier_settings = ExpeditionEnvironmentalModifierSettings.lightning_strikes
 local PLAZA_SIZE = 30
 local STREET_SIZE = 18
 local CORRIDOR_SIZE = 10
@@ -35,9 +35,9 @@ local explosion_templates = {
 		min_close_radius = 0,
 		scalable_radius = true,
 		static_power_level = 500,
-		radius = lightning_strikes_event_settings.impact_radius,
-		min_radius = lightning_strikes_event_settings.impact_radius * 0.5,
-		close_radius = lightning_strikes_event_settings.impact_radius * 0.5,
+		radius = lightning_strikes_environmental_modifier_settings.impact_radius,
+		min_radius = lightning_strikes_environmental_modifier_settings.impact_radius * 0.5,
+		close_radius = lightning_strikes_environmental_modifier_settings.impact_radius * 0.5,
 		close_damage_profile = DamageProfileTemplates.expeditions_lightning_strike_explosion_close,
 		damage_profile = DamageProfileTemplates.expeditions_lightning_strike_explosion,
 		broadphase_explosion_filter = {

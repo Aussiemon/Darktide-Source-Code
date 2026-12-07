@@ -19,7 +19,7 @@ TagQuery.get_result = function (self)
 end
 
 TagQuery.finalize = function (self)
-	self.tagquery_database:add_query(self)
+	self.tagquery_database:add_query(self.query_context)
 
 	self.finalized = true
 end

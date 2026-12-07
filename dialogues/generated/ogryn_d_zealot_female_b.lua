@@ -285,6 +285,28 @@ local ogryn_d_zealot_female_b = {
 		},
 		randomize_indexes = {},
 	},
+	pimlico_bonding_conversation_over_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_zealot_female_b__pimlico_bonding_conversation_over_b_01",
+		},
+		sound_events_duration = {
+			[1] = 2.33075,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_over_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_zealot_female_b__pimlico_bonding_conversation_over_d_01",
+		},
+		sound_events_duration = {
+			[1] = 3.269271,
+		},
+		randomize_indexes = {},
+	},
 }
 
 return settings("ogryn_d_zealot_female_b", ogryn_d_zealot_female_b)

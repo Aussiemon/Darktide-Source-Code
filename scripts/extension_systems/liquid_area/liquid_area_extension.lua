@@ -14,6 +14,7 @@ local max_size = NetworkConstants.liquid_real_index_array_max_size
 local ADD_LIQUID_REAL_INDEX_SEND_ARRAY = Script.new_array(max_size)
 local ADD_LIQUID_OFFSET_POSITION_SEND_ARRAY = Script.new_array(max_size)
 local ADD_LIQUID_IS_FILLED_SEND_ARRAY = Script.new_array(max_size)
+local REMOVE_LIQUID_REAL_INDEX_SEND_ARRAY = Script.new_array(max_size)
 
 LiquidAreaExtension.init = function (self, extension_init_context, unit, extension_init_data, game_object_data)
 	local world, nav_world, wwise_world = extension_init_context.world, extension_init_context.nav_world, extension_init_context.wwise_world
@@ -47,6 +48,7 @@ LiquidAreaExtension.init = function (self, extension_init_context, unit, extensi
 
 	self._time_to_remove = t + template.life_time
 	self._spread_function = template.spread_function
+	self._liquid_type = template.liquid_type
 	self._flow, self._active_flow, self._inactive_flow = {}, {}, {}
 	self._num_filled_liquid, self._max_filled_liquid = 0, max_liquid
 	self._start_pressure, self._end_pressure = template.start_pressure, template.end_pressure
@@ -183,10 +185,9 @@ LiquidAreaExtension._fill_neighbors = function (self, liquid, num_directions, de
 
 	for neighbor_index = 1, num_directions do
 		local neighbor_real_index = neighbors[neighbor_index]
+		local neighbor_liquid = flow[neighbor_real_index]
 
-		if neighbor_real_index then
-			local neighbor_liquid = flow[neighbor_real_index]
-
+		if neighbor_liquid then
 			if not neighbor_liquid.full then
 				self:_set_filled(neighbor_real_index)
 			end
@@ -278,6 +279,10 @@ local LIQUID_FULL_AMOUNT = 1
 LiquidAreaExtension._set_filled = function (self, real_index)
 	local flow = self._flow
 	local liquid = flow[real_index]
+
+	if self._persistent_clear_zones and self:_is_position_in_persistent_clear_zone(liquid.position:unbox()) then
+		return
+	end
 
 	liquid.full = true
 	liquid.amount = LIQUID_FULL_AMOUNT
@@ -397,7 +402,7 @@ LiquidAreaExtension.destroy = function (self)
 
 		if particle_id then
 			if self._drawer then
-				self._drawer:remove_cell(particle_id)
+				self._drawer:remove_cell(particle_id, true)
 			else
 				World.stop_spawning_particles(world, particle_id)
 			end
@@ -484,6 +489,10 @@ LiquidAreaExtension.update = function (self, unit, dt, t, context, listener_posi
 		Managers.state.unit_spawner:mark_for_deletion(unit)
 
 		return
+	end
+
+	if self._persistent_clear_zones then
+		self:_update_persistent_clear_zones(t)
 	end
 
 	if not self._flow_done then
@@ -736,7 +745,7 @@ LiquidAreaExtension._update_flow = function (self, dt)
 
 				local neighbor_liquid = flow[neighbor_real_index]
 
-				if not neighbor_liquid.full and weight > 0 then
+				if neighbor_liquid and not neighbor_liquid.full and weight > 0 then
 					fill_list_index, all_done = fill_list_index + 1, false
 
 					local fill_list_entry = fill_list[fill_list_index]
@@ -914,7 +923,7 @@ LiquidAreaExtension._update_collision_detection = function (self, t)
 		local is_companion_unit = unit_data_extension and unit_data_extension:is_companion()
 		local buff_extension = ScriptUnit.has_extension(unit, "buff_system")
 
-		if buff_extension and not TEMP_ALREADY_CHECKED_UNITS[unit] and self:_is_unit_colliding(grid, unit) and (not self._forbidden_keyword or not buff_extension:has_keyword(self._forbidden_keyword)) and not is_companion_unit then
+		if buff_extension and HEALTH_ALIVE[unit] and not TEMP_ALREADY_CHECKED_UNITS[unit] and self:_is_unit_colliding(grid, unit) and (not self._forbidden_keyword or not buff_extension:has_keyword(self._forbidden_keyword)) and not is_companion_unit then
 			local _, local_index, component_index = buff_extension:add_externally_controlled_buff(in_liquid_buff_template_name, t, "owner_unit", self._source_unit, "source_item", self._optional_source_item)
 			local player = self._source_unit and Managers.state.player_unit_spawn:owner(self._source_unit) or nil
 
@@ -989,57 +998,205 @@ LiquidAreaExtension.paint_liquid_at = function (self, position, optional_brush_s
 	end
 end
 
+local TEMP_PENDING_ADD_LOOKUP = {}
+
+LiquidAreaExtension.externally_clear_liquid = function (self, clear_pos, radius, optional_persistent_clear_time, optional_side, optional_side_relations_to_clear)
+	if not optional_side or not optional_side_relations_to_clear or not self:_source_side_has_relation(optional_side, optional_side_relations_to_clear) then
+		return false
+	end
+
+	local radius_sq = radius * radius
+
+	if optional_persistent_clear_time and optional_persistent_clear_time > 0 then
+		self:_add_persistent_clear_zone(clear_pos, radius_sq, optional_persistent_clear_time)
+	end
+
+	local add_liquid_buffer = self._add_liquid_buffer
+
+	table.clear(TEMP_PENDING_ADD_LOOKUP)
+
+	for i = 1, add_liquid_buffer[0] do
+		TEMP_PENDING_ADD_LOOKUP[add_liquid_buffer[i]] = true
+	end
+
+	local flow, active_flow, inactive_flow = self._flow, self._active_flow, self._inactive_flow
+	local world, drawer = self._world, self._drawer
+	local nav_cost_map_id = self._nav_cost_map_id
+	local remove_nav_volumes = nav_cost_map_id and self._nav_cost_map_volume_uses_cells
+	local nav_mesh_manager = remove_nav_volumes and Managers.state.nav_mesh
+	local Vector3_distance_squared = Vector3.distance_squared
+	local send_array = REMOVE_LIQUID_REAL_INDEX_SEND_ARRAY
+	local size = 0
+	local removed_any = false
+
+	for real_index, liquid in pairs(flow) do
+		if not TEMP_PENDING_ADD_LOOKUP[real_index] then
+			local position = liquid.position:unbox()
+			local distance_sq = Vector3_distance_squared(clear_pos, position)
+
+			if distance_sq < radius_sq then
+				local particle_id = liquid.particle_id
+
+				if particle_id then
+					if drawer then
+						drawer:remove_cell(particle_id, false)
+					else
+						World.stop_spawning_particles(world, particle_id)
+					end
+				end
+
+				if remove_nav_volumes and liquid.nav_cost_map_volume_id then
+					nav_mesh_manager:remove_nav_cost_map_volume(liquid.nav_cost_map_volume_id, nav_cost_map_id)
+				end
+
+				if liquid.full then
+					self._num_filled_liquid = self._num_filled_liquid - 1
+				end
+
+				flow[real_index] = nil
+				active_flow[real_index] = nil
+				inactive_flow[real_index] = nil
+				removed_any = true
+				size = size + 1
+				send_array[size] = real_index
+
+				if size == max_size then
+					Managers.state.game_session:send_rpc_clients("rpc_remove_liquid_multiple", self._game_object_id, send_array)
+
+					size = 0
+				end
+			end
+		end
+	end
+
+	table.clear(TEMP_PENDING_ADD_LOOKUP)
+
+	if size > 0 then
+		for i = size + 1, max_size do
+			send_array[i] = nil
+		end
+
+		Managers.state.game_session:send_rpc_clients("rpc_remove_liquid_multiple", self._game_object_id, send_array)
+	end
+
+	local set_filled_buffer = self._set_filled_buffer
+	local num_pending_filled = set_filled_buffer.size
+	local num_retained = 0
+
+	for buffer_index = 1, num_pending_filled do
+		local real_index = set_filled_buffer[buffer_index]
+
+		if flow[real_index] then
+			num_retained = num_retained + 1
+			set_filled_buffer[num_retained] = real_index
+		end
+	end
+
+	for buffer_index = num_retained + 1, num_pending_filled do
+		set_filled_buffer[buffer_index] = nil
+	end
+
+	set_filled_buffer.size = num_retained
+	self._old_filled_buffer_size = math.min(self._old_filled_buffer_size or 0, num_retained)
+
+	if num_retained == 0 then
+		self._transmit_wait_t = nil
+	end
+
+	if removed_any then
+		if next(flow) == nil then
+			Managers.state.unit_spawner:mark_for_deletion(self._unit)
+		else
+			self._recalculate_broadphase_size = true
+		end
+	end
+
+	return removed_any
+end
+
+LiquidAreaExtension._source_side_has_relation = function (self, side, relations)
+	local source_side_name = self._source_side_name
+
+	if not source_side_name then
+		return true
+	end
+
+	for i = 1, #relations do
+		local relation_side_names = side:relation_side_names(relations[i])
+
+		for j = 1, #relation_side_names do
+			if relation_side_names[j] == source_side_name then
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
+LiquidAreaExtension._add_persistent_clear_zone = function (self, position, radius_sq, duration)
+	local zones = self._persistent_clear_zones
+
+	if not zones then
+		zones = {}
+		self._persistent_clear_zones = zones
+	end
+
+	local t = Managers.time:time("gameplay")
+
+	zones[#zones + 1] = {
+		position = Vector3Box(position),
+		radius_sq = radius_sq,
+		expire_t = t + duration,
+	}
+end
+
+LiquidAreaExtension._is_position_in_persistent_clear_zone = function (self, position)
+	local zones = self._persistent_clear_zones
+	local Vector3_distance_squared = Vector3.distance_squared
+
+	for i = 1, #zones do
+		local zone = zones[i]
+		local distance_sq = Vector3_distance_squared(position, zone.position:unbox())
+
+		if distance_sq < zone.radius_sq then
+			return true
+		end
+	end
+
+	return false
+end
+
+LiquidAreaExtension._update_persistent_clear_zones = function (self, t)
+	local zones = self._persistent_clear_zones
+
+	for i = #zones, 1, -1 do
+		if t >= zones[i].expire_t then
+			table.swap_delete(zones, i)
+		end
+	end
+
+	if #zones == 0 then
+		self._persistent_clear_zones = nil
+	end
+end
+
 LiquidAreaExtension.broadphase_center = function (self)
 	local center = self._broadphase_center:unbox()
 
 	return center
 end
 
+LiquidAreaExtension.broadphase_radius = function (self)
+	return self._broadphase_radius
+end
+
 LiquidAreaExtension.liquid_paint_id = function (self)
 	return self._liquid_paint_id
 end
 
-local TEMP_RI_TO_REMOVE = {}
-
-LiquidAreaExtension.remove_any_cell_inside_of_radius = function (self, from_position, radius)
-	if not self._flow_done then
-		return
-	end
-
-	table.clear(TEMP_RI_TO_REMOVE)
-
-	local flow = self._flow
-	local size = 0
-
-	for _, liquid in pairs(flow) do
-		local position = liquid.position:unbox()
-
-		if liquid.full then
-			local distance = Vector3.distance(from_position, position)
-
-			if distance < radius then
-				TEMP_RI_TO_REMOVE[#TEMP_RI_TO_REMOVE + 1] = liquid.real_index
-				size = size + 1
-			end
-		end
-
-		if size >= max_size then
-			break
-		end
-	end
-
-	for i = 1, #TEMP_RI_TO_REMOVE do
-		local liquid = flow[TEMP_RI_TO_REMOVE[i]]
-		local particle_id = liquid.particle_id
-
-		if particle_id then
-			World.stop_spawning_particles(self._world, particle_id)
-		end
-
-		self._flow[liquid.real_index] = nil
-	end
-
-	Managers.state.game_session:send_rpc_clients("rpc_remove_liquid_multiple", self._game_object_id, TEMP_RI_TO_REMOVE)
+LiquidAreaExtension.liquid_type = function (self)
+	return self._liquid_type
 end
 
 return LiquidAreaExtension

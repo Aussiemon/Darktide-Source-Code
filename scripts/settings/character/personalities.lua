@@ -1,6 +1,7 @@
 ﻿-- chunkname: @scripts/settings/character/personalities.lua
 
 local PERSONALITIES_CRYPTIC = require("scripts/settings/character/personalities_cryptic")
+local PERSONALITIES_DAUNTLESS = require("scripts/settings/character/personalities_dauntless")
 local personality_options = {
 	{
 		character_voice = "veteran_male_a",
@@ -717,6 +718,7 @@ local personality_options = {
 }
 
 table.append(personality_options, PERSONALITIES_CRYPTIC)
+table.append(personality_options, PERSONALITIES_DAUNTLESS)
 
 local personalities = {}
 

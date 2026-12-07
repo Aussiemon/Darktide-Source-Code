@@ -3,6 +3,7 @@
 local DamageProfileTemplates = require("scripts/settings/damage/damage_profile_templates")
 local Herding = require("scripts/utilities/herding")
 local HerdingTemplates = require("scripts/settings/damage/herding_templates")
+local HitZone = require("scripts/utilities/attack/hit_zone")
 local MinionRagdoll = class("MinionRagdoll")
 local ESTIMATED_MAX_NEW_RAGDOLLS_PER_FRAME = 50
 local ESTIMATED_MAX_REMOVED_RAGDOLLS_PER_FRAME = 50
@@ -53,7 +54,7 @@ end
 
 local POSITION_NODE_NAME = "j_hips"
 
-MinionRagdoll.update = function (self, soft_cap_out_of_bounds_units)
+MinionRagdoll.update = function (self, soft_cap_out_of_bounds_units, t)
 	local removed_ragdolls = self._removed_ragdolls
 
 	for unit, _ in pairs(removed_ragdolls) do
@@ -90,10 +91,10 @@ MinionRagdoll.update = function (self, soft_cap_out_of_bounds_units)
 		end
 	end
 
-	self:_update_delayed_ragdoll_push_cache()
+	self:_update_delayed_ragdoll_push_cache(t)
 end
 
-MinionRagdoll._update_delayed_ragdoll_push_cache = function (self)
+MinionRagdoll._update_delayed_ragdoll_push_cache = function (self, t)
 	local delayed_ragdoll_push_cache = self._delayed_ragdoll_push_cache
 	local index = 1
 
@@ -118,6 +119,21 @@ MinionRagdoll._update_delayed_ragdoll_push_cache = function (self)
 		end
 
 		if added_force then
+			local pinning_data = data.pinning_data
+			local ragdoll_pinning_manager = Managers.state.ragdoll_pinning
+
+			if pinning_data and ragdoll_pinning_manager then
+				local pin_direction = pinning_data.pin_direction:unbox()
+				local ragdoll_actor_name = pinning_data.ragdoll_actor_name
+				local pinning_configuration = pinning_data.pinning_configuration
+				local hit_zone_name = data.hit_zone_name
+				local pin_actor = Unit.actor(unit, ragdoll_actor_name)
+
+				if pin_actor then
+					ragdoll_pinning_manager:start_listening_for_pinning(unit, pin_actor, hit_zone_name, pin_direction, pinning_configuration, t)
+				end
+			end
+
 			self:_clear_delayed_ragdoll_push_entry(index)
 		else
 			index = index + 1
@@ -135,9 +151,11 @@ MinionRagdoll._clear_delayed_ragdoll_push_entry = function (self, index)
 
 		prev_data.unit = data.unit
 		prev_data.attack_direction = data.attack_direction
+		prev_data.hit_world_position_or_nil = data.hit_world_position_or_nil
 		prev_data.push_force = data.push_force
 		prev_data.hit_zone_name = data.hit_zone_name
 		prev_data.push_force_data = data.push_force_data
+		prev_data.pinning_data = data.pinning_data
 	end
 
 	table.clear(delayed_ragdoll_push_cache[current_cache_index])
@@ -169,8 +187,14 @@ MinionRagdoll.create_ragdoll = function (self, death_data)
 		local herding_template_name_or_nil = death_data.herding_template_name
 		local herding_template_or_nil = HerdingTemplates[herding_template_name_or_nil]
 		local death_velocity = death_data.death_velocity and death_data.death_velocity:unbox()
+		local hit_actor_index_or_nil = death_data.hit_actor_index_or_nil
+		local hit_actor
 
-		self:push_ragdoll(unit, attack_direction, damage_profile, hit_zone_name, herding_template_or_nil, nil, death_velocity)
+		if hit_actor_index_or_nil then
+			hit_actor = Unit.actor(unit, hit_actor_index_or_nil)
+		end
+
+		self:push_ragdoll(unit, attack_direction, damage_profile, hit_actor, hit_zone_name, herding_template_or_nil, nil, nil, death_velocity)
 	end
 
 	self._new_delayed_ragdoll_anim_events[#self._new_delayed_ragdoll_anim_events + 1] = unit
@@ -208,6 +232,7 @@ MinionRagdoll._remove_ragdoll = function (self, unit)
 
 	self._num_ragdolls = self._num_ragdolls - 1
 
+	Managers.state.ragdoll_pinning:removed_ragdoll(unit)
 	Managers.state.unit_spawner:mark_for_deletion(unit)
 
 	self._removed_ragdolls[unit] = true
@@ -223,9 +248,13 @@ end
 
 local DEFAULT_PUSH_FORCE = 250
 local DEFAULT_HIT_ZONE_NAME = "torso"
+local INDEX_POSITION = 1
+local INDEX_DISTANCE = 2
+local INDEX_NORMAL = 3
+local INDEX_ACTOR = 4
 
-MinionRagdoll.push_ragdoll = function (self, unit, attack_direction, damage_profile, hit_zone_name_or_nil, herding_template_or_nil, on_dead_ragdoll, death_velocity)
-	hit_zone_name_or_nil = hit_zone_name_or_nil or DEFAULT_HIT_ZONE_NAME
+MinionRagdoll.push_ragdoll = function (self, unit, attack_direction, damage_profile, hit_actor_or_nil, hit_zone_name_or_nil, herding_template_or_nil, hit_world_position_or_nil, on_dead_ragdoll, death_velocity)
+	local push_hit_zone_name = hit_zone_name_or_nil or DEFAULT_HIT_ZONE_NAME
 
 	if self._removed_ragdolls[unit] then
 		return
@@ -244,7 +273,7 @@ MinionRagdoll.push_ragdoll = function (self, unit, attack_direction, damage_prof
 	local ragdoll_push_direction = attack_direction
 
 	if herding_template_or_nil then
-		ragdoll_push_direction = Herding.modify_ragdoll_push_direction(herding_template_or_nil, attack_direction, unit, hit_zone_name_or_nil)
+		ragdoll_push_direction = Herding.modify_ragdoll_push_direction(herding_template_or_nil, attack_direction, unit, push_hit_zone_name)
 	end
 
 	if death_velocity then
@@ -255,7 +284,7 @@ MinionRagdoll.push_ragdoll = function (self, unit, attack_direction, damage_prof
 	local unit_data_extension = ScriptUnit.extension(unit, "unit_data_system")
 	local breed = unit_data_extension:breed()
 	local hit_zone_ragdoll_pushes = breed.hit_zone_ragdoll_pushes
-	local push_force_data = hit_zone_ragdoll_pushes[hit_zone_name_or_nil]
+	local push_force_data = hit_zone_ragdoll_pushes[push_hit_zone_name]
 	local current_cache_index = self._delayed_ragdoll_push_index
 
 	if current_cache_index < RAGDOLL_PUSH_CACHE_SIZE then
@@ -271,14 +300,44 @@ MinionRagdoll.push_ragdoll = function (self, unit, attack_direction, damage_prof
 			push_force = push_force * dead_ragdoll_mod
 		end
 
+		local pinning_data
+		local attack_can_pin = damage_profile.can_pin_ragdoll or false
+		local target_can_be_pinned = breed.ragdoll_can_be_pinned or false
+
+		if attack_can_pin and target_can_be_pinned and hit_zone_name_or_nil then
+			local ragdoll_pinnable_hit_zone_names = breed.ragdoll_pinnable_hit_zone_names
+			local target_hit_zone_can_be_pinned = ragdoll_pinnable_hit_zone_names and ragdoll_pinnable_hit_zone_names[hit_zone_name_or_nil] or false
+
+			if target_hit_zone_can_be_pinned then
+				local ragdoll_actor_name_to_pin
+
+				if hit_actor_or_nil then
+					local _, hit_actor_index = Actor.unit(hit_actor_or_nil)
+					local node_index_to_ragdoll_actor_name = unit_data_extension:ragdoll_actor_name_from_actor_index(hit_actor_index)
+
+					ragdoll_actor_name_to_pin = node_index_to_ragdoll_actor_name
+				end
+
+				ragdoll_actor_name_to_pin = ragdoll_actor_name_to_pin or breed.default_ragdoll_actor_per_hit_zone[hit_zone_name_or_nil]
+				pinning_data = {
+					pin_direction = Vector3Box(attack_direction),
+					on_dead_ragdoll = on_dead_ragdoll,
+					ragdoll_actor_name = ragdoll_actor_name_to_pin,
+					pinning_configuration = damage_profile.pinning_configuration,
+				}
+			end
+		end
+
 		local delayed_ragdoll_push_cache = self._delayed_ragdoll_push_cache
 		local data = delayed_ragdoll_push_cache[current_cache_index]
 
 		data.unit = unit
 		data.attack_direction = Vector3Box(ragdoll_push_direction)
+		data.hit_world_position_or_nil = hit_world_position_or_nil and Vector3Box(hit_world_position_or_nil)
 		data.push_force = push_force
 		data.hit_zone_name = hit_zone_name_or_nil
 		data.push_force_data = push_force_data
+		data.pinning_data = pinning_data
 		self._delayed_ragdoll_push_index = current_cache_index
 	end
 end

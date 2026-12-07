@@ -267,6 +267,22 @@ HealthExtension.set_hit_mass = function (self, hit_mass)
 	GameSession.set_game_object_field(self._game_session, self._game_object_id, "hit_mass", hit_mass)
 end
 
+HealthExtension.add_golden_health = function (self, amount)
+	return
+end
+
+HealthExtension.remove_golden_health = function (self, amount)
+	return 0
+end
+
+HealthExtension.max_golden_health = function (self)
+	return 0
+end
+
+HealthExtension.golden_health = function (self)
+	return 0
+end
+
 implements(HealthExtension, HealthExtensionInterface)
 
 return HealthExtension

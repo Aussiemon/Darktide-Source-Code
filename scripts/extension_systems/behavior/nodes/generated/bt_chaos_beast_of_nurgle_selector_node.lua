@@ -152,59 +152,6 @@ BtChaosBeastOfNurgleSelectorNode.evaluate = function (self, unit, blackboard, sc
 		local condition_result
 
 		repeat
-			local sub_condition_result_01
-
-			do
-				local condition_result
-
-				repeat
-					local sub_condition_result_01
-
-					do
-						local condition_result
-
-						repeat
-							local perception_component = blackboard.perception
-
-							if not is_running and perception_component.lock_target then
-								condition_result = false
-
-								break
-							end
-
-							local target_unit = perception_component.target_unit
-
-							condition_result = HEALTH_ALIVE[target_unit]
-						until true
-
-						sub_condition_result_01 = condition_result
-					end
-
-					local has_target_unit = sub_condition_result_01
-
-					if not has_target_unit then
-						condition_result = false
-
-						break
-					end
-
-					local perception_component = blackboard.perception
-					local is_aggroed = perception_component.aggro_state == "aggroed"
-
-					condition_result = is_aggroed
-				until true
-
-				sub_condition_result_01 = condition_result
-			end
-
-			local is_aggroed = sub_condition_result_01
-
-			if not is_aggroed then
-				condition_result = false
-
-				break
-			end
-
 			local behavior_component = blackboard.behavior
 			local consumed_unit = behavior_component.consumed_unit
 
@@ -220,7 +167,31 @@ BtChaosBeastOfNurgleSelectorNode.evaluate = function (self, unit, blackboard, sc
 				break
 			end
 
+			local perception_component = blackboard.perception
+
+			if perception_component.lock_target then
+				condition_result = false
+
+				break
+			end
+
 			if behavior_component.force_spit_out then
+				condition_result = true
+
+				break
+			end
+
+			local has_aggroed_target = perception_component.aggro_state == "aggroed" and HEALTH_ALIVE[perception_component.target_unit]
+
+			if not has_aggroed_target then
+				condition_result = true
+
+				break
+			end
+
+			local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
+
+			if not PlayerUnitStatus.is_disableable(consumed_unit) then
 				condition_result = true
 
 				break
@@ -315,6 +286,12 @@ BtChaosBeastOfNurgleSelectorNode.evaluate = function (self, unit, blackboard, sc
 				break
 			end
 
+			if not PlayerUnitStatus.is_disableable(target_unit) then
+				condition_result = false
+
+				break
+			end
+
 			local buff_extension = ScriptUnit.extension(target_unit, "buff_system")
 			local vomit_buff_name = "chaos_beast_of_nurgle_hit_by_vomit"
 			local current_stacks = buff_extension:current_stacks(vomit_buff_name)
@@ -373,12 +350,6 @@ BtChaosBeastOfNurgleSelectorNode.evaluate = function (self, unit, blackboard, sc
 		local condition_result
 
 		repeat
-			if is_running then
-				condition_result = true
-
-				break
-			end
-
 			local sub_condition_result_01
 
 			do
@@ -428,6 +399,12 @@ BtChaosBeastOfNurgleSelectorNode.evaluate = function (self, unit, blackboard, sc
 
 			if not is_aggroed then
 				condition_result = false
+
+				break
+			end
+
+			if is_running then
+				condition_result = true
 
 				break
 			end
@@ -702,7 +679,15 @@ BtChaosBeastOfNurgleSelectorNode.evaluate = function (self, unit, blackboard, sc
 			local vomit_buff_name = "chaos_beast_of_nurgle_hit_by_vomit"
 			local current_stacks = buff_extension:current_stacks(vomit_buff_name)
 
-			condition_result = current_stacks ~= 0
+			if current_stacks == 0 then
+				condition_result = false
+
+				break
+			end
+
+			local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
+
+			condition_result = (PlayerUnitStatus.is_disableable(target_unit) or false) and true
 		until true
 
 		if condition_result then

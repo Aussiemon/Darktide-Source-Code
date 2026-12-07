@@ -193,6 +193,20 @@ local scenegraph_definitions = {
 			2,
 		},
 	},
+	report_harmful_activity_button = {
+		horizontal_alignment = "center",
+		parent = "report_button",
+		vertical_alignment = "center",
+		size = {
+			report_button_size[1],
+			report_button_size[2],
+		},
+		position = {
+			0,
+			-10,
+			1,
+		},
+	},
 }
 local widget_definitions = {
 	title_icon = UIWidget.create_definition({
@@ -520,6 +534,7 @@ local widget_definitions = {
 		visible = true,
 		original_text = Localize("loc_action_interaction_close"),
 	}),
+	report_harmful_activity_button = UIWidget.create_definition(ButtonPassTemplates.url_button, "report_harmful_activity_button", nil, report_button_size),
 }
 local animation_definitions = {
 	on_enter = {
@@ -539,6 +554,7 @@ local animation_definitions = {
 				end
 
 				widgets.report_button.alpha_multiplier = 0
+				widgets.report_harmful_activity_button.alpha_multiplier = 0
 				widgets.close_button.alpha_multiplier = 0
 				widgets.title_icon.alpha_multiplier = 0
 				widgets.title_divider.alpha_multiplier = 0
@@ -593,6 +609,7 @@ local animation_definitions = {
 
 				parent._content_alpha_multiplier = anim_progress
 				widgets.report_button.alpha_multiplier = anim_progress
+				widgets.report_harmful_activity_button.alpha_multiplier = anim_progress
 				widgets.close_button.alpha_multiplier = anim_progress
 				widgets.title_icon.alpha_multiplier = anim_progress
 				widgets.title_divider.alpha_multiplier = anim_progress
@@ -628,6 +645,7 @@ local animation_definitions = {
 
 				parent._content_alpha_multiplier = anim_progress
 				widgets.report_button.alpha_multiplier = anim_progress
+				widgets.report_harmful_activity_button.alpha_multiplier = anim_progress
 				widgets.close_button.alpha_multiplier = anim_progress
 				widgets.title_icon.alpha_multiplier = anim_progress
 				widgets.title_divider.alpha_multiplier = anim_progress

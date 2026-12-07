@@ -43,9 +43,8 @@ HordePacing.on_gameplay_post_init = function (self, level, template)
 	self._triggered_hordes = 0
 end
 
-HordePacing.reset_travel_distance = function (self)
-	self._old_furthest_travel_distance = 0
-	self._triggered_hordes = 0
+HordePacing._allowed_hordes_per_travel_distance = function (self, furthest_travel_distance)
+	return math.ceil(furthest_travel_distance / self._required_travel_distance) - self._triggered_hordes
 end
 
 HordePacing.update = function (self, dt, t, side_id, target_side_id)
@@ -84,7 +83,7 @@ HordePacing._update_horde_allowance = function (self, t, dt, side_id, target_sid
 	local total_minions_spawned = Managers.state.minion_spawn:num_spawned_minions()
 	local minion_spawn_limit_reached = total_minions_spawned >= template.max_active_minions
 	local furthest_travel_distance, time_since_forward_travel_changed = pacing_manager:get_mission_progression()
-	local allowed_hordes_per_travel_distance = math.ceil(furthest_travel_distance / self._required_travel_distance) - self._triggered_hordes
+	local allowed_hordes_per_travel_distance = self:_allowed_hordes_per_travel_distance(furthest_travel_distance)
 	local hordes_enabled = pacing_manager:spawn_type_enabled("hordes") and allowed_hordes_per_travel_distance > 0
 	local travel_distance_allowed = time_since_forward_travel_changed < TRAVEL_DISTANCE_CHANGE_ALLOWANCE_MIN or time_since_forward_travel_changed > TRAVEL_DISTANCE_CHANGE_ALLOWANCE_MAX
 	local triggered_pre_stinger = self._triggered_pre_stinger
@@ -357,7 +356,13 @@ HordePacing._start_coordinated_horde_strike = function (self, setting, target_si
 		end
 	end
 
-	self._coordinated_horde_strikes_total_num_allowed[setting.name] = self._coordinated_horde_strikes_total_num_allowed[setting.name] - 1
+	local total_num_allowed = self._coordinated_horde_strikes_total_num_allowed
+	local num_allowed = total_num_allowed and total_num_allowed[setting.name]
+
+	if num_allowed then
+		total_num_allowed[setting.name] = num_allowed - 1
+	end
+
 	self._coordinated_horde_strike_active = true
 	self._override_max_active_hordes = setting.max_active_hordes
 end
@@ -536,6 +541,12 @@ HordePacing._setup_next_horde = function (self, template, optional_timer_modifie
 	local horde_type_compositions = horde_compositions[horde_type]
 	local chosen_compositions = horde_type_compositions[math.random(1, #horde_type_compositions)]
 
+	if chosen_compositions and not chosen_compositions[1] and not chosen_compositions.name then
+		local current_faction = Managers.state.pacing:current_faction()
+
+		chosen_compositions = chosen_compositions[current_faction] or chosen_compositions.renegade
+	end
+
 	self._current_compositions = chosen_compositions
 	self._current_horde_type = horde_type
 	self._current_horde_template = horde_template
@@ -638,6 +649,30 @@ HordePacing._trigger_pre_stinger = function (self, template, side_id, optional_s
 	self._fx_system:trigger_wwise_event(stinger_sound_event, nil, nil, nil, nil, nil, optional_ambisonics)
 end
 
+HordePacing._force_template_horde_strike = function (self)
+	if self._coordinated_horde_strike_active then
+		return false
+	end
+
+	local setting = self._template.forced_horde_strike
+
+	if not setting then
+		return false
+	end
+
+	local target_side_id = 1
+
+	self:_start_coordinated_horde_strike(setting, target_side_id)
+	self:_trigger_pre_stinger(self._template, target_side_id, setting.pre_stinger)
+
+	self._next_horde_pre_stinger_at = nil
+	self._triggered_pre_stinger = true
+
+	Log.info("HordePacing", "Forced horde strike %s", setting.name)
+
+	return true
+end
+
 HordePacing.force_next_horde = function (self)
 	local horde_started = self._horde_started
 
@@ -645,14 +680,15 @@ HordePacing.force_next_horde = function (self)
 		return
 	end
 
-	local target_side_id = 1
-	local pacing_manager = Managers.state.pacing
-	local main_path_manager = Managers.state.main_path
-	local furthest_travel_distance, time_since_forward_travel_changed = pacing_manager:get_mission_progression()
-	local allowed_hordes_per_travel_distance = math.ceil(furthest_travel_distance / self._required_travel_distance) - self._triggered_hordes
+	local furthest_travel_distance = Managers.state.pacing:get_mission_progression()
+	local allowed_hordes_per_travel_distance = self:_allowed_hordes_per_travel_distance(furthest_travel_distance)
 
 	if allowed_hordes_per_travel_distance == 0 then
 		self._triggered_hordes = self._triggered_hordes - 1
+	end
+
+	if self:_force_template_horde_strike() then
+		return
 	end
 
 	self._next_horde_at = 5
@@ -675,7 +711,7 @@ local FAILED_TRAVEL_RANGE = {
 
 HordePacing._update_trickle_horde_pacing = function (self, t, dt, side_id, target_side_id)
 	local pacing_manager = Managers.state.pacing
-	local furthest_travel_distance, _ = pacing_manager:get_mission_progression()
+	local furthest_travel_distance = pacing_manager:get_mission_progression()
 	local trickle_hordes = self._trickle_hordes
 	local ramp_up_timer_modifier = pacing_manager:get_ramp_up_frequency_modifier("trickle_hordes") or 1
 
@@ -728,8 +764,10 @@ HordePacing._update_trickle_horde_pacing = function (self, t, dt, side_id, targe
 			local horde_manager = Managers.state.horde
 			local horde_type = template.optional_mutator_params and template.optional_mutator_params.optional_horde_type and HORDE_TYPES[template.optional_mutator_params.optional_horde_type] or HORDE_TYPES.trickle_horde
 			local num_active_trickle_hordes = horde_manager:num_active_hordes(horde_type)
+			local should_trigger_cooldown
 			local num_trickle_hordes_active_for_cooldown = skip_heat_override and template.num_trickle_hordes_active_for_cooldown or self._num_trickle_hordes_active_for_cooldown_modifer or template.num_trickle_hordes_active_for_cooldown
-			local should_trigger_cooldown = num_trickle_hordes_active_for_cooldown <= num_active_trickle_hordes
+
+			should_trigger_cooldown = num_trickle_hordes_active_for_cooldown <= num_active_trickle_hordes
 
 			if should_trigger_cooldown and t < cooldown then
 				break
@@ -795,7 +833,9 @@ HordePacing._update_trickle_horde_pacing = function (self, t, dt, side_id, targe
 					local current_heat_stage = Managers.state.pacing:current_stage_name()
 					local waiting_for_ramp_clear = Managers.state.pacing:waiting_for_ramp_clear()
 					local faction_compositions = trickle_horde_compositions[current_faction]
-					local faction_composition = faction_compositions[current_heat_stage or current_density_type]
+					local faction_composition
+
+					faction_composition = faction_compositions[current_heat_stage or current_density_type]
 
 					if waiting_for_ramp_clear and faction_compositions.waiting_for_ramp_clear then
 						faction_composition = faction_compositions.waiting_for_ramp_clear
@@ -846,8 +886,11 @@ HordePacing._update_trickle_horde_pacing = function (self, t, dt, side_id, targe
 					end
 				end
 
+				local trickle_horde_travel_distance_range
 				local trickle_horde_distance_range = skip_heat_override and template.trickle_horde_travel_distance_range or self._trickle_travel_distance_modifer or template.trickle_horde_travel_distance_range
-				local trickle_horde_travel_distance_range = success and trickle_horde_distance_range or FAILED_TRAVEL_RANGE
+
+				trickle_horde_travel_distance_range = success and trickle_horde_distance_range or FAILED_TRAVEL_RANGE
+
 				local next_trickle_horde_at = math.random_range(trickle_horde_travel_distance_range[1], trickle_horde_travel_distance_range[2])
 
 				trickle_horde.next_trickle_horde_travel_distance_trigger = next_trickle_horde_at
@@ -865,7 +908,9 @@ HordePacing._spawn_trickle_horde_wave = function (self, side_id, target_side_id,
 	local current_density_type = Managers.state.pacing:current_density_type()
 	local waiting_for_ramp_clear = Managers.state.pacing:waiting_for_ramp_clear()
 	local faction_compositions = trickle_horde_compositions[current_faction]
-	local faction_composition = faction_compositions[current_heat_stage or current_density_type]
+	local faction_composition
+
+	faction_composition = faction_compositions[current_heat_stage or current_density_type]
 
 	if waiting_for_ramp_clear and faction_compositions.waiting_for_ramp_clear then
 		faction_composition = faction_compositions.waiting_for_ramp_clear
@@ -874,7 +919,6 @@ HordePacing._spawn_trickle_horde_wave = function (self, side_id, target_side_id,
 	local chosen_compositions = faction_composition[math.random(1, #faction_composition)]
 	local resistance_scaled_composition = Managers.state.difficulty:get_table_entry_by_resistance(chosen_compositions)
 	local optional_disallowed_positions = trickle_horde.disallowed_spawn_positions
-	local spawn_max_health_modifier = template.spawn_max_health_modifier
 	local optional_mutator_params = template.optional_mutator_params
 	local horde_type = template.optional_mutator_params and template.optional_mutator_params.optional_horde_type and HORDE_TYPES[template.optional_mutator_params.optional_horde_type] or HORDE_TYPES.trickle_horde
 	local success, horde_position, target_unit, group_id = self:_spawn_horde(horde_type, trickle_horde_template, resistance_scaled_composition, side_id, target_side_id, optional_main_path_offset, optional_num_tries, optional_disallowed_positions, nil, nil, nil, nil, optional_mutator_params)

@@ -12,6 +12,9 @@ local MinionSpawnManagerTestify = {
 
 		return spawned_minions
 	end,
+	set_minion_summoning_disabled = function (minion_spawn_manager, disabled)
+		minion_spawn_manager:set_testify_summoning_disabled(disabled)
+	end,
 }
 
 return MinionSpawnManagerTestify

@@ -8,15 +8,20 @@ local VoQueryConstants = require("scripts/settings/dialogue/vo_query_constants")
 local vo_concepts = VoQueryConstants.concepts
 local templates = {
 	enemy_companion_target = {
-		can_override = true,
 		display_name = "loc_smart_tag_type_threat",
 		group = "double_tag",
 		lifetime = 25,
+		marker_icon = "content/ui/materials/hud/tagging/tag_enemy_mastiff",
 		marker_type = "unit_threat_companion",
-		target_unit_outline = "adamant_smart_tag",
+		target_unit_outline = "companion_order_target",
 		voice_tag_concept = vo_concepts.on_demand_vo_tag_enemy,
 		sound_enter_tagger = UISoundEvents.smart_tag_location_threat_enter,
 		sound_enter_others = UISoundEvents.smart_tag_location_threat_enter_others,
+		can_override = {
+			allowed_own_tags = {
+				enemy_over_here = true,
+			},
+		},
 		start = function (tag, tagger_unit)
 			if not tag._is_server then
 				return

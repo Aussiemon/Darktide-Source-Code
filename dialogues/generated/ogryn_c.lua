@@ -14018,6 +14018,7 @@ return function ()
 					"veteran_male_a",
 					"veteran_male_b",
 					"veteran_male_c",
+					"dauntless_c",
 				},
 			},
 			{
@@ -14101,6 +14102,7 @@ return function ()
 					"veteran_male_a",
 					"veteran_male_b",
 					"veteran_male_c",
+					"dauntless_c",
 				},
 			},
 		},
@@ -14176,6 +14178,7 @@ return function ()
 					"psyker_male_c",
 					"zealot_female_b",
 					"zealot_male_b",
+					"dauntless_b",
 				},
 			},
 			{
@@ -14260,6 +14263,7 @@ return function ()
 					"psyker_male_c",
 					"zealot_female_b",
 					"zealot_male_b",
+					"dauntless_b",
 				},
 			},
 		},
@@ -14482,6 +14486,8 @@ return function ()
 					"psyker_male_b",
 					"zealot_female_a",
 					"zealot_male_a",
+					"dauntless_a",
+					"dauntless_b",
 				},
 			},
 			{
@@ -14562,6 +14568,8 @@ return function ()
 					"psyker_male_b",
 					"zealot_female_a",
 					"zealot_male_a",
+					"dauntless_a",
+					"dauntless_b",
 				},
 			},
 		},
@@ -14637,6 +14645,8 @@ return function ()
 					"broker_male_b",
 					"cryptic_b",
 					"cryptic_c",
+					"dauntless_b",
+					"dauntless_c",
 				},
 			},
 			{
@@ -14721,6 +14731,8 @@ return function ()
 					"broker_male_b",
 					"cryptic_b",
 					"cryptic_c",
+					"dauntless_b",
+					"dauntless_c",
 				},
 			},
 		},
@@ -15103,6 +15115,8 @@ return function ()
 					"broker_male_a",
 					"cryptic_a",
 					"cryptic_b",
+					"dauntless_a",
+					"dauntless_b",
 				},
 			},
 			{
@@ -15189,6 +15203,8 @@ return function ()
 					"broker_male_a",
 					"cryptic_a",
 					"cryptic_b",
+					"dauntless_a",
+					"dauntless_b",
 				},
 			},
 		},
@@ -15262,6 +15278,7 @@ return function ()
 					"broker_female_b",
 					"broker_male_b",
 					"cryptic_c",
+					"dauntless_c",
 				},
 			},
 			{
@@ -15344,6 +15361,7 @@ return function ()
 					"broker_female_b",
 					"broker_male_b",
 					"cryptic_c",
+					"dauntless_c",
 				},
 			},
 		},
@@ -15569,6 +15587,7 @@ return function ()
 					"adamant_male_b",
 					"adamant_female_b",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 			{
@@ -15649,6 +15668,7 @@ return function ()
 					"adamant_male_b",
 					"adamant_female_b",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 		},
@@ -15723,6 +15743,8 @@ return function ()
 					"broker_male_a",
 					"cryptic_a",
 					"cryptic_d",
+					"dauntless_a",
+					"dauntless_d",
 				},
 			},
 			{
@@ -15806,6 +15828,8 @@ return function ()
 					"broker_male_a",
 					"cryptic_a",
 					"cryptic_d",
+					"dauntless_a",
+					"dauntless_d",
 				},
 			},
 		},
@@ -15880,6 +15904,8 @@ return function ()
 					"broker_male_a",
 					"cryptic_a",
 					"cryptic_c",
+					"dauntless_a",
+					"dauntless_c",
 				},
 			},
 			{
@@ -15963,6 +15989,8 @@ return function ()
 					"broker_male_a",
 					"cryptic_a",
 					"cryptic_c",
+					"dauntless_a",
+					"dauntless_c",
 				},
 			},
 		},
@@ -16033,6 +16061,7 @@ return function ()
 					"broker_female_c",
 					"broker_male_c",
 					"cryptic_d",
+					"dauntless_d",
 				},
 			},
 			{
@@ -16112,6 +16141,7 @@ return function ()
 					"broker_female_c",
 					"broker_male_c",
 					"cryptic_d",
+					"dauntless_d",
 				},
 			},
 		},
@@ -16337,6 +16367,7 @@ return function ()
 					"adamant_male_c",
 					"adamant_female_c",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 			{
@@ -16423,6 +16454,7 @@ return function ()
 					"adamant_male_c",
 					"adamant_female_c",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 		},
@@ -16493,6 +16525,7 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_c",
 					"cryptic_c",
+					"dauntless_c",
 				},
 			},
 			{
@@ -16572,6 +16605,7 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_c",
 					"cryptic_c",
+					"dauntless_c",
 				},
 			},
 		},
@@ -16794,6 +16828,7 @@ return function ()
 					"broker_female_a",
 					"broker_male_a",
 					"cryptic_a",
+					"dauntless_a",
 				},
 			},
 			{
@@ -16877,6 +16912,7 @@ return function ()
 					"broker_female_a",
 					"broker_male_a",
 					"cryptic_a",
+					"dauntless_a",
 				},
 			},
 		},
@@ -16950,6 +16986,7 @@ return function ()
 					"adamant_male_c",
 					"adamant_female_c",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 			{
@@ -17032,6 +17069,7 @@ return function ()
 					"adamant_male_c",
 					"adamant_female_c",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 		},
@@ -17105,6 +17143,8 @@ return function ()
 					"adamant_female_b",
 					"cryptic_b",
 					"cryptic_c",
+					"dauntless_b",
+					"dauntless_c",
 				},
 			},
 			{
@@ -17187,6 +17227,8 @@ return function ()
 					"adamant_female_b",
 					"cryptic_b",
 					"cryptic_c",
+					"dauntless_b",
+					"dauntless_c",
 				},
 			},
 		},
@@ -17410,6 +17452,7 @@ return function ()
 					"zealot_female_a",
 					"zealot_male_a",
 					"cryptic_a",
+					"dauntless_a",
 				},
 			},
 			{
@@ -17488,6 +17531,7 @@ return function ()
 					"zealot_female_a",
 					"zealot_male_a",
 					"cryptic_a",
+					"dauntless_a",
 				},
 			},
 		},
@@ -17562,6 +17606,8 @@ return function ()
 					"adamant_female_c",
 					"cryptic_b",
 					"cryptic_d",
+					"dauntless_b",
+					"dauntless_d",
 				},
 			},
 			{
@@ -17645,6 +17691,8 @@ return function ()
 					"adamant_female_c",
 					"cryptic_b",
 					"cryptic_d",
+					"dauntless_b",
+					"dauntless_d",
 				},
 			},
 		},
@@ -20252,6 +20300,244 @@ return function ()
 	define_rule({
 		category = "conversations_prio_1",
 		database = "ogryn_c",
+		name = "pimlico_bonding_conversation_confused_a",
+		response = "pimlico_bonding_conversation_confused_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"team_threat_level",
+				OP.SET_INCLUDES,
+				args = {
+					"low",
+				},
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"ogryn_c",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"psyker_male_b",
+				},
+			},
+			{
+				"faction_memory",
+				"pimlico_bonding_conversation_confused_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				220,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"pimlico_bonding_conversation_confused_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"pimlico_bonding_conversation_confused_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMESET,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_c",
+		name = "pimlico_bonding_conversation_confused_b",
+		response = "pimlico_bonding_conversation_confused_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"pimlico_bonding_conversation_confused_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"psyker_male_b",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"pimlico_bonding_conversation_confused_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_c",
+		name = "pimlico_bonding_conversation_confused_c",
+		response = "pimlico_bonding_conversation_confused_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"pimlico_bonding_conversation_confused_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"ogryn_c",
+				},
+			},
+			{
+				"user_memory",
+				"pimlico_bonding_conversation_confused_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_c",
+		name = "pimlico_bonding_conversation_confused_d",
+		response = "pimlico_bonding_conversation_confused_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"pimlico_bonding_conversation_confused_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"psyker_male_b",
+				},
+			},
+			{
+				"user_memory",
+				"pimlico_bonding_conversation_confused_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_c",
 		name = "pimlico_bonding_conversation_discriminate_a",
 		response = "pimlico_bonding_conversation_discriminate_a",
 		wwise_route = 0,
@@ -20995,6 +21281,482 @@ return function ()
 			{
 				"user_memory",
 				"pimlico_bonding_conversation_heart_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_c",
+		name = "pimlico_bonding_conversation_implant_a",
+		response = "pimlico_bonding_conversation_implant_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"team_threat_level",
+				OP.SET_INCLUDES,
+				args = {
+					"low",
+				},
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"ogryn_c",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"psyker_male_b",
+				},
+			},
+			{
+				"faction_memory",
+				"pimlico_bonding_conversation_implant_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				220,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"pimlico_bonding_conversation_implant_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"pimlico_bonding_conversation_implant_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMESET,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_c",
+		name = "pimlico_bonding_conversation_implant_b",
+		response = "pimlico_bonding_conversation_implant_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"pimlico_bonding_conversation_implant_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"psyker_male_b",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"pimlico_bonding_conversation_implant_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_c",
+		name = "pimlico_bonding_conversation_implant_c",
+		response = "pimlico_bonding_conversation_implant_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"pimlico_bonding_conversation_implant_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"ogryn_c",
+				},
+			},
+			{
+				"user_memory",
+				"pimlico_bonding_conversation_implant_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_c",
+		name = "pimlico_bonding_conversation_implant_d",
+		response = "pimlico_bonding_conversation_implant_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"pimlico_bonding_conversation_implant_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"psyker_male_b",
+				},
+			},
+			{
+				"user_memory",
+				"pimlico_bonding_conversation_implant_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_c",
+		name = "pimlico_bonding_conversation_marvel_reprise_a",
+		response = "pimlico_bonding_conversation_marvel_reprise_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"team_threat_level",
+				OP.SET_INCLUDES,
+				args = {
+					"low",
+				},
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"ogryn_c",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"psyker_male_b",
+				},
+			},
+			{
+				"faction_memory",
+				"pimlico_bonding_conversation_marvel_reprise_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				220,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"pimlico_bonding_conversation_marvel_reprise_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"pimlico_bonding_conversation_marvel_reprise_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMESET,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_c",
+		name = "pimlico_bonding_conversation_marvel_reprise_b",
+		response = "pimlico_bonding_conversation_marvel_reprise_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"pimlico_bonding_conversation_marvel_reprise_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"psyker_male_b",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"pimlico_bonding_conversation_marvel_reprise_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_c",
+		name = "pimlico_bonding_conversation_marvel_reprise_c",
+		response = "pimlico_bonding_conversation_marvel_reprise_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"pimlico_bonding_conversation_marvel_reprise_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"ogryn_c",
+				},
+			},
+			{
+				"user_memory",
+				"pimlico_bonding_conversation_marvel_reprise_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_c",
+		name = "pimlico_bonding_conversation_marvel_reprise_d",
+		response = "pimlico_bonding_conversation_marvel_reprise_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"pimlico_bonding_conversation_marvel_reprise_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"psyker_male_b",
+				},
+			},
+			{
+				"user_memory",
+				"pimlico_bonding_conversation_marvel_reprise_b_user",
 				OP.EQ,
 				1,
 			},

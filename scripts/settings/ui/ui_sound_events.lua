@@ -1,7 +1,10 @@
 ﻿-- chunkname: @scripts/settings/ui/ui_sound_events.lua
 
 local ui_sound_events = {
+	ability_faith_consumed = "wwise/events/ui/play_hud_faith_consume",
 	ability_off_cooldown = "wwise/events/ui/play_hud_ability_off_cooldown",
+	ability_off_cooldown_faith = "wwise/events/ui/play_hud_faith_ability_ready_full",
+	ability_used_and_still_ready_faith = "wwise/events/ui/play_hud_faith_ability_ready",
 	add_profile_preset = "wwise/events/ui/play_ui_click",
 	apparel_enter = "wwise/events/ui/play_ui_click",
 	apparel_equip = "wwise/events/ui/play_ui_character_loadout_equip_armor",
@@ -28,6 +31,7 @@ local ui_sound_events = {
 	character_create_archetype_broker = "wwise/events/ui/play_ui_broker_amb",
 	character_create_archetype_confirm = "wwise/events/ui/play_ui_character_create_archetype_confirm",
 	character_create_archetype_cryptic = "wwise/events/ui/play_ui_cryptict_amb",
+	character_create_archetype_dauntless = "wwise/events/ui/play_ui_dauntless_amb",
 	character_create_archetype_ogryn = "wwise/events/ui/play_ui_ogryn_amb",
 	character_create_archetype_pressed = "wwise/events/ui/play_ui_character_create_select_archetype",
 	character_create_archetype_psyker = "wwise/events/ui/play_ui_psyker_amb",
@@ -327,6 +331,9 @@ local ui_sound_events = {
 	play_ui_character_create_select_cartel_show = "wwise/events/ui/play_ui_character_create_select_cartel_show",
 	play_ui_character_create_select_cartel_threadlighties = "wwise/events/ui/play_ui_character_create_select_cartel_threadlighties",
 	play_ui_character_create_select_cartel_water = "wwise/events/ui/play_ui_character_create_select_cartel_water",
+	play_ui_character_create_select_doctrines_exactor = "wwise/events/ui/play_ui_character_create_select_doctrines_exactor",
+	play_ui_character_create_select_doctrines_hospitaller = "wwise/events/ui/play_ui_character_create_select_doctrines_hospitaller",
+	play_ui_character_create_select_doctrines_reliquarius = "wwise/events/ui/play_ui_character_create_select_doctrines_reliquarius",
 	play_ui_character_create_select_forge_world_01 = "wwise/events/ui/play_ui_character_create_select_forgeworld_mars",
 	play_ui_character_create_select_forge_world_02 = "wwise/events/ui/play_ui_character_create_select_forgeworld_ryza",
 	play_ui_character_create_select_forge_world_03 = "wwise/events/ui/play_ui_character_create_select_forgeworld_stygies",
@@ -381,6 +388,7 @@ local ui_sound_events = {
 	stimm_talent_node_select_default = "wwise/events/ui/play_ui_stimm_talents_default_select",
 	stimm_talent_node_select_keystone = "wwise/events/ui/play_ui_stimm_talents_keystone_select",
 	stop_ui_character_create_select_cartel_loops = "wwise/events/ui/stop_ui_character_create_select_cartel_loops",
+	stop_ui_character_create_select_doctrines_loops = "wwise/events/ui/stop_ui_character_create_select_doctrines_loops",
 	stop_ui_character_create_select_forge_world_loops = "wwise/events/ui/stop_ui_character_create_select_forgeworld_loops",
 	story_mission_enter = "wwise/events/ui/play_ui_story_mission_board_enter",
 	story_mission_exit = "wwise/events/ui/play_ui_story_mission_board_exit",

@@ -11,6 +11,10 @@ local function _create_entry(path, optional_default_buff_category)
 		templates[name] = template
 		template.name = template.name or name
 		template.buff_category = template.buff_category or optional_default_buff_category or buff_categories.generic
+
+		if template.max_stacks and not template.max_stacks_cap then
+			template.max_stacks_cap = template.max_stacks
+		end
 	end
 end
 
@@ -19,7 +23,9 @@ _create_entry("scripts/settings/buff/common_buff_templates", buff_categories.gen
 _create_entry("scripts/settings/buff/expedition_buff_templates", buff_categories.generic)
 _create_entry("scripts/settings/buff/force_sword_2h_p1_buff_templates", buff_categories.generic)
 _create_entry("scripts/settings/buff/gadget_buff_templates", buff_categories.gadget)
-_create_entry("scripts/settings/buff/havoc_buff_templates", buff_categories.generic)
+_create_entry("scripts/settings/buff/grudge_marks_buff_templates", buff_categories.generic)
+_create_entry("scripts/settings/buff/havoc_minion_buff_templates", buff_categories.generic)
+_create_entry("scripts/settings/buff/havoc_modifier_buff_templates", buff_categories.generic)
 _create_entry("scripts/settings/buff/item_buff_templates", buff_categories.generic)
 _create_entry("scripts/settings/buff/liquid_area_buff_templates", buff_categories.generic)
 _create_entry("scripts/settings/buff/minion_buff_templates", buff_categories.generic)
@@ -40,6 +46,7 @@ _create_entry("scripts/settings/buff/hordes_buffs/hordes_family_buff_templates/h
 _create_entry("scripts/settings/buff/hordes_buffs/hordes_legendary_buff_templates/hordes_legendary_adamant_buff_templates", buff_categories.hordes_buff)
 _create_entry("scripts/settings/buff/hordes_buffs/hordes_legendary_buff_templates/hordes_legendary_broker_buff_templates", buff_categories.hordes_buff)
 _create_entry("scripts/settings/buff/hordes_buffs/hordes_legendary_buff_templates/hordes_legendary_cryptic_buff_templates", buff_categories.hordes_buff)
+_create_entry("scripts/settings/buff/hordes_buffs/hordes_legendary_buff_templates/hordes_legendary_dauntless_buff_templates", buff_categories.hordes_buff)
 _create_entry("scripts/settings/buff/hordes_buffs/hordes_legendary_buff_templates/hordes_legendary_generic_buff_templates", buff_categories.hordes_buff)
 _create_entry("scripts/settings/buff/hordes_buffs/hordes_legendary_buff_templates/hordes_legendary_grenade_buff_templates", buff_categories.hordes_buff)
 _create_entry("scripts/settings/buff/hordes_buffs/hordes_legendary_buff_templates/hordes_legendary_ogryn_buff_templates", buff_categories.hordes_buff)
@@ -57,6 +64,7 @@ _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_boltpistol_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_chainaxe_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_chainsword_2h_p1_buff_templates", buff_categories.weapon_traits)
+_create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_chainsword_2h_p2_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_chainsword_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_combataxe_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_combataxe_p2_buff_templates", buff_categories.weapon_traits)
@@ -65,11 +73,15 @@ _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_combatsword_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_combatsword_p2_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_combatsword_p3_buff_templates", buff_categories.weapon_traits)
+_create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_combatsword_p4_buff_templates", buff_categories.weapon_traits)
+_create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_combatsword_shield_p1_buff_templates", buff_categories.weapon_traits)
+_create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_crossbow_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_crowbar_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_dual_autopistols_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_dual_shivs_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_dual_stubpistols_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_flamer_p1_buff_templates", buff_categories.weapon_traits)
+_create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_flamer_pistol_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_forcestaff_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_forcestaff_p2_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_forcestaff_p3_buff_templates", buff_categories.weapon_traits)
@@ -81,6 +93,8 @@ _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_lasgun_p2_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_lasgun_p3_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_laspistol_p1_buff_templates", buff_categories.weapon_traits)
+_create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_maul_2h_p1_buff_templates", buff_categories.weapon_traits)
+_create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_meltagun_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_needlepistol_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_ogryn_club_p1_buff_templates", buff_categories.weapon_traits)
 _create_entry("scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_ogryn_club_p2_buff_templates", buff_categories.weapon_traits)
@@ -122,6 +136,7 @@ _create_entry("scripts/settings/buff/archetype_buff_templates/shared_archetype_b
 _create_entry("scripts/settings/buff/archetype_buff_templates/adamant_buff_templates", buff_categories.talents)
 _create_entry("scripts/settings/buff/archetype_buff_templates/broker_buff_templates", buff_categories.talents)
 _create_entry("scripts/settings/buff/archetype_buff_templates/cryptic_buff_templates", buff_categories.talents)
+_create_entry("scripts/settings/buff/archetype_buff_templates/dauntless_buff_templates", buff_categories.talents)
 _create_entry("scripts/settings/buff/archetype_buff_templates/ogryn_buff_templates", buff_categories.talents)
 _create_entry("scripts/settings/buff/archetype_buff_templates/psyker_buff_templates", buff_categories.talents)
 _create_entry("scripts/settings/buff/archetype_buff_templates/veteran_buff_templates", buff_categories.talents)
@@ -136,6 +151,7 @@ _create_entry("scripts/settings/buff/live_event_buff_templates/live_event_barren
 _create_entry("scripts/settings/buff/live_event_buff_templates/live_story_spillway_buff_templates", buff_categories.live_event)
 _create_entry("scripts/settings/buff/live_event_buff_templates/live_event_nurgle_explosion_2026_buff_templates", buff_categories.live_event)
 _create_entry("scripts/settings/buff/live_event_buff_templates/live_event_torment_buff_templates", buff_categories.live_event)
+_create_entry("scripts/settings/buff/live_event_buff_templates/live_event_saints_grudge_buff_templates", buff_categories.live_event)
 
 local default_buff_icon = "content/ui/materials/icons/abilities/default"
 local BrokerBuffUtils = require("scripts/settings/buff/broker_buff_utils")

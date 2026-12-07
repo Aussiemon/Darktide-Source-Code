@@ -273,6 +273,37 @@ PlayerCharacterStateBase._is_wielding_minigame_device = function (self)
 	return false
 end
 
+local NON_FORWARD_JUMP_MOVE_EPSILON_SQ = 0.0625
+
+local function _jump_move_state(input_source)
+	local move = input_source:get("move")
+	local move_x, move_y = move.x, move.y
+	local in_deadzone = move_x * move_x + move_y * move_y < NON_FORWARD_JUMP_MOVE_EPSILON_SQ
+	local is_forward = not in_deadzone and move_y > 0 and move_y >= math.abs(move_x)
+
+	return in_deadzone, is_forward
+end
+
+PlayerCharacterStateBase._can_jump_in_move_direction = function (self, input_source)
+	if not input_source:get("disable_non_forward_dodges") then
+		return true
+	end
+
+	local in_deadzone, is_forward = _jump_move_state(input_source)
+
+	return in_deadzone or is_forward
+end
+
+PlayerCharacterStateBase._should_reserve_forward_jump = function (self, input_source)
+	if not input_source:get("disable_non_forward_dodges") then
+		return false
+	end
+
+	local _, is_forward = _jump_move_state(input_source)
+
+	return is_forward
+end
+
 local EPSILON_SQUARED_MOVEMENT_SPEED_TO_IDLE_ANIM = 0.0025000000000000005
 
 PlayerCharacterStateBase._update_move_method = function (self, movement_state_component, velocity_current, moving_backwards, wants_move, stopped, anim_extension, previous_frame_state)

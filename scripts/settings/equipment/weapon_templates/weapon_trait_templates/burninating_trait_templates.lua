@@ -44,5 +44,21 @@ burninating_trait_templates.forcestaff_p2_m1_burninating_stat = {
 		},
 	},
 }
+burninating_trait_templates.maul_2h_p1_m1_burninating_stat = {
+	{
+		"charge_remove_time_multiplier",
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"hit_num_charges_to_add_multiplier",
+		{
+			max = 1,
+			min = 0.05,
+		},
+	},
+}
 
 return burninating_trait_templates

@@ -2,6 +2,7 @@
 
 local TerrorEventQueries = require("scripts/managers/terror_event/utilities/terror_event_queries")
 local template = {
+	skip_spawner_validation = true,
 	events = {
 		event_pacing_off = {
 			{

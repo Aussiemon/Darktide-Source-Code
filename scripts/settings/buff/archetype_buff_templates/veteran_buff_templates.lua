@@ -23,10 +23,10 @@ local Suppression = require("scripts/utilities/attack/suppression")
 local Sway = require("scripts/utilities/sway")
 local TalentSettings = require("scripts/settings/talent/talent_settings")
 local Toughness = require("scripts/utilities/toughness/toughness")
-local attack_types = AttackSettings.attack_types
 local attack_results = AttackSettings.attack_results
-local damage_types = DamageSettings.damage_types
+local attack_types = AttackSettings.attack_types
 local buff_categories = BuffSettings.buff_categories
+local damage_types = DamageSettings.damage_types
 local keywords = BuffSettings.keywords
 local proc_events = BuffSettings.proc_events
 local slot_configuration = PlayerCharacterConstants.slot_configuration
@@ -36,6 +36,7 @@ local talent_settings = TalentSettings.veteran
 local talent_settings_2 = TalentSettings.veteran_2
 local talent_settings_3 = TalentSettings.veteran_3
 local GREANDE_ABILITY_TYPE = "grenade_ability"
+local TOUGHNESS_SHARING_REASON = "shared"
 local _can_show_outline, _start_outlines, _update_outlines, _end_outlines, _is_in_weapon_alternate_fire_with_stamina
 
 local function _volley_fire_penance_start(template_data, template_context)
@@ -2195,9 +2196,8 @@ templates.veteran_all_kills_replenish_bonus_toughness = {
 	class_name = "server_only_proc_buff",
 	predicted = false,
 	proc_events = {
-		[proc_events.on_hit] = 1,
+		[proc_events.on_kill] = 1,
 	},
-	check_proc_func = CheckProcFunctions.on_kill,
 	proc_func = function (params, template_data, template_context)
 		local toughness_percentage = template_context.template_override_data.toughness_percentage
 
@@ -2332,21 +2332,6 @@ templates.veteran_share_toughness_gained = {
 	proc_events = {
 		[proc_events.on_toughness_replenished] = 1,
 	},
-	check_proc_func = function (params, template_data, template_context, t)
-		if table.is_empty(params) or not params.amount or params.triggering_proc_event ~= "on_toughness_replenished" then
-			local error_string = string.format("Proc buff params table for %q scrambled or empty:\n", "veteran_share_toughness_gained")
-
-			for key, value in pairs(params) do
-				error_string = string.format("%s\t%s:%s\n", error_string, key, value)
-			end
-
-			Log.exception("ProcBuff", error_string)
-
-			return false
-		end
-
-		return true
-	end,
 	start_func = function (template_data, template_context)
 		local unit = template_context.unit
 		local coherency_extension = ScriptUnit.extension(unit, "coherency_system")
@@ -2356,7 +2341,7 @@ templates.veteran_share_toughness_gained = {
 	proc_func = function (params, template_data, template_context)
 		local reason = params.reason
 
-		if reason == "shared" then
+		if reason == TOUGHNESS_SHARING_REASON then
 			return
 		end
 
@@ -2367,7 +2352,7 @@ templates.veteran_share_toughness_gained = {
 
 		for unit, _ in pairs(units_in_coherency) do
 			if unit ~= template_context.unit then
-				Toughness.replenish_flat(unit, toughness_to_restore, false, "shared")
+				Toughness.replenish_flat(unit, toughness_to_restore, false, TOUGHNESS_SHARING_REASON)
 			end
 		end
 	end,
@@ -3530,7 +3515,6 @@ templates.veteran_survivalist_passive = {
 		[proc_events.on_kill] = 1,
 	},
 	cooldown_duration = talent_settings.veteran_survivalist_passive.cooldown,
-	check_proc_func = CheckProcFunctions.on_elite_or_special_kill,
 	check_proc_func = function (params, template_data, template_context, t)
 		local is_elite_or_special_minion_death = CheckProcFunctions.on_elite_or_special_minion_death(params, template_data, template_context, t)
 

@@ -208,6 +208,7 @@ local monster_pacing_template = {
 				chaos_plague_ogryn = AggroStates.aggroed,
 				chaos_beast_of_nurgle = AggroStates.aggroed,
 				chaos_spawn = AggroStates.aggroed,
+				chaos_ogryn_houndmaster = AggroStates.aggroed,
 			},
 			pause_pacing_on_spawn = {},
 			despawn_distance_when_passive = {
@@ -263,6 +264,7 @@ local monster_pacing_template = {
 				chaos_plague_ogryn = AggroStates.aggroed,
 				chaos_beast_of_nurgle = AggroStates.aggroed,
 				chaos_spawn = AggroStates.aggroed,
+				chaos_ogryn_houndmaster = AggroStates.aggroed,
 			},
 			pause_pacing_on_spawn = {},
 			despawn_distance_when_passive = {

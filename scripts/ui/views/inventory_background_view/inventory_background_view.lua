@@ -1403,6 +1403,7 @@ InventoryBackgroundView._setup_top_panel = function (self)
 				6,
 				3,
 			},
+			initial_rotation = math.degrees_to_radians(25),
 			item_type = ITEM_TYPES.END_OF_ROUND,
 			has_new_items_update_callback = function (item_type)
 				return self:has_new_items_by_type(item_type)
@@ -2075,7 +2076,7 @@ InventoryBackgroundView.event_on_player_preset_created = function (self, profile
 							local selection_data = selected_nodes[widget_name]
 
 							if selection_data then
-								new_talents[widget_name] = selection_data
+								new_talents[widget_name] = table.clone_instance(selection_data)
 							end
 						end
 					end
@@ -2692,10 +2693,10 @@ InventoryBackgroundView._has_companion = function (self, profile)
 		for node_id, node in pairs(nodes) do
 			local widget_name = node.widget_name
 			local talent_name = node.talent
-			local tier = talent_name and current_equipped_talents and current_equipped_talents[widget_name]
+			local tier = talent_name and current_equipped_talents and current_equipped_talents[widget_name] and current_equipped_talents[widget_name].tier
 
 			if tier and tier > 0 then
-				_talents_by_talent_name[talent_name] = current_equipped_talents[widget_name]
+				_talents_by_talent_name[talent_name] = table.clone_instance(current_equipped_talents[widget_name])
 			end
 		end
 	else
@@ -2753,7 +2754,7 @@ InventoryBackgroundView._apply_current_talents_to_profile = function (self)
 		local player = self._preview_player
 		local talent_service = Managers.data_service.talents
 
-		talent_service:set_talents_v2(player, talent_info, specialization_talent_info)
+		talent_service:set_talents_v2(player, player:character_id(), talent_info, specialization_talent_info)
 	end
 end
 
@@ -3021,10 +3022,10 @@ InventoryBackgroundView.update = function (self, dt, t, input_service)
 			for node_id, node in pairs(nodes) do
 				local widget_name = node.widget_name
 				local talent_name = node.talent
-				local tier = talent_name and self._current_profile_equipped_talents and self._current_profile_equipped_talents[widget_name]
+				local tier = talent_name and self._current_profile_equipped_talents and self._current_profile_equipped_talents[widget_name] and self._current_profile_equipped_talents[widget_name].tier
 
 				if tier and tier > 0 then
-					stats_profile.talents[talent_name] = self._current_profile_equipped_talents[widget_name]
+					stats_profile.talents[talent_name] = table.clone_instance(self._current_profile_equipped_talents[widget_name])
 				end
 			end
 		end
@@ -3439,8 +3440,11 @@ InventoryBackgroundView._validate_loadout = function (self, loadout, read_only)
 			local item_gear_id = item and item.gear_id
 			local fallback_item = MasterItems.find_fallback_item(slot_name)
 			local is_fallback_default = item and not item.always_owned and fallback_item and item.name == fallback_item.name
+			local invalid_slot = not item
 
-			if not item or is_fallback_default then
+			invalid_slot = invalid_slot or is_fallback_default
+
+			if invalid_slot then
 				invalid_slots[slot_name] = true
 			else
 				for checked_slot_name, checked_load_data in pairs(loadout) do

@@ -499,7 +499,7 @@ local settings_definitions = {
 		tooltip_text = "loc_interface_setting_dot_special_crosshair_mouseover",
 		widget_type = "boolean",
 		on_value_changed = function (value)
-			Managers.event:trigger("event_update_dot_special_crosshair", value)
+			Managers.event:trigger("event_update_dot_special_crosshair_enabled", value)
 		end,
 	},
 	{
@@ -983,6 +983,38 @@ local settings_definitions = {
 		widget_type = "value_slider",
 		on_value_changed = function (value)
 			Managers.event:trigger("event_update_chat_bubbles_text_size", value)
+		end,
+	},
+	{
+		display_name = "loc_settings_menu_group_dauntless_class_settings",
+		group_name = "dauntless_class_settings",
+		widget_type = "group_header",
+	},
+	{
+		default_value = false,
+		display_name = "loc_interface_setting_dauntless_ability_resource_crosshair_bar_enabled",
+		id = "dauntless_ability_resource_crosshair_bar_enabled",
+		save_location = "interface_settings",
+		widget_type = "boolean",
+		on_value_changed = function (value)
+			Managers.event:trigger("event_update_dauntless_crosshair_bar_enabled", value)
+		end,
+	},
+	{
+		default_value = false,
+		display_name = "loc_interface_setting_dauntless_ability_resource_fixed_notches_enabled",
+		id = "dauntless_ability_resource_threshold_notches_enabled",
+		save_location = "interface_settings",
+		widget_type = "boolean",
+	},
+	{
+		default_value = true,
+		display_name = "loc_interface_setting_dauntless_ability_resource_insufficient_dimming_enabled",
+		id = "dauntless_ability_resource_insufficient_dimming_enabled",
+		save_location = "interface_settings",
+		widget_type = "boolean",
+		on_value_changed = function (value)
+			Managers.event:trigger("event_dauntless_ability_resource_insufficient_dimming_changed", value)
 		end,
 	},
 	{

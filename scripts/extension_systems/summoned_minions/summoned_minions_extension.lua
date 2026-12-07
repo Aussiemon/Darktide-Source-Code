@@ -13,6 +13,8 @@ SummonedMinionsExtension.init = function (self, extension_init_context, unit, ex
 	self._summoned_minions = {}
 	self._amount = 0
 	self._index = 0
+	self._interval_multiplier = 1
+	self._amount_multiplier = 1
 	self._unit = unit
 
 	local game_mode_name = Managers.state.game_mode:game_mode_name()
@@ -68,6 +70,18 @@ end
 
 SummonedMinionsExtension.summoned_minions = function (self)
 	return self._summoned_minions
+end
+
+SummonedMinionsExtension.set_interval_multiplier = function (self, multiplier)
+	self._interval_multiplier = multiplier
+end
+
+SummonedMinionsExtension.set_amount_multiplier = function (self, multiplier)
+	self._amount_multiplier = multiplier
+end
+
+SummonedMinionsExtension.amount_multiplier = function (self)
+	return self._amount_multiplier
 end
 
 SummonedMinionsExtension._evaluate_summmoned_minions = function (self)
@@ -164,8 +178,9 @@ SummonedMinionsExtension.can_summon_minions = function (self, action_data, is_ru
 				return false
 			else
 				local interval_til_next_summon = self._template.interval_til_next_summon
+				local interval = math.random(interval_til_next_summon[1], interval_til_next_summon[2])
 
-				self._timer = t + math.random(interval_til_next_summon[1], interval_til_next_summon[2])
+				self._timer = t + interval * self._interval_multiplier
 
 				return false
 			end

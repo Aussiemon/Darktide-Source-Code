@@ -16,9 +16,7 @@ end
 local MILLISECONDS_TO_SECONDS = 0.001
 
 LagCompensation.rewind_seconds = function (is_server, is_local_unit, player)
-	local rewind_seconds = LagCompensation.rewind_miliseconds(is_server, is_local_unit, player) * MILLISECONDS_TO_SECONDS
-
-	return rewind_seconds
+	return LagCompensation.rewind_miliseconds(is_server, is_local_unit, player) * MILLISECONDS_TO_SECONDS
 end
 
 return LagCompensation

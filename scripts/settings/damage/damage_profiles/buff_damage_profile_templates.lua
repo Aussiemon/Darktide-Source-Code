@@ -822,6 +822,121 @@ damage_templates.broker_toxin_stacks_stun_interval = {
 	},
 }
 
+local HOLY_ADMS = {
+	[armor_types.unarmored] = 1,
+	[armor_types.armored] = 1,
+	[armor_types.resistant] = 1,
+	[armor_types.player] = 1,
+	[armor_types.berserker] = 1,
+	[armor_types.super_armor] = 1,
+	[armor_types.disgustingly_resilient] = 1,
+	[armor_types.void_shield] = 1,
+}
+
+damage_templates.dauntless_holy_damage = {
+	ignore_shield = true,
+	is_buff_damage = true,
+	stagger_category = "flamer",
+	suppression_value = 100,
+	cleave_distribution = {
+		attack = 1,
+		impact = 1,
+	},
+	armor_damage_modifier = {
+		attack = HOLY_ADMS,
+		impact = HOLY_ADMS,
+	},
+	power_distribution = {
+		attack = 500,
+		impact = 0,
+	},
+	on_kill_area_suppression = {
+		suppression_value = {
+			1,
+			2,
+		},
+		distance = {
+			3,
+			5,
+		},
+	},
+	targets = {
+		default_target = {
+			boost_curve = PowerLevelSettings.boost_curves.default,
+		},
+	},
+	stat_buffs = {
+		"burning_damage",
+	},
+}
+damage_templates.dauntless_holy_stun = {
+	ignore_shield = true,
+	ignore_stagger_reduction = true,
+	stagger_category = "melee",
+	armor_damage_modifier = {
+		attack = {
+			[armor_types.unarmored] = damage_lerp_values.lerp_0_8,
+			[armor_types.armored] = damage_lerp_values.lerp_1_25,
+			[armor_types.resistant] = damage_lerp_values.lerp_0_8,
+			[armor_types.player] = damage_lerp_values.lerp_0_75,
+			[armor_types.berserker] = damage_lerp_values.lerp_0_8,
+			[armor_types.super_armor] = damage_lerp_values.lerp_1_25,
+			[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_0_75,
+			[armor_types.void_shield] = damage_lerp_values.lerp_0_1,
+		},
+		impact = {
+			[armor_types.unarmored] = damage_lerp_values.lerp_1,
+			[armor_types.armored] = damage_lerp_values.lerp_2,
+			[armor_types.resistant] = damage_lerp_values.lerp_1,
+			[armor_types.player] = damage_lerp_values.lerp_1,
+			[armor_types.berserker] = damage_lerp_values.lerp_1,
+			[armor_types.super_armor] = damage_lerp_values.lerp_1_5,
+			[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_1,
+			[armor_types.void_shield] = damage_lerp_values.lerp_1,
+		},
+	},
+	cleave_distribution = {
+		attack = 5,
+		impact = 20,
+	},
+	power_distribution = {
+		attack = 75,
+		impact = 100,
+	},
+	damage_type = damage_types.burning,
+	targets = {
+		default_target = {
+			boost_curve = PowerLevelSettings.boost_curves.default,
+		},
+	},
+}
+damage_templates.hordes_dauntless_banner_ogryn_instakill = {
+	damage_type = "grenade",
+	ragdoll_push_force = 1250,
+	stagger_category = "explosion",
+	suppression_value = 10,
+	armor_damage_modifier = {
+		attack = DamageProfileSettings.default_armor_mod,
+		impact = DamageProfileSettings.default_armor_mod,
+	},
+	power_distribution = {
+		attack = 0.1,
+		impact = 0.5,
+	},
+	cleave_distribution = {
+		attack = 0.25,
+		impact = 0.25,
+	},
+	gibbing_type = gibbing_types.explosion_holy,
+	gibbing_power = gibbing_power.infinite,
+	gib_push_force = GibbingSettings.gib_push_force.explosive_heavy,
+	targets = {
+		default_target = {
+			boost_curve = PowerLevelSettings.boost_curves.default,
+		},
+	},
+}
+
 return {
 	base_templates = damage_templates,
 	overrides = overrides,

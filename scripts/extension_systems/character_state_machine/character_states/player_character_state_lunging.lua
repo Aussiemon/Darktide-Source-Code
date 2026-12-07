@@ -108,13 +108,31 @@ PlayerCharacterStateLunging.on_enter = function (self, unit, dt, t, previous_sta
 	local lunge_target = lunge_character_state_component.lunge_target
 	local has_target = lunge_target ~= nil
 	local distance = Lunge.distance(lunge_template, has_target, self._buff_extension)
+	local locked_target_direction
 
 	if has_target then
 		local lunge_target_position = POSITION_LOOKUP[lunge_target]
 		local unit_position = POSITION_LOOKUP[unit]
-		local distance_to_unit = Vector3.distance(unit_position, lunge_target_position)
 
-		distance = math.min(distance, distance_to_unit)
+		if not lunge_target_position or not unit_position then
+			distance = 0
+		else
+			local distance_to_unit = Vector3.distance(unit_position, lunge_target_position)
+
+			if lunge_template.lock_direction_to_target then
+				local stop_distance = lunge_template.minimum_distance_to_target_to_stop or 0
+
+				distance = math.min(distance, math.max(distance_to_unit - stop_distance, 0))
+
+				local to_target = Vector3.flat(lunge_target_position - unit_position)
+
+				if Vector3.length_squared(to_target) > 0 then
+					locked_target_direction = Vector3.normalize(to_target)
+				end
+			else
+				distance = math.min(distance, distance_to_unit)
+			end
+		end
 	end
 
 	local unit_rotation = self._first_person_component.rotation
@@ -134,6 +152,10 @@ PlayerCharacterStateLunging.on_enter = function (self, unit, dt, t, previous_sta
 
 			flat_direction = forward_direction
 		end
+	end
+
+	if locked_target_direction then
+		flat_direction = locked_target_direction
 	end
 
 	local wielded_slot = self._visual_loadout_extension:currently_wielded_slot()
@@ -646,12 +668,18 @@ PlayerCharacterStateLunging._update_lunge = function (self, unit, dt, time_in_lu
 	local direction = lunge_character_state_component.direction
 	local lunge_target = lunge_character_state_component.lunge_target
 
-	if lunge_target then
+	if lunge_target and not lunge_template.lock_direction_to_target then
 		local lunge_target_position = POSITION_LOOKUP[lunge_target]
 		local unit_position = POSITION_LOOKUP[unit]
+
+		if not lunge_target_position or not unit_position then
+			return false
+		end
+
+		local minimum_distance_to_target_to_stop = lunge_template.minimum_distance_to_target_to_stop or 2
 		local remaining_distance_to_target = Vector3.distance_squared(unit_position, lunge_target_position)
 
-		if remaining_distance_to_target < 2 then
+		if remaining_distance_to_target < minimum_distance_to_target_to_stop then
 			return false
 		end
 

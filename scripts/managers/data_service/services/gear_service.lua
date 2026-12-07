@@ -252,6 +252,7 @@ GearService.fetch_inventory = function (self, character_id, slot_filter_list, it
 
 	return gear_promise:next(function (gear_list)
 		local items = {}
+		local items_by_name = {}
 		local require_item_type_filter = item_type_filter_list and #item_type_filter_list > 0
 		local require_slot_filter = slot_filter_list and #slot_filter_list > 0
 
@@ -292,6 +293,7 @@ GearService.fetch_inventory = function (self, character_id, slot_filter_list, it
 
 				if valid then
 					items[gear_id] = gear_item
+					items_by_name[gear_item.name] = gear_item
 				end
 			end
 		end

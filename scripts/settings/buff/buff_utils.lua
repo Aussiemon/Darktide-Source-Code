@@ -58,6 +58,13 @@ BuffUtils.add_proc_debuff = function (t, params, template_data, template_context
 		local internal_buff_name = template_data.internal_buff_name
 		local num_stacks_on_proc_func = template_context.template.num_stacks_on_proc_func
 		local num_stacks_on_proc = num_stacks_on_proc_func and num_stacks_on_proc_func(t, params, template_data, template_context) or template_data.num_stacks_on_proc
+		local unit = template_context.unit
+		local weapon_extension = ScriptUnit.has_extension(unit, "weapon_system")
+		local action_settings = weapon_extension and weapon_extension:running_action_settings()
+
+		if action_settings and action_settings.additional_stacks_on_proc then
+			num_stacks_on_proc = num_stacks_on_proc + action_settings.additional_stacks_on_proc
+		end
 
 		if num_stacks_on_proc <= 0 then
 			return
@@ -74,6 +81,39 @@ BuffUtils.add_proc_debuff = function (t, params, template_data, template_context
 			local source_item = template_context.source_item
 
 			attacked_unit_buff_extension:add_internally_controlled_buff_with_stacks(internal_buff_name, stacks_to_add, t, "owner_unit", owner_unit, "source_item", source_item)
+		end
+	end
+end
+
+BuffUtils.add_proc_debuff_on_attacking_unit = function (params, template_data, template_context, t)
+	local attacking_unit = params.attacking_unit
+
+	if not HEALTH_ALIVE[attacking_unit] then
+		return
+	end
+
+	local attacking_unit_buff_extension = ScriptUnit.has_extension(attacking_unit, "buff_system")
+
+	if attacking_unit_buff_extension then
+		local internal_buff_name = template_data.internal_buff_name
+		local num_stacks_on_proc_func = template_context.template.num_stacks_on_proc_func
+		local num_stacks_on_proc = num_stacks_on_proc_func and num_stacks_on_proc_func(t, params, template_data, template_context) or template_data.num_stacks_on_proc
+
+		if num_stacks_on_proc <= 0 then
+			return
+		end
+
+		local max_stacks = template_data.max_stacks
+		local current_stacks = attacking_unit_buff_extension:current_stacks(internal_buff_name)
+		local stacks_to_add = math.min(num_stacks_on_proc, math.max(max_stacks - current_stacks, 0))
+
+		if stacks_to_add == 0 and current_stacks <= max_stacks then
+			attacking_unit_buff_extension:refresh_duration_of_stacking_buff(internal_buff_name, t)
+		else
+			local owner_unit = template_context.owner_unit
+			local source_item = template_context.source_item
+
+			attacking_unit_buff_extension:add_internally_controlled_buff_with_stacks(internal_buff_name, stacks_to_add, t, "owner_unit", owner_unit, "source_item", source_item)
 		end
 	end
 end

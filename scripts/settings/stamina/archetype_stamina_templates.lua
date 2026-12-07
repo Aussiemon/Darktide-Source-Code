@@ -58,5 +58,12 @@ archetype_stamina_templates.cryptic = {
 	regeneration_delay = 0.75,
 	regeneration_per_second = 1.5,
 }
+archetype_stamina_templates.dauntless = {
+	base_stamina = 2,
+	no_stamina_sprint_speed_deceleration_time = 1,
+	no_stamina_sprint_speed_multiplier = 0.5,
+	regeneration_delay = 0.75,
+	regeneration_per_second = 1,
+}
 
 return settings("ArchetypeStaminaTemplates", archetype_stamina_templates)

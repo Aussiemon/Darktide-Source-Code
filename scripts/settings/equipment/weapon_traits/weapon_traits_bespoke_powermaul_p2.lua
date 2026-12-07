@@ -486,7 +486,6 @@ templates.weapon_trait_bespoke_powermaul_p2_negate_stagger_reduction_on_weakspot
 		stagger = {
 			format_type = "percentage",
 			num_decimals = 0,
-			prefix = "+",
 			find_value = {
 				buff_template_name = "weapon_trait_bespoke_powermaul_p2_negate_stagger_reduction_on_weakspot",
 				find_value_type = "trait_override",

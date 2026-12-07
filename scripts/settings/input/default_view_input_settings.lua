@@ -574,8 +574,8 @@ local default_view_input_settings = {
 			description = "",
 		},
 		open_news = {
-			"xbox_controller_right_thumb",
-			"ps4_controller_r3",
+			"xbox_controller_left_thumb",
+			"ps4_controller_l3",
 			bindable = false,
 			description = "",
 		},

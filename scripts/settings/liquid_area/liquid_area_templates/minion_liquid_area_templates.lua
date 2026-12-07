@@ -1,6 +1,7 @@
 ﻿-- chunkname: @scripts/settings/liquid_area/liquid_area_templates/minion_liquid_area_templates.lua
 
 local LiquidSpread = require("scripts/extension_systems/liquid_area/utilities/liquid_spread")
+local LiquidTypes = require("scripts/extension_systems/liquid_area/liquid_types")
 local templates = {
 	cultist_flamer_liquid_paint = {
 		additional_unit_vfx = "content/fx/particles/enemies/cultist_flamer/ground_flame_light",
@@ -15,6 +16,7 @@ local templates = {
 		spawn_brush_size = 1,
 		vfx_name_filled = "content/fx/particles/weapons/grenades/flame_grenade_hostile_fire_lingering_green",
 		z_cell_size = 5,
+		liquid_type = LiquidTypes.fire,
 	},
 	renegade_flamer_liquid_paint = {
 		additional_unit_vfx = "content/fx/particles/enemies/renegade_flamer/renegade_flamer_ground_flame_light",
@@ -29,6 +31,7 @@ local templates = {
 		spawn_brush_size = 1,
 		vfx_name_filled = "content/fx/particles/enemies/renegade_flamer/renegade_flamer_fire_lingering",
 		z_cell_size = 5,
+		liquid_type = LiquidTypes.fire,
 	},
 	beast_of_nurgle_slime = {
 		cell_size = 1,
@@ -40,6 +43,7 @@ local templates = {
 		sfx_name_stop = "wwise/events/minions/stop_beast_of_nurgle_vomit_aoe",
 		spawn_brush_size = 1,
 		vfx_name_filled = "content/fx/particles/liquid_area/beast_of_nurgle_slime",
+		liquid_type = LiquidTypes.vomit,
 	},
 	nurgle_slime_world = {
 		cell_size = 1,
@@ -53,6 +57,7 @@ local templates = {
 		spawn_brush_size = 1,
 		start_pressure = 20,
 		vfx_name_filled = "content/fx/particles/liquid_area/beast_of_nurgle_slime",
+		liquid_type = LiquidTypes.vomit,
 		spread_function = LiquidSpread.pour,
 	},
 	havoc_enemy_corruption_liquid = {
@@ -67,6 +72,7 @@ local templates = {
 		spawn_brush_size = 1,
 		start_pressure = 20,
 		vfx_name_filled = "content/fx/particles/liquid_area/nurgle_corruption_goo",
+		liquid_type = LiquidTypes.goo,
 		spread_function = LiquidSpread.pour,
 	},
 	toxic_gas = {
@@ -84,6 +90,7 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/weapons/grenades/gas_grenade_gas",
 		z_cell_size = 5,
+		liquid_type = LiquidTypes.gas,
 		spread_function = LiquidSpread.pour,
 	},
 	twin_toxic_gas = {
@@ -102,6 +109,7 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/enemies/twins/twins_ambush_gas",
 		z_cell_size = 1,
+		liquid_type = LiquidTypes.gas,
 		spread_function = LiquidSpread.pour,
 	},
 	buildup_twin_toxic_gas = {
@@ -120,6 +128,7 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/weapons/grenades/gas_grenade_ground",
 		z_cell_size = 1,
+		liquid_type = LiquidTypes.gas,
 		spread_function = LiquidSpread.pour,
 	},
 	buildup_twin_toxic_gas_slow = {
@@ -138,6 +147,7 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/weapons/grenades/gas_grenade_ground",
 		z_cell_size = 1,
+		liquid_type = LiquidTypes.gas,
 		spread_function = LiquidSpread.pour,
 	},
 	twin_gas_phase_toxic_gas = {
@@ -156,6 +166,7 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/enemies/twins/twins_arena_phase_gas",
 		z_cell_size = 1,
+		liquid_type = LiquidTypes.gas,
 		spread_function = LiquidSpread.pour,
 	},
 	ambush_disappear_toxic_gas = {
@@ -173,6 +184,7 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/enemies/twins/twins_arena_phase_gas",
 		z_cell_size = 1,
+		liquid_type = LiquidTypes.gas,
 		spread_function = LiquidSpread.pour,
 	},
 	renegade_grenadier_fire_grenade = {
@@ -190,6 +202,7 @@ local templates = {
 		vfx_name_filled = "content/fx/particles/weapons/grenades/flame_grenade_hostile_fire_lingering",
 		vfx_name_rim = "content/fx/particles/weapons/grenades/flame_grenade_hostile_fire_edge",
 		z_cell_size = 3,
+		liquid_type = LiquidTypes.fire,
 		spread_function = LiquidSpread.pour,
 	},
 	cultist_grenadier_gas = {
@@ -207,6 +220,7 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/enemies/cultist_blight_grenadier/cultist_gas_grenade",
 		z_cell_size = 5,
+		liquid_type = LiquidTypes.gas,
 		spread_function = LiquidSpread.pour,
 	},
 	twin_grenade_gas = {
@@ -224,6 +238,7 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/weapons/grenades/gas_grenade_gas",
 		z_cell_size = 5,
+		liquid_type = LiquidTypes.gas,
 		spread_function = LiquidSpread.pour,
 	},
 	rotten_armor = {
@@ -240,6 +255,7 @@ local templates = {
 		start_pressure = 20,
 		vfx_name_filled = "content/fx/particles/weapons/grenades/gas_grenade_gas",
 		z_cell_size = 2,
+		liquid_type = LiquidTypes.gas,
 		spread_function = LiquidSpread.pour,
 	},
 	renegade_flamer_backpack = {
@@ -257,6 +273,7 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/liquid_area/fire_lingering",
 		vfx_name_rim = "content/fx/particles/liquid_area/fire_lingering_edge",
+		liquid_type = LiquidTypes.fire,
 		spread_function = LiquidSpread.pour,
 	},
 	interrupted_renegade_flamer_backpack = {
@@ -274,6 +291,7 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/liquid_area/fire_lingering",
 		vfx_name_rim = "content/fx/particles/liquid_area/fire_lingering_edge",
+		liquid_type = LiquidTypes.fire,
 		spread_function = LiquidSpread.pour,
 	},
 	cultist_flamer_backpack = {
@@ -291,6 +309,7 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/liquid_area/fire_lingering_cultist",
 		vfx_name_rim = "content/fx/particles/enemies/cultist_flamer/cultist_flame_edge_ignition",
+		liquid_type = LiquidTypes.fire,
 		spread_function = LiquidSpread.pour,
 	},
 	interrupted_cultist_flamer_backpack = {
@@ -308,7 +327,55 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/weapons/grenades/flame_grenade_hostile_fire_lingering_green",
 		vfx_name_rim = "content/fx/particles/weapons/grenades/flame_grenade_hostile_fire_lingering_green",
+		liquid_type = LiquidTypes.fire,
 		spread_function = LiquidSpread.pour,
+	},
+	grudge_mark_combustion_fire = {
+		additional_unit_vfx = "content/fx/particles/enemies/renegade_flamer/renegade_flamer_ground_flame_light",
+		buff_target_side_relation = "enemy",
+		cell_size = 0.8,
+		in_liquid_buff_template_name = "renegade_flamer_in_fire_liquid",
+		leaving_liquid_buff_template_name = "renegade_flamer_leaving_liquid_fire_spread_increase",
+		life_time = 10,
+		max_liquid = 1,
+		sfx_name_start = "wwise/events/weapon/play_aoe_liquid_fire_loop",
+		sfx_name_stop = "wwise/events/weapon/stop_aoe_liquid_fire_loop",
+		sfx_source_z_offset = 0.5,
+		spawn_brush_size = 1,
+		vfx_name_filled = "content/fx/particles/liquid_area/fire_lingering",
+		vfx_name_rim = "content/fx/particles/liquid_area/fire_lingering_edge",
+		z_cell_size = 5,
+		liquid_type = LiquidTypes.fire,
+	},
+	grudge_mark_fuming_gas = {
+		bots_allowed_to_assist_within = true,
+		cell_size = 1.5,
+		disable_covers_within_radius = 2,
+		end_pressure = 10,
+		forbidden_keyword = "in_toxic_gas",
+		in_liquid_buff_template_name = "in_toxic_gas",
+		life_time = 10,
+		max_liquid = 10,
+		sfx_name_start = "wwise/events/weapon/play_aoe_gas_loop",
+		sfx_name_stop = "wwise/events/weapon/stop_aoe_gas_loop",
+		spawn_brush_size = 1,
+		start_pressure = 40,
+		vfx_name_filled = "content/fx/particles/enemies/grudgemarks/grudge_mark_fumes_linger",
+		z_cell_size = 5,
+		liquid_type = LiquidTypes.gas,
+		spread_function = LiquidSpread.pour,
+	},
+	chaos_poxwalker_spewer_vomit = {
+		cell_size = 0.75,
+		ignore_bot_threat = true,
+		in_liquid_buff_template_name = "poxwalker_spewer_in_vomit",
+		life_time = 10,
+		max_liquid = 1,
+		sfx_name_start = "wwise/events/minions/play_beast_of_nurgle_vomit_aoe",
+		sfx_name_stop = "wwise/events/minions/stop_beast_of_nurgle_vomit_aoe",
+		spawn_brush_size = 1,
+		vfx_name_filled = "content/fx/particles/enemies/poxwalker_spewer/chaos_poxwalker_spewer_ground_vomit",
+		liquid_type = LiquidTypes.vomit,
 	},
 }
 

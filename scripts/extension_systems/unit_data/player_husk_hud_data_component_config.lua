@@ -4,6 +4,7 @@ local PlayerUnitData = require("scripts/extension_systems/unit_data/utilities/pl
 local husk_hud_data_component_config = {
 	action_module_position_finder = {
 		"position",
+		"very_low_precision_position",
 		"normal",
 		"position_valid",
 	},

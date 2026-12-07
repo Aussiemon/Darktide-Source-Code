@@ -133,6 +133,17 @@ math.round = function (value)
 	end
 end
 
+math.mround = function (value, multiple)
+	if value == 0 or multiple == 0 then
+		return 0
+	end
+
+	local quotient = math.abs(value / multiple)
+	local rounded = math.floor(quotient + 0.5)
+
+	return (value < 0 and -1 or 1) * rounded * math.abs(multiple)
+end
+
 math.round_to_closest_multiple = function (value, multiple)
 	multiple = multiple or 1
 

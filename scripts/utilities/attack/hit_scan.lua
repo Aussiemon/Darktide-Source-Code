@@ -45,7 +45,7 @@ end
 
 HitScan.sphere_sweep = function (physics_world, position, direction, max_distance, optional_test_against, optional_collision_filter, optional_rewind_ms, optional_radius)
 	local end_position = position + direction * max_distance
-	local hits = PhysicsWorld.linear_sphere_sweep(physics_world, position, end_position, optional_radius or 0.1, MAX_HITS, "types", optional_test_against or DEFAULT_TEST_AGAINST, "collision_filter", optional_collision_filter or DEFAULT_COLLISION_FILTER, "rewind_ms", optional_rewind_ms or 0, "report_initial_overlap", true)
+	local hits = PhysicsWorld.linear_sphere_sweep(physics_world, position, end_position, optional_radius or 0.1, MAX_HITS, "types", optional_test_against or DEFAULT_TEST_AGAINST, "collision_filter", optional_collision_filter or DEFAULT_COLLISION_FILTER, "rewind_ms", optional_rewind_ms or 0, "report_initial_overlap")
 
 	return hits
 end
@@ -66,7 +66,7 @@ HitScan.process_hits = function (is_server, world, physics_world, attacker_unit,
 	local impact_config = damage_config.impact
 	local penetration_config = damage_config.penetration
 	local damage_profile = damage_config.impact.damage_profile
-	local damage_type_non_explode, damage_type_explode = _fetch_damage_type(fire_configuration, optional_is_critical_strike, charge_level)
+	local damage_type_non_explode, damage_type_explode, damage_type_attack_stopped = _fetch_damage_type(fire_configuration, optional_is_critical_strike, charge_level)
 	local attack_type = AttackSettings.attack_types.ranged
 	local damage_profile_lerp_values = DamageProfile.lerp_values(damage_profile, attacker_unit)
 	local hit_mass_budget_attack, hit_mass_budget_impact = DamageProfile.max_hit_mass(damage_profile, power_level, charge_level, damage_profile_lerp_values, optional_is_critical_strike, attacker_unit, attack_type)
@@ -75,6 +75,7 @@ HitScan.process_hits = function (is_server, world, physics_world, attacker_unit,
 	local penetrated = false
 	local try_penetration = not impact_config.destroy_on_impact and penetration_config
 	local stop = false
+	local closest_hit_distance = math.huge
 	local end_position
 	local exploded = false
 	local explode_once = impact_config.explode_once
@@ -134,7 +135,7 @@ HitScan.process_hits = function (is_server, world, physics_world, attacker_unit,
 						break
 					end
 
-					MinionDeath.attack_ragdoll(hit_unit, direction, damage_profile, damage_type, hit_zone_name_or_nil, hit_position, attacker_unit, hit_actor, nil, optional_is_critical_strike)
+					MinionDeath.attack_ragdoll(hit_unit, direction, damage_profile, damage_type, hit_zone_name_or_nil, hit_position, attacker_unit, hit_actor, nil, optional_is_critical_strike, nil)
 				elseif is_damagable then
 					if is_attacker_player and HitScan.inside_faded_player(target_breed_or_nil, hit_distance) then
 						break
@@ -238,6 +239,7 @@ HitScan.process_hits = function (is_server, world, physics_world, attacker_unit,
 
 						hit_minion = hit_minion or breed_is_minion or breed_is_living_prop
 						number_of_units_hit = number_of_units_hit + 1
+						closest_hit_distance = hit_distance < closest_hit_distance and hit_distance or closest_hit_distance
 					end
 
 					hit_weakspot = hit_any_weakspot or hit_weakspot
@@ -247,10 +249,12 @@ HitScan.process_hits = function (is_server, world, physics_world, attacker_unit,
 						exploded = exploded or RangedAction.hitmass_explosion(is_server, world, physics_world, hit_mass_budget_attack, hit_mass_budget_impact, attacker_unit, hit_unit, hit_position, hit_normal, hit_distance, direction, damage_config, attack_result, power_level, charge_level, optional_weapon_item)
 					end
 
+					local impact_effect_damage_type = stop and damage_type_attack_stopped or damage_type
+
 					if not target_is_hazard_prop and target_breed_or_nil and hit_zone_name_or_nil or is_damagable_hazard_prop then
-						ImpactEffect.play(hit_unit, hit_actor, damage_dealt, damage_type, hit_zone_name_or_nil, attack_result, hit_position, hit_normal, direction, attacker_unit, impact_fx_data, stop, nil, damage_efficiency, damage_profile)
+						ImpactEffect.play(hit_unit, hit_actor, damage_dealt, impact_effect_damage_type, hit_zone_name_or_nil, attack_result, hit_position, hit_normal, direction, attacker_unit, impact_fx_data, stop, nil, damage_efficiency, damage_profile)
 					else
-						ImpactEffect.play_surface_effect(physics_world, attacker_unit, hit_position, hit_normal, direction, damage_type, surface_hit_types.stop, impact_fx_data)
+						ImpactEffect.play_surface_effect(physics_world, attacker_unit, hit_position, hit_normal, direction, impact_effect_damage_type, surface_hit_types.stop, impact_fx_data)
 					end
 
 					if is_server and not SUPPRESSED_UNITS[hit_unit] and HEALTH_ALIVE[hit_unit] then
@@ -281,7 +285,9 @@ HitScan.process_hits = function (is_server, world, physics_world, attacker_unit,
 						ImpactEffect.play_surface_effect(physics_world, attacker_unit, exit_position, exit_normal, direction, damage_type, surface_hit_types.penetration_exit, impact_fx_data)
 					end
 
-					ImpactEffect.play_surface_effect(physics_world, attacker_unit, hit_position, hit_normal, direction, damage_type, surface_hit_types.stop, impact_fx_data)
+					local surface_effect_stop_damage_type = damage_type_attack_stopped or damage_type
+
+					ImpactEffect.play_surface_effect(physics_world, attacker_unit, hit_position, hit_normal, direction, surface_effect_stop_damage_type, surface_hit_types.stop, impact_fx_data)
 
 					if not exit_position or penetration_config.destroy_on_exit then
 						stop = true
@@ -305,7 +311,9 @@ HitScan.process_hits = function (is_server, world, physics_world, attacker_unit,
 
 					stop = true
 
-					ImpactEffect.play_surface_effect(physics_world, attacker_unit, hit_position, hit_normal, direction, damage_type, surface_hit_types.stop, impact_fx_data)
+					local surface_effect_stop_damage_type = damage_type_attack_stopped or damage_type
+
+					ImpactEffect.play_surface_effect(physics_world, attacker_unit, hit_position, hit_normal, direction, surface_effect_stop_damage_type, surface_hit_types.stop, impact_fx_data)
 				end
 			end
 
@@ -342,7 +350,7 @@ HitScan.process_hits = function (is_server, world, physics_world, attacker_unit,
 		end
 	end
 
-	return end_position, hit_elite, hit_weakspot, killing_blow, hit_minion, number_of_units_hit, hit_result, _RESULTS_PER_UNIT
+	return closest_hit_distance, end_position, hit_elite, hit_weakspot, killing_blow, hit_minion, number_of_units_hit, hit_result, _RESULTS_PER_UNIT
 end
 
 HitScan.inside_faded_player = function (breed_or_nil, hit_distance)
@@ -375,6 +383,7 @@ function _block_position(hit_unit, hit_position, attack_direction)
 end
 
 function _fetch_damage_type(fire_configuration, is_critical_strike, charge_level)
+	local damage_type_attack_stopped = fire_configuration.damage_type_attack_stopped
 	local damage_type_non_explode = is_critical_strike and fire_configuration.damage_type_critical_strike or fire_configuration.damage_type
 	local damage_type_explode = is_critical_strike and fire_configuration.damage_type_explode_critical_strike or fire_configuration.damage_type_explode
 	local is_charge_dependant = damage_type_non_explode and type(damage_type_non_explode) == "table"
@@ -384,8 +393,8 @@ function _fetch_damage_type(fire_configuration, is_critical_strike, charge_level
 
 		damage_type_non_explode = nil
 
-		for i = 1, #damage_type_table do
-			local entry = damage_type_table[i]
+		for ii = 1, #damage_type_table do
+			local entry = damage_type_table[ii]
 			local required_charge = entry.charge_level
 			local damage_type = entry.damage_type
 
@@ -395,7 +404,7 @@ function _fetch_damage_type(fire_configuration, is_critical_strike, charge_level
 		end
 	end
 
-	return damage_type_non_explode, damage_type_explode
+	return damage_type_non_explode, damage_type_explode, damage_type_attack_stopped
 end
 
 return HitScan

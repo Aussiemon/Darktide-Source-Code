@@ -101,6 +101,14 @@ local mission_intro_view_settings = {
 			"mission_briefing_pose_06",
 			"mission_briefing_pose_07",
 		},
+		dauntless = {
+			"mission_briefing_pose_03",
+			"mission_briefing_pose_05",
+			"mission_briefing_pose_06",
+			"mission_briefing_pose_07",
+			"mission_briefing_pose_15",
+			"mission_briefing_pose_16",
+		},
 	},
 	story_briefing_lines = {
 		player_journey_01 = {

@@ -940,71 +940,17 @@ return function ()
 			{
 				"user_context",
 				"voice_template",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"ogryn_a",
-					"ogryn_b",
-					"ogryn_c",
-					"ogryn_d",
-					"psyker_female_a",
-					"psyker_female_b",
-					"psyker_female_c",
-					"psyker_male_a",
-					"psyker_male_b",
-					"psyker_male_c",
-					"veteran_female_a",
-					"veteran_female_b",
-					"veteran_female_c",
-					"veteran_male_a",
-					"veteran_male_b",
-					"veteran_male_c",
-					"zealot_female_a",
-					"zealot_female_b",
-					"zealot_female_c",
-					"zealot_male_a",
-					"zealot_male_b",
-					"zealot_male_c",
-					"adamant_female_a",
-					"adamant_female_b",
-					"adamant_female_c",
-					"adamant_male_a",
-					"adamant_male_b",
-					"adamant_male_c",
+					"temp",
 				},
 			},
 			{
 				"global_context",
 				"player_voice_profiles",
-				OP.SET_INTERSECTS,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"ogryn_a",
-					"ogryn_b",
-					"ogryn_c",
-					"ogryn_d",
-					"psyker_female_a",
-					"psyker_female_b",
-					"psyker_female_c",
-					"psyker_male_a",
-					"psyker_male_b",
-					"psyker_male_c",
-					"veteran_female_a",
-					"veteran_female_b",
-					"veteran_female_c",
-					"veteran_male_a",
-					"veteran_male_b",
-					"veteran_male_c",
-					"zealot_female_a",
-					"zealot_female_b",
-					"zealot_female_c",
-					"zealot_male_a",
-					"zealot_male_b",
-					"zealot_male_c",
-					"adamant_female_a",
-					"adamant_female_b",
-					"adamant_female_c",
-					"adamant_male_a",
-					"adamant_male_b",
-					"adamant_male_c",
+					"temp",
 				},
 			},
 			{
@@ -2082,15 +2028,9 @@ return function ()
 			{
 				"faction_context",
 				"class_name",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
-					"adamant",
-					"broker",
-					"cryptic",
+					"temp",
 				},
 			},
 			{
@@ -5608,8 +5548,8 @@ return function ()
 	define_rule({
 		category = "enemy_alerts_prio_1",
 		database = "gameplay_vo",
-		name = "enemy_kill_scab_flamer",
-		response = "enemy_kill_scab_flamer",
+		name = "enemy_kill_scab_flamer_a",
+		response = "enemy_kill_scab_flamer_a",
 		wwise_route = 0,
 		criterias = {
 			{
@@ -6091,7 +6031,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -6176,7 +6116,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -6261,7 +6201,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -6346,7 +6286,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -6505,7 +6445,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -6568,7 +6508,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -6628,10 +6568,10 @@ return function ()
 			{
 				"user_context",
 				"class_name",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -6694,7 +6634,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -6775,7 +6715,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -6854,7 +6794,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -6933,7 +6873,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -7012,7 +6952,7 @@ return function ()
 				OP.SET_NOT_INCLUDES,
 				args = {
 					"cryptic",
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -9001,11 +8941,6 @@ return function ()
 		heard_speak_routing = {
 			target = "players",
 		},
-		on_pre_rule_execution = {
-			delay_vo = {
-				duration = 3,
-			},
-		},
 	})
 	define_rule({
 		category = "player_prio_1",
@@ -10457,14 +10392,9 @@ return function ()
 			{
 				"query_context",
 				"player_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
-					"adamant",
-					"broker",
+					"temp",
 				},
 			},
 			{
@@ -16972,11 +16902,6 @@ return function ()
 				OP.TIMESET,
 			},
 		},
-		on_pre_rule_execution = {
-			delay_vo = {
-				duration = 0.5,
-			},
-		},
 	})
 	define_rule({
 		category = "enemy_alerts_prio_1",
@@ -17028,11 +16953,6 @@ return function ()
 		heard_speak_routing = {
 			target = "players",
 		},
-		on_pre_rule_execution = {
-			delay_vo = {
-				duration = 0.5,
-			},
-		},
 	})
 	define_rule({
 		category = "enemy_alerts_prio_1",
@@ -17080,11 +17000,6 @@ return function ()
 		heard_speak_routing = {
 			target = "players",
 		},
-		on_pre_rule_execution = {
-			delay_vo = {
-				duration = 0.5,
-			},
-		},
 	})
 	define_rule({
 		category = "enemy_alerts_prio_0",
@@ -17128,11 +17043,6 @@ return function ()
 		},
 		heard_speak_routing = {
 			target = "players",
-		},
-		on_pre_rule_execution = {
-			delay_vo = {
-				duration = 0.5,
-			},
 		},
 	})
 	define_rule({
@@ -17181,11 +17091,6 @@ return function ()
 		},
 		heard_speak_routing = {
 			target = "players",
-		},
-		on_pre_rule_execution = {
-			delay_vo = {
-				duration = 0.5,
-			},
 		},
 	})
 	define_rule({
@@ -17237,11 +17142,6 @@ return function ()
 		},
 		heard_speak_routing = {
 			target = "players",
-		},
-		on_pre_rule_execution = {
-			delay_vo = {
-				duration = 0.5,
-			},
 		},
 	})
 	define_rule({
@@ -17404,17 +17304,12 @@ return function ()
 		heard_speak_routing = {
 			target = "players",
 		},
-		on_pre_rule_execution = {
-			delay_vo = {
-				duration = 0.5,
-			},
-		},
 	})
 	define_rule({
 		category = "enemy_alerts_prio_0",
 		database = "gameplay_vo",
-		name = "seen_enemy_houndmaster",
-		response = "seen_enemy_houndmaster",
+		name = "seen_enemy_houndmaster_a",
+		response = "seen_enemy_houndmaster_a",
 		wwise_route = 0,
 		criterias = {
 			{
@@ -17448,11 +17343,6 @@ return function ()
 		},
 		heard_speak_routing = {
 			target = "players",
-		},
-		on_pre_rule_execution = {
-			delay_vo = {
-				duration = 0.5,
-			},
 		},
 	})
 	define_rule({
@@ -17501,11 +17391,6 @@ return function ()
 		},
 		heard_speak_routing = {
 			target = "players",
-		},
-		on_pre_rule_execution = {
-			delay_vo = {
-				duration = 0.5,
-			},
 		},
 	})
 	define_rule({
@@ -17570,8 +17455,8 @@ return function ()
 	define_rule({
 		category = "enemy_alerts_prio_1",
 		database = "gameplay_vo",
-		name = "seen_enemy_scab_flamer",
-		response = "seen_enemy_scab_flamer",
+		name = "seen_enemy_scab_flamer_a",
+		response = "seen_enemy_scab_flamer_a",
 		wwise_route = 0,
 		criterias = {
 			{
@@ -17613,11 +17498,6 @@ return function ()
 		},
 		heard_speak_routing = {
 			target = "players",
-		},
-		on_pre_rule_execution = {
-			delay_vo = {
-				duration = 0.5,
-			},
 		},
 	})
 	define_rule({
@@ -17669,11 +17549,6 @@ return function ()
 		},
 		heard_speak_routing = {
 			target = "players",
-		},
-		on_pre_rule_execution = {
-			delay_vo = {
-				duration = 0.5,
-			},
 		},
 	})
 	define_rule({
@@ -17777,11 +17652,6 @@ return function ()
 		},
 		heard_speak_routing = {
 			target = "players",
-		},
-		on_pre_rule_execution = {
-			delay_vo = {
-				duration = 0.5,
-			},
 		},
 	})
 	define_rule({

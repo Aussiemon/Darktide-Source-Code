@@ -29,6 +29,10 @@ Store.get_cryptic_credits_goods_store = function (self, t, character_id)
 	return self:_get_storefront(t, "credits_store_bespoke_weapons_cryptic", character_id, character_id)
 end
 
+Store.get_dauntless_credits_goods_store = function (self, t, character_id)
+	return self:_get_storefront(t, "credits_store_bespoke_weapons_dauntless", character_id, character_id)
+end
+
 Store.get_broker_credits_goods_store = function (self, t, character_id)
 	return self:_get_storefront(t, "credits_store_bespoke_weapons_broker", character_id, character_id)
 end
@@ -55,6 +59,10 @@ end
 
 Store.get_cryptic_credits_store = function (self, t, character_id)
 	return self:_get_storefront(t, "credits_store_cryptic", character_id, character_id, true)
+end
+
+Store.get_dauntless_credits_store = function (self, t, character_id)
+	return self:_get_storefront(t, "credits_store_dauntless", character_id, character_id, true)
 end
 
 Store.get_broker_credits_store = function (self, t, character_id)
@@ -85,6 +93,10 @@ Store.get_cryptic_credits_cosmetics_store = function (self, t, character_id)
 	return self:_get_storefront(t, "credits_cosmetics_store_cryptic", character_id, character_id, true)
 end
 
+Store.get_dauntless_credits_cosmetics_store = function (self, t, character_id)
+	return self:_get_storefront(t, "credits_cosmetics_store_dauntless", character_id, character_id, true)
+end
+
 Store.get_broker_credits_cosmetics_store = function (self, t, character_id)
 	return self:_get_storefront(t, "credits_cosmetics_store_broker", character_id, character_id, false)
 end
@@ -113,6 +125,10 @@ Store.get_cryptic_credits_weapon_cosmetics_store = function (self, t, character_
 	return self:_get_storefront(t, "credits_weapon_cosmetics_store_cryptic", character_id, character_id, false)
 end
 
+Store.get_dauntless_credits_weapon_cosmetics_store = function (self, t, character_id)
+	return self:_get_storefront(t, "credits_weapon_cosmetics_store_dauntless", character_id, character_id, false)
+end
+
 Store.get_broker_credits_weapon_cosmetics_store = function (self, t, character_id)
 	return self:_get_storefront(t, "credits_weapon_cosmetics_store_broker", character_id, character_id, false)
 end
@@ -139,6 +155,10 @@ end
 
 Store.get_cryptic_marks_store = function (self, t, character_id)
 	return self:_get_storefront(t, "marks_store_cryptic", character_id, character_id, true)
+end
+
+Store.get_dauntless_marks_store = function (self, t, character_id)
+	return self:_get_storefront(t, "marks_store_dauntless", character_id, character_id, true)
 end
 
 Store.get_broker_marks_store = function (self, t, character_id)

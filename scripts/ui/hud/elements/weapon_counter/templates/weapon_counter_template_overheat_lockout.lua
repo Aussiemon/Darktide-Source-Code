@@ -57,7 +57,7 @@ end
 
 weapon_counter_template_overheat_lockout.create_widget_defintion = function (scenegraph_id)
 	local center_half_width = center_size[1] * 0.5
-	local charge_bar_offset = 100
+	local charge_bar_offset = 115
 	local charge_bar_offset_right = {
 		charge_bar_offset + center_half_width,
 		35,

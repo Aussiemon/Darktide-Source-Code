@@ -77,11 +77,19 @@ DLCManager.evaluate_consumables = function (self)
 	self._evaluate_consumables = true
 end
 
+local _auto_own_dlcs = table.set({})
+
 DLCManager.is_owner_of = function (self, dlc_id, force_refresh)
 	local current_time = Managers.time:time("main")
 	local cached_time = self._dlc_check_cache[dlc_id]
 
 	if not force_refresh and cached_time and current_time - cached_time < DLC_SUCCESS_CACHE_TIME_SECONDS then
+		return Promise.resolved(true)
+	end
+
+	if _auto_own_dlcs[dlc_id] then
+		self._dlc_check_cache[dlc_id] = current_time
+
 		return Promise.resolved(true)
 	end
 

@@ -1,7 +1,7 @@
 ﻿-- chunkname: @scripts/settings/ability/player_abilities/player_abilities.lua
 
 local ArchetypeSettings = require("scripts/settings/archetype/archetype_settings")
-local player_abilities_name = "PlayerAbilities"
+local PLAYER_ABILITIES_NAME = "PlayerAbilities"
 local player_abilities = {}
 
 local function _include_ability_definition(file_name)
@@ -31,4 +31,4 @@ for archetype_name, _ in pairs(ArchetypeSettings.archetype_names) do
 	_include_ability_definition(path)
 end
 
-return settings(player_abilities_name, player_abilities)
+return settings(PLAYER_ABILITIES_NAME, player_abilities)

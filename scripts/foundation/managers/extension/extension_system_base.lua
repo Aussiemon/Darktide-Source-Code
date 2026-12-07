@@ -116,14 +116,15 @@ end
 ExtensionSystemBase.register_extension_update = function (self, unit, extension_name, extension)
 	local extension_update_list = self._update_list[extension_name]
 	local disabled_by_default = extension.UPDATE_DISABLED_BY_DEFAULT
+	local disable_reasons = self._disable_reasons[extension_name]
 
 	for update_function_name, unit_list in pairs(extension_update_list) do
-		if unit_list[unit] ~= nil then
-			-- Nothing
-		elseif disabled_by_default then
-			self:disable_update_function(unit, update_function_name)
-		elseif extension[update_function_name] then
-			unit_list[unit] = extension
+		if unit_list[unit] == nil then
+			if disabled_by_default then
+				self:disable_update_function(unit, update_function_name)
+			elseif extension[update_function_name] and not disable_reasons[update_function_name][unit] then
+				unit_list[unit] = extension
+			end
 		end
 	end
 end
@@ -187,6 +188,11 @@ end
 
 ExtensionSystemBase.enable_update_function = function (self, unit, update_function_name, optional_reason)
 	local extension = self._unit_to_extension_map[unit]
+
+	if not extension[update_function_name] then
+		return
+	end
+
 	local extension_name = extension.__class_name
 
 	optional_reason = optional_reason or DEFAULT_DISABLE_REASON
@@ -210,9 +216,14 @@ ExtensionSystemBase.enable_update_function = function (self, unit, update_functi
 end
 
 ExtensionSystemBase.disable_update_function = function (self, unit, update_function_name, optional_reason)
+	local extension = self._unit_to_extension_map[unit]
+
+	if not extension[update_function_name] then
+		return
+	end
+
 	optional_reason = optional_reason or DEFAULT_DISABLE_REASON
 
-	local extension = self._unit_to_extension_map[unit]
 	local extension_name = extension.__class_name
 	local disable_reasons = self._disable_reasons[extension_name][update_function_name][unit] or {}
 

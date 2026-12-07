@@ -21,6 +21,9 @@ MinionBuffExtension.init = function (self, extension_init_context, unit, extensi
 		priority = 0,
 		value = nil,
 	}
+	self._update_enabled = false
+	self._num_pre_update_buffs = 0
+	self._num_post_update_buffs = 0
 
 	MinionBuffExtension.super.init(self, extension_init_context, unit, extension_init_data, game_object_data_or_game_session, nil_or_game_object_id, false)
 end
@@ -85,9 +88,9 @@ MinionBuffExtension.game_object_initialized = function (self, game_session, game
 			local owner_unit_id = unit_spawner_manager:game_object_id(buff_added_before_game_object_creation.owner_unit)
 			local optional_lerp_value = buff_added_before_game_object_creation.optional_lerp_value
 			local optional_slot_id, optional_parent_buff_template_id
-			local from_talent = NetworkLookup.archetype_talent_names[buff_added_before_game_object_creation.from_talent]
+			local from_talent_id = NetworkLookup.archetype_talent_names[buff_added_before_game_object_creation.from_talent]
 
-			Managers.state.game_session:send_rpc_clients("rpc_add_buff", game_object_id, buff_template_id, index, owner_unit_id, optional_lerp_value, optional_slot_id, optional_parent_buff_template_id, from_talent)
+			Managers.state.game_session:send_rpc_clients("rpc_add_buff", game_object_id, buff_template_id, index, owner_unit_id, optional_lerp_value, optional_slot_id, optional_parent_buff_template_id, from_talent_id)
 		end
 
 		self._buffs_added_before_game_object_creation = nil
@@ -101,6 +104,14 @@ MinionBuffExtension.update = function (self, unit, dt, t)
 	self:_update_stat_buffs_and_keywords(t)
 end
 
+MinionBuffExtension.pre_update = function (self, unit, dt, t)
+	self:_pre_update_buffs(dt, t)
+end
+
+MinionBuffExtension.post_update = function (self, unit, dt, t)
+	self:_post_update_buffs(dt, t)
+end
+
 local base_request_proc_event_param_table = BuffExtensionBase.request_proc_event_param_table
 
 MinionBuffExtension.request_proc_event_param_table = function (self)
@@ -112,18 +123,67 @@ MinionBuffExtension.request_proc_event_param_table = function (self)
 end
 
 MinionBuffExtension._on_add_buff = function (self, buff_instance)
-	if not self._update_enabled and #self._buffs == 0 then
+	local owner_system = self._owner_system
+	local unit = self._unit
+
+	if not self._update_enabled then
 		self._update_enabled = true
 
-		self._owner_system:enable_update_function(self._unit, "update")
+		owner_system:enable_update_function(unit, "update")
+	end
+
+	local template = buff_instance:template()
+
+	if template.pre_update_func then
+		local num_pre_update_buffs = self._num_pre_update_buffs + 1
+
+		self._num_pre_update_buffs = num_pre_update_buffs
+
+		if num_pre_update_buffs == 1 then
+			owner_system:enable_update_function(unit, "pre_update")
+		end
+	end
+
+	if template.post_update_func then
+		local num_post_update_buffs = self._num_post_update_buffs + 1
+
+		self._num_post_update_buffs = num_post_update_buffs
+
+		if num_post_update_buffs == 1 then
+			owner_system:enable_update_function(unit, "post_update")
+		end
 	end
 end
 
 MinionBuffExtension._on_remove_buff = function (self, buff_instance)
+	local owner_system = self._owner_system
+	local unit = self._unit
+	local template = buff_instance:template()
+
+	if template.pre_update_func then
+		local num_pre_update_buffs = self._num_pre_update_buffs - 1
+
+		self._num_pre_update_buffs = num_pre_update_buffs
+
+		if num_pre_update_buffs == 0 then
+			owner_system:disable_update_function(unit, "pre_update")
+		end
+	end
+
+	if template.post_update_func then
+		local num_post_update_buffs = self._num_post_update_buffs - 1
+
+		self._num_post_update_buffs = num_post_update_buffs
+
+		if num_post_update_buffs == 0 then
+			owner_system:disable_update_function(unit, "post_update")
+		end
+	end
+
 	if self._update_enabled and #self._buffs == 1 then
 		self._update_enabled = false
 
-		self._owner_system:disable_update_function(self._unit, "update")
+		owner_system:disable_update_function(unit, "update")
 	end
 end
 
@@ -156,7 +216,7 @@ MinionBuffExtension._on_remove_buff_stack = function (self, buff_instance, previ
 	MinionBuffExtension.super._on_remove_buff_stack(self, buff_instance, previous_stack_count)
 end
 
-MinionBuffExtension._on_add_buff_stack = function (self, buff_instance, previous_stack_count)
+MinionBuffExtension._on_add_buff_stack = function (self, buff_instance, previous_stack_count, buff_stack_context, buff_stack_additional_arguments)
 	local template = buff_instance:template()
 	local minion_effects = template.minion_effects
 
@@ -183,7 +243,7 @@ MinionBuffExtension._on_add_buff_stack = function (self, buff_instance, previous
 		end
 	end
 
-	MinionBuffExtension.super._on_add_buff_stack(self, buff_instance, previous_stack_count)
+	MinionBuffExtension.super._on_add_buff_stack(self, buff_instance, previous_stack_count, buff_stack_context, buff_stack_additional_arguments)
 end
 
 MinionBuffExtension._post_on_remove_buff = function (self, buff_instance)
@@ -351,10 +411,10 @@ MinionBuffExtension._add_rpc_synced_buff = function (self, template, t, ...)
 	local from_talent = "n/a"
 
 	if game_object_id then
-		local talent_id = NetworkLookup.archetype_talent_names[from_talent]
+		local from_talent_id = NetworkLookup.archetype_talent_names[from_talent]
 		local owner_unit_id = Managers.state.unit_spawner:game_object_id(owner_unit)
 
-		Managers.state.game_session:send_rpc_clients("rpc_add_buff", game_object_id, buff_template_id, index, owner_unit_id, optional_lerp_value, nil, nil, talent_id)
+		Managers.state.game_session:send_rpc_clients("rpc_add_buff", game_object_id, buff_template_id, index, owner_unit_id, optional_lerp_value, nil, nil, from_talent_id)
 	else
 		local buff_added_before_game_object_creation = {
 			optional_parent_buff_template_id = nil,
@@ -439,6 +499,14 @@ MinionBuffExtension._start_fx = function (self, index, template)
 			self:_start_material_vector_effect(unit, material_vector, template)
 		end
 
+		local outline_name = minion_effects.outline
+
+		if outline_name and not DEDICATED_SERVER and Managers.state.extension:has_system("outline_system") then
+			local outline_system = Managers.state.extension:system("outline_system")
+
+			outline_system:add_outline(unit, outline_name)
+		end
+
 		if self._is_server then
 			local effect_template = minion_effects.effect_template
 
@@ -468,6 +536,14 @@ MinionBuffExtension._stop_fx = function (self, index, template)
 
 		if material_vector then
 			self:_stop_material_vector_effect(self._unit, material_vector, template)
+		end
+
+		local outline_name = minion_effects.outline
+
+		if outline_name and not DEDICATED_SERVER and Managers.state.extension:has_system("outline_system") then
+			local outline_system = Managers.state.extension:system("outline_system")
+
+			outline_system:remove_outline(self._unit, outline_name)
 		end
 
 		if self._is_server then

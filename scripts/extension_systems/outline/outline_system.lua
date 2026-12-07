@@ -25,8 +25,8 @@ OutlineSystem.init = function (self, context, system_init_data, system_name, _, 
 	OutlineSystem.super.init(self, context, system_init_data, system_name, extensions, ...)
 
 	self._unit_extension_data = {}
+	self._registered_unit_extension_data = {}
 	self._total_num_outlines = 0
-	self._visible = true
 	self._color_blind_mode = "off"
 
 	if not self._is_server then
@@ -74,6 +74,12 @@ OutlineSystem.on_add_extension = function (self, world, unit, extension_name, ex
 	end
 
 	return extension
+end
+
+OutlineSystem.register_extension_update = function (self, unit, extension_name, extension)
+	OutlineSystem.super.register_extension_update(self, unit, extension_name, extension)
+
+	self._registered_unit_extension_data[unit] = extension
 end
 
 local function _set_material_layers(unit, material_layers, enabled)
@@ -157,6 +163,7 @@ OutlineSystem.on_remove_extension = function (self, unit, extension_name)
 
 	self._total_num_outlines = self._total_num_outlines - #extension.outlines
 	self._unit_extension_data[unit] = nil
+	self._registered_unit_extension_data[unit] = nil
 
 	if extension_name == "PlayerUnitOutlineExtension" then
 		OutlineSystem.super.on_remove_extension(self, unit, extension_name)
@@ -237,9 +244,7 @@ OutlineSystem.add_outline = function (self, unit, outline_name)
 		self:_hide_outline(unit, extension)
 	end
 
-	local wanted_outline_color = setting.color
-
-	_update_material_layers_color(unit, extension, wanted_outline_color, outline.material_layers)
+	_update_material_layers_color(unit, extension, top_outline.color, top_outline.material_layers)
 end
 
 OutlineSystem.remove_outline = function (self, unit, outline_name)
@@ -299,7 +304,7 @@ OutlineSystem.remove_all_outlines = function (self, unit)
 end
 
 OutlineSystem.update = function (self, context, dt, t)
-	for unit, extension in pairs(self._unit_extension_data) do
+	for unit, extension in pairs(self._registered_unit_extension_data) do
 		if extension.update then
 			extension:update(unit, dt, t)
 		end
@@ -316,7 +321,7 @@ OutlineSystem.update = function (self, context, dt, t)
 	end
 
 	if self._disabled then
-		for unit, extension in pairs(self._unit_extension_data) do
+		for unit, extension in pairs(self._registered_unit_extension_data) do
 			local top_outline = extension.outlines[1]
 
 			if top_outline then
@@ -329,7 +334,7 @@ OutlineSystem.update = function (self, context, dt, t)
 		return
 	end
 
-	for unit, extension in pairs(self._unit_extension_data) do
+	for unit, extension in pairs(self._registered_unit_extension_data) do
 		local top_outline = extension.outlines[1]
 
 		if top_outline then
@@ -341,18 +346,6 @@ OutlineSystem.update = function (self, context, dt, t)
 
 			_apply_outline_visibility(unit, extension, top_outline, should_show)
 		end
-	end
-end
-
-OutlineSystem._show_outline = function (self, unit, extension)
-	local top_outline = extension.outlines[1]
-
-	if top_outline and top_outline.visibility_check(unit) then
-		local material_layers = top_outline.material_layers
-
-		_set_material_layers(unit, material_layers, true)
-
-		extension.visible_material_layers = material_layers
 	end
 end
 

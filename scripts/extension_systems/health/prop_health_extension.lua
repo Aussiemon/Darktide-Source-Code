@@ -443,6 +443,22 @@ PropHealthExtension.can_actor_collide_with_attack_type = function (self, hit_act
 	return true
 end
 
+PropHealthExtension.add_golden_health = function (self, amount)
+	return
+end
+
+PropHealthExtension.remove_golden_health = function (self, amount)
+	return 0
+end
+
+PropHealthExtension.max_golden_health = function (self)
+	return 0
+end
+
+PropHealthExtension.golden_health = function (self)
+	return 0
+end
+
 implements(PropHealthExtension, HealthExtensionInterface)
 
 return PropHealthExtension

@@ -72,6 +72,21 @@ state_machine_settings["content/characters/player/human/third_person/animations/
 state_machine_settings["content/characters/player/human/third_person/animations/transonic_claw"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }
+state_machine_settings["content/characters/player/human/third_person/animations/banner"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/third_person/animations/combat_sword_shield"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/third_person/animations/dauntless_2h_chain_sword"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/third_person/animations/dauntless_combat_sword"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/third_person/animations/2h_maul"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
 state_machine_settings["content/characters/player/human/third_person/animations/dual_transonic_blades"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }

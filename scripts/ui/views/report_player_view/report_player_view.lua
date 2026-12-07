@@ -11,7 +11,11 @@ local ScriptWorld = require("scripts/foundation/utilities/script_world")
 local UIRenderer = require("scripts/managers/ui/ui_renderer")
 local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local UIWidget = require("scripts/managers/ui/ui_widget")
+local WebBrowser = require("scripts/utilities/web_browser/web_browser")
 local HOST_TYPES = MatchmakingConstants.HOST_TYPES
+local REDIRECT_CATEGORIES = {
+	["illegal-content"] = true,
+}
 local ReportPlayerView = class("ReportPlayerView", "BaseView")
 
 ReportPlayerView.init = function (self, settings, context)
@@ -41,6 +45,7 @@ ReportPlayerView.on_enter = function (self)
 	self:_initialize_report_options()
 	self:_initialize_report_details()
 	self:_setup_buttons_interactions()
+	self:_refresh_category_layout()
 
 	self._window_open_anim_id = self:_start_animation("on_enter", self._widgets_by_name, self)
 
@@ -130,8 +135,11 @@ ReportPlayerView.update = function (self, dt, t, input_service, layer)
 	if not self._window_open_anim_id then
 		local widgets_by_name = self._widgets_by_name
 		local ui_renderer = self._ui_renderer
+		local report_button = widgets_by_name.report_button
 
-		ButtonPassTemplates.terminal_button_hold_small.update(self, widgets_by_name.report_button, ui_renderer, dt)
+		if report_button.visible then
+			ButtonPassTemplates.terminal_button_hold_small.update(self, report_button, ui_renderer, dt)
+		end
 	end
 
 	for i = 1, #self._added_widgets do
@@ -164,9 +172,6 @@ ReportPlayerView._setup_window_title = function (self)
 	local player_name = self._reportee_display_name or "n/a"
 
 	widgets_by_name.player_title.content.text = player_name
-
-	local widgets_by_name = self._widgets_by_name
-
 	widgets_by_name.report_details_title.content.text = Localize("loc_player_report_reason_text_title")
 end
 
@@ -191,6 +196,77 @@ ReportPlayerView._setup_buttons_interactions = function (self)
 		widgets_by_name.report_button,
 		widgets_by_name.close_button,
 	}
+
+	self:_setup_report_harmful_activity_button()
+end
+
+ReportPlayerView._setup_report_harmful_activity_button = function (self)
+	local widget = self._widgets_by_name.report_harmful_activity_button
+	local pass_template = ButtonPassTemplates.url_button
+	local loc_key = "loc_player_report_illegal_content_button_text"
+	local text = Localize(loc_key)
+	local text_size = pass_template.size_function(self, {
+		text = loc_key,
+	}, self._ui_renderer)
+	local width = math.max(text_size[1] + 2 * ReportPlayerViewSettings.url_button_padding, ReportPlayerViewSettings.url_button_min_width)
+	local height = text_size[2]
+
+	self:_set_scenegraph_size("report_harmful_activity_button", width, height)
+
+	local content = widget.content
+
+	content.size = {
+		width,
+		height,
+	}
+	content.text = text
+	content.original_text = text
+
+	pass_template.init(self, widget, self._ui_renderer, {
+		text = text,
+	})
+
+	content.hotspot.pressed_callback = callback(self, "_on_report_harmful_activity_pressed")
+	widget.visible = false
+end
+
+ReportPlayerView._on_report_harmful_activity_pressed = function (self)
+	WebBrowser.open(ReportPlayerViewSettings.report_harmful_activity_url)
+end
+
+ReportPlayerView._refresh_category_layout = function (self)
+	local widgets_by_name = self._widgets_by_name
+	local is_redirect = REDIRECT_CATEGORIES[self._selected_category] == true
+
+	widgets_by_name.report_details_title.visible = not is_redirect
+	widgets_by_name.input_text_report_details.visible = not is_redirect
+	widgets_by_name.report_button.visible = not is_redirect
+	widgets_by_name.report_harmful_activity_button.visible = is_redirect
+
+	local index = self._selected_gamepad_navigation_index
+
+	if index then
+		self:_set_selected_gamepad_navigation_index(nil)
+	end
+
+	if is_redirect then
+		self._button_gamepad_navigation_list = {
+			widgets_by_name.option_dropdown_report_type,
+			widgets_by_name.report_harmful_activity_button,
+			widgets_by_name.close_button,
+		}
+	else
+		self._button_gamepad_navigation_list = {
+			widgets_by_name.option_dropdown_report_type,
+			widgets_by_name.input_text_report_details,
+			widgets_by_name.report_button,
+			widgets_by_name.close_button,
+		}
+	end
+
+	if index then
+		self:_set_selected_gamepad_navigation_index(math.min(index, #self._button_gamepad_navigation_list))
+	end
 end
 
 ReportPlayerView._initialize_description_text = function (self)
@@ -230,6 +306,10 @@ ReportPlayerView._initialize_report_options = function (self)
 			display_name = "loc_player_report_afk",
 			value = "afk",
 		},
+		{
+			display_name = "loc_player_report_illegal_content",
+			value = "illegal-content",
+		},
 	}
 	local blueprint_name = "dropdown"
 	local blueprint = ReportPlayerViewBlueprints[blueprint_name]
@@ -244,6 +324,8 @@ ReportPlayerView._initialize_report_options = function (self)
 		widget_type = "dropdown",
 		on_activated = function (value, template)
 			self._selected_category = report_options[value].value
+
+			self:_refresh_category_layout()
 		end,
 		get_function = function (template)
 			local options = template.options_function()

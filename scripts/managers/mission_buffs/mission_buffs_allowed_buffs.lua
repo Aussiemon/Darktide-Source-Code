@@ -23,7 +23,6 @@ allowed_buffs.legendary_buffs = {
 
 local legendary_grenade_buffs_applied_to_all = {
 	"hordes_buff_extra_grenade_throw_chance",
-	"hordes_buff_grenade_duplication_on_explosion",
 	"hordes_buff_grenade_heals_on_explosion",
 	"hordes_buff_grenade_explosion_applies_elemental_weakness",
 	"hordes_buff_grenade_explosion_applies_rending_debuff",
@@ -39,16 +38,19 @@ allowed_buffs.legendary_buffs.veteran = {
 			"hordes_buff_spawn_dome_shield_on_grenade_explosion",
 			"hordes_buff_grenade_explosion_kill_replenish_grenades",
 			"hordes_buff_shock_on_grenade_impact",
+			"hordes_buff_grenade_duplication_on_explosion",
 		}),
 		veteran_smoke_grenade = table.append(table.shallow_copy(legendary_grenade_buffs_applied_to_all), {
 			"hordes_buff_spawn_dome_shield_on_grenade_explosion",
 			"hordes_buff_veteran_shock_units_in_smoke_grenade",
 			"hordes_buff_shock_on_grenade_impact",
+			"hordes_buff_grenade_duplication_on_explosion",
 		}),
 		veteran_krak_grenade = table.append(table.shallow_copy(legendary_grenade_buffs_applied_to_all), {
 			"hordes_buff_spawn_dome_shield_on_grenade_explosion",
 			"hordes_buff_grenade_explosion_kill_replenish_grenades",
 			"hordes_buff_veteran_sticky_grenade_pulls_enemies",
+			"hordes_buff_grenade_duplication_on_explosion",
 		}),
 	},
 	combat_ability = {
@@ -73,11 +75,13 @@ allowed_buffs.legendary_buffs.zealot = {
 			"hordes_buff_spawn_dome_shield_on_grenade_explosion",
 			"hordes_buff_zealot_shock_grenade_increase_next_hit_damage",
 			"hordes_buff_shock_on_grenade_impact",
+			"hordes_buff_grenade_duplication_on_explosion",
 		}),
 		zealot_fire_grenade = table.append(table.shallow_copy(legendary_grenade_buffs_applied_to_all), {
 			"hordes_buff_spawn_dome_shield_on_grenade_explosion",
 			"hordes_buff_zealot_regen_toughness_inside_fire_grenade",
 			"hordes_buff_shock_on_grenade_impact",
+			"hordes_buff_grenade_duplication_on_explosion",
 		}),
 		zealot_throwing_knives = {
 			"hordes_buff_zealot_knives_bleed_and_restore_thoughness_on_kill",
@@ -134,14 +138,17 @@ allowed_buffs.legendary_buffs.ogryn = {
 			"hordes_buff_grenade_explosion_kill_replenish_grenades",
 			"hordes_buff_ogryn_biggest_boom_grenade",
 			"hordes_buff_shock_on_grenade_impact",
+			"hordes_buff_grenade_duplication_on_explosion",
 		}),
 		ogryn_grenade_box_cluster = table.append(table.shallow_copy(legendary_grenade_buffs_applied_to_all), {
 			"hordes_buff_ogryn_box_of_surprises",
 			"hordes_buff_grenade_explosion_kill_replenish_grenades",
+			"hordes_buff_grenade_duplication_on_explosion",
 		}),
 		ogryn_grenade_box = table.append(table.shallow_copy(legendary_grenade_buffs_applied_to_all), {
 			"hordes_buff_ogryn_box_of_surprises",
 			"hordes_buff_grenade_explosion_kill_replenish_grenades",
+			"hordes_buff_grenade_duplication_on_explosion",
 		}),
 		ogryn_grenade_friend_rock = {
 			"hordes_buff_ogryn_omega_lucky_rock",
@@ -170,6 +177,7 @@ allowed_buffs.legendary_buffs.adamant = {
 			"hordes_buff_adamant_mine_explosion",
 		},
 		adamant_grenade = table.append(table.shallow_copy(legendary_grenade_buffs_applied_to_all), {
+			"hordes_buff_grenade_duplication_on_explosion",
 			"hordes_buff_adamant_grenade_multi",
 		}),
 		adamant_whistle = {
@@ -207,6 +215,7 @@ allowed_buffs.legendary_buffs.broker = {
 		broker_flash_grenade = table.append(table.shallow_copy(legendary_grenade_buffs_applied_to_all), {
 			"hordes_buff_spawn_dome_shield_on_grenade_explosion",
 			"hordes_buff_broker_flash_grenade_increase_damage_taken",
+			"hordes_buff_grenade_duplication_on_explosion",
 		}),
 	},
 	combat_ability = {
@@ -234,6 +243,7 @@ allowed_buffs.legendary_buffs.cryptic = {
 		},
 		arc_grenade = table.append(table.shallow_copy(legendary_grenade_buffs_applied_to_all), {
 			"hordes_buff_spawn_dome_shield_on_grenade_explosion",
+			"hordes_buff_grenade_duplication_on_explosion",
 			"hordes_buff_cryptic_arc_grenade_extra_arcs",
 		}),
 	},
@@ -255,6 +265,33 @@ allowed_buffs.legendary_buffs.cryptic = {
 	},
 }
 allowed_buffs.legendary_buffs.cryptic.grenade_ability.cryptic_servo_skull_order = table.clone(allowed_buffs.legendary_buffs.cryptic.grenade_ability.cryptic_servo_skull_order_base)
+allowed_buffs.legendary_buffs.dauntless = {
+	generic = {
+		"hordes_buff_dauntless_extra_ability_resource",
+	},
+	combat_ability = {
+		dauntless_prayer = {
+			"hordes_buff_dauntless_prayer_explodes_on_expire",
+		},
+		dauntless_banner = {
+			"hordes_buff_dauntless_banner_kills_ogryns_after_time",
+		},
+		dauntless_buff_drone = {
+			"hordes_buff_dauntless_buff_drone_gives_strength_over_time",
+		},
+		dauntless_holy_grenade = table.append(table.shallow_copy(legendary_grenade_buffs_applied_to_all), {
+			"hordes_buff_spawn_dome_shield_on_grenade_explosion",
+			"hordes_buff_dauntless_holy_grenade_infininte_smoke_fog",
+		}),
+		dauntless_syringe = {
+			"hordes_buff_dauntless_syringe_heals_corruption",
+		},
+		dauntless_whip = {
+			"hordes_buff_dauntless_whip_replenish_faith_on_hit",
+		},
+	},
+}
+allowed_buffs.legendary_buffs.dauntless.grenade_ability = table.clone(allowed_buffs.legendary_buffs.dauntless.combat_ability)
 allowed_buffs.available_family_builds = {
 	"fire",
 	"unkillable",

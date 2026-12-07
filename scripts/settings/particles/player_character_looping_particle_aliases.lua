@@ -17,8 +17,8 @@ local PlayerCharacterLoopingParticleAliases = {
 			armor_type = armor_types_array,
 		},
 	},
-	ranged_charging = {
-		particle_alias = "ranged_charging",
+	ranged_charging_loop = {
+		particle_alias = "ranged_charging_loop",
 		external_properties = {},
 		variables = {
 			{

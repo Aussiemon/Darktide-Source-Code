@@ -130,9 +130,14 @@ BakeNavmesh.generate_navmesh = function (world, nav_world, nav_gen, navgen_setti
 		end
 	end
 
-	local flying_navigation_system = Managers.state.extension:system("flying_navigation_system")
+	local game_mode_manager = Managers.state.game_mode
+	local game_mode_settings = game_mode_manager:settings()
 
-	flying_navigation_system:register_nav_units(static_units)
+	if game_mode_settings.flying_navigation.enable then
+		local flying_navigation_system = Managers.state.extension:system("flying_navigation_system")
+
+		flying_navigation_system:register_nav_units(static_units)
+	end
 
 	local filter = Script.new_map(16384)
 	local GwNavGeneration_push_indexed_mesh = GwNavGeneration.push_indexed_mesh

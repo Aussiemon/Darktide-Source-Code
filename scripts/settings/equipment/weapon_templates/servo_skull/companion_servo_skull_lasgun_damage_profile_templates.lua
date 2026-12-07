@@ -80,7 +80,7 @@ damage_templates.default_companion_servo_skull_lasgun_killshot = {
 		gibbing_type = gibbing_types.laser,
 	},
 	power_distribution = {
-		attack = 100,
+		attack = 130,
 		impact = 5,
 	},
 	gibbing_power = gibbing_power.always,

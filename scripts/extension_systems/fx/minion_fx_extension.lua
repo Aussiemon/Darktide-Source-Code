@@ -176,12 +176,12 @@ end
 
 local MAX_EMITTERS = 100
 
-MinionFxExtension._spawn_particles_on_line_with_interval = function (self, world, spawner_position, line_direction, line_rotation, line_length, vfx, interval)
+MinionFxExtension._spawn_particles_on_line_with_interval = function (self, world, spawner_position, line_direction, line_rotation, line_length, vfx, interval, start_offset_distance)
 	local num_emitters = 0
 	local spawn_emitters = true
 
 	while spawn_emitters do
-		local new_emitter_distance = interval * num_emitters + (num_emitters == 0 and 1 or 0)
+		local new_emitter_distance = interval * num_emitters + (num_emitters == 0 and 1 or 0) + (num_emitters == 0 and start_offset_distance or 0)
 
 		if line_length < new_emitter_distance + 1 or num_emitters >= MAX_EMITTERS then
 			spawn_emitters = false
@@ -225,8 +225,9 @@ MinionFxExtension._trigger_unit_line_fx = function (self, line_effect, inventory
 			if emitter.emitter_type == "fill" then
 				local particle_length = emitter.particle_length
 				local vfx = emitter.vfx
+				local start_offset = emitter.start_offset_distance or 0
 
-				self:_spawn_particles_on_line_with_interval(world, spawner_position, line_direction, line_rotation, line_length, vfx, particle_length)
+				self:_spawn_particles_on_line_with_interval(world, spawner_position, line_direction, line_rotation, line_length, vfx, particle_length, start_offset)
 			elseif emitter.emitter_type == "random" then
 				local vfx = emitter.vfx
 				local start_offset = emitter.start_offset_percentage or 1
@@ -238,8 +239,9 @@ MinionFxExtension._trigger_unit_line_fx = function (self, line_effect, inventory
 			elseif emitter.emitter_type == "interval" then
 				local interval = emitter.interval
 				local vfx = emitter.vfx
+				local start_offset = emitter.start_offset_distance or 0
 
-				self:_spawn_particles_on_line_with_interval(world, spawner_position, line_direction, line_rotation, line_length, vfx, interval)
+				self:_spawn_particles_on_line_with_interval(world, spawner_position, line_direction, line_rotation, line_length, vfx, interval, start_offset)
 			end
 		end
 	end

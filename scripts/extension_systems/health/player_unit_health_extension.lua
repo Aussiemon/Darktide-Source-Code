@@ -2,6 +2,8 @@
 
 local BuffSettings = require("scripts/settings/buff/buff_settings")
 local DamageSettings = require("scripts/settings/damage/damage_settings")
+local HealthSettings = require("scripts/settings/health/health_settings")
+local FixedFrame = require("scripts/utilities/fixed_frame")
 local Health = require("scripts/utilities/health")
 local HealthExtensionInterface = require("scripts/extension_systems/health/health_extension_interface")
 local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
@@ -9,6 +11,10 @@ local proc_events = BuffSettings.proc_events
 local buff_keywords = BuffSettings.keywords
 local NETWORK_CONSTANT_HEALTH_SMALL = NetworkConstants.health_small
 local REPORT_TIME = 1
+local GOLDEN_HEALTH_DECAY_GRACE_TIME = HealthSettings.golden_health.decay_grace_time
+local GOLDEN_HEALTH_DECAY_INTERVAL = HealthSettings.golden_health.decay_interval
+local GOLDEN_HEALTH_DECAY_AMOUNT = HealthSettings.golden_health.decay_amount
+local TEMPORARY_REDUCTION_MIN_CURRENT_HEALTH = 25
 local PlayerUnitHealthExtension = class("PlayerUnitHealthExtension", "HealthExtensionBase")
 
 PlayerUnitHealthExtension.init = function (self, extension_init_context, unit, extension_init_data, game_object_data)
@@ -27,6 +33,10 @@ PlayerUnitHealthExtension.init = function (self, extension_init_context, unit, e
 	self._knocked_down_health = knocked_down_health
 	self._is_unkillable = not not extension_init_data.is_unkillable
 	self._is_invulnerable = not not extension_init_data.is_invulnerable
+	self._golden_health = extension_init_data.golden_health
+	self._max_golden_health = extension_init_data.max_golden_health
+	self._golden_health_decay_grace_end_t = 0
+	self._golden_health_decay_interval_t = 0
 
 	local damage = 0
 
@@ -46,12 +56,16 @@ PlayerUnitHealthExtension.init = function (self, extension_init_context, unit, e
 	self._is_dead = false
 	self._is_knocked_down = false
 	self._base_max_wounds = extension_init_data.wounds
+	self._temporary_max_health = nil
 	game_object_data.health = self._health
+	game_object_data.golden_health = self._golden_health
+	game_object_data.max_golden_health = self._max_golden_health
 	game_object_data.knocked_down_health = self._knocked_down_health
 	game_object_data.damage = self._damage
 	game_object_data.permanent_damage = self._permanent_damage
 	game_object_data.knocked_down_damage = self._knocked_down_damage
 	game_object_data.max_wounds = self._base_max_wounds
+	game_object_data.wound_max_health = self._health
 
 	local unit_data_extension = ScriptUnit.extension(unit, "unit_data_system")
 
@@ -80,14 +94,24 @@ PlayerUnitHealthExtension.fixed_update = function (self, unit, dt, t)
 
 	self._is_knocked_down = is_knocked_down
 
+	self:_update_temporary_max_health()
+
 	local max_health = self:max_health()
 	local knocked_down_health = self:max_health(true)
 	local max_wounds = self:max_wounds()
-	local current_health = self:current_health()
 
 	GameSession.set_game_object_field(self._game_session, self._game_object_id, "health", max_health)
 	GameSession.set_game_object_field(self._game_session, self._game_object_id, "knocked_down_health", knocked_down_health)
 	GameSession.set_game_object_field(self._game_session, self._game_object_id, "max_wounds", max_wounds)
+	GameSession.set_game_object_field(self._game_session, self._game_object_id, "wound_max_health", self:wound_max_health())
+
+	local current_golden_health = self:golden_health()
+
+	if current_golden_health > 0 and t >= self._golden_health_decay_grace_end_t and t >= self._golden_health_decay_interval_t then
+		self._golden_health_decay_interval_t = t + GOLDEN_HEALTH_DECAY_INTERVAL
+
+		self:remove_golden_health(GOLDEN_HEALTH_DECAY_AMOUNT)
+	end
 
 	local player = self._player
 	local stats_manager = Managers.stats
@@ -96,6 +120,9 @@ PlayerUnitHealthExtension.fixed_update = function (self, unit, dt, t)
 		local new_time = self._stat_record_timer + dt
 
 		if new_time >= REPORT_TIME then
+			max_health = self:wound_max_health()
+
+			local current_health = max_health - self:damage_taken()
 			local remaining_health_segments = max_wounds - Health.calculate_num_segments(current_health, max_health, max_wounds)
 
 			stats_manager:record_private("hook_health_update", player, new_time, remaining_health_segments, is_knocked_down)
@@ -164,7 +191,7 @@ PlayerUnitHealthExtension.permanent_damage_taken = function (self)
 end
 
 PlayerUnitHealthExtension.permanent_damage_taken_percent = function (self)
-	local max_health = self:max_health()
+	local max_health = self:wound_max_health()
 	local permanent_damage = self:permanent_damage_taken()
 
 	if max_health <= 0 then
@@ -178,7 +205,7 @@ PlayerUnitHealthExtension.total_damage_taken = function (self)
 	return self:damage_taken()
 end
 
-PlayerUnitHealthExtension.max_health = function (self, force_knocked_down_health)
+PlayerUnitHealthExtension.max_health = function (self, force_knocked_down_health, ignore_temporary_reduction)
 	local stat_buffs = self._buff_extension:stat_buffs()
 	local health, max_health_cap = nil, math.huge
 
@@ -191,17 +218,77 @@ PlayerUnitHealthExtension.max_health = function (self, force_knocked_down_health
 		health = self._health
 	end
 
+	local extra_max_health = stat_buffs.max_health or 0
 	local max_health_multiplier = stat_buffs.max_health_multiplier
 	local max_health_modifier = stat_buffs.max_health_modifier
 
-	health = health * (max_health_multiplier * max_health_modifier)
+	health = (health + extra_max_health) * (max_health_multiplier * max_health_modifier)
 	health = math.min(health, max_health_cap)
 	health = math.ceil(health)
+
+	local temporary_max_health = self._temporary_max_health
+	local is_knocked_down_health = self._is_knocked_down or force_knocked_down_health
+
+	if temporary_max_health and not is_knocked_down_health and not ignore_temporary_reduction then
+		health = math.min(temporary_max_health, health)
+	end
 
 	return health
 end
 
+PlayerUnitHealthExtension.wound_max_health = function (self)
+	return self:max_health(nil, true)
+end
+
+PlayerUnitHealthExtension.max_health_after_damage = function (self, damage_amount, permanent_damage)
+	local max_health = self:max_health()
+
+	if not self._temporary_max_health or permanent_damage <= 0 then
+		return max_health
+	end
+
+	local health_after_hit = max_health - (self:damage_taken() + damage_amount)
+	local shortfall = TEMPORARY_REDUCTION_MIN_CURRENT_HEALTH - health_after_hit
+	local replaced = math.clamp(math.min(shortfall, permanent_damage), 0, self:wound_max_health() - max_health)
+
+	return math.min(math.ceil(max_health + replaced), self:wound_max_health())
+end
+
+PlayerUnitHealthExtension._replace_temporary_max_health_reduction = function (self, damage_amount, permanent_damage)
+	if not self._temporary_max_health then
+		return
+	end
+
+	local new_max_health = self:max_health_after_damage(damage_amount, permanent_damage)
+
+	if new_max_health <= self:max_health() then
+		return
+	end
+
+	self._temporary_max_health = new_max_health
+
+	GameSession.set_game_object_field(self._game_session, self._game_object_id, "health", new_max_health)
+end
+
+PlayerUnitHealthExtension._update_temporary_max_health = function (self)
+	local modifier = math.max(self._buff_extension:stat_buffs().temporary_max_health_modifier, 0)
+
+	if self._is_knocked_down or modifier >= 1 then
+		self._temporary_max_health = nil
+
+		return
+	end
+
+	local max_health = self:wound_max_health()
+	local previous_max_health = math.min(self._temporary_max_health or max_health, max_health)
+	local floor_max_health = math.min(self._damage + TEMPORARY_REDUCTION_MIN_CURRENT_HEALTH, previous_max_health)
+
+	self._temporary_max_health = math.ceil(math.max(max_health * modifier, floor_max_health))
+end
+
 PlayerUnitHealthExtension.add_damage = function (self, damage_amount, permanent_damage, hit_actor, damage_profile, attack_type, attack_direction, attacking_unit)
+	self:_replace_temporary_max_health_reduction(damage_amount, permanent_damage)
+
 	local current_damage = self:damage_taken()
 	local current_permanent_damage = self:permanent_damage_taken()
 	local max_health = self:max_health()
@@ -276,7 +363,7 @@ end
 
 PlayerUnitHealthExtension.reduce_permanent_damage = function (self, amount)
 	local permanent_damage_taken = self:permanent_damage_taken()
-	local max_health = self:max_health()
+	local max_health = self:wound_max_health()
 	local max_wounds = self:max_wounds()
 	local current_wounds = self:num_wounds()
 	local fixed_permanent_damage
@@ -307,7 +394,7 @@ PlayerUnitHealthExtension.on_player_unit_respawn = function (self, respawn_healt
 end
 
 PlayerUnitHealthExtension.remove_wounds = function (self, num_wounds)
-	local max_health = self:max_health()
+	local max_health = self:wound_max_health()
 	local damage = self:damage_taken()
 	local max_wounds = self:max_wounds()
 	local current_wounds = self:num_wounds()
@@ -320,6 +407,16 @@ PlayerUnitHealthExtension.remove_wounds = function (self, num_wounds)
 
 	if damage < new_permanent_damage then
 		new_damage = new_permanent_damage
+
+		local temporary_max_health = self._temporary_max_health
+
+		if temporary_max_health then
+			local floor_max_health = math.ceil(new_damage + TEMPORARY_REDUCTION_MIN_CURRENT_HEALTH)
+
+			self._temporary_max_health = math.min(math.max(temporary_max_health, floor_max_health), max_health)
+
+			GameSession.set_game_object_field(self._game_session, self._game_object_id, "health", self:max_health())
+		end
 	end
 
 	self:_set_permanent_damage(new_permanent_damage)
@@ -420,7 +517,7 @@ end
 PlayerUnitHealthExtension.num_wounds = function (self)
 	local permanent_damage = self:permanent_damage_taken()
 	local max_wounds = self:max_wounds()
-	local max_health = self:max_health()
+	local max_health = self:wound_max_health()
 	local num_wounds = Health.calculate_num_segments(permanent_damage, max_health, max_wounds)
 
 	return num_wounds
@@ -473,6 +570,44 @@ PlayerUnitHealthExtension.apply_persistent_data = function (self, damage_percent
 
 	self:_set_damage(max_health * damage_percent)
 	self:_set_permanent_damage(max_health * permanent_damage_percent)
+end
+
+PlayerUnitHealthExtension.add_golden_health = function (self, amount)
+	local new_golden_health = self._golden_health + amount
+
+	new_golden_health = math.min(new_golden_health, self._max_golden_health)
+
+	local golden_health_added = new_golden_health - self._golden_health
+
+	self._golden_health = new_golden_health
+
+	GameSession.set_game_object_field(self._game_session, self._game_object_id, "golden_health", new_golden_health)
+
+	local fixed_t = FixedFrame.get_latest_fixed_time()
+
+	self._golden_health_decay_grace_end_t = fixed_t + GOLDEN_HEALTH_DECAY_GRACE_TIME
+	self._golden_health_decay_interval_t = 0
+
+	return golden_health_added
+end
+
+PlayerUnitHealthExtension.remove_golden_health = function (self, amount)
+	local new_golden_health = self._golden_health - amount
+
+	new_golden_health = math.max(new_golden_health, 0)
+	self._golden_health = new_golden_health
+
+	GameSession.set_game_object_field(self._game_session, self._game_object_id, "golden_health", new_golden_health)
+
+	return new_golden_health
+end
+
+PlayerUnitHealthExtension.max_golden_health = function (self)
+	return self._max_golden_health
+end
+
+PlayerUnitHealthExtension.golden_health = function (self)
+	return self._golden_health
 end
 
 implements(PlayerUnitHealthExtension, HealthExtensionInterface)

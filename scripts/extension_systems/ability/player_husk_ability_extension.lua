@@ -2,11 +2,11 @@
 
 local AbilityTemplates = require("scripts/settings/ability/ability_templates/ability_templates")
 local EquippedAbilityEffectScripts = require("scripts/extension_systems/ability/utilities/equipped_ability_effect_scripts")
-local FixedFrame = require("scripts/utilities/fixed_frame")
 local PlayerAbilities = require("scripts/settings/ability/player_abilities/player_abilities")
 local PlayerCharacterConstants = require("scripts/settings/player_character/player_character_constants")
 local PlayerHuskAbilityExtension = class("PlayerHuskAbilityExtension")
 local ability_configuration = PlayerCharacterConstants.ability_configuration
+local ability_slot_configuration = PlayerCharacterConstants.ability_slot_configuration
 local ability_types = table.keys(PlayerCharacterConstants.ability_configuration)
 local RESOURCE_AMOUNT_PRECISION = 1000000
 
@@ -168,6 +168,17 @@ PlayerHuskAbilityExtension.ability_is_equipped = function (self, ability_type)
 	return self._equipped_abilities[ability_type]
 end
 
+PlayerHuskAbilityExtension.equipped_ability_name = function (self, ability_type)
+	local abilities = self._equipped_abilities
+	local ability = abilities[ability_type]
+
+	if not ability then
+		return "none"
+	end
+
+	return ability.name
+end
+
 PlayerHuskAbilityExtension.ability_slot_by_ability_name = function (self, name)
 	for ability_type, ability in pairs(self._equipped_abilities) do
 		if ability.name == name then
@@ -194,6 +205,22 @@ PlayerHuskAbilityExtension.has_enough_ability_charge_percentage = function (self
 	local remaining_charges_percentage_value = remaining_ability_resource / resource_cost_per_charge
 
 	return charge_percentage_needed <= remaining_charges_percentage_value
+end
+
+PlayerHuskAbilityExtension.has_enough_ability_resource_percentage = function (self, ability_type, resource_percentage_needed)
+	local max_ability_resource = self:max_ability_resource(ability_type)
+
+	if max_ability_resource <= 0 then
+		return false
+	end
+
+	local resource_needed = resource_percentage_needed * max_ability_resource
+
+	return self:has_enough_ability_resource(ability_type, resource_needed)
+end
+
+PlayerHuskAbilityExtension.has_enough_ability_resource = function (self, ability_type, resource_needed)
+	return resource_needed
 end
 
 PlayerHuskAbilityExtension.remaining_ability_charges = function (self, ability_type)
@@ -502,6 +529,10 @@ PlayerHuskAbilityExtension.running_action_settings = function (self)
 	error("not allowed to call on husk")
 end
 
+PlayerHuskAbilityExtension.get_ability_type_from_slot = function (self, slot_name)
+	return ability_slot_configuration[slot_name]
+end
+
 PlayerHuskAbilityExtension.get_slot_name = function (self, ability_type)
 	return ability_configuration[ability_type]
 end
@@ -522,7 +553,7 @@ PlayerHuskAbilityExtension.ability_name = function (self, ability_type)
 	error("not allowed to call on husk")
 end
 
-PlayerHuskAbilityExtension.ability_pause_cooldown_settings = function (self)
+PlayerHuskAbilityExtension.ability_pause_resource_regen_settings = function (self)
 	error("not allowed to call on husk")
 end
 

@@ -2,13 +2,14 @@
 
 local attack_settings = {}
 
-attack_settings.attack_results = table.enum("damaged", "died", "dodged", "blocked", "toughness_absorbed", "toughness_absorbed_melee", "toughness_broken", "shield_blocked", "shield_absorbed", "knock_down", "friendly_fire")
+attack_settings.attack_results = table.enum("ability_resource_absorbed", "damaged", "died", "dodged", "blocked", "golden_health_damaged", "golden_health_broken", "toughness_absorbed", "toughness_absorbed_melee", "toughness_broken", "shield_blocked", "shield_absorbed", "knock_down", "friendly_fire")
 attack_settings.stagger_results = table.enum("stagger", "no_stagger")
 attack_settings.is_damaging_result = {
 	[attack_settings.attack_results.damaged] = true,
 	[attack_settings.attack_results.died] = true,
 	[attack_settings.attack_results.dodged] = true,
 	[attack_settings.attack_results.blocked] = false,
+	[attack_settings.attack_results.golden_health_damaged] = true,
 	[attack_settings.attack_results.toughness_absorbed] = false,
 	[attack_settings.attack_results.toughness_absorbed_melee] = true,
 	[attack_settings.attack_results.toughness_broken] = true,

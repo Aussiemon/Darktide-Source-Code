@@ -909,8 +909,11 @@ return function ()
 			{
 				"query_context",
 				"enemy_tag",
-				OP.EQ,
-				"chaos_hound",
+				OP.SET_INCLUDES,
+				args = {
+					"chaos_hound",
+					"chaos_hound_mutator",
+				},
 			},
 			{
 				"user_memory",
@@ -1534,6 +1537,43 @@ return function ()
 	define_rule({
 		category = "player_on_demand_vo",
 		database = "on_demand_vo",
+		name = "smart_tag_vo_enemy_fallback",
+		response = "smart_tag_vo_enemy_fallback",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"on_demand_vo_tag_enemy",
+			},
+			{
+				"user_memory",
+				"time_since_smart_tag",
+				OP.TIMEDIFF,
+				OP.GT,
+				5,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"time_since_smart_tag",
+				OP.TIMESET,
+			},
+		},
+		heard_speak_routing = {
+			target = "self",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.15,
+			},
+		},
+	})
+	define_rule({
+		category = "player_on_demand_vo",
+		database = "on_demand_vo",
 		name = "smart_tag_vo_enemy_flamer",
 		response = "smart_tag_vo_enemy_flamer",
 		wwise_route = 0,
@@ -1733,8 +1773,8 @@ return function ()
 	define_rule({
 		category = "player_on_demand_vo",
 		database = "on_demand_vo",
-		name = "smart_tag_vo_enemy_houndmaster",
-		response = "smart_tag_vo_enemy_houndmaster",
+		name = "smart_tag_vo_enemy_houndmaster_a",
+		response = "smart_tag_vo_enemy_houndmaster_a",
 		wwise_route = 0,
 		criterias = {
 			{
@@ -1877,8 +1917,8 @@ return function ()
 	define_rule({
 		category = "player_on_demand_vo",
 		database = "on_demand_vo",
-		name = "smart_tag_vo_enemy_plasma",
-		response = "smart_tag_vo_enemy_plasma",
+		name = "smart_tag_vo_enemy_plasma_a",
+		response = "smart_tag_vo_enemy_plasma_a",
 		wwise_route = 0,
 		criterias = {
 			{
@@ -2545,6 +2585,40 @@ return function ()
 			{
 				"user_memory",
 				"last_saw_deployed_medical_crate",
+				OP.TIMESET,
+			},
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.15,
+			},
+		},
+	})
+	define_rule({
+		category = "player_on_demand_vo",
+		database = "on_demand_vo",
+		name = "smart_tag_vo_pickup_fallback",
+		response = "smart_tag_vo_pickup_fallback",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"on_demand_vo_tag_item",
+			},
+			{
+				"user_memory",
+				"time_since_smart_tag_item",
+				OP.TIMEDIFF,
+				OP.GT,
+				5,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"time_since_smart_tag_item",
 				OP.TIMESET,
 			},
 		},

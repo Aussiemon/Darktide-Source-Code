@@ -4,6 +4,7 @@ local ButtonPassTemplates = require("scripts/ui/pass_templates/button_pass_templ
 local CheckboxPassTemplates = require("scripts/ui/pass_templates/checkbox_pass_templates")
 local DropdownPassTemplates = require("scripts/ui/pass_templates/dropdown_pass_templates")
 local InputUtils = require("scripts/managers/input/input_utils")
+local CustomControllerLayout = require("scripts/settings/input/custom_controller_layout")
 local KeybindPassTemplates = require("scripts/ui/pass_templates/keybind_pass_templates")
 local OptionsViewSettings = require("scripts/ui/views/options_view/options_view_settings")
 local SliderPassTemplates = require("scripts/ui/pass_templates/slider_pass_templates")
@@ -1041,6 +1042,13 @@ blueprints.description = {
 	init = function (parent, widget, entry, callback_name)
 		local content = widget.content
 		local style = widget.style
+
+		content.entry = entry
+
+		if entry.update then
+			entry.update(entry)
+		end
+
 		local text_style = style.text
 		local display_name = entry.display_name
 		local display_params = entry.display_params
@@ -1058,7 +1066,28 @@ blueprints.description = {
 		content.text = localized_text
 	end,
 	update = function (parent, widget, input_service, dt, t)
-		return
+		local content = widget.content
+		local entry = content.entry
+
+		if not entry or not entry.update then
+			return
+		end
+
+		local changed = entry.update(entry)
+
+		if changed then
+			local display_params = entry.display_params
+			local display_name = entry.display_name
+			local localized_text = Managers.localization:localize(display_name, display_params ~= nil, display_params)
+			local ui_renderer = parent._ui_renderer
+			local size = content.size
+			local style = widget.style
+			local text_style = style.text
+			local height = Text.text_height(ui_renderer, localized_text, text_style, size)
+
+			size[2] = math.ceil(height)
+			content.text = localized_text
+		end
 	end,
 }
 
@@ -1090,86 +1119,139 @@ end
 
 local temp_input_display_values = {}
 
+local function controller_image_apply_custom_text_function(widget)
+	_sync_controller_image_device(widget)
+
+	local content = widget.content
+	local style = widget.style
+	local device_type = CustomControllerLayout.layout_device_type()
+	local entries_by_button = CustomControllerLayout.get_display_label_entries(device_type)
+
+	for input_key, _ in pairs(temp_input_display_values) do
+		if input_key ~= "image" then
+			content[input_key] = ""
+		end
+	end
+
+	table.clear(temp_input_display_values)
+
+	for style_id, style_data in pairs(style) do
+		local additional_inputs = style_data.additional_inputs
+
+		if additional_inputs then
+			local list = entries_by_button[style_id]
+
+			if not list then
+				list = {}
+				entries_by_button[style_id] = list
+			end
+
+			for i = 1, #additional_inputs do
+				local extra_list = entries_by_button[additional_inputs[i]]
+
+				if extra_list then
+					for j = 1, #extra_list do
+						list[#list + 1] = extra_list[j]
+					end
+				end
+			end
+		end
+	end
+
+	for button_id, list in pairs(entries_by_button) do
+		if style[button_id] then
+			local text = CustomControllerLayout.concat_labels(list)
+
+			if text ~= "" then
+				temp_input_display_values[button_id] = text
+				content[button_id] = text
+			end
+		end
+	end
+end
+
 local function controller_image_apply_text_function(widget)
 	_sync_controller_image_device(widget)
 
 	local content = widget.content
 	local save_manager = Managers.save
+	local player = Managers.player:local_player(1)
+
+	if player and save_manager then
+		local account_data = save_manager:account_data()
+		local saved_layout_name = account_data.input_settings.controller_layout
+
+		if saved_layout_name == "custom" then
+			controller_image_apply_custom_text_function(widget)
+
+			return
+		end
+	end
+
 	local style = widget.style
 
-	if IS_XBS or IS_PLAYSTATION or IS_WINDOWS then
-		for input_key, _ in pairs(temp_input_display_values) do
-			content[input_key] = ""
-		end
+	for input_key, _ in pairs(temp_input_display_values) do
+		content[input_key] = ""
+	end
 
-		table.clear(temp_input_display_values)
+	table.clear(temp_input_display_values)
 
-		local entries_by_button = {}
-		local input_manager = Managers.input
+	local entries_by_button = {}
+	local input_manager = Managers.input
 
-		for _, service_type in ipairs(controller_image_input_services) do
-			local alias = input_manager:alias_object(service_type)
+	for _, service_type in ipairs(controller_image_input_services) do
+		local alias = input_manager:alias_object(service_type)
 
-			if alias then
-				local alias_table = alias:alias_table()
+		if alias then
+			local alias_table = alias:alias_table()
 
-				for alias_name, _ in pairs(alias_table) do
-					local key_info = alias:get_keys_for_alias(alias_name, controller_image_input_devices)
+			for alias_name, _ in pairs(alias_table) do
+				local key_info = alias:get_keys_for_alias(alias_name, controller_image_input_devices)
 
-					if key_info then
-						local display_name = alias:description(alias_name)
-						local hide_in_controller_layout = alias:hide_in_controller_layout(alias_name)
+				if key_info then
+					local display_name = alias:description(alias_name)
+					local hide_in_controller_layout = alias:hide_in_controller_layout(alias_name)
 
-						if display_name and not hide_in_controller_layout then
-							local main_input = key_info.main
+					if display_name and not hide_in_controller_layout then
+						local main_input = key_info.main
+						local list = entries_by_button[main_input]
 
-							if temp_input_display_values[main_input] then
-								temp_input_display_values[main_input] = temp_input_display_values[main_input] .. "/" .. Localize(display_name)
-							else
-								temp_input_display_values[main_input] = Localize(display_name)
-							end
+						if not list then
+							list = {}
+							entries_by_button[main_input] = list
+						end
 
-							local extra_descriptions = alias:controller_layout_extra_descriptions(alias_name)
+						CustomControllerLayout.append_label_entries(alias, alias_name, list)
 
-							if extra_descriptions then
-								for i = 1, #extra_descriptions do
-									temp_input_display_values[main_input] = temp_input_display_values[main_input] .. "/" .. Localize(extra_descriptions[i])
-								end
-							end
+						local input_style = style[main_input]
+						local additional_inputs = input_style and input_style.additional_inputs
 
-							local input_style = style[main_input]
-							local additional_inputs = input_style and input_style.additional_inputs
+						if additional_inputs then
+							for i = 1, #additional_inputs do
+								local additional_input = additional_inputs[i]
 
-							if additional_inputs then
-								for i = 1, #additional_inputs do
-									local additional_input = additional_inputs[i]
+								for extra_alias_name, _ in pairs(alias_table) do
+									local extra_key_info = alias:get_keys_for_alias(extra_alias_name, controller_image_input_devices)
 
-									for extra_alias_name, _ in pairs(alias_table) do
-										local additional_input_key_info = alias:get_keys_for_alias(extra_alias_name, controller_image_input_devices)
-
-										if additional_input_key_info and additional_input_key_info.main == additional_input then
-											local additional_alias_display_name = alias:description(extra_alias_name)
-
-											if additional_alias_display_name then
-												temp_input_display_values[main_input] = temp_input_display_values[main_input] .. "/" .. Localize(additional_alias_display_name)
-											end
-
-											local extra_descriptions = alias:controller_layout_extra_descriptions(extra_alias_name)
-
-											if extra_descriptions then
-												for i = 1, #extra_descriptions do
-													temp_input_display_values[main_input] = temp_input_display_values[main_input] .. "/" .. Localize(extra_descriptions[i])
-												end
-											end
-										end
+									if extra_key_info and extra_key_info.main == additional_input then
+										CustomControllerLayout.append_label_entries(alias, extra_alias_name, list)
 									end
 								end
 							end
-
-							content[main_input] = temp_input_display_values[main_input]
 						end
 					end
 				end
+			end
+		end
+
+		CustomControllerLayout.append_view_label_entries(entries_by_button, controller_image_input_devices[1])
+
+		for button_id, list in pairs(entries_by_button) do
+			local text = CustomControllerLayout.concat_labels(list)
+
+			if text ~= "" then
+				temp_input_display_values[button_id] = text
+				content[button_id] = text
 			end
 		end
 	end
@@ -2012,6 +2094,7 @@ blueprints.controller_image = {
 			local saved_layout_name = account_data.input_settings.controller_layout
 
 			content.controller_layout = saved_layout_name
+			content.custom_layout_revision = CustomControllerLayout.revision()
 
 			controller_image_apply_text_function(widget)
 		end
@@ -2024,11 +2107,15 @@ blueprints.controller_image = {
 		if player and save_manager then
 			local account_data = save_manager:account_data()
 			local saved_layout_name = account_data.input_settings.controller_layout
+			local custom_revision = CustomControllerLayout.revision()
+			local layout_changed = content.controller_layout ~= saved_layout_name
+			local custom_changed = saved_layout_name == "custom" and content.custom_layout_revision ~= custom_revision
 			local device_type = InputUtils.last_gamepad_device_type()
 			local device_changed = content.controller_image_device ~= device_type
 
-			if content.controller_layout ~= saved_layout_name or device_changed then
+			if layout_changed or custom_changed or device_changed then
 				content.controller_layout = saved_layout_name
+				content.custom_layout_revision = custom_revision
 
 				controller_image_apply_text_function(widget)
 			end

@@ -36,7 +36,7 @@ ActionPositionFinder.start = function (self, action_settings, t, time_scale, act
 	weapon_tweak_templates_component.charge_template_name = action_settings.charge_template or weapon_template.charge_template or "none"
 
 	if action_settings.use_alternate_fire then
-		AlternateFire.start(self._alternate_fire_component, self._weapon_tweak_templates_component, self._spread_control_component, self._sway_control_component, self._sway_component, self._movement_state_component, self._locomotion_component, self._inair_state_component, self._peeking_component, self._first_person_extension, self._animation_extension, self._weapon_extension, self._weapon_template, self._player_unit, t)
+		AlternateFire.start(self._inventory_slot_component, self._alternate_fire_component, self._weapon_tweak_templates_component, self._spread_control_component, self._sway_control_component, self._sway_component, self._movement_state_component, self._locomotion_component, self._inair_state_component, self._peeking_component, self._first_person_extension, self._animation_extension, self._weapon_extension, self._weapon_template, self._player_unit, t)
 	end
 end
 
@@ -53,7 +53,7 @@ ActionPositionFinder.finish = function (self, reason, data, t, time_in_action)
 	if action_settings.use_alternate_fire and self._alternate_fire_component.is_active then
 		local from_action_input = reason == "new_interrupting_action"
 
-		AlternateFire.stop(self._alternate_fire_component, self._peeking_component, self._first_person_extension, self._weapon_tweak_templates_component, self._animation_extension, self._weapon_template, self._player_unit, from_action_input)
+		AlternateFire.stop(self._inventory_slot_component, self._alternate_fire_component, self._peeking_component, self._first_person_extension, self._weapon_tweak_templates_component, self._animation_extension, self._weapon_template, self._player_unit, from_action_input)
 	end
 end
 

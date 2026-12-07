@@ -33,7 +33,6 @@ local archetype_talents = {
 		veteran_frag_grenade = {
 			description = "loc_ability_frag_grenade_description",
 			display_name = "loc_ability_frag_grenade",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/veteran/veteran_blitz_frag_grenade",
 			name = "BASE: Frag Grenade",
 			player_ability = {
@@ -43,7 +42,6 @@ local archetype_talents = {
 		veteran_krak_grenade = {
 			description = "loc_talent_ability_krak_grenade_desc",
 			display_name = "loc_talent_ability_krak_grenade",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/veteran_3/veteran_3_tactical",
 			name = "Swap to Krak Grenade",
 			format_values = {
@@ -65,7 +63,6 @@ local archetype_talents = {
 		veteran_smoke_grenade = {
 			description = "loc_ability_smoke_grenade_description",
 			display_name = "loc_ability_smoke_grenade",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/veteran_2/veteran_1_tactical",
 			name = "Swap to Smoke Grenade",
 			format_values = {
@@ -226,7 +223,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.veteran_combat_ability_stance.cooldown,
+					value = PlayerAbilities.veteran_combat_ability_stance.resource_cost_per_charge,
 				},
 			},
 			player_ability = {
@@ -317,7 +314,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.veteran_combat_ability_stance.cooldown,
+					value = PlayerAbilities.veteran_combat_ability_stance.resource_cost_per_charge,
 				},
 				old_talent_name = {
 					format_type = "loc_string",
@@ -551,7 +548,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.veteran_combat_ability_shout.cooldown,
+					value = PlayerAbilities.veteran_combat_ability_shout.resource_cost_per_charge,
 				},
 			},
 			player_ability = {
@@ -661,6 +658,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "veteran_aura_gain_ammo_on_elite_kill",
 				identifier = "veteran_aura",
+				is_aura = true,
 				priority = 1,
 			},
 		},
@@ -690,6 +688,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "veteran_aura_gain_ammo_on_elite_kill_improved",
 				identifier = "veteran_aura",
+				is_aura = true,
 				priority = 2,
 			},
 		},
@@ -715,6 +714,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "veteran_damage_coherency",
 				identifier = "veteran_aura",
+				is_aura = true,
 				priority = 2,
 			},
 		},
@@ -740,6 +740,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "veteran_movement_speed_coherency",
 				identifier = "veteran_aura",
+				is_aura = true,
 				priority = 2,
 			},
 		},
@@ -1102,7 +1103,6 @@ local archetype_talents = {
 		veteran_crits_apply_rending = {
 			description = "loc_talent_veteran_crits_rend_alt_description",
 			display_name = "loc_talent_veteran_crits_rend",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/veteran_3/veteran_3_tier_2_2",
 			name = "Crits apply rending",
 			format_values = {
@@ -1136,7 +1136,6 @@ local archetype_talents = {
 		veteran_continous_hits_apply_rending = {
 			description = "loc_talent_veteran_continous_hits_apply_rending_description",
 			display_name = "loc_talent_veteran_continous_hits_apply_rending",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/veteran_3/veteran_3_tier_2_2",
 			name = "Continuous hits applies rending - Consecutive hits apply rending. Stacking up to X times",
 			format_values = {
@@ -1180,7 +1179,6 @@ local archetype_talents = {
 		veteran_dodging_grants_crit = {
 			description = "loc_talent_veteran_dodging_grants_crit_description",
 			display_name = "loc_talent_veteran_dodging_grants_crit",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/veteran_3/veteran_3_tier_2_2",
 			name = "Dodging an attack grants crit chance",
 			format_values = {
@@ -2051,7 +2049,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.veteran_combat_ability_stealth.cooldown,
+					value = PlayerAbilities.veteran_combat_ability_stealth.resource_cost_per_charge,
 				},
 				movement_speed = {
 					format_type = "percentage",

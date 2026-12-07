@@ -384,6 +384,72 @@ local ogryn_d_psyker_male_b = {
 		},
 		randomize_indexes = {},
 	},
+	pimlico_bonding_conversation_listens_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_male_b__pimlico_bonding_conversation_listens_b_01",
+		},
+		sound_events_duration = {
+			[1] = 3.913667,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_listens_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_male_b__pimlico_bonding_conversation_listens_d_01",
+		},
+		sound_events_duration = {
+			[1] = 5.276646,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_rest_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_male_b__pimlico_bonding_conversation_rest_b_01",
+		},
+		sound_events_duration = {
+			[1] = 3.121104,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_rest_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_male_b__pimlico_bonding_conversation_rest_d_01",
+		},
+		sound_events_duration = {
+			[1] = 3.808375,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_spark_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_male_b__pimlico_bonding_conversation_spark_b_01",
+		},
+		sound_events_duration = {
+			[1] = 3.044292,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_spark_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_male_b__pimlico_bonding_conversation_spark_d_01",
+		},
+		sound_events_duration = {
+			[1] = 4.918188,
+		},
+		randomize_indexes = {},
+	},
 }
 
 return settings("ogryn_d_psyker_male_b", ogryn_d_psyker_male_b)

@@ -57,7 +57,18 @@ BtChaosPoxwalkerBomberSelectorNode.evaluate = function (self, unit, blackboard, 
 	end
 
 	do
-		local node_smart_object = children[2]
+		local node_disable_actions = children[2]
+		local leaf_node = node_disable_actions:evaluate(unit, blackboard, scratchpad, dt, t, evaluate_utility, node_data, old_running_child_nodes, new_running_child_nodes, last_leaf_node_running)
+
+		if leaf_node then
+			new_running_child_nodes[node_identifier] = node_disable_actions
+
+			return leaf_node
+		end
+	end
+
+	do
+		local node_smart_object = children[3]
 		local condition_result
 
 		repeat
@@ -116,7 +127,7 @@ BtChaosPoxwalkerBomberSelectorNode.evaluate = function (self, unit, blackboard, 
 	end
 
 	do
-		local node_stagger = children[3]
+		local node_stagger = children[4]
 		local stagger_component = blackboard.stagger
 		local is_staggered = stagger_component.num_triggered_staggers > 0
 		local condition_result = is_staggered
@@ -129,7 +140,7 @@ BtChaosPoxwalkerBomberSelectorNode.evaluate = function (self, unit, blackboard, 
 	end
 
 	do
-		local node_approach = children[4]
+		local node_approach = children[5]
 		local is_running = last_leaf_node_running and last_running_node == node_approach
 		local condition_result
 
@@ -177,7 +188,7 @@ BtChaosPoxwalkerBomberSelectorNode.evaluate = function (self, unit, blackboard, 
 		end
 	end
 
-	local node_idle = children[5]
+	local node_idle = children[6]
 
 	new_running_child_nodes[node_identifier] = node_idle
 

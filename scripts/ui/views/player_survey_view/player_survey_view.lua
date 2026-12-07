@@ -105,10 +105,38 @@ PlayerSurveyView._clean_ui = function (self)
 	self._grid = nil
 end
 
+local QUESTION_PREPROCESSORS = {
+	shuffle_options = function (question)
+		table.shuffle(question.options)
+
+		return question
+	end,
+}
+
+PlayerSurveyView._preprocess_data = function (self, data)
+	local processed_data = table.clone(data)
+
+	for i, question in ipairs(processed_data.questions) do
+		for _, flag in ipairs(question.flags or {}) do
+			local apply_flag = QUESTION_PREPROCESSORS[flag]
+
+			if apply_flag then
+				question = apply_flag(question)
+			else
+				Log.warning("PlayerSurveyView", "unknown flag '%s' on question '%s' in survey '%s'", flag, question.id, data.id)
+			end
+		end
+
+		processed_data.questions[i] = question
+	end
+
+	return processed_data
+end
+
 PlayerSurveyView._refresh_data = function (self, data)
 	self:_clean_ui()
 
-	self._current_data = data
+	self._current_data = self:_preprocess_data(data)
 	self._current_question_index = 0
 	self._current_survey_response = {}
 

@@ -157,7 +157,8 @@ PlayerCharacterStateLedgeHanging.on_enter = function (self, unit, dt, t, previou
 		Managers.event:register(self, "player_teleport_disrupt_state_server_event", "_player_teleport_disrupt_state_server_event")
 	end
 
-	Vo.player_ledge_hanging_event(unit)
+	self._play_vo = true
+
 	self._assist:reset()
 end
 
@@ -225,6 +226,12 @@ PlayerCharacterStateLedgeHanging.fixed_update = function (self, unit, dt, t, nex
 
 	if self._is_server and not assist_in_progress then
 		self._time_disabled = self._time_disabled + dt
+
+		if self._play_vo and self._time_disabled > 3 then
+			Vo.player_ledge_hanging_event(unit)
+
+			self._play_vo = nil
+		end
 	end
 
 	return self:_check_transition(unit, t, next_state_params, assist_done)

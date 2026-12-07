@@ -3,6 +3,29 @@
 local ExpeditionPickupDistribution = {}
 local REWARD_DISTRIBUTION = "reward"
 
+ExpeditionPickupDistribution.calculate_dsl_tag_reward_multiplier = function (level_tags, tag_modifiers)
+	local tag_multiplier = 1
+
+	if level_tags then
+		for j = 1, #level_tags do
+			local tag = level_tags[j]
+			local tag_modifier = tag_modifiers[tag]
+
+			if tag_modifier then
+				if tag == "type_traversal" then
+					tag_multiplier = 1 + tag_modifier
+
+					break
+				end
+
+				tag_multiplier = tag_multiplier + tag_modifier
+			end
+		end
+	end
+
+	return tag_multiplier
+end
+
 ExpeditionPickupDistribution.pre_populate_pickups_setup = function (expedition_template, location, pickup_spawners)
 	local seed = 1
 	local location_index = location.index
@@ -69,7 +92,7 @@ ExpeditionPickupDistribution.pre_populate_pickups_setup = function (expedition_t
 	local levels_reward_amount = {}
 	local levels_pool = {}
 	local location_multiplier = loot_settings.reward_location_multipliers[math.min(location_index, #loot_settings.reward_location_multipliers)]
-	local difficulty_multiplier = Managers.state.difficulty:get_table_entry_by_challenge(loot_settings.reward_difficulty_multipliers)
+	local difficulty_multiplier = Managers.state.difficulty:get_table_entry_by_difficulty(loot_settings.reward_difficulty_multipliers)
 
 	for i = 1, #levels_data do
 		local level_data = levels_data[i]
@@ -79,27 +102,7 @@ ExpeditionPickupDistribution.pre_populate_pickups_setup = function (expedition_t
 		if spawn_spots and spawn_spots > 0 then
 			local loot_value = loot_settings.reward_base_budget
 			local level_tags = level_data.tags
-			local tag_multiplier = 1
-
-			if level_tags then
-				local tag_modifiers = loot_settings.reward_tag_budget_modifiers
-
-				for j = 1, #level_tags do
-					local tag = level_tags[j]
-					local tag_modifier = tag_modifiers[tag]
-
-					if tag_modifier then
-						if tag == "type_traversal" then
-							tag_multiplier = 1 + _random(tag_modifier.min * 100, tag_modifier.max * 100) / 100
-
-							break
-						end
-
-						tag_multiplier = tag_multiplier + _random(tag_modifier.min * 100, tag_modifier.max * 100) / 100
-					end
-				end
-			end
-
+			local tag_multiplier = ExpeditionPickupDistribution.calculate_dsl_tag_reward_multiplier(level_tags, loot_settings.reward_tag_budget_modifiers)
 			local level_reward = loot_value * (tag_multiplier + location_multiplier) * difficulty_multiplier
 
 			levels_reward_amount[level] = level_reward
@@ -186,7 +189,7 @@ ExpeditionPickupDistribution.pre_populate_pickups_setup = function (expedition_t
 				local highest_cost = reward / (pickups_to_spawn - 1)
 				local lowest_cost = reward / free_spots
 
-				if force_high_treshhold <= lowest_cost then
+				if force_high_treshhold <= lowest_cost or highest_cost <= lowest_cost then
 					tier = higest_small_tier
 				elseif highest_cost <= force_low_treshhold then
 					tier = 1
@@ -269,7 +272,7 @@ local function add_ambient_from_settings(return_pool, settings, location_index)
 	local type_settings = settings.settings_by_type
 	local ambient_location_multiplier = settings.ambient_location_multipliers[location_index]
 	local weight_settings = settings.ambient_distribution_weights
-	local total_value = Managers.state.difficulty:get_table_entry_by_challenge(settings.ambient_budgets_per_difficulty) * _random(ambient_location_multiplier.min * 100, ambient_location_multiplier.max * 100) / 100
+	local total_value = Managers.state.difficulty:get_table_entry_by_difficulty(settings.ambient_budgets_per_difficulty) * _random(ambient_location_multiplier.min * 100, ambient_location_multiplier.max * 100) / 100
 	local remaining_pool_value = total_value
 	local loot_per_pool = {}
 

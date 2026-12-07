@@ -139,6 +139,9 @@ FirstPersonLookDeltaAnimationControl.update = function (self, dt, t, rotation_ov
 	local look_delta_x = lerp and math.lerp(self._look_delta_x, wanted_look_delta_x, math.min(lerp_constant_x * 60 * dt, 1)) or wanted_look_delta_x
 	local look_delta_y = lerp and math.lerp(self._look_delta_y, wanted_look_delta_y, math.min(lerp_constant_y * 60 * dt, 1)) or wanted_look_delta_y
 	local world_look_delta_y = Vector3.dot(Vector3.normalize(Vector3.flat(Quaternion.forward(rotation))), Quaternion.up(rotation))
+
+	world_look_delta_y = math.clamp(world_look_delta_y, -1, 1)
+
 	local clamp_look_delta = not settings.no_look_delta_clamp
 
 	if clamp_look_delta then

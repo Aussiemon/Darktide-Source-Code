@@ -6,6 +6,7 @@ local AilmentSettings = require("scripts/settings/ailments/ailment_settings")
 local BreedSettings = require("scripts/settings/breed/breed_settings")
 local BuffSettings = require("scripts/settings/buff/buff_settings")
 local BurningSettings = require("scripts/settings/burning/burning_settings")
+local ChaosPoxwalkerSpewerSettings = require("scripts/settings/specials/chaos_poxwalker_spewer_settings")
 local Blackboard = require("scripts/extension_systems/blackboard/utilities/blackboard")
 local DamageProfileTemplates = require("scripts/settings/damage/damage_profile_templates")
 local DamageSettings = require("scripts/settings/damage/damage_settings")
@@ -283,29 +284,6 @@ templates.hit_by_common_enemy_flame_no_duration = {
 		end
 	end,
 	minion_effects = minion_burning_buff_effects.chemfire,
-}
-templates.hit_by_poxburster_bile = {
-	class_name = "buff",
-	duration = 10,
-	is_negative = true,
-	predicted = false,
-	stat_buffs = {
-		[buff_stat_buffs.movement_speed] = -0.3,
-	},
-	keywords = {
-		buff_keywords.puked_on,
-	},
-	player_effects = {
-		looping_wwise_start_event = "wwise/events/player/play_player_vomit_enter",
-		looping_wwise_stop_event = "wwise/events/player/play_player_vomit_exit",
-		on_screen_effect = "content/fx/particles/screenspace/screen_bon_vomit_loop",
-		stop_type = "stop",
-		wwise_state = {
-			group = "swamped",
-			off_state = "none",
-			on_state = "on",
-		},
-	},
 }
 templates.houndmaster_electrocution = {
 	class_name = "buff",
@@ -613,6 +591,116 @@ templates.chaos_beast_of_nurgle_hit_by_vomit = {
 		},
 	},
 }
+templates.poxwalker_spewer_puked_on = {
+	class_name = "buff",
+	duration = 10,
+	hud_icon = "content/ui/textures/icons/buffs/hud/states_nurgle_vomit_buff_hud",
+	hud_priority = 1,
+	is_negative = true,
+	max_stacks = 3,
+	predicted = false,
+	refresh_duration_on_stack = true,
+	keywords = {
+		buff_keywords.puked_on,
+	},
+	stat_buffs = {
+		[buff_stat_buffs.movement_speed] = -0.15000000000000002,
+		[buff_stat_buffs.dodge_speed_multiplier] = 0.9,
+	},
+	start_func = function (template_data, template_context)
+		if not template_context.is_server then
+			return
+		end
+
+		local pukee_unit = template_context.unit
+
+		if not ALIVE[pukee_unit] then
+			return
+		end
+
+		local mutator_manager = Managers.state.mutator
+		local spewer_mutator = mutator_manager and mutator_manager:mutator("mutator_havoc_poxwalker_spewer")
+
+		if spewer_mutator and spewer_mutator.report_puke then
+			local spewer_unit = template_context.owner_unit
+			local t = FixedFrame.get_latest_fixed_time()
+
+			spewer_mutator:report_puke(pukee_unit, spewer_unit, t)
+		end
+
+		local world = template_context.world
+		local vfx_name = "content/fx/particles/enemies/poxwalker_spewer/chaos_poxwalker_spewer_vomit_debuff_smoke"
+		local effect_id = World.create_particles(world, vfx_name, POSITION_LOOKUP[pukee_unit], nil, nil, template_context.particle_group)
+
+		template_data.vfx_id = effect_id
+
+		local node_name = "j_spine"
+		local from_node = Unit.has_node(pukee_unit, node_name) and Unit.node(pukee_unit, node_name) or 1
+
+		World.link_particles(world, effect_id, pukee_unit, from_node, Matrix4x4.identity(), "stop")
+	end,
+	stop_func = function (template_data, template_context)
+		local vfx_id = template_data.vfx_id
+
+		if vfx_id then
+			World.stop_spawning_particles(template_context.world, vfx_id)
+
+			vfx_id = nil
+		end
+	end,
+	player_effects = {
+		looping_wwise_start_event = "wwise/events/player/play_player_vomit_enter",
+		looping_wwise_stop_event = "wwise/events/player/play_player_vomit_exit",
+		on_screen_effect = "content/fx/particles/screenspace/screen_bon_vomit_loop",
+		stop_type = "stop",
+		on_add_wwise_event = ChaosPoxwalkerSpewerSettings.sfx.puked_on_stinger_event,
+		wwise_state = {
+			group = "swamped",
+			off_state = "none",
+			on_state = "on",
+		},
+	},
+}
+templates.poxwalker_spewer_hunted = {
+	buff_id = "poxwalker_spewer_hunted",
+	class_name = "buff",
+	duration = 15,
+	predicted = false,
+	unique_buff_id = "poxwalker_spewer_hunted",
+	start_func = function (template_data, template_context)
+		if not template_context.is_server then
+			return
+		end
+
+		local hunted_unit = template_context.owner_unit
+
+		template_data.hunted_buff_extension = ScriptUnit.has_extension(hunted_unit, "buff_system")
+
+		local unit = template_context.unit
+		local blackboard = BLACKBOARDS[unit]
+
+		if blackboard and blackboard.perception.target_unit ~= hunted_unit then
+			Managers.state.extension:system("perception_system"):register_prioritized_unit_update(unit)
+		end
+	end,
+	conditional_stack_exit_func = function (template_data, template_context)
+		if not template_context.is_server then
+			return false
+		end
+
+		if not HEALTH_ALIVE[template_context.owner_unit] then
+			return true
+		end
+
+		local hunted_buff_extension = template_data.hunted_buff_extension
+
+		if not hunted_buff_extension then
+			return false
+		end
+
+		return hunted_buff_extension:has_keyword(buff_keywords.invisible) or hunted_buff_extension:has_keyword(buff_keywords.unperceivable)
+	end,
+}
 templates.chaos_beast_of_nurgle_being_eaten = {
 	class_name = "interval_buff",
 	hud_icon = "content/ui/textures/icons/buffs/hud/states_nurgle_eaten_buff_hud",
@@ -811,8 +899,13 @@ templates.flamer_backpack_counter = {
 			return
 		end
 
+		local unit = template_context.unit
+
+		if not HEALTH_ALIVE[unit] then
+			return
+		end
+
 		if params.hit_zone_name_or_nil == "backpack" and params.attack_type ~= "melee" then
-			local unit = template_context.unit
 			local t = FixedFrame.get_latest_fixed_time()
 			local buff_extension = ScriptUnit.extension(unit, "buff_system")
 			local health_extension = ScriptUnit.extension(template_context.unit, "health_system")
@@ -848,6 +941,9 @@ templates.renegade_flamer_backpack_damaged = {
 	class_name = "buff",
 	max_stacks = 4,
 	predicted = false,
+	conditional_exit_func = function (template_data, template_context)
+		return not HEALTH_ALIVE[template_context.unit]
+	end,
 	start_func = function (template_data, template_context)
 		template_data.is_triggered = false
 		template_data.fuse_timer = nil
@@ -859,8 +955,13 @@ templates.renegade_flamer_backpack_damaged = {
 			return
 		end
 
-		local t = FixedFrame.get_latest_fixed_time()
 		local unit = template_context.unit
+
+		if not HEALTH_ALIVE[unit] then
+			return
+		end
+
+		local t = FixedFrame.get_latest_fixed_time()
 		local buff_extension = ScriptUnit.extension(unit, "buff_system")
 		local buff_name = template_context.template.name
 		local current_stacks = buff_extension:current_stacks(buff_name)

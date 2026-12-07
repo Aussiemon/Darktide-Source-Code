@@ -15,6 +15,8 @@ end
 ActionToggleWeaponSpecial.start = function (self, action_settings, t, ...)
 	ActionToggleWeaponSpecial.super.start(self, action_settings, t, ...)
 
+	self._weapon_tweak_template_overrides = action_settings.weapon_tweak_template_overrides or nil
+
 	if not action_settings.anim_event then
 		local inventory_slot_component = self._inventory_slot_component
 		local special_active = inventory_slot_component.special_active
@@ -43,11 +45,26 @@ ActionToggleWeaponSpecial.fixed_update = function (self, dt, t, time_in_action)
 	local should_deactivate = weapon_action_component.special_active_at_start
 	local trigger_time = should_deactivate and action_settings.deactivation_time or action_settings.activation_time
 	local should_toggle = ActionUtility.is_within_trigger_time(time_in_action, dt, trigger_time)
+	local new_weapon_special_state
 
 	if should_deactivate and should_toggle then
 		self._weapon_extension:set_wielded_weapon_weapon_special_active(t, false, "manual_toggle")
+
+		new_weapon_special_state = "special_inactive"
 	elseif not should_deactivate and should_toggle then
 		self._weapon_extension:set_wielded_weapon_weapon_special_active(t, true, "manual_toggle")
+
+		new_weapon_special_state = "special_active"
+	end
+
+	if new_weapon_special_state ~= nil and self._weapon_tweak_template_overrides then
+		local weapon_tweak_templates_component = self._weapon_tweak_templates_component
+
+		for weapon_template_type_name, target_templates in pairs(self._weapon_tweak_template_overrides) do
+			local new_template_name = target_templates[new_weapon_special_state]
+
+			weapon_tweak_templates_component[weapon_template_type_name] = new_template_name
+		end
 	end
 end
 

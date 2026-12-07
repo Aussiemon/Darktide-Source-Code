@@ -26,7 +26,7 @@ GroundImpact.play = function (unit, physics_world, ground_impact_fx_template)
 	local evaluation_height_offset = ground_impact_fx_template.evaluation_height_offset
 	local from = node_position + Vector3(0, 0, evaluation_height_offset)
 	local to = from - Vector3(0, 0, DEFAULT_SAMPLE_DISTANCE)
-	local hit, impact_material, impact_position, impact_normal, hit_unit, hit_actor = MaterialQuery.query_material(physics_world, from, to, "ground_impact_fx")
+	local hit, impact_material, impact_position, impact_normal = MaterialQuery.query_material(from, to, "ground_impact_fx")
 	local is_valid_hit
 
 	if hit then

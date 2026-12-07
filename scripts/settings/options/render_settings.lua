@@ -218,43 +218,6 @@ local RENDER_TEMPLATES = {
 	{
 		apply_on_startup = true,
 		default_value = 0,
-		display_name = "loc_setting_dlss_model",
-		id = "dlss_models",
-		indentation_level = 1,
-		require_apply = true,
-		save_location = "master_render_settings",
-		tooltip_text = "loc_setting_dlss_model_mouseover",
-		validation_function = function ()
-			return Application.render_caps("dlss_supported")
-		end,
-		options = {
-			{
-				display_name = "loc_setting_dlss_model_transformer",
-				id = 0,
-				require_apply = true,
-				require_restart = false,
-				values = {
-					render_settings = {
-						dlss_model = "default",
-					},
-				},
-			},
-			{
-				display_name = "loc_setting_dlss_model_neural_network",
-				id = 1,
-				require_apply = true,
-				require_restart = false,
-				values = {
-					render_settings = {
-						dlss_model = "e",
-					},
-				},
-			},
-		},
-	},
-	{
-		apply_on_startup = true,
-		default_value = 0,
 		display_name = "loc_setting_dlss_g",
 		id = "dlss_g",
 		indentation_level = 1,
@@ -3021,6 +2984,34 @@ for i = 1, #RENDER_TEMPLATES do
 end
 
 SettingsUtilities = SettingsUtilitiesFunction(render_settings)
+
+local function wrap_fsr_crashify_on_apply(setting)
+	local on_activated = setting.on_activated
+
+	if not on_activated then
+		return
+	end
+
+	setting.on_activated = function (value, template, startup)
+		on_activated(value, template, startup)
+
+		if startup then
+			return
+		end
+
+		local Crashify = require("scripts/foundation/utilities/crashify")
+
+		Crashify.report_fsr_upscaling_version()
+	end
+end
+
+for i = 1, #render_settings do
+	local setting = render_settings[i]
+
+	if setting.id == "fsr2" or setting.id == "fsr_upscaling_version" then
+		wrap_fsr_crashify_on_apply(setting)
+	end
+end
 
 local function reset_function()
 	local settings_to_run = {}

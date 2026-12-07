@@ -389,6 +389,57 @@ local widget_definitions = {
 			}),
 		},
 	}, "bar"),
+	golden_health_text = UIWidget.create_definition({
+		{
+			pass_type = "text",
+			value = "+",
+			value_id = "plus_sign",
+			style = table.merge_recursive(table.clone(value_text_style), {
+				index = 2,
+				text_color = UIHudSettings.color_tint_10,
+				default_color = UIHudSettings.color_tint_10,
+				dimmed_color = UIHudSettings.color_tint_main_3,
+				offset = {
+					56,
+				},
+			}),
+		},
+		{
+			pass_type = "text",
+			style_id = "text_1",
+			value = "0",
+			value_id = "text_1",
+			style = table.merge_recursive(table.clone(value_text_style), {
+				index = 1,
+				text_color = UIHudSettings.color_tint_10,
+				default_color = UIHudSettings.color_tint_10,
+				dimmed_color = UIHudSettings.color_tint_main_3,
+				offset = {
+					76,
+				},
+			}),
+		},
+	}, "bar"),
+	reduced_health_text = UIWidget.create_definition({
+		{
+			pass_type = "text",
+			style_id = "text",
+			value = "",
+			value_id = "text",
+			style = table.merge_recursive(table.clone(value_text_style), {
+				text_horizontal_alignment = "left",
+				text_color = UIHudSettings.color_tint_alert_2,
+				offset = {
+					bar_size[1] + 40 + 12 + 6,
+				},
+				default_offset = {
+					bar_size[1] + 40 + 12 + 6,
+					0,
+					2,
+				},
+			}),
+		},
+	}, "bar"),
 	toughness_text = UIWidget.create_definition({
 		{
 			pass_type = "text",
@@ -614,6 +665,27 @@ local health_bar_segment_definition = UIWidget.create_definition({
 			},
 			size = bar_size,
 			color = UIHudSettings.color_tint_8,
+		},
+	},
+	{
+		pass_type = "texture",
+		style_id = "reduced_health",
+		value = "content/ui/materials/patterns/diagonal_lines_pattern_01",
+		style = {
+			horizontal_alignment = "left",
+			vertical_alignment = "center",
+			offset = {
+				0,
+				0,
+				5,
+			},
+			size = bar_size,
+			color = {
+				255,
+				170,
+				170,
+				170,
+			},
 		},
 	},
 }, "bar", nil, bar_size)

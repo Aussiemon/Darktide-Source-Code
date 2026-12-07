@@ -178,7 +178,7 @@ end
 HudElementNameplates._handle_player_companion_nameplate = function (self, player, marker_type)
 	local player_owned_units = player.owned_units
 
-	for _, owned_unit in pairs(player_owned_units) do
+	for owned_unit, _ in pairs(player_owned_units) do
 		local unit_data = ScriptUnit.has_extension(owned_unit, "unit_data_system")
 		local breed = unit_data and unit_data:breed()
 		local is_companion = breed and breed.tags and breed.tags.companion

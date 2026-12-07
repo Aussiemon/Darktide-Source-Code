@@ -148,7 +148,7 @@ ActionShootPellets.start = function (self, ...)
 	self._number_of_pellets_hit = 0
 end
 
-ActionShootPellets._shoot = function (self, position, rotation, power_level, charge_level, t, fire_config)
+ActionShootPellets._shoot = function (self, dt, t, position, rotation, power_level, charge_level, fire_config)
 	local weapon_spread_extension = self._weapon_spread_extension
 	local shotshell_template = _shotshell_template(fire_config, self._inventory_slot_component)
 	local num_spread_circles = shotshell_template.num_spread_circles
@@ -212,7 +212,7 @@ ActionShootPellets._shoot = function (self, position, rotation, power_level, cha
 
 		self._num_unit_damage_index = 0
 
-		local action_component = self._action_component
+		local action_shoot_component = self._action_shoot_component
 		local player_unit = self._player_unit
 		local attacker_buff_extension = self._buff_extension
 		local param_table = attacker_buff_extension:request_proc_event_param_table()
@@ -220,7 +220,7 @@ ActionShootPellets._shoot = function (self, position, rotation, power_level, cha
 		if param_table then
 			param_table.attacking_unit = player_unit
 			param_table.attacked_unit = attacked_unit
-			param_table.num_shots_fired = action_component.num_shots_fired
+			param_table.num_shots_fired = action_shoot_component.num_shots_fired
 			param_table.combo_count = self._combo_count
 			param_table.num_hit_units = num_hit_units
 			param_table.hit_elite = hit_elite
@@ -476,7 +476,7 @@ ActionShootPellets._process_hits = function (self, power_level, t, fire_config)
 
 					self._hit_ragdoll_units[hit_unit] = true
 
-					MinionDeath.attack_ragdoll(hit_unit, direction, damage_profile, damage_type, hit_zone_name_or_nil, hit_position, player_unit, hit_actor, nil, is_critical_strike)
+					MinionDeath.attack_ragdoll(hit_unit, direction, damage_profile, damage_type, hit_zone_name_or_nil, hit_position, player_unit, hit_actor, nil, is_critical_strike, nil)
 				elseif is_damagable then
 					if self._is_server and HEALTH_ALIVE[hit_unit] then
 						local suppressed_hits_per_unit = self._suppressed_hits_per_unit[hit_unit] or 0
@@ -824,7 +824,7 @@ end
 ActionShootPellets._next_fire_state = function (self, dt, t)
 	self:_count_number_of_pellets_fired_this_frame()
 
-	local action_component = self._action_component
+	local action_shoot_component = self._action_shoot_component
 	local action_settings = self._action_settings
 	local fire_rate_settings = self:_fire_rate_settings()
 	local max_num_shots = fire_rate_settings.max_shots or math.huge
@@ -836,7 +836,7 @@ ActionShootPellets._next_fire_state = function (self, dt, t)
 
 	if num_pellets_fired < num_pellets_total then
 		return "shooting"
-	elseif max_num_shots <= action_component.num_shots_fired then
+	elseif max_num_shots <= action_shoot_component.num_shots_fired then
 		self._weapon_extension:set_wielded_weapon_weapon_special_active(t, false, "shot_complete")
 
 		return "shot"

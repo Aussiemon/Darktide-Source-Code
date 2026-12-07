@@ -94,7 +94,6 @@ weapon_template.actions = {
 		anim_event_3p = "heavy_charge_stab_left",
 		kind = "windup",
 		start_input = "start_attack",
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -147,6 +146,11 @@ weapon_template.actions = {
 				{
 					action_name = "action_parry_special",
 				},
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -376,7 +380,6 @@ weapon_template.actions = {
 		anim_event_3p = "attack_swing_charge_down_right",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -429,6 +432,11 @@ weapon_template.actions = {
 				{
 					action_name = "action_parry_special",
 				},
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -620,7 +628,6 @@ weapon_template.actions = {
 		anim_event_3p = "heavy_charge_stab_left",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -673,6 +680,11 @@ weapon_template.actions = {
 				{
 					action_name = "action_parry_special",
 				},
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -784,7 +796,6 @@ weapon_template.actions = {
 		anim_event_3p = "attack_swing_charge_down_right",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -837,6 +848,11 @@ weapon_template.actions = {
 				{
 					action_name = "action_parry_special",
 				},
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)

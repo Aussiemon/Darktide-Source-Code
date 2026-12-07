@@ -275,6 +275,34 @@ local dialogue_speaker_voice_settings = {
 		short_name = "loc_class_cryptic_name",
 		subtitles_enabled = true,
 	},
+	dauntless_a = {
+		full_name = "loc_class_dauntless_name",
+		icon = nil,
+		player_voice = true,
+		short_name = "loc_class_dauntless_name",
+		subtitles_enabled = true,
+	},
+	dauntless_b = {
+		full_name = "loc_class_dauntless_name",
+		icon = nil,
+		player_voice = true,
+		short_name = "loc_class_dauntless_name",
+		subtitles_enabled = true,
+	},
+	dauntless_c = {
+		full_name = "loc_class_dauntless_name",
+		icon = nil,
+		player_voice = true,
+		short_name = "loc_class_dauntless_name",
+		subtitles_enabled = true,
+	},
+	dauntless_d = {
+		full_name = "loc_class_dauntless_name",
+		icon = nil,
+		player_voice = true,
+		short_name = "loc_class_dauntless_name",
+		subtitles_enabled = true,
+	},
 	sergeant_a = {
 		full_name = "loc_npc_full_name_sergeant_a",
 		icon = "content/ui/textures/icons/npc_portraits/mission_givers/sergeant_a",
@@ -1427,6 +1455,13 @@ local dialogue_speaker_voice_settings = {
 		material_small = "content/ui/materials/icons/npc_portraits/mission_givers/ragged_king_a_small",
 		player_voice = false,
 		short_name = "loc_npc_short_name_past_ragged_king_a",
+		subtitles_enabled = true,
+	},
+	dauntless_leader_a = {
+		full_name = "loc_credits_view_sister_superior",
+		icon = "content/ui/textures/icons/npc_portraits/mission_givers/superior_a",
+		player_voice = false,
+		short_name = "loc_credits_view_sister_superior",
 		subtitles_enabled = true,
 	},
 }

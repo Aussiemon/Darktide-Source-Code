@@ -31,6 +31,10 @@ PathTypeOpen.init = function (self, world, nav_world, num_sides)
 	self._last_position_by_side = {}
 end
 
+PathTypeOpen.reset = function (self)
+	return
+end
+
 PathTypeOpen.destroy = function (self)
 	return
 end
@@ -111,6 +115,10 @@ PathTypeOpen.generate_spawn_points = function (self, nav_triangle_group, group_t
 end
 
 PathTypeOpen.update_progress_on_path = function (self, t)
+	self:_update_progress_on_path_free(t)
+end
+
+PathTypeOpen._update_progress_on_path_free = function (self, t)
 	local side_system = Managers.state.extension:system("side_system")
 	local sides = side_system:sides()
 	local side_progress_on_path = self._side_progress_on_path
@@ -124,6 +132,7 @@ PathTypeOpen.update_progress_on_path = function (self, t)
 		local side = sides[i]
 		local valid_player_units = side.valid_player_units
 		local num_valid_player_units = #valid_player_units
+		local progress_on_path = side_progress_on_path[i]
 		local side_travel_distance = self._travel_distance_by_side[i] or 0
 		local old_progress_position = self._last_position_by_side[i] and self._last_position_by_side[i]:unbox()
 		local progress_position
@@ -168,8 +177,6 @@ PathTypeOpen.update_progress_on_path = function (self, t)
 				worst_travel_distance = travel_distance
 			end
 		end
-
-		local progress_on_path = side_progress_on_path[i]
 
 		progress_on_path.ahead_unit = ahead_unit
 		progress_on_path.ahead_travel_distance = ahead_unit and best_travel_distance or nil

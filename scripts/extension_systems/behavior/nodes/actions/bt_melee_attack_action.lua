@@ -309,7 +309,7 @@ BtMeleeAttackAction._start_attack_anim = function (self, unit, breed, target_uni
 			target_buff_extension = ScriptUnit.extension(target_unit, "buff_system")
 		end
 
-		local is_blockable = Block.attack_is_blockable(action_data.damage_profile, target_unit, target_weapon_template, target_buff_extension)
+		local is_blockable = Block.attack_is_blockable(action_data.damage_profile, attack_type, target_unit, target_weapon_template, target_buff_extension)
 
 		if not is_blockable then
 			scratchpad.attack_timing = scratchpad.attack_timing + extra_timing * 0.5

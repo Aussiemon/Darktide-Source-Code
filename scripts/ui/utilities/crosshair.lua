@@ -107,7 +107,7 @@ end
 Crosshair.center_dot_special = function ()
 	return table.clone({
 		pass_type = "texture",
-		style_id = "center",
+		style_id = "center_special",
 		value = "content/ui/materials/hud/crosshairs/center_dot_special",
 		style = {
 			horizontal_alignment = "center",
@@ -118,8 +118,8 @@ Crosshair.center_dot_special = function ()
 				1,
 			},
 			size = {
-				10,
-				10,
+				8,
+				8,
 			},
 			color = UIHudSettings.color_tint_main_1,
 		},

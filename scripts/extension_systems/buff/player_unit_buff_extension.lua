@@ -113,9 +113,9 @@ PlayerUnitBuffExtension.game_object_initialized = function (self, game_session, 
 			local optional_lerp_value = buff_added_before_game_object_creation.optional_lerp_value
 			local optional_slot_id = buff_added_before_game_object_creation.optional_slot_id
 			local optional_parent_buff_template_id = buff_added_before_game_object_creation.optional_parent_buff_template_id
-			local from_talent = NetworkLookup.archetype_talent_names[buff_added_before_game_object_creation.from_talent]
+			local from_talent_id = NetworkLookup.archetype_talent_names[buff_added_before_game_object_creation.from_talent]
 
-			RPC.rpc_add_buff(channel_id, game_object_id, buff_template_id, index, owner_unit_id, optional_lerp_value, optional_slot_id, optional_parent_buff_template_id, from_talent)
+			RPC.rpc_add_buff(channel_id, game_object_id, buff_template_id, index, owner_unit_id, optional_lerp_value, optional_slot_id, optional_parent_buff_template_id, from_talent_id)
 		end
 
 		self._buffs_added_before_game_object_creation = nil
@@ -459,8 +459,8 @@ PlayerUnitBuffExtension._on_add_buff = function (self, buff_instance)
 	Managers.event:trigger("event_player_buff_added", player, buff_instance)
 end
 
-PlayerUnitBuffExtension._on_add_buff_stack = function (self, existing_buff_instance, previous_stack_count)
-	PlayerUnitBuffExtension.super._on_add_buff_stack(self, existing_buff_instance, previous_stack_count)
+PlayerUnitBuffExtension._on_add_buff_stack = function (self, existing_buff_instance, previous_stack_count, buff_stack_context, buff_stack_additional_arguments)
+	PlayerUnitBuffExtension.super._on_add_buff_stack(self, existing_buff_instance, previous_stack_count, buff_stack_context, buff_stack_additional_arguments)
 
 	local buff_context = self._buff_context
 	local player = buff_context.player
@@ -672,10 +672,10 @@ PlayerUnitBuffExtension._add_rpc_synced_buff = function (self, template, t, ...)
 	if player.remote then
 		if game_object_id then
 			local channel_id = player:channel_id()
-			local talent_id = NetworkLookup.archetype_talent_names[from_talent]
+			local from_talent_id = NetworkLookup.archetype_talent_names[from_talent]
 			local owner_unit_id = Managers.state.unit_spawner:game_object_id(owner_unit)
 
-			RPC.rpc_add_buff(channel_id, game_object_id, buff_template_id, index, owner_unit_id, optional_lerp_value, optional_slot_id, optional_parent_buff_template_id, talent_id)
+			RPC.rpc_add_buff(channel_id, game_object_id, buff_template_id, index, owner_unit_id, optional_lerp_value, optional_slot_id, optional_parent_buff_template_id, from_talent_id)
 		else
 			local buff_added_before_game_object_creation = {
 				buff_template_id = buff_template_id,

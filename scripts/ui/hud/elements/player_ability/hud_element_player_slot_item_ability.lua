@@ -15,6 +15,7 @@ HudElementPlayerSlotItemAbility.init = function (self, parent, draw_layer, start
 
 	self._data = data
 	self._slot_id = data.slot_id
+	self._player = data.player
 
 	local slot_configuration = PlayerCharacterConstants.slot_configuration
 	local slot_config = slot_configuration[self._slot_id]
@@ -24,7 +25,7 @@ HudElementPlayerSlotItemAbility.init = function (self, parent, draw_layer, start
 
 	self:_set_progress(1)
 	self:set_charges_amount()
-	self:set_icon(data.icon)
+	self:_set_icon(data.icon)
 
 	local on_cooldown = false
 	local uses_charges = false
@@ -33,7 +34,12 @@ HudElementPlayerSlotItemAbility.init = function (self, parent, draw_layer, start
 	self:_set_widget_state_colors(on_cooldown, uses_charges, has_charges_left)
 	self:_update_input()
 	self:_register_events()
-	self:_play_sound(UISoundEvents.ability_off_cooldown)
+
+	if self:_archetype_name() == "dauntless" then
+		self:_play_sound(UISoundEvents.ability_off_cooldown_faith)
+	else
+		self:_play_sound(UISoundEvents.ability_off_cooldown)
+	end
 end
 
 HudElementPlayerSlotItemAbility.destroy = function (self, ui_renderer)
@@ -101,7 +107,7 @@ HudElementPlayerSlotItemAbility.set_input_text = function (self, text)
 	widget.dirty = true
 end
 
-HudElementPlayerSlotItemAbility.set_icon = function (self, icon)
+HudElementPlayerSlotItemAbility._set_icon = function (self, icon)
 	local widgets_by_name = self._widgets_by_name
 	local widget = widgets_by_name.ability
 	local content = widget.content
@@ -145,6 +151,12 @@ end
 
 HudElementPlayerSlotItemAbility.event_on_input_changed = function (self)
 	self:_update_input()
+end
+
+HudElementPlayerSlotItemAbility._archetype_name = function (self)
+	local profile = self._player:profile()
+
+	return profile.archetype.name
 end
 
 return HudElementPlayerSlotItemAbility

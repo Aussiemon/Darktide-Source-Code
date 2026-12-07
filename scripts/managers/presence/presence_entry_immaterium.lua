@@ -305,21 +305,25 @@ PresenceEntryImmaterium._process_character_profile_convert = function (self, new
 
 		if character_profile.value == nil or character_profile.value == "" then
 			self._parsed_character_profile = nil
-		elseif not parsed_character_profile or parsed_character_profile.hash ~= character_profile.hash then
-			parsed_character_profile = ProfileUtils.backend_profile_data_to_profile(ProfileUtils.process_backend_body(cjson.decode(character_profile.value)))
+		else
+			local account_manager = Managers.account
+			local user_has_restrictions = account_manager:user_has_restriction() or account_manager:user_generated_content_restricted()
 
-			if parsed_character_profile then
-				parsed_character_profile.hash = character_profile.hash
+			if not parsed_character_profile or parsed_character_profile.hash ~= character_profile.hash or parsed_character_profile.name_restricted ~= user_has_restrictions then
+				parsed_character_profile = ProfileUtils.backend_profile_data_to_profile(ProfileUtils.process_backend_body(cjson.decode(character_profile.value)))
 
-				local user_has_restrictions = Managers.account:user_has_restriction()
+				if parsed_character_profile then
+					parsed_character_profile.hash = character_profile.hash
+					parsed_character_profile.name_restricted = user_has_restrictions
 
-				if user_has_restrictions then
-					parsed_character_profile.name = Localize(parsed_character_profile.archetype.archetype_name)
+					if user_has_restrictions then
+						parsed_character_profile.name = Localize(parsed_character_profile.archetype.archetype_name)
+					end
+
+					self._parsed_character_profile = parsed_character_profile
+
+					Managers.event:trigger("event_player_profile_updated", nil, nil, parsed_character_profile)
 				end
-
-				self._parsed_character_profile = parsed_character_profile
-
-				Managers.event:trigger("event_player_profile_updated", nil, nil, parsed_character_profile)
 			end
 		end
 	else

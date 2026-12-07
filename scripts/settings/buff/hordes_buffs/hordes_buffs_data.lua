@@ -32,6 +32,7 @@ _create_entry("scripts/settings/buff/hordes_buffs/hordes_buffs_data/hordes_legen
 _create_entry("scripts/settings/buff/hordes_buffs/hordes_buffs_data/hordes_legendary_adamant_buffs_data", false)
 _create_entry("scripts/settings/buff/hordes_buffs/hordes_buffs_data/hordes_legendary_broker_buffs_data", false)
 _create_entry("scripts/settings/buff/hordes_buffs/hordes_buffs_data/hordes_legendary_cryptic_buffs_data", false)
+_create_entry("scripts/settings/buff/hordes_buffs/hordes_buffs_data/hordes_legendary_dauntless_buffs_data", false)
 _create_entry("scripts/settings/buff/hordes_buffs/hordes_buffs_data/hordes_legendary_ogryn_buffs_data", false)
 _create_entry("scripts/settings/buff/hordes_buffs/hordes_buffs_data/hordes_legendary_psyker_buffs_data", false)
 _create_entry("scripts/settings/buff/hordes_buffs/hordes_buffs_data/hordes_legendary_veteran_buffs_data", false)

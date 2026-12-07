@@ -246,7 +246,6 @@ weapon_template.actions = {
 		sprint_enabled_time = 0.5,
 		sprint_ready_up_time = 0,
 		start_input = "start_attack",
-		stop_input = "attack_cancel",
 		total_time = 3,
 		weapon_handling_template = "time_scale_1",
 		action_movement_curve = {
@@ -301,6 +300,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_activate_special",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -534,7 +538,6 @@ weapon_template.actions = {
 		anim_event_3p = "attack_swing_charge_right",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		weapon_handling_template = "time_scale_1",
 		action_movement_curve = {
@@ -585,6 +588,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_activate_special",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -789,7 +797,6 @@ weapon_template.actions = {
 		sprint_enabled_time = 0.5,
 		sprint_ready_up_time = 0,
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -840,6 +847,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_activate_special",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -956,7 +968,6 @@ weapon_template.actions = {
 		sprint_enabled_time = 0.5,
 		sprint_ready_up_time = 0,
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -1009,6 +1020,11 @@ weapon_template.actions = {
 				action_name = "action_activate_special",
 			},
 		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
+			},
+		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
 			return end_reason ~= "new_interrupting_action" and end_reason ~= "action_complete"
 		end,
@@ -1027,7 +1043,6 @@ weapon_template.actions = {
 		sprint_ready_up_time = 0,
 		sprint_requires_press_to_interrupt = true,
 		start_input = "start_attack",
-		stop_input = "attack_cancel",
 		total_time = 3,
 		uninterruptible = true,
 		action_movement_curve = {
@@ -1079,6 +1094,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_activate_special",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)

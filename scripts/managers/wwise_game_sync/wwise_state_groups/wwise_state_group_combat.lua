@@ -23,6 +23,7 @@ WwiseStateGroupCombat.on_gameplay_shutdown = function (self)
 
 	self._next_fast_parameter_update = 0
 	self._next_slow_parameter_update = 0
+	self._is_expedition_init = false
 end
 
 WwiseStateGroupCombat.update = function (self, dt, t)

@@ -141,13 +141,13 @@ BtMutantChargerChargeAction.run = function (self, unit, breed, blackboard, scrat
 
 		self:_push_friendly_minions(unit, action_data, scratchpad, t)
 	elseif state == "grabbed_target" then
-		if not ALIVE[scratchpad.grabbed_target] then
+		if not PlayerUnitStatus.is_disableable(scratchpad.grabbed_target) then
 			return "failed"
 		end
 
 		self:_update_grabbed_target(unit, scratchpad, action_data, t, dt)
 	elseif state == "throwing" then
-		if not ALIVE[scratchpad.grabbed_target] then
+		if not PlayerUnitStatus.is_disableable(scratchpad.grabbed_target) then
 			return "failed"
 		end
 
@@ -1050,6 +1050,10 @@ BtMutantChargerChargeAction._check_colliding_players = function (self, unit, scr
 end
 
 BtMutantChargerChargeAction._hit_target = function (self, unit, hit_unit, scratchpad, action_data, t)
+	if not PlayerUnitStatus.is_disableable(hit_unit) then
+		return
+	end
+
 	local hit_unit_data_extension = ScriptUnit.extension(hit_unit, "unit_data_system")
 	local disabled_state_input = hit_unit_data_extension:write_component("disabled_state_input")
 	local hit_unit_breed_name = hit_unit_data_extension:breed().name

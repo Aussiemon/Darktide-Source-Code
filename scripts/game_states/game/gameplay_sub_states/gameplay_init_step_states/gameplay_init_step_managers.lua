@@ -26,6 +26,7 @@ local NetworkStoryManager = require("scripts/managers/network_story/network_stor
 local PacingManager = require("scripts/managers/pacing/pacing_manager")
 local PlayerOverlapManager = require("scripts/managers/player/player_overlap_manager")
 local PlayerUnitSpawnManager = require("scripts/managers/player/player_unit_spawn_manager")
+local RagdollPinningManager = require("scripts/managers/ragdoll_pinning/ragdoll_pinning_manager")
 local RoomsAndPortalsManager = require("scripts/managers/wwise/rooms_and_portals_manager")
 local TerrorEventManager = require("scripts/managers/terror_event/terror_event_manager")
 local UnitJobManager = require("scripts/managers/unit_job/unit_job_manager")
@@ -127,6 +128,10 @@ GameplayInitStepManagers._init_state_managers = function (self, world, physics_w
 	Managers.state.emote = EmoteManager:new(is_server, network_event_delegate)
 	Managers.state.companion_interaction = CompanionInteractionsManager:new(is_server, network_event_delegate)
 	Managers.state.collectibles = CollectiblesManager:new(is_server, network_event_delegate)
+
+	if not DEDICATED_SERVER then
+		Managers.state.ragdoll_pinning = RagdollPinningManager:new(world, physics_world, is_server, network_event_delegate)
+	end
 end
 
 GameplayInitStepManagers._init_unit_spawner = function (self, world, is_server, level_name, network_event_delegate)
@@ -134,7 +139,7 @@ GameplayInitStepManagers._init_unit_spawner = function (self, world, is_server, 
 	local game_session = game_session_manager:game_session()
 	local extension_manager = Managers.state.extension
 	local UnitTemplates = require("scripts/extension_systems/unit_templates")
-	local unit_spawner_manager = UnitSpawnerManager:new(world, extension_manager, is_server, UnitTemplates, game_session, level_name, network_event_delegate)
+	local unit_spawner_manager = UnitSpawnerManager:new(world, extension_manager, game_session_manager, is_server, UnitTemplates, level_name, network_event_delegate)
 
 	Managers.state.unit_job = UnitJobManager:new(unit_spawner_manager)
 	Managers.state.unit_spawner = unit_spawner_manager

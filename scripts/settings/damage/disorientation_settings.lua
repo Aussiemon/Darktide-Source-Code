@@ -229,6 +229,13 @@ disorientation_settings.disorientation_templates = {
 			stun_immunity_time_buff = "stun_immune_very_long",
 		},
 	},
+	expeditions_lightning_strike = {
+		hit_react_anim_1p = "shake_medium",
+		hit_react_anim_3p = "hit_react",
+		movement_speed_buff = "grenadier_stun_movement_slow",
+		screen_space_effect = "content/fx/particles/screenspace/screen_stunned_heavy",
+		sound_event = "wwise/events/player/play_player_get_hit_heavy_2d",
+	},
 	twin_grenade = {
 		hit_react_anim_1p = "shake_medium",
 		hit_react_anim_3p = "hit_react",

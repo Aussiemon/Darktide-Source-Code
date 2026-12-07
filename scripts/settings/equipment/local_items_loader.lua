@@ -1,7 +1,7 @@
 ﻿-- chunkname: @scripts/settings/equipment/local_items_loader.lua
 
-local ItemPackage = require("scripts/foundation/managers/package/utilities/item_package")
 local Promise = require("scripts/foundation/utilities/promise")
+local WorkflowState = require("scripts/utilities/workflow_state")
 local LocalLoader = class("LocalLoader")
 local feature_flags = Application.get_feature_flags_table()
 

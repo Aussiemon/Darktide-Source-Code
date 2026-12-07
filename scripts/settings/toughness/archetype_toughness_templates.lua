@@ -146,6 +146,25 @@ archetype_toughness_templates.broker = {
 		[replenish_types.melee_kill] = 0.05,
 	},
 }
+archetype_toughness_templates.dauntless = {
+	max = 125,
+	optional_on_hit_function = nil,
+	regeneration_delay = 3,
+	template_type = template_types.player,
+	regeneration_speed = {
+		moving = 5,
+		still = 5,
+	},
+	state_damage_modifiers = {
+		dodging = 0.5,
+		sliding = 0.5,
+		sprinting = 1,
+	},
+	on_depleted_function = ToughnessDepleted.spill_over,
+	recovery_percentages = {
+		[replenish_types.melee_kill] = 0.05,
+	},
+}
 
 for name, settings in pairs(archetype_toughness_templates) do
 	settings.name = name

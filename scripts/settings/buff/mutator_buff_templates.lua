@@ -3,15 +3,14 @@
 local Attack = require("scripts/utilities/attack/attack")
 local AttackSettings = require("scripts/settings/damage/attack_settings")
 local Blackboard = require("scripts/extension_systems/blackboard/utilities/blackboard")
-local Breed = require("scripts/utilities/breed")
 local BuffSettings = require("scripts/settings/buff/buff_settings")
 local DamageProfileTemplates = require("scripts/settings/damage/damage_profile_templates")
 local Explosion = require("scripts/utilities/attack/explosion")
 local ExplosionTemplates = require("scripts/settings/damage/explosion_templates")
 local PowerLevelSettings = require("scripts/settings/damage/power_level_settings")
-local SharedBuffFunctions = require("scripts/settings/buff/helper_functions/shared_buff_functions")
 local ProjectileTemplates = require("scripts/settings/projectile/projectile_templates")
 local RoamerSlotPlacementFunctions = require("scripts/settings/roamer/roamer_slot_placement_functions")
+local SharedBuffFunctions = require("scripts/settings/buff/helper_functions/shared_buff_functions")
 local attack_types = AttackSettings.attack_types
 local buff_keywords = BuffSettings.keywords
 local buff_proc_events = BuffSettings.proc_events
@@ -450,11 +449,6 @@ local YELLOW_STIM_COLOR = {
 	0.358,
 	0.786,
 	0.22,
-}
-local RED_STIM_COLOR = {
-	0.9,
-	0,
-	0.005,
 }
 
 templates.empowered_poxwalker = {

@@ -10,6 +10,9 @@ local summary_window_size = TalentBuilderViewSettings.summary_window_size
 local summary_grid_size = TalentBuilderViewSettings.summary_grid_size
 local tutorial_window_size = TalentBuilderViewSettings.tutorial_window_size
 local tutorial_grid_size = TalentBuilderViewSettings.tutorial_grid_size
+local choice_window_size = TalentBuilderViewSettings.choice_window_size
+local choice_window_top_padding = TalentBuilderViewSettings.choice_window_top_padding
+local choice_grid_size = TalentBuilderViewSettings.choice_grid_size
 local scenegraph_definition = {
 	screen = UIWorkspaceSettings.screen,
 	canvas = {
@@ -47,6 +50,20 @@ local scenegraph_definition = {
 		size = {
 			256,
 			256,
+		},
+		position = {
+			0,
+			0,
+			2,
+		},
+	},
+	node_background = {
+		horizontal_alignment = "left",
+		parent = "layout_background",
+		vertical_alignment = "top",
+		size = {
+			0,
+			0,
 		},
 		position = {
 			0,
@@ -115,6 +132,28 @@ local scenegraph_definition = {
 		position = {
 			-5,
 			-20,
+			1,
+		},
+	},
+	choice_window = {
+		horizontal_alignment = "center",
+		parent = "canvas",
+		vertical_alignment = "center",
+		size = choice_window_size,
+		position = {
+			0,
+			30,
+			175,
+		},
+	},
+	choice_grid = {
+		horizontal_alignment = "center",
+		parent = "choice_window",
+		vertical_alignment = "bottom",
+		size = choice_grid_size,
+		position = {
+			0,
+			20,
 			1,
 		},
 	},
@@ -327,7 +366,7 @@ local overlay_scenegraph_definition = {
 	},
 }
 
-local function node_highligt_change_function(content, style, _, dt)
+local function node_highlight_change_function(content, style, _, dt)
 	local alpha_anim_progress = content.alpha_anim_progress or 0
 	local alpha_fraction
 
@@ -1222,286 +1261,307 @@ local widget_definitions = {
 			},
 		},
 	}, "talent_points"),
-	loadout_slot_ability = UIWidget.create_definition({
-		{
-			content_id = "hotspot",
-			pass_type = "hotspot",
-			style_id = "hotspot",
-			content = {
-				hover_type = "circle",
-			},
-			style = {
-				horizontal_alignment = "center",
-				vertical_alignment = "center",
-				size_addition = {
-					0,
-					0,
-				},
-				offset = {
-					0,
-					0,
-					0,
-				},
-			},
-		},
-		{
-			pass_type = "texture",
-			style_id = "icon",
-			value = "content/ui/materials/frames/talents/talent_icon_container",
-			value_id = "icon",
-			style = {
-				material_values = {
-					frame = "content/ui/textures/frames/talents/hex_frame",
-					icon_mask = "content/ui/textures/frames/talents/hex_frame_mask",
-					intensity = 0,
-					saturation = 1,
-				},
-				offset = {
-					0,
-					0,
-					1,
-				},
-			},
-			change_function = node_icon_change_function,
-		},
-		{
-			pass_type = "texture",
-			style_id = "frame_selected",
-			value = "content/ui/materials/frames/talents/hex_filled",
-			style = {
-				offset = {
-					0,
-					0,
-					5,
-				},
-				color = Color.white(255, true),
-				material_values = {
-					fill_color = ColorUtilities.format_color_to_material({
-						255,
-						234,
-						255,
-						255,
-					}),
-					blur_color = ColorUtilities.format_color_to_material({
-						255,
-						73,
-						161,
-						242,
-					}),
-				},
-			},
-			change_function = node_highligt_change_function,
-		},
-		{
-			pass_type = "texture",
-			style_id = "highlight",
-			value = "content/ui/materials/frames/talents/hex_frame_selected",
-			style = {
-				offset = {
-					0,
-					0,
-					3,
-				},
-				color = Color.ui_terminal(255, true),
-			},
-			change_function = function (content, style)
-				local hotspot = content.hotspot
-				local anim_progress = math.max(hotspot.anim_hover_progress, hotspot.anim_select_progress)
-				local hover_alpha = anim_progress * 255
-
-				style.color[1] = hover_alpha
-			end,
-		},
-	}, "loadout_slot_ability", {
-		hotspot = {
-			on_hover_sound = UISoundEvents.default_mouse_hover,
-		},
-	}),
-	loadout_slot_aura = UIWidget.create_definition({
-		{
-			content_id = "hotspot",
-			pass_type = "hotspot",
-			style_id = "hotspot",
-			style = {
-				horizontal_alignment = "center",
-				vertical_alignment = "center",
-				size_addition = {
-					0,
-					0,
-				},
-				offset = {
-					0,
-					0,
-					0,
-				},
-			},
-		},
-		{
-			pass_type = "texture",
-			style_id = "icon",
-			value = "content/ui/materials/frames/talents/talent_icon_container",
-			value_id = "icon",
-			style = {
-				material_values = {
-					frame = "content/ui/textures/frames/talents/circular_frame",
-					icon_mask = "content/ui/textures/frames/talents/circular_frame_mask",
-					intensity = 0,
-					saturation = 1,
-				},
-				offset = {
-					0,
-					0,
-					1,
-				},
-			},
-			change_function = node_icon_change_function,
-		},
-		{
-			pass_type = "texture",
-			style_id = "frame_selected",
-			value = "content/ui/materials/frames/talents/circular_filled",
-			style = {
-				offset = {
-					0,
-					0,
-					5,
-				},
-				color = Color.white(255, true),
-				material_values = {
-					fill_color = ColorUtilities.format_color_to_material({
-						255,
-						234,
-						255,
-						255,
-					}),
-					blur_color = ColorUtilities.format_color_to_material({
-						255,
-						73,
-						161,
-						242,
-					}),
-				},
-			},
-			change_function = node_highligt_change_function,
-		},
-		{
-			pass_type = "texture",
-			style_id = "highlight",
-			value = "content/ui/materials/frames/talents/circular_frame_selected",
-			style = {
-				offset = {
-					0,
-					0,
-					3,
-				},
-				color = Color.ui_terminal(255, true),
-			},
-			change_function = function (content, style)
-				local hotspot = content.hotspot
-				local anim_progress = math.max(hotspot.anim_hover_progress, hotspot.anim_select_progress)
-				local hover_alpha = anim_progress * 255
-
-				style.color[1] = hover_alpha
-			end,
-		},
-	}, "loadout_slot_aura", {
-		hotspot = {
-			on_hover_sound = UISoundEvents.default_mouse_hover,
-		},
-	}),
-	loadout_slot_tactical = UIWidget.create_definition({
-		{
-			content_id = "hotspot",
-			pass_type = "hotspot",
-			style_id = "hotspot",
-			style = {
-				horizontal_alignment = "center",
-				vertical_alignment = "center",
-				size_addition = {
-					0,
-					0,
-				},
-				offset = {
-					0,
-					0,
-					0,
-				},
-			},
-		},
-		{
-			pass_type = "texture",
-			style_id = "icon",
-			value = "content/ui/materials/frames/talents/talent_icon_container",
-			value_id = "icon",
-			style = {
-				material_values = {
-					frame = "content/ui/textures/frames/talents/square_frame",
-					icon_mask = "content/ui/textures/frames/talents/square_frame_mask",
-					intensity = 0,
-					saturation = 1,
-				},
-				offset = {
-					0,
-					0,
-					1,
-				},
-			},
-			change_function = node_icon_change_function,
-		},
-		{
-			pass_type = "texture",
-			style_id = "frame_selected",
-			value = "content/ui/materials/frames/talents/square_filled",
-			style = {
-				offset = {
-					0,
-					0,
-					5,
-				},
-				color = Color.white(255, true),
-				material_values = {
-					fill_color = ColorUtilities.format_color_to_material({
-						255,
-						234,
-						255,
-						255,
-					}),
-					blur_color = ColorUtilities.format_color_to_material({
-						255,
-						73,
-						161,
-						242,
-					}),
-				},
-			},
-			change_function = node_highligt_change_function,
-		},
-		{
-			pass_type = "texture",
-			style_id = "highlight",
-			value = "content/ui/materials/frames/talents/square_frame_selected",
-			style = {
-				offset = {
-					0,
-					0,
-					3,
-				},
-				color = Color.ui_terminal(255, true),
-			},
-			change_function = function (content, style)
-				local hotspot = content.hotspot
-				local anim_progress = math.max(hotspot.anim_hover_progress, hotspot.anim_select_progress)
-				local hover_alpha = anim_progress * 255
-
-				style.color[1] = hover_alpha
-			end,
-		},
-	}, "loadout_slot_tactical", {
-		hotspot = {
-			on_hover_sound = UISoundEvents.default_mouse_hover,
-		},
-	}),
 }
+
+local function create_loadout_widgets(active_layout)
+	local frame_override = active_layout.archetype_name == "dauntless" and "content/ui/textures/frames/talents/nodes/quatrefoil_frame"
+	local icon_mask_override = active_layout.archetype_name == "dauntless" and "content/ui/textures/frames/talents/nodes/quatrefoil_frame_mask"
+	local filled_override = active_layout.archetype_name == "dauntless" and "content/ui/materials/frames/talents/nodes/quatrefoil_filled"
+	local selected_override = active_layout.archetype_name == "dauntless" and "content/ui/materials/frames/talents/nodes/quatrefoil_frame_selected"
+	local node_type_override = active_layout.archetype_name == "dauntless" and "ability_choice"
+	local widgets = {
+		loadout_slot_ability = UIWidget.create_definition({
+			{
+				content_id = "hotspot",
+				pass_type = "hotspot",
+				style_id = "hotspot",
+				content = {
+					hover_type = "circle",
+				},
+				style = {
+					horizontal_alignment = "center",
+					vertical_alignment = "center",
+					size_addition = {
+						0,
+						0,
+					},
+					offset = {
+						0,
+						0,
+						0,
+					},
+				},
+			},
+			{
+				pass_type = "texture",
+				style_id = "icon",
+				value = "content/ui/materials/frames/talents/talent_icon_container",
+				value_id = "icon",
+				style = {
+					material_values = {
+						intensity = 0,
+						saturation = 1,
+						frame = frame_override or "content/ui/textures/frames/talents/nodes/hex_frame",
+						icon_mask = icon_mask_override or "content/ui/textures/frames/talents/nodes/hex_frame_mask",
+					},
+					offset = {
+						0,
+						0,
+						1,
+					},
+				},
+				change_function = node_icon_change_function,
+			},
+			{
+				pass_type = "texture",
+				style_id = "frame_selected",
+				value = filled_override or "content/ui/materials/frames/talents/nodes/hex_filled",
+				style = {
+					offset = {
+						0,
+						0,
+						5,
+					},
+					color = Color.white(255, true),
+					material_values = {
+						fill_color = ColorUtilities.format_color_to_material({
+							255,
+							234,
+							255,
+							255,
+						}),
+						blur_color = ColorUtilities.format_color_to_material({
+							255,
+							73,
+							161,
+							242,
+						}),
+					},
+				},
+				change_function = node_highlight_change_function,
+			},
+			{
+				pass_type = "texture",
+				style_id = "highlight",
+				value = selected_override or "content/ui/materials/frames/talents/nodes/hex_frame_selected",
+				style = {
+					offset = {
+						0,
+						0,
+						3,
+					},
+					color = Color.ui_terminal(255, true),
+				},
+				change_function = function (content, style)
+					local hotspot = content.hotspot
+					local anim_progress = math.max(hotspot.anim_hover_progress, hotspot.anim_select_progress)
+					local hover_alpha = anim_progress * 255
+
+					style.color[1] = hover_alpha
+				end,
+			},
+		}, "loadout_slot_ability", {
+			hotspot = {
+				on_hover_sound = UISoundEvents.default_mouse_hover,
+			},
+			node_type = node_type_override or "ability",
+		}),
+		loadout_slot_tactical = UIWidget.create_definition({
+			{
+				content_id = "hotspot",
+				pass_type = "hotspot",
+				style_id = "hotspot",
+				style = {
+					horizontal_alignment = "center",
+					vertical_alignment = "center",
+					size_addition = {
+						0,
+						0,
+					},
+					offset = {
+						0,
+						0,
+						0,
+					},
+				},
+			},
+			{
+				pass_type = "texture",
+				style_id = "icon",
+				value = "content/ui/materials/frames/talents/talent_icon_container",
+				value_id = "icon",
+				style = {
+					material_values = {
+						intensity = 0,
+						saturation = 1,
+						frame = frame_override or "content/ui/textures/frames/talents/nodes/square_frame",
+						icon_mask = icon_mask_override or "content/ui/textures/frames/talents/nodes/square_frame_mask",
+					},
+					offset = {
+						0,
+						0,
+						1,
+					},
+				},
+				change_function = node_icon_change_function,
+			},
+			{
+				pass_type = "texture",
+				style_id = "frame_selected",
+				value = filled_override or "content/ui/materials/frames/talents/nodes/square_filled",
+				style = {
+					offset = {
+						0,
+						0,
+						5,
+					},
+					color = Color.white(255, true),
+					material_values = {
+						fill_color = ColorUtilities.format_color_to_material({
+							255,
+							234,
+							255,
+							255,
+						}),
+						blur_color = ColorUtilities.format_color_to_material({
+							255,
+							73,
+							161,
+							242,
+						}),
+					},
+				},
+				change_function = node_highlight_change_function,
+			},
+			{
+				pass_type = "texture",
+				style_id = "highlight",
+				value = selected_override or "content/ui/materials/frames/talents/nodes/square_frame_selected",
+				style = {
+					offset = {
+						0,
+						0,
+						3,
+					},
+					color = Color.ui_terminal(255, true),
+				},
+				change_function = function (content, style)
+					local hotspot = content.hotspot
+					local anim_progress = math.max(hotspot.anim_hover_progress, hotspot.anim_select_progress)
+					local hover_alpha = anim_progress * 255
+
+					style.color[1] = hover_alpha
+				end,
+			},
+		}, "loadout_slot_tactical", {
+			hotspot = {
+				on_hover_sound = UISoundEvents.default_mouse_hover,
+			},
+			node_type = node_type_override or "tactical",
+		}),
+		loadout_slot_aura = UIWidget.create_definition({
+			{
+				content_id = "hotspot",
+				pass_type = "hotspot",
+				style_id = "hotspot",
+				style = {
+					horizontal_alignment = "center",
+					vertical_alignment = "center",
+					size_addition = {
+						0,
+						0,
+					},
+					offset = {
+						0,
+						0,
+						0,
+					},
+				},
+			},
+			{
+				pass_type = "texture",
+				style_id = "icon",
+				value = "content/ui/materials/frames/talents/talent_icon_container",
+				value_id = "icon",
+				style = {
+					material_values = {
+						frame = "content/ui/textures/frames/talents/nodes/circular_frame",
+						icon_mask = "content/ui/textures/frames/talents/nodes/circular_frame_mask",
+						intensity = 0,
+						saturation = 1,
+					},
+					offset = {
+						0,
+						0,
+						1,
+					},
+				},
+				change_function = node_icon_change_function,
+			},
+			{
+				pass_type = "texture",
+				style_id = "frame_selected",
+				value = "content/ui/materials/frames/talents/nodes/circular_filled",
+				style = {
+					offset = {
+						0,
+						0,
+						5,
+					},
+					color = Color.white(255, true),
+					material_values = {
+						fill_color = ColorUtilities.format_color_to_material({
+							255,
+							234,
+							255,
+							255,
+						}),
+						blur_color = ColorUtilities.format_color_to_material({
+							255,
+							73,
+							161,
+							242,
+						}),
+					},
+				},
+				change_function = node_highlight_change_function,
+			},
+			{
+				pass_type = "texture",
+				style_id = "highlight",
+				value = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
+				style = {
+					offset = {
+						0,
+						0,
+						3,
+					},
+					color = Color.ui_terminal(255, true),
+				},
+				change_function = function (content, style)
+					local hotspot = content.hotspot
+					local anim_progress = math.max(hotspot.anim_hover_progress, hotspot.anim_select_progress)
+					local hover_alpha = anim_progress * 255
+
+					style.color[1] = hover_alpha
+				end,
+			},
+		}, "loadout_slot_aura", {
+			node_type = "aura",
+			hotspot = {
+				on_hover_sound = UISoundEvents.default_mouse_hover,
+			},
+		}),
+	}
+	local widget_order = {
+		"loadout_slot_ability",
+		"loadout_slot_tactical",
+		"loadout_slot_aura",
+	}
+
+	return widgets, widget_order
+end
+
 local color_cursor = {
 	255,
 	255,
@@ -1561,6 +1621,32 @@ local layout_node_widget_definitions = {
 			},
 		},
 	}, "middle_background"),
+	archetype_node_background = UIWidget.create_definition({
+		{
+			pass_type = "texture",
+			value = "content/ui/materials/frames/talents/talent_node_bg_cryptic",
+			value_id = "image",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				size_addition = {
+					163,
+					543.8695652173913,
+				},
+				color = {
+					255,
+					255,
+					255,
+					255,
+				},
+				offset = {
+					0,
+					-190.43478260869566,
+					0,
+				},
+			},
+		},
+	}, "node_background"),
 	gamepad_cursor = UIWidget.create_definition({
 		{
 			pass_type = "texture",
@@ -1584,6 +1670,434 @@ local layout_node_widget_definitions = {
 	}, "gamepad_cursor"),
 }
 local layout_widget_definitions = {
+	choice_window = UIWidget.create_definition({
+		{
+			content_id = "hotspot",
+			pass_type = "hotspot",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				size_addition = {
+					0,
+					0,
+				},
+				offset = {
+					0,
+					0,
+					10,
+				},
+			},
+		},
+		{
+			pass_type = "rect",
+			style = {
+				horizontal_alignment = "center",
+				scenegraph_id = "screen",
+				vertical_alignment = "center",
+				color = {
+					100,
+					0,
+					0,
+					0,
+				},
+				offset = {
+					0,
+					0,
+					169,
+				},
+				size_addition = {
+					0,
+					0,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			value = "content/ui/materials/masks/gradient_vignette",
+			style = {
+				scenegraph_id = "screen",
+				color = {
+					100,
+					0,
+					0,
+					0,
+				},
+				offset = {
+					0,
+					0,
+					168,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			value = "content/ui/materials/backgrounds/terminal_basic",
+			style = {
+				horizontal_alignment = "center",
+				scale_to_material = true,
+				vertical_alignment = "center",
+				size_addition = {
+					24,
+					24,
+				},
+				color = Color.terminal_grid_background(nil, true),
+			},
+		},
+		{
+			pass_type = "texture",
+			style_id = "background_gradient",
+			value = "content/ui/materials/gradients/gradient_vertical",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				color = Color.black(200, true),
+				offset = {
+					0,
+					0,
+					3,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			style_id = "outer_shadow",
+			value = "content/ui/materials/frames/dropshadow_large",
+			style = {
+				horizontal_alignment = "center",
+				scale_to_material = true,
+				vertical_alignment = "center",
+				color = Color.black(200, true),
+				size_addition = {
+					96,
+					96,
+				},
+				offset = {
+					0,
+					0,
+					5,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			style_id = "frame",
+			value = "content/ui/materials/frames/frame_tile_2px",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				color = Color.terminal_frame(nil, true),
+				offset = {
+					0,
+					0,
+					4,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			style_id = "corner",
+			value = "content/ui/materials/frames/frame_corner_2px",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				color = Color.terminal_corner(nil, true),
+				offset = {
+					0,
+					0,
+					5,
+				},
+			},
+		},
+		{
+			pass_type = "text",
+			style_id = "title",
+			value = "",
+			value_id = "title",
+			style = {
+				font_size = 28,
+				font_type = "proxima_nova_bold",
+				horizontal_alignment = "center",
+				text_horizontal_alignment = "center",
+				text_vertical_alignment = "center",
+				vertical_alignment = "top",
+				text_color = Color.terminal_text_header(255, true),
+				size = {
+					nil,
+					0,
+				},
+				offset = {
+					0,
+					35 + choice_window_top_padding,
+					7,
+				},
+				size_addition = {
+					-40,
+					0,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			value = "content/ui/materials/dividers/dauntless_center_01",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "top",
+				size = {
+					468,
+					22,
+				},
+				color = Color.terminal_text_header(255, true),
+				offset = {
+					0,
+					60 + choice_window_top_padding,
+					3,
+				},
+			},
+		},
+		{
+			content_id = "talent_hotspot",
+			pass_type = "hotspot",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "top",
+				size = {
+					120,
+					120,
+				},
+				offset = {
+					0,
+					95 + choice_window_top_padding,
+					11,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			style_id = "talent_icon",
+			value = "content/ui/materials/frames/talents/talent_icon_container",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "top",
+				size = {
+					120,
+					120,
+				},
+				offset = {
+					0,
+					95 + choice_window_top_padding,
+					7,
+				},
+				material_values = {
+					intensity = 0,
+					saturation = 1,
+				},
+			},
+			visibility_function = function (content)
+				return content.talent_icon_visible
+			end,
+		},
+		{
+			pass_type = "texture",
+			style_id = "talent_icon_glow",
+			value = "content/ui/materials/frames/talents/nodes/quatrefoil_filled",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "top",
+				size = {
+					120,
+					120,
+				},
+				offset = {
+					0,
+					95 + choice_window_top_padding,
+					8,
+				},
+				color = Color.white(0, true),
+				material_values = {
+					fill_color = ColorUtilities.format_color_to_material({
+						255,
+						234,
+						255,
+						255,
+					}),
+					blur_color = ColorUtilities.format_color_to_material({
+						255,
+						73,
+						161,
+						242,
+					}),
+				},
+			},
+			change_function = function (content, style)
+				style.color[1] = 255 * (content.talent_hotspot.anim_hover_progress or 0)
+			end,
+			visibility_function = function (content)
+				return content.talent_icon_visible
+			end,
+		},
+		{
+			pass_type = "text",
+			style_id = "talent_name",
+			value = "",
+			value_id = "talent_name",
+			style = {
+				font_size = 24,
+				font_type = "proxima_nova_bold",
+				horizontal_alignment = "center",
+				text_horizontal_alignment = "center",
+				text_vertical_alignment = "center",
+				vertical_alignment = "top",
+				text_color = Color.terminal_text_header(255, true),
+				size = {
+					nil,
+					30,
+				},
+				offset = {
+					0,
+					222 + choice_window_top_padding,
+					7,
+				},
+				size_addition = {
+					-40,
+					0,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			value = "content/ui/materials/dividers/faded_line_01",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "top",
+				size = {
+					460,
+					2,
+				},
+				color = Color.terminal_frame(255, true),
+				offset = {
+					0,
+					268 + choice_window_top_padding,
+					7,
+				},
+			},
+		},
+		{
+			pass_type = "text",
+			style_id = "instruction",
+			value = "",
+			value_id = "instruction",
+			style = {
+				font_size = 20,
+				font_type = "proxima_nova_bold",
+				horizontal_alignment = "center",
+				text_horizontal_alignment = "center",
+				text_vertical_alignment = "center",
+				vertical_alignment = "top",
+				text_color = Color.terminal_text_body_sub_header(255, true),
+				size = {
+					nil,
+					30,
+				},
+				offset = {
+					0,
+					282 + choice_window_top_padding,
+					7,
+				},
+				size_addition = {
+					-40,
+					0,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			value = "content/ui/materials/dividers/ability_slotting_upper",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "top",
+				size = {
+					1380,
+					732,
+				},
+				scale = {
+					0.55,
+					0.55,
+				},
+				color = Color.terminal_text_header(255, true),
+				offset = {
+					0,
+					-183 + choice_window_top_padding,
+					14,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			value = "content/ui/materials/effects/ability_slotting_upper_candles",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "top",
+				size = {
+					1380,
+					732,
+				},
+				scale = {
+					0.55,
+					0.55,
+				},
+				color = Color.terminal_text_header(255, true),
+				offset = {
+					0,
+					-183 + choice_window_top_padding,
+					14,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			value = "content/ui/materials/dividers/ability_slotting_lower",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "bottom",
+				size = {
+					1380,
+					312,
+				},
+				scale = {
+					0.55,
+					0.55,
+				},
+				color = Color.terminal_text_header(255, true),
+				offset = {
+					0,
+					85,
+					14,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			value = "content/ui/materials/effects/ability_slotting_lower_candles",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "bottom",
+				size = {
+					1380,
+					312,
+				},
+				scale = {
+					0.55,
+					0.55,
+				},
+				color = Color.terminal_text_header(255, true),
+				offset = {
+					0,
+					85,
+					14,
+				},
+			},
+		},
+	}, "choice_window"),
 	summary_window = UIWidget.create_definition({
 		{
 			content_id = "hotspot",
@@ -2234,6 +2748,7 @@ local definitions = {
 	layout_node_widget_definitions = layout_node_widget_definitions,
 	scenegraph_definition = scenegraph_definition,
 	overlay_scenegraph_definition = overlay_scenegraph_definition,
+	create_loadout_widgets = create_loadout_widgets,
 }
 local node_definitions = require("scripts/ui/views/talent_builder_view/talent_builder_view_node_definitions")
 

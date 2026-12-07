@@ -72,7 +72,7 @@ PickupSystem.destroy = function (self)
 end
 
 PickupSystem._fetch_settings = function (self)
-	local difficulty = Managers.state.difficulty:get_initial_challenge()
+	local difficulty = Managers.state.difficulty:get_difficulty()
 	local distribution_pool = self._mission_pool or PickupPools.default_distribution_pool
 	local selected_pools = {}
 	local mission_pickup_settings = self._mission_pool_adjustments

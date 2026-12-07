@@ -451,6 +451,7 @@ weapon_template.actions = {
 		uninterruptible = true,
 		crosshair = {
 			crosshair_type = "none",
+			suppress_weapon_special_indicator = true,
 		},
 		action_movement_curve = {
 			{
@@ -506,6 +507,7 @@ weapon_template.actions = {
 		weapon_handling_template = "time_scale_1_2",
 		crosshair = {
 			crosshair_type = "none",
+			suppress_weapon_special_indicator = true,
 		},
 		action_movement_curve = {
 			{
@@ -644,6 +646,7 @@ weapon_template.fx_sources = {
 }
 weapon_template.crosshair = {
 	crosshair_type = "assault",
+	suppress_weapon_special_indicator = true,
 }
 weapon_template.hit_marker_type = "center"
 weapon_template.alternate_fire_settings = {
@@ -659,6 +662,7 @@ weapon_template.alternate_fire_settings = {
 	uninterruptible = true,
 	crosshair = {
 		crosshair_type = "cross",
+		suppress_weapon_special_indicator = true,
 	},
 	camera = {
 		custom_vertical_fov = 50,

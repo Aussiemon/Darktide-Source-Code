@@ -66,7 +66,7 @@ PlayerCharacterOptionsView.on_enter = function (self)
 	local profile_archetype = profile.archetype
 	local archetype_name = profile_archetype.name
 
-	self._widgets_by_name.class_badge.style.badge.material_values.badge = UiSettings.archetype_badge_texture_by_name[archetype_name]
+	self._widgets_by_name.class_badge.style.badge.material_values.badge = profile_archetype.archetype_badge
 
 	local string_symbol = archetype_name and UiSettings.archetype_font_icon[archetype_name] or ""
 	local character_archetype_title = string_symbol .. " " .. ProfileUtils.character_archetype_title(profile, true)

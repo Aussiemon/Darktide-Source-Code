@@ -56,6 +56,21 @@ ExpeditionSpawner.init = function (self, expedition_settings_template, section_s
 	self._level_spawn_queue = {}
 	self._despawning_levels = {}
 	self._prop_health_game_objects = {}
+	self._num_owners = 0
+end
+
+ExpeditionSpawner.acquire = function (self)
+	self._num_owners = self._num_owners + 1
+end
+
+ExpeditionSpawner.release = function (self)
+	local num_owners = self._num_owners - 1
+
+	self._num_owners = num_owners
+
+	if num_owners == 0 then
+		self:delete()
+	end
 end
 
 ExpeditionSpawner.defer_prop_health_game_object = function (self, game_object_id)
@@ -121,30 +136,6 @@ ExpeditionSpawner._start_spawn_level_at_location = function (self, level_name, p
 	local level_spawner = AsyncExpeditionLevelSpawner:new(world, level_name, position, rotation, DevParameters.expedition_time_sliced_max_dt_in_sec, included_object_sets, excluded_object_sets)
 
 	return level_spawner
-end
-
-ExpeditionSpawner._get_level_unit_by_value_key = function (self, level, key, value)
-	local level_units = Level.units(level)
-
-	for i = 1, #level_units do
-		local unit = level_units[i]
-
-		if Unit.get_data(unit, key) == value then
-			return unit
-		end
-	end
-end
-
-ExpeditionSpawner._get_level_unit_by_key = function (self, level, key)
-	local level_units = Level.units(level)
-
-	for i = 1, #level_units do
-		local unit = level_units[i]
-
-		if Unit.get_data(unit, key) ~= nil then
-			return unit
-		end
-	end
 end
 
 ExpeditionSpawner.main_path_exists = function (self)
@@ -1090,6 +1081,19 @@ ExpeditionSpawner.is_all_level_loading_done = function (self)
 	end
 
 	return true
+end
+
+ExpeditionSpawner.release_world = function (self)
+	self:despawn_levels_sync()
+
+	if self._nav_data_created then
+		Navigation.remove_nav_data(self._nav_data_created)
+
+		self._nav_data_created = nil
+	end
+
+	self._nav_world = nil
+	self._world = nil
 end
 
 ExpeditionSpawner.destroy = function (self)

@@ -41,6 +41,8 @@ UIManager.init = function (self)
 	self._visible_widgets = {}
 	self._prev_visible_widgets = {}
 	self._ui_inputs_in_use = {}
+	self._guis_counter = {}
+	self._render_targets_by_gui = {}
 
 	local timer_name = "ui"
 	local parent_timer_name = "main"
@@ -268,8 +270,38 @@ end
 
 UIManager.destroy_renderer = function (self, name)
 	local data = self._renderers[name]
+	local destroy_gui = true
+	local gui = data.renderer.gui
 
-	UIRenderer.destroy(data.renderer)
+	if self._guis_counter[gui] then
+		destroy_gui = false
+
+		local new_counter = self._guis_counter[gui] - 1
+
+		self._guis_counter[gui] = new_counter
+
+		if new_counter == 0 then
+			self._guis_counter[gui] = nil
+			destroy_gui = true
+		end
+	end
+
+	local render_target = UIRenderer.destroy(data.renderer, nil, destroy_gui)
+
+	if render_target then
+		self._render_targets_by_gui[gui] = self._render_targets_by_gui[gui] or {}
+		self._render_targets_by_gui[gui][#self._render_targets_by_gui[gui] + 1] = render_target
+	end
+
+	if destroy_gui and self._render_targets_by_gui[gui] then
+		for i = 1, #self._render_targets_by_gui[gui] do
+			local render_target = self._render_targets_by_gui[gui][i]
+
+			Renderer.destroy_resource(render_target)
+		end
+
+		self._render_targets_by_gui[gui] = nil
+	end
 
 	self._renderers[name] = nil
 end
@@ -301,6 +333,10 @@ UIManager.create_renderer = function (self, name, world, create_resource_target,
 		renderer = renderer,
 		world = world,
 	}
+
+	local created_gui = renderer.gui
+
+	self._guis_counter[created_gui] = self._guis_counter[created_gui] and self._guis_counter[created_gui] + 1 or 1
 
 	ResourceReferenceContext.pop("UIManager:create_renderer")
 
@@ -910,6 +946,10 @@ UIManager.destroy = function (self)
 	end
 
 	self:_unload_ui_element_packages("constant_elements")
+	self:destroy_renderer("ui_default_renderer")
+
+	self._default_renderer = nil
+
 	self._loading_state_data:delete()
 
 	self._loading_state_data = nil

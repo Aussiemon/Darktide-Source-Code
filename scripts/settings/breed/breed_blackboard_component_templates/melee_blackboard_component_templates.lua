@@ -131,6 +131,17 @@ local unarmed = {
 		type = "string",
 	},
 }
+local spewer = table.clone(melee_base)
+
+spewer.slot = nil
+spewer.vomit = {
+	vomit_cooldown = "number",
+}
+spewer.aim = {
+	controlled_aim_position = "Vector3Box",
+	controlled_aiming = "boolean",
+	lean_dot = "number",
+}
 
 table.merge(unarmed, base_template)
 
@@ -143,6 +154,7 @@ local templates = {
 	melee_can_be_suppressed = melee_can_be_suppressed,
 	melee_patroller_can_be_suppressed = melee_patroller_can_be_suppressed,
 	unarmed = unarmed,
+	spewer = spewer,
 }
 
 return templates

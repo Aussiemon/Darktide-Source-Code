@@ -26,7 +26,7 @@ end
 
 local hud_icon_small = "content/ui/materials/icons/pocketables/hud/small/party_syringe_corruption"
 local pickup_name = "syringe_corruption_pocketable"
-local assist_notification_type = "cleansed"
+local assist_notification_type = "syringe_corruption"
 local vo_event
 local consume_on_use = true
 local givable = true

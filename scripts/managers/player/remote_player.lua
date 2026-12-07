@@ -3,6 +3,7 @@
 local AuthoritativePlayerInputHandler = require("scripts/managers/player/player_game_states/authoritative_player_input_handler")
 local PlayerManager = require("scripts/foundation/managers/player/player_manager")
 local Missions = require("scripts/settings/mission/mission_templates")
+local ProfileUtils = require("scripts/utilities/profile_utils")
 local RemotePlayer = class("RemotePlayer")
 
 RemotePlayer.init = function (self, unique_id, session_id, channel_id, peer_id, local_player_id, profile, slot, account_id, human_controlled, is_server, telemetry_ids, last_mission_id)
@@ -128,6 +129,12 @@ RemotePlayer.name = function (self)
 	local profile = self._profile
 
 	if profile and profile.name then
+		local account_manager = Managers.account
+
+		if account_manager:user_has_restriction() or account_manager:user_generated_content_restricted() then
+			return ProfileUtils.character_archetype_title(profile, true)
+		end
+
 		return profile.name
 	elseif HAS_STEAM and self._human_controlled then
 		local cached_name = self._cached_name
@@ -215,8 +222,17 @@ end
 RemotePlayer.companion_name = function (self)
 	local profile = self._profile
 	local companion = profile and profile.companion
+	local companion_name = companion and companion.name
 
-	return companion and companion.name
+	if companion_name and self._human_controlled then
+		local account_manager = Managers.account
+
+		if account_manager:user_has_restriction() or account_manager:user_generated_content_restricted() or account_manager:user_age_restricted() then
+			return ""
+		end
+	end
+
+	return companion_name
 end
 
 RemotePlayer.is_player_blocked = function (self)
