@@ -30,10 +30,10 @@ local talent_settings = {
 			toughness = 25,
 		},
 		cryptic_coherency_regen_aura = {
-			min_toughness_coherency_regen_rate_modifier = 0.25,
+			in_combat_toughness_coherency_regen_rate_multiplier = 0.25,
 		},
 		cryptic_coherency_regen_aura_improved = {
-			min_toughness_coherency_regen_rate_modifier = 0.5,
+			in_combat_toughness_coherency_regen_rate_multiplier = 0.5,
 			toughness = 25,
 		},
 		cryptic_ammo_aura = {
@@ -58,10 +58,10 @@ local talent_settings = {
 			max_burn_stacks = 8,
 		},
 		servo_skull_shooting_tagging = {
-			capacitance = 0.3,
+			capacitance = 0.25,
 			cooldown_modifier = 0.15,
 			duration = 2,
-			minimum_capacitance = 0.3,
+			minimum_capacitance = 0.25,
 		},
 		servo_skull_extra_charges = {
 			extra_grenade_charges = 2,
@@ -451,8 +451,8 @@ local talent_settings = {
 		},
 		cryptic_ranged_kills_coherency_toughness = {
 			duration = 10,
+			in_combat_toughness_coherency_regen_rate_multiplier = 0.075,
 			max_stacks = 5,
-			min_toughness_coherency_regen_rate_modifier = 0.075,
 		},
 		cryptic_coherency_toughness_on_ability = {
 			toughness_replenish_percent = 0.2,
@@ -504,8 +504,8 @@ local talent_settings = {
 		},
 		cryptic_melee_kills_coherency_toughness = {
 			duration = 5,
+			in_combat_toughness_coherency_regen_rate_multiplier = 0.075,
 			max_stacks = 5,
-			min_toughness_coherency_regen_rate_modifier = 0.075,
 		},
 		cryptic_dodge_improvements = {
 			dodge_linger_time_modifier = 0.25,

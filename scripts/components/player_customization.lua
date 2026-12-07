@@ -186,6 +186,24 @@ PlayerCustomization._customize = function (self, unit, item_definitions)
 	end
 end
 
+local function _apply_wrap_deform(unit, attach_settings, in_editor, deform_override_item)
+	if not deform_override_item or deform_override_item == "" then
+		return
+	end
+
+	VisualLoadoutCustomization.apply_material_override_item(unit, nil, false, deform_override_item, in_editor, attach_settings.item_definitions)
+end
+
+local function _find_any_headgear_item(items)
+	for ii = 1, #items do
+		local item = items[ii]
+
+		if item and item.slots and table.find(item.slots, "slot_gear_head") then
+			return item
+		end
+	end
+end
+
 PlayerCustomization.spawn_items = function (self, items, optional_mission_template)
 	local unit = self._unit
 	local attach_settings = self._attach_settings
@@ -195,8 +213,8 @@ PlayerCustomization.spawn_items = function (self, items, optional_mission_templa
 	local item_units = {}
 	local stabilize_neck
 
-	for i = 1, #items do
-		local item = items[i]
+	for ii = 1, #items do
+		local item = items[ii]
 
 		if item then
 			local item_data_clone = table.clone_instance(item)
@@ -244,7 +262,7 @@ PlayerCustomization.spawn_items = function (self, items, optional_mission_templa
 					local face_unit = self._face_unit or self:unit_in_slot("slot_body_face")
 
 					if face_unit then
-						VisualLoadoutCustomization.apply_material_override_item(face_unit, unit, false, item.mask_facial_hair_item, in_editor, attach_settings.item_definitions)
+						VisualLoadoutCustomization.apply_material_override_item(face_unit, nil, false, item.mask_facial_hair_item, in_editor, attach_settings.item_definitions)
 					end
 				end
 
@@ -252,22 +270,37 @@ PlayerCustomization.spawn_items = function (self, items, optional_mission_templa
 					local face_unit = self._face_unit or self:unit_in_slot("slot_body_face")
 
 					if face_unit then
-						VisualLoadoutCustomization.apply_material_override_item(face_unit, unit, false, item.mask_hair_item, in_editor, attach_settings.item_definitions)
+						VisualLoadoutCustomization.apply_material_override_item(face_unit, nil, false, item.mask_hair_item, in_editor, attach_settings.item_definitions)
 					end
 				end
 
-				local deform_override_items = item.deform_override_items
+				_apply_wrap_deform(unit, attach_settings, in_editor, item.facial_hair_deform_item)
+				_apply_wrap_deform(unit, attach_settings, in_editor, item.scar_deform_item)
 
-				if deform_override_items then
-					for _, deform_override_item in pairs(deform_override_items) do
-						VisualLoadoutCustomization.apply_material_override_item(item_unit, unit, false, deform_override_item, in_editor, attach_settings.item_definitions)
+				local headgear_deform_items = item.headgear_deform_items
+
+				if headgear_deform_items then
+					for jj = 1, #headgear_deform_items do
+						local headgear_deform_item_data = headgear_deform_items[jj]
+						local headgear_deform_override_item = headgear_deform_item_data.deform_override_item
+
+						if headgear_deform_override_item and headgear_deform_override_item ~= "" then
+							local any_headgear_item = _find_any_headgear_item(items)
+							local wanted_deform_mesh_source = any_headgear_item and any_headgear_item.deform_mesh_source
+
+							if headgear_deform_item_data.deform_mesh_source == wanted_deform_mesh_source then
+								_apply_wrap_deform(unit, attach_settings, in_editor, headgear_deform_item_data.deform_override_item)
+
+								break
+							end
+						end
 					end
 				end
 
 				local material_override_items = self:get_data(unit, "attachment_material_override_items")
 
 				for j = 1, #material_override_items do
-					if material_override_items[j].item_no == i and material_override_items[j].material_override_item then
+					if material_override_items[j].item_no == ii and material_override_items[j].material_override_item then
 						VisualLoadoutCustomization.apply_material_override_item(item_unit, unit, false, material_override_items[j].material_override_item, in_editor, attach_settings.item_definitions)
 					end
 				end

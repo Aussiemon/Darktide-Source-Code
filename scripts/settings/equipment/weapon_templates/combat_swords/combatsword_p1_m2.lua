@@ -90,7 +90,6 @@ weapon_template.actions = {
 		anim_event_3p = "attack_swing_charge_down_left",
 		kind = "windup",
 		start_input = "start_attack",
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -138,6 +137,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_parry_special",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -316,7 +320,6 @@ weapon_template.actions = {
 		hit_stop_anim = "attack_hit",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -364,6 +367,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_parry_special",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -540,7 +548,6 @@ weapon_template.actions = {
 		hit_stop_anim = "hit_stop",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -589,6 +596,11 @@ weapon_template.actions = {
 			special_action = {
 				action_name = "action_parry_special",
 				chain_time = 0.5,
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -691,7 +703,6 @@ weapon_template.actions = {
 		hit_stop_anim = "attack_hit",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -739,6 +750,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_parry_special",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)

@@ -120,6 +120,24 @@ local ARCHETYPE_OVERRIDES = {
 			top_icon_texture = "content/ui/materials/icons/character_creator/home_planet",
 		},
 	},
+	dauntless = {
+		childhood = {
+			description = "loc_character_creator_early_life_introduction_dauntless",
+			title = "loc_character_create_title_early_life_dauntless",
+		},
+		growing_up = {
+			description = "loc_character_creator_find_your_path_introduction",
+			title = "loc_character_create_title_find_your_path",
+		},
+		formative_event = {
+			description = "loc_character_creator_spiritual_undertaking_introduction",
+			title = "loc_character_create_title_spiritual_undertaking",
+		},
+		crime = {
+			description = "loc_dauntless_devotion_menu_description",
+			title = "loc_dauntless_devotion_menu_title",
+		},
+	},
 	ogryn = {
 		appearance = {
 			top_icon_texture = "content/ui/materials/icons/character_creator/appearence_ogryn",

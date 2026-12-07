@@ -592,6 +592,27 @@ local health_bar_segment_definition = UIWidget.create_definition({
 			color = UIHudSettings.color_tint_8,
 		},
 	},
+	{
+		pass_type = "texture",
+		style_id = "reduced_health",
+		value = "content/ui/materials/patterns/diagonal_lines_pattern_01",
+		style = {
+			horizontal_alignment = "left",
+			vertical_alignment = "center",
+			offset = {
+				0,
+				0,
+				5,
+			},
+			size = bar_size,
+			color = {
+				255,
+				170,
+				170,
+				170,
+			},
+		},
+	},
 }, "bar", nil, bar_size)
 
 return {

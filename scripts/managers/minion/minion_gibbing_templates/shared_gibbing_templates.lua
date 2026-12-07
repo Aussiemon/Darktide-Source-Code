@@ -134,6 +134,11 @@ shared_gibbing_templates.vfx.phosphor_stump = {
 	node_name = "fx_blood",
 	particle_effect = vfx_set.phosphor,
 }
+shared_gibbing_templates.vfx.explosion_holy = {
+	linked = true,
+	node_name = "fx_blood",
+	particle_effect = "content/fx/particles/abilities/dauntless/hordes_buff_dauntless_light_of_good_explosion",
+}
 shared_gibbing_templates.sfx = {}
 shared_gibbing_templates.sfx.warp_gib_lightning = {
 	sound_event = "wwise/events/weapon/play_psyker_lightning_bolt_impact_death",
@@ -165,6 +170,9 @@ shared_gibbing_templates.sfx.arc_gib = {
 }
 shared_gibbing_templates.sfx.arc_stump = {
 	sound_event = "wwise/events/weapon/play_psyker_lightning_bolt_impact_death",
+}
+shared_gibbing_templates.sfx.explosion_holy = {
+	sound_event = "wwise/events/player/play_horde_mode_buff_holy_head_burst",
 }
 shared_gibbing_templates.head = {
 	extra_hit_zone_actors_to_destroy = nil,

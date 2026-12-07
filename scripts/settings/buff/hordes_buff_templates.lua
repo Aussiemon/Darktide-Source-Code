@@ -187,7 +187,7 @@ templates.hordes_buff_melee_damage_on_missing_wounds = {
 
 		if health_extension then
 			local max_wounds = health_extension:max_wounds()
-			local max_health = health_extension:max_health()
+			local max_health = health_extension:wound_max_health()
 			local damage_taken = health_extension:damage_taken()
 			local permanent_damage_taken = health_extension:permanent_damage_taken()
 			local current_wounds = Health.calculate_num_segments(math.max(damage_taken, permanent_damage_taken), max_health, max_wounds)

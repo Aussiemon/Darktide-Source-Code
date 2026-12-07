@@ -1091,7 +1091,7 @@ MainMenuView._show_character_details = function (self, show, profile)
 
 		self._widgets_by_name.character_info.content.character_archetype_title = string.format("%s %s", character_archetype_title, character_level)
 		self._widgets_by_name.character_info.content.character_name = ProfileUtils.character_name(profile)
-		self._widgets_by_name.character_info.content.archetype_icon = profile.archetype.archetype_badge
+		self._widgets_by_name.character_info.style.archetype_icon.material_values.badge = profile.archetype.archetype_badge
 
 		local player_title = ProfileUtils.character_title(profile)
 

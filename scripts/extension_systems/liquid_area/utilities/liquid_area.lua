@@ -8,6 +8,10 @@ local NAV_MESH_LATERAL, DISTANCE_FROM_NAV_MESH = LiquidAreaSettings.nav_mesh_lat
 local UNIT_TEMPLATE_NAME = "liquid_area"
 
 LiquidArea.try_create = function (position, flow_direction, nav_world, liquid_area_template, optional_source_unit, optional_max_liquid, optional_not_on_other_liquids, optional_source_item, optional_source_side)
+	if not Managers.state.game_session:is_server() then
+		return nil
+	end
+
 	local liquid_area_system = Managers.state.extension:system("liquid_area_system")
 	local traverse_logic = liquid_area_system:traverse_logic()
 	local nav_mesh_position = NavQueries.position_on_mesh_with_outside_position(nav_world, traverse_logic, position, NAV_MESH_ABOVE, NAV_MESH_BELOW, NAV_MESH_LATERAL, DISTANCE_FROM_NAV_MESH)
@@ -39,6 +43,10 @@ LiquidArea.start_paint = function ()
 end
 
 LiquidArea.paint = function (liquid_paint_id, max_liquid_paint_distance, position, nav_world, liquid_area_template, allow_liquid_unit_creation, optional_brush_size, optional_not_on_other_liquids, optional_source_unit, optional_source_item, optional_source_side)
+	if not Managers.state.game_session:is_server() then
+		return nil, false
+	end
+
 	local liquid_unit, created_new_liquid_unit = nil, false
 	local liquid_area_system = Managers.state.extension:system("liquid_area_system")
 	local traverse_logic = liquid_area_system:traverse_logic()

@@ -1,6 +1,7 @@
 ﻿-- chunkname: @scripts/settings/equipment/weapon_action_handler_data.lua
 
 local ActionUtility = require("scripts/extension_systems/weapon/actions/utilities/action_utility")
+local Breed = require("scripts/utilities/breed")
 local Ammo = require("scripts/utilities/ammo")
 local BuffSettings = require("scripts/settings/buff/buff_settings")
 local ItemSlotSettings = require("scripts/settings/item/item_slot_settings")
@@ -29,21 +30,24 @@ weapon_action_data.actions = {
 	aim = _require_weapon_action("action_aim"),
 	aim_force_field = _require_weapon_action("action_aim_force_field"),
 	aim_projectile = _require_weapon_action("action_aim_projectile"),
+	area_damage = _require_weapon_action("action_area_damage"),
+	block = _require_weapon_action("action_block"),
 	block_aiming = _require_weapon_action("action_block_aiming"),
 	block_unaim = _require_weapon_action("action_block_unaim"),
 	block_windup = _require_weapon_action("action_block_windup"),
-	block = _require_weapon_action("action_block"),
 	buff_target = _require_weapon_action("action_buff_target"),
 	chain_lightning = _require_weapon_action("action_chain_lightning"),
 	charge = _require_weapon_action("action_charge"),
 	charge_ammo = _require_weapon_action("action_charge_ammo"),
 	cryptic_chordclaw_activation = _require_weapon_action("action_cryptic_chordclaw_activation"),
 	damage_target = _require_weapon_action("action_damage_target"),
+	dauntless_prayer = _require_weapon_action("action_dauntless_prayer"),
+	dauntless_whip = _require_weapon_action("action_dauntless_whip"),
 	deploy_mine = _require_weapon_action("action_deploy_mine"),
 	discard = _require_weapon_action("action_discard"),
 	dummy = _require_weapon_action("action_dummy"),
-	flamer_gas = _require_weapon_action("action_flamer_gas"),
-	flamer_gas_burst = _require_weapon_action("action_flamer_gas_burst"),
+	flamer_gas = _require_weapon_action("action_shoot_flamer_gas"),
+	flamer_gas_burst = _require_weapon_action("action_shoot_flamer_gas_burst"),
 	give_pocketable = _require_weapon_action("action_give_pocketable"),
 	inspect = _require_weapon_action("action_inspect"),
 	inspect_3p = _require_weapon_action("action_inspect_3p"),
@@ -58,6 +62,7 @@ weapon_action_data.actions = {
 	place_deployable = _require_weapon_action("action_place_deployable"),
 	place_force_field = _require_weapon_action("action_place_force_field"),
 	place_pickup = _require_weapon_action("action_place_pickup"),
+	place_predicted_unit = _require_weapon_action("action_place_predicted_unit"),
 	position_finder = _require_weapon_action("action_position_finder"),
 	push = _require_weapon_action("action_push"),
 	ranged_load_special = _require_weapon_action("action_ranged_load_special"),
@@ -66,12 +71,14 @@ weapon_action_data.actions = {
 	reload_state = _require_weapon_action("action_reload_state"),
 	scan = _require_weapon_action("action_scan"),
 	scan_confirm = _require_weapon_action("action_scan_confirm"),
+	shoot_beam = _require_weapon_action("action_shoot_beam"),
 	shoot_hit_scan = _require_weapon_action("action_shoot_hit_scan"),
 	shoot_pellets = _require_weapon_action("action_shoot_pellets"),
 	shoot_projectile = _require_weapon_action("action_shoot_projectile"),
 	smite_targeting = _require_weapon_action("action_smite_targeting"),
 	spawn_projectile = _require_weapon_action("action_spawn_projectile"),
 	sweep = _require_weapon_action("action_sweep"),
+	sweep_allies = _require_weapon_action("action_sweep_allies"),
 	target_ally = _require_weapon_action("action_target_ally"),
 	target_finder = _require_weapon_action("action_target_finder"),
 	throw_grenade = _require_weapon_action("action_throw_grenade"),
@@ -302,7 +309,9 @@ weapon_action_data.action_kind_condition_funcs = {
 		return Overheat.can_vent(condition_func_params.inventory_slot_component)
 	end,
 	vent_warp_charge = function (action_settings, condition_func_params, used_input, t, time_in_action)
-		return WarpCharge.can_vent(condition_func_params.warp_charge_component, action_settings)
+		local archetype_warp_charge_template = condition_func_params.unit_data_extension:archetype().warp_charge
+
+		return WarpCharge.can_vent(condition_func_params.warp_charge_component, action_settings, archetype_warp_charge_template)
 	end,
 	throw_grenade = function (action_settings, condition_func_params, used_input, t, time_in_action)
 		local ability_has_keyword = _ability_has_keyword(action_settings, condition_func_params)
@@ -442,6 +451,12 @@ weapon_action_data.action_kind_condition_funcs = {
 			local lunge_character_state_component = condition_func_params.lunge_character_state_component
 
 			target_unit = lunge_character_state_component.lunge_target
+
+			if not target_unit then
+				local action_module_target_finder_component = condition_func_params.action_module_target_finder_component
+
+				target_unit = action_module_target_finder_component.target_unit_1
+			end
 		else
 			local action_module_target_finder_component = condition_func_params.action_module_target_finder_component
 
@@ -457,9 +472,16 @@ weapon_action_data.action_kind_condition_funcs = {
 
 		return can_use
 	end,
+	dauntless_prayer = function (action_settings, condition_func_params, used_input, t, time_in_action)
+		local ability_extension = condition_func_params.ability_extension
+		local ability_type = _ability_type(action_settings, condition_func_params)
+		local can_use = ability_extension:can_use_ability(ability_type)
+
+		return can_use
+	end,
 }
 
-local function _get_toggle_special_total_time(action_settings, action_params)
+local function _get_toggle_special_total_time(action_settings, action_params, condition_func_params)
 	local weapon = action_params.weapon
 	local inventory_slot_component = weapon.inventory_slot_component
 	local special_active = inventory_slot_component.special_active
@@ -468,7 +490,7 @@ local function _get_toggle_special_total_time(action_settings, action_params)
 end
 
 weapon_action_data.action_kind_total_time_funcs = {
-	reload_state = function (action_settings, action_params)
+	reload_state = function (action_settings, action_params, condition_func_params)
 		local weapon = action_params.weapon
 		local inventory_slot_component = weapon.inventory_slot_component
 		local weapon_template = weapon.weapon_template
@@ -527,6 +549,24 @@ local function _started_reload(condition_func_params, action_params, remaining_t
 	local reload_template = weapon_template.reload_template
 
 	return ReloadStates.started_reload(reload_template, inventory_slot_component)
+end
+
+local function _dauntless_syringe_can_use_on_target(condition_func_params, target_unit)
+	if not HEALTH_ALIVE[target_unit] or not condition_func_params.unit then
+		return false
+	end
+
+	local unit_data_extension = ScriptUnit.has_extension(target_unit, "unit_data_system")
+	local target_breed = unit_data_extension and unit_data_extension:breed()
+
+	if not Breed.is_player(target_breed) then
+		return false
+	end
+
+	local ability_extension = condition_func_params.ability_extension
+	local ability_type = ability_extension and ability_extension:ability_type_by_ability_name("dauntless_syringe")
+
+	return ability_extension ~= nil and ability_extension:can_use_ability(ability_type)
 end
 
 weapon_action_data.conditional_state_functions = {
@@ -680,19 +720,56 @@ weapon_action_data.conditional_state_functions = {
 
 		return not talent_extension:has_special_rule("allow_dash")
 	end,
-	has_lunge_target = function (condition_func_params, action_params, remaining_time, t)
-		local lunge_character_state_component = condition_func_params.lunge_character_state_component
-		local lunge_target = lunge_character_state_component and lunge_character_state_component.lunge_target or nil
-		local has_target = lunge_target ~= nil
+	should_lunge_to_target_dauntless = function (condition_func_params, action_params, remaining_time, t, dt, current_action_settings)
+		local owner_unit = condition_func_params.unit
+		local action_module_target_finder_component = condition_func_params.action_module_target_finder_component
+		local target_unit = action_module_target_finder_component and action_module_target_finder_component.target_unit_1
 
-		return has_target
+		if not _dauntless_syringe_can_use_on_target(condition_func_params, target_unit) then
+			return false
+		end
+
+		local can_do_lunge = condition_func_params.talent_extension:has_special_rule("allow_dash")
+		local min_distance_for_lunge = current_action_settings and current_action_settings.min_distance_for_lunge
+
+		if not min_distance_for_lunge then
+			return can_do_lunge
+		end
+
+		local owner_pos = POSITION_LOOKUP[owner_unit]
+		local target_pos = POSITION_LOOKUP[target_unit]
+
+		if not owner_pos or not target_pos then
+			return false
+		end
+
+		local distance = Vector3.distance(owner_pos, target_pos)
+
+		return can_do_lunge and min_distance_for_lunge <= distance
 	end,
-	has_no_lunge_target = function (condition_func_params, action_params, remaining_time, t)
-		local lunge_character_state_component = condition_func_params.lunge_character_state_component
-		local lunge_target = lunge_character_state_component and lunge_character_state_component.lunge_target or nil
-		local has_target = lunge_target ~= nil
+	should_use_close_dauntless = function (condition_func_params, action_params, remaining_time, t, dt, current_action_settings)
+		local action_module_target_finder_component = condition_func_params.action_module_target_finder_component
+		local target_unit = action_module_target_finder_component and action_module_target_finder_component.target_unit_1
 
-		return not has_target
+		if not _dauntless_syringe_can_use_on_target(condition_func_params, target_unit) then
+			return false
+		end
+
+		local should_lunge_to_target_dauntless = weapon_action_data.conditional_state_functions.should_lunge_to_target_dauntless(condition_func_params, action_params, remaining_time, t, dt, current_action_settings)
+
+		return not should_lunge_to_target_dauntless
+	end,
+	no_valid_dauntless_target = function (condition_func_params, action_params, remaining_time, t, dt, current_action_settings)
+		local action_module_target_finder_component = condition_func_params.action_module_target_finder_component
+		local target_unit = action_module_target_finder_component and action_module_target_finder_component.target_unit_1
+
+		return not _dauntless_syringe_can_use_on_target(condition_func_params, target_unit)
+	end,
+	has_target = function (condition_func_params, action_params, remaining_time, t, dt, current_action_settings)
+		local action_module_target_finder_component = condition_func_params.action_module_target_finder_component
+		local target_unit = action_module_target_finder_component and action_module_target_finder_component.target_unit_1
+
+		return target_unit ~= nil
 	end,
 	cryptic_chordclaw_do_big_sticky_attack = function (condition_func_params, action_params, remaining_time, t)
 		local talent_extension = condition_func_params.talent_extension
@@ -713,6 +790,9 @@ weapon_action_data.conditional_state_functions = {
 weapon_action_data.action_kind_to_running_action_chain_event = {
 	aim = {
 		has_charge = true,
+	},
+	area_damage = {
+		charge_depleted = true,
 	},
 	block = {
 		has_blocked = true,
@@ -763,12 +843,21 @@ weapon_action_data.action_kind_to_running_action_chain_event = {
 		no_mission_zone = true,
 		stop_scanning = true,
 	},
+	shoot_beam = {
+		charge_depleted = true,
+	},
+	shoot_hit_scan = {
+		charge_depleted = true,
+	},
 	smite_targeting = {
 		fully_charged = true,
 	},
 	spawn_projectile = {
 		force_vent = true,
 		out_of_charges = true,
+	},
+	use_syringe = {
+		exit_without_target = true,
 	},
 	vent_overheat = {
 		fully_vented = true,

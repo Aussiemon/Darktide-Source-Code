@@ -11,6 +11,7 @@ local UnitTemplate = require("scripts/extension_systems/unit_templates/utilities
 local GAME_OBJECT_TYPE = "player_unit"
 local PLAYER_AIM_CONSTRAINT_DISTANCE = 5
 local player_character_social_hub_unit_template = {
+	requires_unit_sync = true,
 	local_unit = function (unit_name, position, rotation, material, player, breed, side_id, optional_starting_state, input_handler, random_seed, ...)
 		unit_name = unit_name or breed.base_unit
 

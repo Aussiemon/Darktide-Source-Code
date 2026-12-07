@@ -222,6 +222,11 @@ function _execute(attacked_unit, damage_profile, target_index, target_number, po
 	local attacker_buff_extension = ScriptUnit.has_extension(attacking_unit, "buff_system")
 	local attacker_owner_buff_extension = ScriptUnit.has_extension(attacking_unit_owner_unit, "buff_system")
 	local target_buff_extension = ScriptUnit.has_extension(attacked_unit, "buff_system")
+
+	if is_critical_strike and target_buff_extension and target_buff_extension:has_keyword("critical_strike_immune") then
+		is_critical_strike = false
+	end
+
 	local attacker_unit_data_extension = ScriptUnit.has_extension(attacking_unit, "unit_data_system")
 	local attacker_breed_or_nil = attacker_unit_data_extension and attacker_unit_data_extension:breed()
 	local is_backstab, effective_backstab = AttackPositioning.is_backstabbing(attacked_unit, attacking_unit, attack_type, damage_profile)
@@ -317,6 +322,10 @@ function _execute(attacked_unit, damage_profile, target_index, target_number, po
 		local untargetable = target_breed_or_nil and target_breed_or_nil.is_untargetable
 		local damage_immune = target_buff_extension and target_buff_extension:has_keyword("damage_immune")
 		local has_random_damage_immunity = is_server and target_buff_extension and target_buff_extension:has_keyword("random_damage_immune")
+
+		if not has_random_damage_immunity and is_server and target_buff_extension and (attack_type == attack_types.ranged or attack_type == attack_types.explosion) then
+			has_random_damage_immunity = target_buff_extension:has_keyword("random_ranged_explosion_damage_immune")
+		end
 
 		if not damage_immune and has_random_damage_immunity then
 			local target_stat_buffs = target_buff_extension and target_buff_extension:stat_buffs()
@@ -456,14 +465,20 @@ end
 function _handle_attack(is_server, instakill, target_is_assisted, target_is_hogtied, attacked_unit, target_breed_or_nil, calculated_damage, attacking_unit, attacking_unit_owner_unit, hit_zone_name, damage_profile, attack_direction, hit_actor, attack_type, herding_template_or_nil, is_critical_strike, hit_world_position_or_nil, damage_type, target_weapon_template, target_buff_extension, unit_data_extension, wounds_shape, attacker_buff_extension, target_index)
 	local damage_dealt, actual_damage_dealt, result, damage_absorbed, damage, permanent_damage, one_hit_kill
 	local past_blocking = true
-	local damage_through_block
+	local damage_through_block, remaining_golden_health, absorbed_golden_health
 
 	if not instakill and Block.is_blocking(attacked_unit, attacking_unit, attack_type, target_weapon_template, is_server) then
 		local side_system = Managers.state.extension:system("side_system")
 		local is_ally = side_system:is_ally(attacked_unit, attacking_unit_owner_unit)
 		local damage_allowed = not is_ally or FriendlyFire.is_enabled(attacking_unit_owner_unit, attacked_unit, attack_type)
 		local target_is_player = Breed.is_player(target_breed_or_nil)
-		local is_blockable = Block.attack_is_blockable(damage_profile, attacked_unit, target_weapon_template, target_buff_extension)
+		local is_blockable, blocking_cost_requirement = Block.attack_is_blockable(damage_profile, attack_type, attacked_unit, target_weapon_template, target_buff_extension)
+
+		if blocking_cost_requirement ~= nil then
+			local blocking_cost_paid = Block.try_pay_blocking_cost_requirement(blocking_cost_requirement, damage_profile, attack_type, attacked_unit, target_buff_extension)
+
+			is_blockable = is_blockable and blocking_cost_paid
+		end
 
 		if is_blockable then
 			damage_dealt = 0
@@ -505,10 +520,10 @@ function _handle_attack(is_server, instakill, target_is_assisted, target_is_hogt
 			damage_absorbed = 0
 			result = attack_results.dodged
 		else
-			local is_invulnerable, is_damage_allowed, health_setting, current_health_damage, current_permanent_damage, max_health, max_wounds, toughness_template, weapon_toughness_template, current_toughness_damage, movement_state, shield_setting, attacked_unit_stat_buffs, attacked_unit_keywords, attacking_unit_stat_buffs, shield_template = DamageTakenCalculation.calculation_parameters(attacked_unit, target_breed_or_nil, damage_profile, attacking_unit, attacking_unit_owner_unit, hit_actor, attacker_buff_extension, attack_type)
+			local is_invulnerable, is_damage_allowed, health_setting, current_health_damage, current_permanent_damage, max_health, max_wounds, toughness_template, weapon_toughness_template, current_toughness_damage, movement_state, shield_setting, attacked_unit_stat_buffs, attacked_unit_keywords, attacking_unit_stat_buffs, shield_template, current_golden_health, max_golden_health = DamageTakenCalculation.calculation_parameters(attacked_unit, target_breed_or_nil, damage_profile, attacking_unit, attacking_unit_owner_unit, hit_actor, attacker_buff_extension, attack_type)
 			local tougness_damage
 
-			result, damage, permanent_damage, tougness_damage, damage_absorbed = DamageTakenCalculation.calculate_attack_result(calculated_damage, damage_profile, attack_type, attack_direction, instakill, is_invulnerable, is_damage_allowed, health_setting, current_health_damage, current_permanent_damage, max_health, max_wounds, toughness_template, weapon_toughness_template, current_toughness_damage, movement_state, shield_setting, attacked_unit_stat_buffs, attacked_unit_keywords, attacked_unit, damage_type, attacking_unit_stat_buffs, shield_template)
+			result, damage, permanent_damage, tougness_damage, damage_absorbed, remaining_golden_health, absorbed_golden_health = DamageTakenCalculation.calculate_attack_result(calculated_damage, damage_profile, attack_type, attack_direction, instakill, is_invulnerable, is_damage_allowed, health_setting, current_health_damage, current_permanent_damage, max_health, max_wounds, toughness_template, weapon_toughness_template, current_toughness_damage, movement_state, shield_setting, attacked_unit_stat_buffs, attacked_unit_keywords, attacked_unit, damage_type, attacking_unit_stat_buffs, shield_template, current_golden_health, max_golden_health)
 			damage_dealt = damage + permanent_damage
 			one_hit_kill = result == attack_results.died and max_health <= damage_dealt and current_health_damage <= max_health * 0.2
 
@@ -516,7 +531,7 @@ function _handle_attack(is_server, instakill, target_is_assisted, target_is_hogt
 				local target_is_player = Breed.is_player(target_breed_or_nil)
 
 				if target_is_player then
-					local is_blockable = Block.attack_is_blockable(damage_profile, attacked_unit, target_weapon_template, target_buff_extension)
+					local is_blockable = Block.attack_is_blockable(damage_profile, attack_type, attacked_unit, target_weapon_template, target_buff_extension)
 					local stamina_read_component = unit_data_extension:read_component("stamina")
 					local archetype = unit_data_extension:archetype()
 					local base_stamina_template = archetype.stamina
@@ -527,7 +542,7 @@ function _handle_attack(is_server, instakill, target_is_assisted, target_is_hogt
 					end
 				end
 
-				actual_damage_dealt = Damage.deal_damage(attacked_unit, target_breed_or_nil, attacking_unit, attacking_unit_owner_unit, result, attack_type, damage_profile, damage, permanent_damage, tougness_damage, hit_actor, attack_direction, hit_zone_name, herding_template_or_nil, is_critical_strike, damage_type, hit_world_position_or_nil, wounds_shape, instakill, damage_absorbed)
+				actual_damage_dealt = Damage.deal_damage(attacked_unit, target_breed_or_nil, attacking_unit, attacking_unit_owner_unit, result, attack_type, damage_profile, damage, permanent_damage, tougness_damage, hit_actor, attack_direction, hit_zone_name, herding_template_or_nil, is_critical_strike, damage_type, hit_world_position_or_nil, wounds_shape, instakill, damage_absorbed, remaining_golden_health, absorbed_golden_health)
 			end
 		end
 	end
@@ -831,6 +846,7 @@ function _record_stats(attack_result, attack_type, attacked_unit, attacking_unit
 		_attack_table.attacker_owner_buff_keywords = attacker_owner_buff_keywords or EMPTY_TABLE
 		_attack_table.attacker_health_percent = attacking_health_percent
 		_attack_table.attacking_unit = attacking_unit
+		_attack_table.attacked_unit = attacked_unit
 		_attack_table.damage_dealt = damage_dealt
 		_attack_table.damage_profile_name = damage_profile_name
 		_attack_table.damage_type = damage_type
@@ -910,6 +926,12 @@ local function _format_weapon_name(name)
 	return name
 end
 
+local function _grudge_mark_names(unit)
+	local boss_extension = ScriptUnit.has_extension(unit, "boss_system")
+
+	return boss_extension and boss_extension:grudge_mark_names()
+end
+
 function _record_telemetry(attacking_unit, attacked_unit, attack_result, attack_type, damage_dealt, damage_profile, damage_type, damage, permanent_damage, actual_damage_dealt, damage_absorbed, attacker_owner_breed_or_nil, target_breed_or_nil, instakill)
 	if not DEDICATED_SERVER then
 		return
@@ -937,6 +959,7 @@ function _record_telemetry(attacking_unit, attacked_unit, attack_result, attack_
 	if attacking_player then
 		data.victim = target_breed_or_nil and target_breed_or_nil.name
 		data.is_boss = target_breed_or_nil and target_breed_or_nil.is_boss
+		data.grudge_marks = data.is_boss and _grudge_mark_names(attacked_unit) or nil
 
 		if damage_dealt > 0 then
 			Managers.telemetry_reporters:reporter("player_dealt_damage"):register_event(attacking_player, data)
@@ -950,6 +973,7 @@ function _record_telemetry(attacking_unit, attacked_unit, attack_result, attack_
 	if attacked_player then
 		data.attacker = attacker_owner_breed_or_nil and attacker_owner_breed_or_nil.name
 		data.is_boss = attacker_owner_breed_or_nil and attacker_owner_breed_or_nil.is_boss
+		data.grudge_marks = data.is_boss and _grudge_mark_names(attacking_unit) or nil
 
 		if (damage_dealt > 0 or damage_absorbed > 0) and not instakill then
 			Managers.telemetry_reporters:reporter("player_taken_damage"):register_event(attacked_player, data)

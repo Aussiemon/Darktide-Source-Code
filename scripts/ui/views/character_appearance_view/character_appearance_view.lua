@@ -5,6 +5,7 @@ local ButtonPassTemplates = require("scripts/ui/pass_templates/button_pass_templ
 local CharacterAppearanceViewContentBlueprints = require("scripts/ui/views/character_appearance_view/character_appearance_view_content_blueprints")
 local CharacterAppearanceViewFontStyle = require("scripts/ui/views/character_appearance_view/character_appearance_view_font_style")
 local CharacterAppearanceViewSettings = require("scripts/ui/views/character_appearance_view/character_appearance_view_settings")
+local CharacterAppearanceViewTalentDetailsBlueprints = require("scripts/ui/views/character_appearance_view/character_appearance_view_talent_details_blueprints")
 local CharacterCreate = require("scripts/utilities/character_create")
 local Colors = require("scripts/utilities/ui/colors")
 local CompanionDogRestrictions = require("scripts/settings/character/companion_dog_restrictions")
@@ -20,6 +21,8 @@ local ProfileUtils = require("scripts/utilities/profile_utils")
 local Promise = require("scripts/foundation/utilities/promise")
 local ScriptWorld = require("scripts/foundation/utilities/script_world")
 local ScrollbarPassTemplates = require("scripts/ui/pass_templates/scrollbar_pass_templates")
+local TalentBuilderViewSettings = require("scripts/ui/views/talent_builder_view/talent_builder_view_settings")
+local TalentLayoutParser = require("scripts/ui/views/talent_builder_view/utilities/talent_layout_parser")
 local Text = require("scripts/utilities/ui/text")
 local UIProfileSpawner = require("scripts/managers/ui/ui_profile_spawner")
 local UIRenderer = require("scripts/managers/ui/ui_renderer")
@@ -28,6 +31,7 @@ local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local UIWidget = require("scripts/managers/ui/ui_widget")
 local UIWidgetGrid = require("scripts/ui/widget_logic/ui_widget_grid")
 local UIWorldSpawner = require("scripts/managers/ui/ui_world_spawner")
+local ViewElementGrid = require("scripts/ui/view_elements/view_element_grid/view_element_grid")
 local ViewElementInputLegend = require("scripts/ui/view_elements/view_element_input_legend/view_element_input_legend")
 local ARCHETYPE_PAGES = CharacterAppearanceViewSettings.archetype_pages
 local EYE_TYPES = CharacterAppearanceViewSettings.eye_types
@@ -44,6 +48,19 @@ local MINDWIPEABLE_PAGES = {
 	personality = true,
 	voice = true,
 }
+local NAME_ERRORS = {
+	default = "loc_character_create_name_validation_failed_generic",
+	invalid_characters = "loc_character_create_name_validation_failed_invalid_characters",
+	invalid_format = "loc_character_create_name_validation_failed_invalid_format",
+	invalid_length = "loc_character_create_name_validation_failed_invalid_length",
+	prohibited_name = "loc_character_create_name_validation_failed_prohibited_name",
+	too_many_digits = "loc_character_create_name_validation_failed_too_many_digits",
+	too_short = "loc_character_create_name_validation_failed_too_short",
+}
+local NAME_ERRORS_COMPANION = table.clone(NAME_ERRORS)
+
+NAME_ERRORS_COMPANION.invalid_characters = "loc_character_create_name_validation_failed_invalid_characters_alphanumerical"
+
 local RTPC_EFFECT_X = "vox_effect_01"
 local RTPC_EFFECT_Y = "vox_effect_02"
 local RTPC_EFFECT_SLIDER = "vox_effect_03"
@@ -78,10 +95,21 @@ CharacterAppearanceView.init = function (self, settings, context)
 	end
 end
 
+CharacterAppearanceView.destroy = function (self)
+	self:_cancel_promises()
+	CharacterAppearanceView.super.destroy(self)
+end
+
 CharacterAppearanceView.on_enter = function (self)
 	self._character_create_promise = Promise:new()
 
 	self._character_create_promise:next(function ()
+		self._character_create_promise = nil
+
+		if self._destroyed then
+			return
+		end
+
 		local input_manager = Managers.input
 		local name = self.__class_name
 
@@ -167,8 +195,6 @@ CharacterAppearanceView.on_enter = function (self)
 
 		self:_trigger_transition_fade_animation(false)
 		self:_open_page(1)
-
-		self._character_create_promise = nil
 	end)
 
 	if not self._character_create then
@@ -380,11 +406,6 @@ CharacterAppearanceView._get_pages = function (self)
 		end,
 		on_leave = function (page, next_page)
 			self:_reset_camera()
-
-			local option = self._character_create:planet()
-			local page_leave_sound = option and option.page_leave_sound or UISoundEvents.stop_ui_character_create_select_cartel_loops
-
-			Managers.ui:play_2d_sound(page_leave_sound)
 		end,
 		grids = {
 			{
@@ -1622,18 +1643,17 @@ CharacterAppearanceView._get_pages = function (self)
 			},
 		},
 	}
+	local crime_page_uses_background = archetype == "cryptic"
 	local crime_page = {
 		name = "crime",
-		show_character = archetype ~= "cryptic",
+		show_character = not crime_page_uses_background,
 		show_companion = archetype == "adamant" and not self._is_barber_mindwipe,
 		on_enter = function (page, previous_page)
-			if archetype == "cryptic" then
-				local widgets, widgets_by_name = self:_create_crime_widgets()
+			if crime_page_uses_background then
+				local widgets, widgets_by_name = self:_create_crime_widgets("content/ui/materials/backgrounds/backstory/cryptic_crime")
 
 				self:_setup_page_widgets(widgets, widgets_by_name)
-			end
-
-			if archetype ~= "cryptic" then
+			else
 				self._profile_spawner:disable_rotation_input(self:_is_in_barber_chair())
 			end
 
@@ -1648,7 +1668,7 @@ CharacterAppearanceView._get_pages = function (self)
 			end
 		end,
 		on_leave = function (page, next_page)
-			if archetype == "cryptic" then
+			if crime_page_uses_background then
 				self:_destroy_page_widgets()
 			end
 		end,
@@ -1657,6 +1677,133 @@ CharacterAppearanceView._get_pages = function (self)
 		end,
 		grids = {
 			{
+				template = "button",
+				init = function (grid_index, grid_data)
+					return self:_generate_main_grid_widgets(grid_index, grid_data)
+				end,
+				options = function ()
+					return self:_get_crime_options()
+				end,
+				selected_option = function ()
+					local option = self._character_create:crime()
+
+					return option and option.id
+				end,
+				description = Localize(archetype_page_data.crime.description),
+				stack_backstory = archetype == "dauntless",
+				top_frame = function (page, grid_size, grid_scenegraph)
+					local page_data = archetype_page_data.crime
+					local passes = {
+						{
+							pass_type = "texture",
+							style_id = "top_frame",
+							value = "content/ui/materials/frames/character_creator_top",
+							value_id = "top_frame",
+							style = {
+								horizontal_alignment = "center",
+								vertical_alignment = "top",
+								offset = {
+									0,
+									0,
+									2,
+								},
+							},
+						},
+						{
+							pass_type = "texture",
+							style_id = "top_frame_extra",
+							value = "content/ui/materials/effects/character_creator_top_candles",
+							value_id = "top_frame_extra",
+							style = {
+								horizontal_alignment = "center",
+								vertical_alignment = "top",
+								offset = {
+									0,
+									0,
+									2,
+								},
+							},
+						},
+						{
+							pass_type = "text",
+							style_id = "text_title",
+							value_id = "text_title",
+							value = Utf8.upper(Localize(page_data.title)),
+							style = table.merge(table.clone(CharacterAppearanceViewFontStyle.header_text_style), {
+								offset = {
+									0,
+									150,
+									3,
+								},
+							}),
+						},
+						{
+							pass_type = "texture",
+							style_id = "icon",
+							value_id = "icon",
+							value = page_data.top_icon_texture,
+							style = {
+								horizontal_alignment = "center",
+								vertical_alignment = "top",
+								size = {
+									100,
+									100,
+								},
+								offset = {
+									0,
+									30,
+									2,
+								},
+							},
+						},
+					}
+					local size = {
+						485,
+						230,
+					}
+					local offset = {
+						-(size[1] - grid_size[1]) * 0.5,
+						25 - size[2],
+						0,
+					}
+					local definition = UIWidget.create_definition(passes, grid_scenegraph, nil, size)
+
+					definition.offset = offset
+
+					return definition
+				end,
+			},
+		},
+	}
+	local crime_page_side_scroll = {
+		name = "crime",
+		render_world = true,
+		show_character = false,
+		show_companion = false,
+		on_enter = function (page, previous_page)
+			local grids = page.grids
+
+			if grids then
+				for ii = 1, #grids do
+					local grid = grids[ii]
+
+					self:_populate_page_grid(1, grid)
+				end
+			end
+
+			if previous_page.index > page.index then
+				self:_trigger_transition_fade_animation(true)
+			end
+		end,
+		on_continue = function (page)
+			return self:_fetch_suggested_names()
+		end,
+		on_leave = function (page, next_page)
+			self:_reset_camera()
+		end,
+		grids = {
+			{
+				stack_backstory = true,
 				template = "button",
 				init = function (grid_index, grid_data)
 					return self:_generate_main_grid_widgets(grid_index, grid_data)
@@ -1801,9 +1948,10 @@ CharacterAppearanceView._get_pages = function (self)
 			local name = input_widget and input_widget.content.input_text
 
 			if name then
-				local error_message = input_widget.content.error_message
+				local name_limits = input_widget.content.element.name_limits
+				local name_errors = NAME_ERRORS
 
-				self:_check_input_errors(name, error_message)
+				self:_check_input_errors(name, name_errors, name_limits)
 			end
 
 			if not self._is_barber_mindwipe and archetype == "cryptic" and previous_page.index < page.index then
@@ -1841,7 +1989,10 @@ CharacterAppearanceView._get_pages = function (self)
 				if data.permitted == false then
 					local support_widgets = self._page_grids and self._page_grids[1] and self._page_grids[1].support_widgets_by_name
 					local input_widget = support_widgets and support_widgets.name_input
-					local error_message = input_widget and input_widget.content.error_message
+					local name_limits = input_widget and input_widget.content.element.name_limits
+					local name_errors = NAME_ERRORS
+					local error_key = name_errors and (name_errors[data.errorType] or name_errors.default)
+					local error_message = error_key and Localize(error_key, true, name_limits)
 
 					self:_update_continue_button("input_error", true, error_message)
 
@@ -1902,9 +2053,10 @@ CharacterAppearanceView._get_pages = function (self)
 			self:_pan_camera(false)
 
 			if input_widget then
-				local error_message = input_widget.content.error_message
+				local name_limits = input_widget and input_widget.content.element.name_limits
+				local name_errors = NAME_ERRORS_COMPANION
 
-				self:_check_input_errors(name, error_message)
+				self:_check_input_errors(name, name_errors, name_limits)
 			end
 		end,
 		on_leave = function ()
@@ -1925,7 +2077,10 @@ CharacterAppearanceView._get_pages = function (self)
 				if data.permitted == false then
 					local support_widgets = self._page_grids and self._page_grids[1] and self._page_grids[1].support_widgets_by_name
 					local input_widget = support_widgets and support_widgets.companion_name_input
-					local error_message = input_widget and input_widget.content.error_message
+					local name_limits = input_widget and input_widget.content.element.name_limits
+					local name_errors = NAME_ERRORS_COMPANION
+					local error_key = name_errors and (name_errors[data.errorType] or name_errors.default)
+					local error_message = error_key and Localize(error_key, true, name_limits)
 
 					self:_update_continue_button("input_error", true, error_message)
 
@@ -2014,6 +2169,17 @@ CharacterAppearanceView._get_pages = function (self)
 			planet_page_side_scroll,
 			appearance_page,
 			voice_page,
+			name_page,
+		}
+	elseif archetype == "dauntless" then
+		pages = {
+			planet_page,
+			childhood_page,
+			growing_up_page,
+			formative_event_page,
+			appearance_page,
+			personality_page,
+			crime_page_side_scroll,
 			name_page,
 		}
 	else
@@ -2278,8 +2444,7 @@ CharacterAppearanceView._create_growing_up_widgets = function (self)
 	return widgets
 end
 
-CharacterAppearanceView._create_crime_widgets = function (self)
-	local material = "content/ui/materials/backgrounds/backstory/cryptic_crime"
+CharacterAppearanceView._create_crime_widgets = function (self, material)
 	local textures = {
 		{
 			size = {
@@ -2327,8 +2492,11 @@ CharacterAppearanceView._create_crime_widgets = function (self)
 	local widgets = {
 		widget,
 	}
+	local widgets_by_name = {
+		background = widget,
+	}
 
-	return widgets
+	return widgets, widgets_by_name
 end
 
 CharacterAppearanceView._create_formative_event_widgets = function (self)
@@ -2794,16 +2962,11 @@ CharacterAppearanceView._show_final_popup = function (self)
 						if not self.__deleted then
 							local character_create = self._character_create
 							local profile_character_height = character_create:height()
+							local profile_character_body_build = character_create:body_build()
 							local profile = character_create and character_create:profile()
 							local loadout = profile and profile.loadout
 
 							if loadout then
-								local changed_items = self._character_create:filter_changed_items(real_profile)
-
-								if changed_items then
-									Items.equip_slot_master_items(changed_items)
-								end
-
 								local real_unit = player.player_unit
 								local character_id = real_profile.character_id
 
@@ -2820,6 +2983,20 @@ CharacterAppearanceView._show_final_popup = function (self)
 									local spawn_scale = Vector3(scale, scale, scale)
 
 									Unit.set_local_scale(real_unit, 1, spawn_scale)
+								end
+
+								if self._character_create:has_modifications(real_profile, {
+									"body_build",
+								}) then
+									Managers.data_service.profiles:set_character_body_build(character_id, profile_character_body_build)
+
+									real_profile.character_body_build = profile_character_body_build
+								end
+
+								local changed_items = self._character_create:filter_changed_items(real_profile)
+
+								if changed_items then
+									Items.equip_slot_master_items(changed_items)
 								end
 							end
 
@@ -2920,9 +3097,34 @@ CharacterAppearanceView._open_page = function (self, index)
 	local current_page = self._pages[self._active_page_number]
 
 	if current_page and current_page.on_leave then
+		local options = table.safe_get(current_page, "grids", 1, "options")
+
+		options = options and options()
+
+		local selected_option = table.safe_get(current_page, "grids", 1, "selected_option")
+
+		selected_option = selected_option and selected_option()
+
+		if options then
+			local _, option = table.find_by_key(options, "value", selected_option)
+
+			if type(option) == "table" then
+				local option_data = option.data
+
+				if option_data then
+					local page_leave_sound = option_data.page_leave_sound
+
+					if page_leave_sound then
+						Managers.ui:play_2d_sound(page_leave_sound)
+					end
+				end
+			end
+		end
+
 		current_page.on_leave(current_page, self._pages[index])
 	end
 
+	self:_set_talent_details(nil)
 	self:_clear_continue_disable_data()
 
 	for ii = 1, #self._page_grids do
@@ -3193,8 +3395,8 @@ CharacterAppearanceView.update = function (self, dt, t, input_service)
 		self._transition_fade_animation_id = nil
 	end
 
-	for ii = 1, #self._page_grids do
-		local page_grids = self._page_grids[ii]
+	for i = 1, #self._page_grids do
+		local page_grids = self._page_grids[i]
 		local grid = page_grids.grid
 
 		if grid then
@@ -3202,8 +3404,8 @@ CharacterAppearanceView.update = function (self, dt, t, input_service)
 
 			local widgets = page_grids.widgets
 
-			for jj = 1, #widgets do
-				local widget = widgets[jj]
+			for ii = 1, #widgets do
+				local widget = widgets[ii]
 				local content = widget.content
 				local element = content.element
 				local visible = grid:is_widget_visible(widget)
@@ -3239,6 +3441,28 @@ CharacterAppearanceView.update = function (self, dt, t, input_service)
 					end
 				else
 					widget.content.show_warning = nil
+				end
+			end
+
+			local support_widgets = page_grids.support_widgets
+
+			for ii = 1, #support_widgets do
+				local support_widget = support_widgets[ii]
+				local content = support_widget.content
+
+				if not content.is_grid_widget then
+					local element = content.element
+					local template_name = element and element.template
+					local template = template_name and CharacterAppearanceViewContentBlueprints[template_name]
+
+					if support_widget.template then
+						template_name = support_widget.template
+						template = template_name and CharacterAppearanceViewContentBlueprints[template_name]
+					end
+
+					if template and template.update then
+						template.update(self, support_widget, input_service, dt, t)
+					end
 				end
 			end
 		end
@@ -3337,7 +3561,6 @@ CharacterAppearanceView.update = function (self, dt, t, input_service)
 				parent:_update_wallets()
 				parent:play_vo_events(VO_EVENTS.mindwipe_conclusion, "training_ground_psyker_a", nil, 0.5)
 
-				local profile_character_height = character_create:height()
 				local player = Managers.player:local_player(1)
 				local real_profile = player:profile()
 				local archetype = real_profile and real_profile.archetype
@@ -3447,20 +3670,18 @@ CharacterAppearanceView._update_continue_button = function (self, check_id, disa
 		end
 	end
 
-	if previous_active_error_id ~= active_error_id then
-		widget.content.active_error_id = active_error_id
-		self._widgets_by_name.error_continue.content.text = active_error_id and widget.content.disabled_by_id and widget.content.disabled_by_id[active_error_id] or ""
+	widget.content.active_error_id = active_error_id
+	self._widgets_by_name.error_continue.content.text = active_error_id and widget.content.disabled_by_id and widget.content.disabled_by_id[active_error_id] or ""
 
-		local scenegraph_width = self:_scenegraph_size("error_input")
-		local error_width, error_height = Text.text_size(self._ui_renderer, self._widgets_by_name.error_continue.content.text, self._widgets_by_name.error_continue.style.text, {
-			scenegraph_width,
-			0,
-		})
-		local margin = 20
+	local scenegraph_width = self:_scenegraph_size("error_input")
+	local error_width, error_height = Text.text_size(self._ui_renderer, self._widgets_by_name.error_continue.content.text, self._widgets_by_name.error_continue.style.text, {
+		scenegraph_width,
+		0,
+	})
+	local margin = 20
 
-		self:_set_scenegraph_size("error_input", nil, error_height + margin)
-		self:_set_scenegraph_size("error_input_content", math.min(error_width + margin, scenegraph_width), error_height + margin)
-	end
+	self:_set_scenegraph_size("error_input", nil, error_height + margin)
+	self:_set_scenegraph_size("error_input_content", math.min(error_width + margin, scenegraph_width), error_height + margin)
 
 	local is_continue_disabled = widget.content.disabled_by_id and not table.is_empty(widget.content.disabled_by_id)
 	local continue_button_action_display_name, continue_button_text
@@ -3630,17 +3851,7 @@ CharacterAppearanceView.on_exit = function (self)
 		self._confirm_popup_id = nil
 	end
 
-	if self._character_create_promise then
-		self._character_create_promise:cancel()
-
-		self._character_create_promise = nil
-	end
-
-	if self._fetch_all_profiles_promise then
-		self._fetch_all_profiles_promise:cancel()
-
-		self._fetch_all_profiles_promise = nil
-	end
+	self:_cancel_promises()
 
 	if self._page_grids then
 		for ii = 1, #self._page_grids do
@@ -3652,6 +3863,20 @@ CharacterAppearanceView.on_exit = function (self)
 	self:_destroy_background()
 	self:_destroy_renderer()
 	CharacterAppearanceView.super.on_exit(self)
+end
+
+CharacterAppearanceView._cancel_promises = function (self)
+	if self._character_create_promise then
+		self._character_create_promise:cancel()
+
+		self._character_create_promise = nil
+	end
+
+	if self._fetch_all_profiles_promise then
+		self._fetch_all_profiles_promise:cancel()
+
+		self._fetch_all_profiles_promise = nil
+	end
 end
 
 CharacterAppearanceView._get_planet_options = function (self)
@@ -3686,16 +3911,6 @@ CharacterAppearanceView._get_planet_options = function (self)
 					corners_widget_content.left_upper = frames.left_upper
 					corners_widget_content.right_lower = frames.right_lower
 					corners_widget_content.right_upper = frames.right_upper
-				end
-
-				if option.rotation then
-					local instant = pressed_options and pressed_options.initialization_press
-
-					self:_rotate_camera(Quaternion.from_euler_angles_xyz(unpack(option.rotation)), instant)
-				else
-					local skip_animation = pressed_options and (pressed_options.skip_animation or pressed_options.initialization_press)
-
-					self:_move_background_to_position(option, skip_animation)
 				end
 
 				local grid_index = 2
@@ -3959,23 +4174,23 @@ CharacterAppearanceView._update_appearance_background = function (self)
 	end
 end
 
-CharacterAppearanceView._generate_backstory_grid_widgets = function (self, grid_index, grid_data)
-	local widgets = {}
-	local alignment_list = {}
-	local grid_start_name = "grid_" .. grid_index .. "_"
-	local grid_scenegraph = grid_start_name .. "pivot"
-	local grid_area_scenegraph = grid_start_name .. "area"
+local BACKSTORY_DEFAULT_WIDTH = 520
+local STACKED_BACKSTORY_SPACING = 50
+local STACKED_GRIDS_HEIGHT = 640
+local STACKED_GRIDS_MAX_HEIGHT = 700
+
+CharacterAppearanceView._backstory_info_templates = function (self, grid_data, background_width)
 	local title_font_style = CharacterAppearanceViewFontStyle.option_title_style
 	local description_font_style = CharacterAppearanceViewFontStyle.description_style
 	local option_title = Utf8.upper(Localize(grid_data.display_name))
 	local option_description = Localize(grid_data.description)
-	local content_width = 440
 	local background_margin = {
 		40,
 		40,
 	}
+	local content_width = background_width - background_margin[1] * 2
 	local background_size = {
-		content_width + background_margin[1] * 2,
+		background_width,
 		0,
 	}
 	local title_height = Text.text_height(self._ui_renderer, option_title, title_font_style, {
@@ -4160,11 +4375,38 @@ CharacterAppearanceView._generate_backstory_grid_widgets = function (self, grid_
 	local total_height = 0
 
 	for ii = 1, #backstory_info_templates do
+		total_height = total_height + backstory_info_templates[ii].size[2]
+	end
+
+	return backstory_info_templates, total_height
+end
+
+CharacterAppearanceView._generate_backstory_grid_widgets = function (self, grid_index, grid_data, stack_below_main_grid)
+	local widgets = {}
+	local alignment_list = {}
+	local grid_start_name = "grid_" .. grid_index .. "_"
+	local grid_scenegraph = grid_start_name .. "pivot"
+	local grid_area_scenegraph = grid_start_name .. "area"
+	local grid_1 = self._page_grids[1]
+	local grid_1_size = grid_1 and grid_1.size or {
+		0,
+		0,
+	}
+	local grid_1_position = grid_1 and grid_1.position or {
+		0,
+		0,
+	}
+	local background_width = stack_below_main_grid and grid_1_size[1] or BACKSTORY_DEFAULT_WIDTH
+	local backstory_info_templates, total_height = self:_backstory_info_templates(grid_data, background_width)
+	local background_size = {
+		background_width,
+		total_height,
+	}
+
+	for ii = 1, #backstory_info_templates do
 		local template = backstory_info_templates[ii]
 		local widget
 		local size = template.size
-
-		total_height = total_height + size[2]
 
 		if template.pass_template then
 			local definition = UIWidget.create_definition(template.pass_template, grid_scenegraph, nil, size)
@@ -4182,8 +4424,6 @@ CharacterAppearanceView._generate_backstory_grid_widgets = function (self, grid_
 			}
 		end
 	end
-
-	background_size[2] = total_height
 
 	local support_widget_definitions = {
 		grid_background = UIWidget.create_definition({
@@ -4286,16 +4526,16 @@ CharacterAppearanceView._generate_backstory_grid_widgets = function (self, grid_
 		support_widgets[name] = widget
 	end
 
-	local grid_1_size = self._page_grids[1] and self._page_grids[1].size or {
-		0,
-		0,
-	}
-	local grid_1_position = self._page_grids[1] and self._page_grids[1].position or {
-		0,
-		0,
-	}
-	local start_x_position = grid_1_position[1] + grid_1_size[1] + 40
-	local start_y_position = grid_1_position[2] + grid_1_size[2] - background_size[2]
+	local start_x_position, start_y_position
+
+	if stack_below_main_grid then
+		start_x_position = grid_1_position[1]
+		start_y_position = grid_1_position[2] + (self._stacked_grids_height or STACKED_GRIDS_HEIGHT) - background_size[2]
+	else
+		start_x_position = grid_1_position[1] + grid_1_size[1] + 40
+		start_y_position = grid_1_position[2] + grid_1_size[2] - background_size[2]
+	end
+
 	local grid_position = {
 		start_x_position,
 		start_y_position,
@@ -4307,6 +4547,13 @@ CharacterAppearanceView._generate_backstory_grid_widgets = function (self, grid_
 	}
 
 	return widgets, alignment_list, support_widgets, return_grid_data
+end
+
+CharacterAppearanceView._grid_size = function (self, grid_data)
+	return {
+		480,
+		grid_data.height or 600,
+	}
 end
 
 CharacterAppearanceView._generate_main_grid_widgets = function (self, grid_index, grid_data)
@@ -4324,10 +4571,7 @@ CharacterAppearanceView._generate_main_grid_widgets = function (self, grid_index
 	local page = self._pages[self._active_page_number]
 	local widgets = {}
 	local alignment_list = {}
-	local grid_size = {
-		480,
-		grid_data.height or 600,
-	}
+	local grid_size = self:_grid_size(grid_data)
 
 	for ii = 1, num_widgets do
 		local option = options[ii]
@@ -4449,6 +4693,33 @@ CharacterAppearanceView._generate_main_grid_widgets = function (self, grid_index
 
 	local profile = self._character_create:profile()
 	local selected_archetype = profile.archetype
+	local grid_position = {
+		25,
+		200,
+	}
+
+	if grid_data.stack_backstory then
+		local max_backstory_height = 0
+
+		for ii = 1, #options do
+			local _, backstory_height = self:_backstory_info_templates(options[ii].data, grid_size[1])
+
+			max_backstory_height = math.max(max_backstory_height, backstory_height)
+		end
+
+		local options_height = self:_grid_description_height(grid_data.description, grid_size[1]) + 10
+
+		for ii = 1, #alignment_list do
+			options_height = options_height + alignment_list[ii].size[2]
+		end
+
+		local required_height = options_height + STACKED_BACKSTORY_SPACING + max_backstory_height
+		local total_height = math.clamp(required_height, STACKED_GRIDS_HEIGHT, STACKED_GRIDS_MAX_HEIGHT)
+
+		self._stacked_grids_height = total_height
+		grid_size[2] = total_height - STACKED_BACKSTORY_SPACING - max_backstory_height
+	end
+
 	local widget_definitions = {
 		scrollbar = UIWidget.create_definition(ScrollbarPassTemplates.terminal_scrollbar, grid_scrollbar_scenegraph, {
 			using_custom_gamepad_navigation = true,
@@ -4516,8 +4787,8 @@ CharacterAppearanceView._generate_main_grid_widgets = function (self, grid_index
 					vertical_alignment = "center",
 					color = Color.black(80, true),
 					size = {
-						nil,
-						480,
+						grid_size[1],
+						grid_size[1],
 					},
 					offset = {
 						0,
@@ -4635,20 +4906,13 @@ CharacterAppearanceView._generate_main_grid_widgets = function (self, grid_index
 
 	if grid_data.description then
 		local text = grid_data.description
-		local style_name = "list_description_style"
-		local font_style = CharacterAppearanceViewFontStyle[style_name]
 		local x_offset = 20
-		local text_size = {
-			grid_description_widget.content.size[1] - x_offset * 2,
-			grid_description_widget.content.size[2],
-		}
-		local _, text_height = Text.text_size(self._ui_renderer, text, font_style, text_size)
-		local text_margin = 15
+		local text_width = grid_description_widget.content.size[1] - x_offset * 2
+		local text_height = self:_grid_description_height(text, grid_description_widget.content.size[1])
 
-		text_height = text_height + text_margin * 2
 		grid_description_widget.content.size[2] = text_height
 		grid_description_widget.style.text.size = {
-			text_size[1],
+			text_width,
 			text_height,
 		}
 		grid_description_widget.content.text = text
@@ -4662,14 +4926,27 @@ CharacterAppearanceView._generate_main_grid_widgets = function (self, grid_index
 		grid_area_scenegraph = grid_area_scenegraph,
 		grid_content_scenegraph = grid_content_scenegraph,
 		grid_scrollbar_scenegraph = grid_scrollbar_scenegraph,
-		grid_position = {
-			25,
-			200,
-		},
+		grid_position = grid_position,
 		focused_on_gamepad_navigation = focused_on_gamepad_navigation,
 	}
 
 	return widgets, alignment_list, support_widgets, return_grid_data
+end
+
+CharacterAppearanceView._grid_description_height = function (self, text, grid_width)
+	if not text then
+		return 0
+	end
+
+	local x_offset = 20
+	local text_margin = 15
+	local font_style = CharacterAppearanceViewFontStyle.list_description_style
+	local _, text_height = Text.text_size(self._ui_renderer, text, font_style, {
+		grid_width - x_offset * 2,
+		40,
+	})
+
+	return text_height + text_margin * 2
 end
 
 CharacterAppearanceView._update_widget_restrictions = function (self, widget, available, reason, reason_display_name)
@@ -4965,7 +5242,264 @@ CharacterAppearanceView._on_entry_pressed = function (self, current_widget, opti
 		on_focused_function(current_widget, pressed_options)
 	elseif on_pressed_function then
 		on_pressed_function(current_widget, pressed_options)
+
+		if grid_index == 1 then
+			local data = option.data
+			local is_table = type(data) == "table"
+			local talents = is_table and (data.conditional_base_talents or data.select_talents) or nil
+			local video_path = is_table and data.video or nil
+
+			self:_set_talent_details(talents, video_path)
+		end
 	end
+
+	local rotation = table.safe_get(option, "data", "rotation")
+
+	if rotation then
+		local instant = pressed_options and pressed_options.initialization_press
+
+		self:_rotate_camera(Quaternion.from_euler_angles_xyz(unpack(rotation)), instant)
+	end
+
+	local position = table.safe_get(option, "data", "position")
+
+	if position then
+		local skip_animation = pressed_options and (pressed_options.skip_animation or pressed_options.initialization_press)
+
+		self:_move_background_to_position(option.data, skip_animation)
+	end
+
+	local select_talents = table.safe_get(option, "data", "select_talents")
+
+	if select_talents then
+		self._character_create:select_talents(select_talents)
+	end
+end
+
+local TALENT_NODE_TYPE_BY_SLOT = {
+	slot_combat_ability = "ability",
+	slot_grenade_ability = "tactical",
+}
+local TALENT_NODE_TYPE_BY_ARCHETYPE = {
+	dauntless = "ability_choice",
+}
+
+CharacterAppearanceView._set_talent_details = function (self, conditional_base_talents, video_path)
+	local source = self._talent_details_source
+
+	if source and source.talents == conditional_base_talents and source.video_path == video_path then
+		return
+	end
+
+	self._talent_details_source = {
+		talents = conditional_base_talents,
+		video_path = video_path,
+	}
+
+	local visible = conditional_base_talents ~= nil
+
+	self._widgets_by_name.talent_details_background.content.visible = visible
+
+	local grid = self._talent_details_grid
+
+	if not visible then
+		if grid then
+			self:_remove_element("talent_details")
+
+			self._talent_details_grid = nil
+		end
+
+		return
+	end
+
+	if not grid then
+		local scenegraph_id = "talent_details_mask"
+		local grid_size = self._definitions.scenegraph_definition[scenegraph_id].size
+		local grid_settings = {
+			enable_gamepad_scrolling = true,
+			hide_background = true,
+			render_target_material = "content/ui/materials/render_target_masks/ui_render_target_straight_blur",
+			scrollbar_horizontal_offset = 12,
+			scrollbar_width = 7,
+			title_height = 0,
+			use_parent_ui_renderer = false,
+			widget_icon_load_margin = 5000,
+			grid_spacing = {
+				0,
+				0,
+			},
+			grid_size = grid_size,
+			mask_size = {
+				CharacterAppearanceViewSettings.talent_details_size[1],
+				grid_size[2],
+			},
+			top_divider_passes = {
+				{
+					pass_type = "texture",
+					value = "content/ui/materials/effects/dauntless_devotion_ability_frame_candles_top",
+					style = {
+						horizontal_alignment = "center",
+						vertical_alignment = "top",
+						size = {
+							1192,
+							305,
+						},
+						scale = {
+							0.5,
+							0.5,
+						},
+						color = Color.terminal_text_header(255, true),
+						offset = {
+							0,
+							-110,
+							0,
+						},
+					},
+				},
+			},
+		}
+		local layer = (self._draw_layer or 0) + 10
+
+		grid = self:_add_element(ViewElementGrid, "talent_details", layer, grid_settings, scenegraph_id)
+
+		self:_update_element_position(scenegraph_id, grid)
+		grid:set_empty_message("")
+		grid:update_dividers("content/ui/materials/dividers/dauntless_devotion_ability_frame_upper", {
+			596,
+			152.5,
+		}, {
+			0,
+			-110,
+		}, "content/ui/materials/dividers/horizontal_frame_big_lower", {
+			grid_size[1] + 40,
+			36,
+		}, {
+			0,
+			32,
+		})
+
+		self._talent_details_grid = grid
+	end
+
+	grid:present_grid_layout(self:_talent_details_layout(conditional_base_talents, video_path), CharacterAppearanceViewTalentDetailsBlueprints)
+end
+
+CharacterAppearanceView._talent_details_layout = function (self, conditional_base_talents, video_path)
+	local archetype = self._character_create:profile().archetype
+	local archetype_talents = archetype.talents
+	local settings_by_node_type = TalentBuilderViewSettings.settings_by_node_type
+	local text_color = Color.ui_terminal(255, true)
+	local width = CharacterAppearanceViewSettings.talent_details_size[1] - CharacterAppearanceViewSettings.talent_details_margin * 2
+	local talents = {}
+
+	for talent_name, selection_data in pairs(conditional_base_talents) do
+		local talent = archetype_talents[talent_name]
+
+		if talent then
+			local node_type = TALENT_NODE_TYPE_BY_ARCHETYPE[archetype.name] or TALENT_NODE_TYPE_BY_SLOT[selection_data.target_slot] or "default"
+			local node_settings = settings_by_node_type[node_type]
+
+			talents[#talents + 1] = {
+				node_type = node_type,
+				sort_order = node_settings.sort_order,
+				header = Localize(node_settings.display_name),
+				display_name = TalentLayoutParser.talent_title(talent, 1, text_color),
+				description = TalentLayoutParser.talent_description(talent, 1, text_color),
+				icon = talent.large_icon or talent.icon,
+				frame = node_settings.frame,
+				icon_mask = node_settings.icon_mask,
+				gradient_map = node_settings.gradient_map,
+			}
+		end
+	end
+
+	table.sort(talents, function (a, b)
+		if a.sort_order ~= b.sort_order then
+			return a.sort_order < b.sort_order
+		end
+
+		return a.display_name < b.display_name
+	end)
+
+	local layout = {}
+
+	if video_path then
+		layout[#layout + 1] = {
+			widget_type = "video",
+			video_path = video_path,
+		}
+	end
+
+	layout[#layout + 1] = {
+		widget_type = "dynamic_spacing",
+		size = {
+			width,
+			-28,
+		},
+	}
+	layout[#layout + 1] = {
+		widget_type = "header",
+		title = Localize("loc_character_create_starting_abilities"),
+		subtitle = Localize("loc_character_create_starting_abilities_description"),
+	}
+	layout[#layout + 1] = {
+		widget_type = "dynamic_spacing",
+		size = {
+			width,
+			15,
+		},
+	}
+	layout[#layout + 1] = {
+		widget_type = "talent_icons",
+		talents = talents,
+	}
+	layout[#layout + 1] = {
+		widget_type = "dynamic_spacing",
+		size = {
+			width,
+			20,
+		},
+	}
+
+	local previous_node_type
+
+	for ii = 1, #talents do
+		local talent = talents[ii]
+
+		if talent.node_type ~= previous_node_type then
+			layout[#layout + 1] = {
+				widget_type = "section_header",
+				text = talent.header,
+			}
+			layout[#layout + 1] = {
+				widget_type = "dynamic_spacing",
+				size = {
+					width,
+					10,
+				},
+			}
+			previous_node_type = talent.node_type
+		end
+
+		layout[#layout + 1] = {
+			widget_type = "talent_info",
+			display_name = talent.display_name,
+			description = talent.description,
+			icon = talent.icon,
+			frame = talent.frame,
+			icon_mask = talent.icon_mask,
+			gradient_map = talent.gradient_map,
+		}
+		layout[#layout + 1] = {
+			widget_type = "dynamic_spacing",
+			size = {
+				width,
+				CharacterAppearanceViewSettings.talent_details_margin,
+			},
+		}
+	end
+
+	return layout
 end
 
 CharacterAppearanceView._set_should_render_world = function (self, value)
@@ -5121,6 +5655,46 @@ CharacterAppearanceView._get_appearance_options = function (self)
 						template = "icon",
 						type = "gender",
 						options = gender_options,
+					},
+				})
+
+				for ii = 1, #options do
+					local option = options[ii]
+					local grid_index = 1 + ii
+					local grid_data = {
+						init = function ()
+							return self:_generate_appearance_grid_widgets(grid_index, option)
+						end,
+						selected_option = function ()
+							if option.selected_option then
+								return option.selected_option()
+							end
+						end,
+						options = function ()
+							return option.options
+						end,
+					}
+
+					self:_populate_page_grid(grid_index, grid_data)
+				end
+			end,
+		}
+	end
+
+	local body_build_options = self._character_create:body_build_options()
+
+	if body_build_options and #body_build_options > 1 then
+		appearance_options[#appearance_options + 1] = {
+			icon = "content/ui/materials/icons/item_types/body_builds",
+			text = Localize("loc_body_build"),
+			on_pressed_function = function (widget, pressed_options)
+				local options = self:_get_appearance_category_options({
+					{
+						grid_columns = 1,
+						slot_name = "slot_body_build",
+						template = "icon",
+						type = "body_build",
+						options = body_build_options,
 					},
 				})
 
@@ -5396,6 +5970,7 @@ CharacterAppearanceView._get_appearance_options = function (self)
 
 	local hair_item_options = self._character_create:slot_item_options("slot_body_hair")
 	local hair_color_options = self._character_create:slot_item_options("slot_body_hair_color")
+	local hair_color_options_secondary = self._character_create:slot_item_options("slot_body_hair_color_secondary")
 
 	if #hair_item_options > 1 then
 		appearance_options[#appearance_options + 1] = {
@@ -5405,6 +5980,7 @@ CharacterAppearanceView._get_appearance_options = function (self)
 				local slots = {
 					"slot_body_hair",
 					"slot_body_hair_color",
+					"slot_body_hair_color_secondary",
 				}
 
 				return _continue_validation_item_slots(self, slots)
@@ -5426,6 +6002,15 @@ CharacterAppearanceView._get_appearance_options = function (self)
 						template = "icon_small_texture",
 						type = "hair_color",
 						options = hair_color_options,
+					},
+					{
+						grid_columns = 2,
+						ignore_fallback_in_sorting = true,
+						slot_name = "slot_body_hair_color_secondary",
+						template = "icon_small_texture",
+						type = "hair_color",
+						options = hair_color_options_secondary,
+						mute_unique_icon = archetype_name == "dauntless",
 					},
 				})
 
@@ -5754,7 +6339,7 @@ CharacterAppearanceView._get_appearance_options = function (self)
 						template = "icon",
 						type = "face_tattoo",
 						options = face_tattoos,
-						mute_unique_icon = archetype_name == "ogryn",
+						mute_unique_icon = archetype_name == "ogryn" or archetype_name == "dauntless",
 					},
 				})
 
@@ -6652,6 +7237,44 @@ CharacterAppearanceView._get_appearance_category_options = function (self, categ
 			grids[ii].selected_option = function ()
 				return self._character_create:gender()
 			end
+		elseif entry_type == "body_build" then
+			local body_build_presentation = {
+				muscular = "content/ui/textures/icons/appearances/body_builds/muscular",
+				slim = "content/ui/textures/icons/appearances/body_builds/slim",
+				standard = "content/ui/textures/icons/appearances/body_builds/standard",
+			}
+
+			for jj = 1, #entry_options do
+				local option = entry_options[jj]
+
+				options[#options + 1] = {
+					on_pressed_function = function (widget, pressed_options)
+						if option ~= self._character_create:body_build() then
+							self._character_create:set_body_build(option)
+
+							local page = self._pages[self._active_page_number]
+							local page_grids = page.grids
+
+							if page_grids then
+								for kk = 1, #page_grids do
+									local grid = page_grids[kk]
+
+									self:_populate_page_grid(1, grid)
+								end
+							end
+						end
+					end,
+					value = option,
+					icon_texture = body_build_presentation[option],
+					on_focused_function = function (grid_index, widget)
+						return
+					end,
+				}
+			end
+
+			grids[ii].selected_option = function ()
+				return self._character_create:body_build()
+			end
 		elseif entry_type == "skin_color" then
 			for jj = 1, #entry_options do
 				local option = entry_options[jj]
@@ -6803,7 +7426,7 @@ CharacterAppearanceView._get_appearance_category_options = function (self, categ
 						local vector3_material_overrides = override_item and override_item.vector3_material_overrides
 
 						if vector3_material_overrides then
-							for override_i = 1, #vector3_material_overrides do
+							for override_i = #vector3_material_overrides, 1, -1 do
 								local override_data = vector3_material_overrides[override_i]
 
 								if override_data.property_name == "hair_rgb" then
@@ -6812,6 +7435,8 @@ CharacterAppearanceView._get_appearance_category_options = function (self, categ
 									color[2] = color[2] * hair_rgb[1]
 									color[3] = color[3] * hair_rgb[2]
 									color[4] = color[4] * hair_rgb[3]
+
+									break
 								end
 							end
 						end
@@ -7412,6 +8037,7 @@ end
 CharacterAppearanceView._get_crime_options = function (self)
 	local crimes = self._character_create:crime_options()
 	local crime_options = {}
+	local stack_below_main_grid = self._character_create:profile().archetype.name == "dauntless"
 
 	for id, option in pairs(crimes) do
 		crime_options[#crime_options + 1] = {
@@ -7421,10 +8047,16 @@ CharacterAppearanceView._get_crime_options = function (self)
 			on_pressed_function = function (widget, pressed_options)
 				self._character_create:set_crime(id)
 
+				local background_widget = option.background_material and self._page_widgets_by_name and self._page_widgets_by_name.background
+
+				if background_widget then
+					background_widget.content.background_1 = option.background_material
+				end
+
 				local grid_index = 2
 				local grid_data = {
 					init = function ()
-						return self:_generate_backstory_grid_widgets(grid_index, option)
+						return self:_generate_backstory_grid_widgets(grid_index, option, stack_below_main_grid)
 					end,
 				}
 
@@ -7493,6 +8125,7 @@ CharacterAppearanceView._generate_final_page_widgets = function (self, grid_inde
 	local grid_scenegraph = grid_start_name .. "pivot"
 	local grid_area_scenegraph = grid_start_name .. "area"
 	local grid_content_scenegraph = grid_start_name .. "content"
+	local grid_scrollbar_scenegraph = grid_start_name .. "scrollbar"
 	local templates = {}
 	local background_size = {
 		660,
@@ -7565,10 +8198,7 @@ CharacterAppearanceView._generate_final_page_widgets = function (self, grid_inde
 
 		local profile = self._character_create:profile()
 		local archetype = profile.archetype
-		local name_input_settings = archetype.name_input
-		local name_max_length = name_input_settings.max_length
-		local error_message_loc_key = name_input_settings.error_loc_key
-		local error_message_loc_variables = name_input_settings.error_loc_variables
+		local name_limits = archetype.name_limits
 
 		input_template = {
 			support_widget_name = "name_input",
@@ -7584,8 +8214,8 @@ CharacterAppearanceView._generate_final_page_widgets = function (self, grid_inde
 			element = {
 				initial_name = character_name,
 				template = template_type,
-				max_length = name_max_length,
-				error_message = Localize(error_message_loc_key, not not error_message_loc_variables, error_message_loc_variables),
+				name_limits = name_limits,
+				max_length = name_limits.max_length,
 				on_update_function = function (parent, widget)
 					local name = type(widget.content.input_text) == "string" and widget.content.input_text ~= "" and widget.content.input_text or widget.content.selected_text or ""
 
@@ -7640,10 +8270,7 @@ CharacterAppearanceView._generate_final_page_widgets = function (self, grid_inde
 
 		local profile = self._character_create:profile()
 		local archetype = profile.archetype
-		local companion_name_input_settings = archetype.companion_name_input
-		local name_max_length = companion_name_input_settings.max_length
-		local error_message_loc_key = companion_name_input_settings.error_loc_key
-		local error_message_loc_variables = companion_name_input_settings.error_loc_variables
+		local name_limits = archetype.companion_name_limits
 
 		input_template = {
 			support_widget_name = "companion_name_input",
@@ -7659,8 +8286,8 @@ CharacterAppearanceView._generate_final_page_widgets = function (self, grid_inde
 			element = {
 				initial_name = companion_character_name,
 				template = template_type,
-				max_length = name_max_length,
-				error_message = Localize(error_message_loc_key, not not error_message_loc_variables, error_message_loc_variables),
+				name_limits = name_limits,
+				max_length = name_limits.max_length,
 				on_update_function = function (parent, widget)
 					local name = type(widget.content.input_text) == "string" and widget.content.input_text ~= "" and widget.content.input_text or widget.content.selected_text or ""
 
@@ -7874,9 +8501,10 @@ CharacterAppearanceView._generate_final_page_widgets = function (self, grid_inde
 	})
 	local backstory_size = {
 		grid_size[1],
-		backstory_text_height + 10,
+		backstory_text_height,
 	}
 	local backstory_text_template = {
+		scrollable = true,
 		size = backstory_size,
 		pass_template = {
 			{
@@ -7915,11 +8543,16 @@ CharacterAppearanceView._generate_final_page_widgets = function (self, grid_inde
 	local total_height = 0
 	local accumulated_width = 0
 	local accumulated_height = 0
+	local header_height = 0
+	local header_x = 0
+	local header_row_height = 0
+	local pin_header = not is_companion
 
 	for ii = 1, #templates do
 		local template = templates[ii]
 		local widget
 		local size = template.size
+		local pin_to_header = pin_header and not template.scrollable
 
 		accumulated_width = accumulated_width + size[1]
 		accumulated_height = math.max(accumulated_height, size[2])
@@ -7932,9 +8565,17 @@ CharacterAppearanceView._generate_final_page_widgets = function (self, grid_inde
 			accumulated_width = 0
 		end
 
+		if pin_to_header and header_x > 0 and header_x + size[1] > grid_size[1] then
+			header_height = header_height + header_row_height
+			header_x = 0
+			header_row_height = 0
+		end
+
 		if template.pass_template then
+			local pass_template = template.pass_template
 			local template_content = template.content
-			local definition = UIWidget.create_definition(template.pass_template, grid_scenegraph, template_content, size)
+			local scenegraph_id = pin_to_header and grid_scenegraph or grid_content_scenegraph
+			local definition = UIWidget.create_definition(pass_template, scenegraph_id, template_content, size)
 
 			widget = self:_create_widget(grid_start_name .. "widget_" .. ii, definition)
 
@@ -7943,7 +8584,22 @@ CharacterAppearanceView._generate_final_page_widgets = function (self, grid_inde
 			end
 		end
 
-		if widget then
+		if pin_to_header then
+			if widget then
+				widget.offset = {
+					header_x,
+					header_height,
+					16,
+				}
+
+				local support_widget_name = template.support_widget_name or grid_start_name .. "header_" .. ii
+
+				support_widgets[support_widget_name] = widget
+			end
+
+			header_x = header_x + size[1] + spacing[1]
+			header_row_height = math.max(header_row_height, size[2])
+		elseif widget then
 			widgets[#widgets + 1] = widget
 			alignment_list[#alignment_list + 1] = widget
 
@@ -7965,8 +8621,20 @@ CharacterAppearanceView._generate_final_page_widgets = function (self, grid_inde
 		total_height = total_height + accumulated_height
 	end
 
-	background_size[2] = total_height + grid_margin * 2
-	grid_size[2] = total_height
+	if header_x > 0 then
+		header_height = header_height + header_row_height
+	end
+
+	local max_visible_height = 550
+	local visible_height = math.min(total_height, max_visible_height)
+	local header_padding = pin_header and header_height or 0
+	local scroll_area_size = {
+		grid_size[1],
+		math.max(visible_height - header_padding + 20, 0),
+	}
+
+	background_size[2] = visible_height + grid_margin * 2
+	grid_size[2] = visible_height
 
 	local support_widget_definitions = {
 		grid_background = UIWidget.create_definition({
@@ -8050,11 +8718,25 @@ CharacterAppearanceView._generate_final_page_widgets = function (self, grid_inde
 					},
 					size_addition = {
 						20,
-						20,
+						10,
 					},
 				},
 			},
-		}, grid_area_scenegraph, nil, background_size),
+		}, grid_area_scenegraph, nil, scroll_area_size),
+		scrollbar = UIWidget.create_definition(ScrollbarPassTemplates.terminal_scrollbar, grid_scrollbar_scenegraph, {
+			enable_gamepad_scrolling = true,
+			focused = true,
+			using_custom_gamepad_navigation = false,
+		}, {
+			10,
+			scroll_area_size[2],
+		}),
+		interaction = UIWidget.create_definition({
+			{
+				content_id = "hotspot",
+				pass_type = "hotspot",
+			},
+		}, grid_area_scenegraph),
 	}
 
 	for name, definition in pairs(support_widget_definitions) do
@@ -8066,12 +8748,18 @@ CharacterAppearanceView._generate_final_page_widgets = function (self, grid_inde
 				widget.offset[2] - grid_margin,
 				widget.offset[3] + 4,
 			}
+		elseif name == "scrollbar" then
+			widget.offset = {
+				widget.offset[1] - grid_margin - 5,
+				widget.offset[2] - 10,
+				widget.offset[3] + 6,
+			}
 		end
 
 		widget.offset = {
 			widget.offset[1],
 			widget.offset[2],
-			widget.offset[3] + 4,
+			widget.offset[3] + 5,
 		}
 		support_widgets[name] = widget
 	end
@@ -8081,12 +8769,17 @@ CharacterAppearanceView._generate_final_page_widgets = function (self, grid_inde
 		50 + grid_margin,
 	}
 	local return_grid_data = {
-		grid_size = background_size,
+		grid_size = {
+			background_size[1],
+			visible_height,
+		},
+		grid_top_padding = pin_header and header_height or 0,
 		grid_position = grid_position,
 		grid_scenegraph = grid_scenegraph,
 		grid_area_scenegraph = grid_area_scenegraph,
 		grid_content_scenegraph = grid_content_scenegraph,
 		grid_spacing = spacing,
+		grid_scrollbar_scenegraph = grid_scrollbar_scenegraph,
 	}
 
 	return widgets, alignment_list, support_widgets, return_grid_data
@@ -8149,7 +8842,6 @@ end
 
 CharacterAppearanceView._set_camera = function (self, camera_focus_name, no_height_compensation, duration)
 	duration = duration or 1
-	self._disable_zoom = false
 
 	local focus_camera_unit = self._camera_by_focus_name[camera_focus_name]
 
@@ -8318,8 +9010,6 @@ end
 
 CharacterAppearanceView._set_camera_height_option = function (self, duration)
 	self:_set_camera(nil, nil, duration)
-
-	self._disable_zoom = true
 end
 
 CharacterAppearanceView._fetch_suggested_names = function (self)
@@ -8365,10 +9055,55 @@ CharacterAppearanceView._fetch_suggested_names = function (self)
 	end
 end
 
-CharacterAppearanceView._check_input_errors = function (self, name, optional_error_message)
-	local string_empty = not name or name and #name < 3
+local function _validate_name(name, name_errors, limits)
+	if not name or #name < 3 then
+		return name_errors.too_short
+	end
 
-	self:_update_continue_button("input_error", string_empty, optional_error_message)
+	if limits.max_length and Utf8.string_length(name) > limits.max_length then
+		return name_errors.invalid_length
+	end
+
+	if limits.max_digits then
+		local _, num_digits = string.gsub(name, "%d", "")
+
+		if num_digits > limits.max_digits then
+			return name_errors.too_many_digits
+		end
+	end
+
+	if limits.must_start_with_letter and name:match("^%a") == nil then
+		if limits.allow_numbers then
+			return name_errors.invalid_format
+		else
+			return name_errors.invalid_characters
+		end
+	end
+
+	if limits.allow_numbers ~= true and name:match("%d") then
+		return name_errors.invalid_characters
+	end
+
+	if name:match("^%-") or name:match("%-$") then
+		if limits.allow_numbers then
+			return name_errors.invalid_format
+		else
+			return name_errors.invalid_characters
+		end
+	end
+
+	return nil
+end
+
+CharacterAppearanceView._check_input_errors = function (self, name, name_errors, optional_name_limits)
+	local error_msg_or_nil
+
+	if optional_name_limits then
+		error_msg_or_nil = _validate_name(name, name_errors, optional_name_limits)
+		error_msg_or_nil = error_msg_or_nil and Localize(error_msg_or_nil, true, optional_name_limits)
+	end
+
+	self:_update_continue_button("input_error", error_msg_or_nil ~= nil, error_msg_or_nil)
 end
 
 CharacterAppearanceView._update_character_custom_name = function (self, widget, name)
@@ -8378,9 +9113,10 @@ CharacterAppearanceView._update_character_custom_name = function (self, widget, 
 end
 
 CharacterAppearanceView._update_character_name = function (self, widget, name, is_initial_setup)
-	local error_message = widget.content.error_message
+	local name_limits = widget.content.element.name_limits
+	local name_errors = NAME_ERRORS
 
-	self:_check_input_errors(name, error_message)
+	self:_check_input_errors(name, name_errors, name_limits)
 	self._character_create:set_name(name)
 
 	if self._is_barber_mindwipe and not is_initial_setup then
@@ -8397,9 +9133,10 @@ CharacterAppearanceView._update_companion_custom_name = function (self, widget, 
 end
 
 CharacterAppearanceView._update_companion_name = function (self, widget, name, is_initial_setup)
-	local error_message = widget.content.error_message
+	local name_limits = widget.content.element.name_limits
+	local name_errors = NAME_ERRORS_COMPANION
 
-	self:_check_input_errors(name, error_message)
+	self:_check_input_errors(name, name_errors, name_limits)
 	self._character_create:set_companion_name(name)
 
 	if self._is_barber_mindwipe and not is_initial_setup then
@@ -8414,6 +9151,7 @@ local ALL_CHANGES = {
 	"voice",
 	"backstory",
 	"height",
+	"body_build",
 	"name",
 	"companion_name",
 	"voice_effects",
@@ -8528,6 +9266,10 @@ CharacterAppearanceView._grid_navigation = function (self, direction)
 	end
 
 	current_widget_data = current_widget_data or widgets_data[1]
+
+	if not current_widget_data then
+		return
+	end
 
 	local selected_widget_data
 	local current_x_position = current_widget_data.position[1]

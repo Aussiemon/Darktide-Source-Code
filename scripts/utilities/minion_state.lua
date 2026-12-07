@@ -68,7 +68,7 @@ MinionState.is_staggered = function (unit)
 
 	local buff_extension = ScriptUnit.has_extension(unit, "buff_system")
 
-	return buff_extension and buff_extension:has_keyword(buff_keywords.count_as_staggered)
+	return buff_extension and (buff_extension:has_keyword(buff_keywords.count_as_staggered) or buff_extension:had_keyword(buff_keywords.count_as_staggered, 0.2)) or false
 end
 
 MinionState.is_vortex_grabbed = function (unit)

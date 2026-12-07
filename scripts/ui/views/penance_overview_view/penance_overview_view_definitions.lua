@@ -1,12 +1,12 @@
 ﻿-- chunkname: @scripts/ui/views/penance_overview_view/penance_overview_view_definitions.lua
 
+local AchievementUIHelper = require("scripts/managers/achievements/utility/achievement_ui_helper")
+local Colors = require("scripts/utilities/ui/colors")
+local PenanceBlueprints = require("scripts/ui/views/penance_overview_view/penance_overview_view_blueprints")
+local PenanceOverviewViewSettings = require("scripts/ui/views/penance_overview_view/penance_overview_view_settings")
+local UIFontSettings = require("scripts/managers/ui/ui_font_settings")
 local UIWidget = require("scripts/managers/ui/ui_widget")
 local UIWorkspaceSettings = require("scripts/settings/ui/ui_workspace_settings")
-local PenanceOverviewViewSettings = require("scripts/ui/views/penance_overview_view/penance_overview_view_settings")
-local PenanceBlueprints = require("scripts/ui/views/penance_overview_view/penance_overview_view_blueprints")
-local UIFontSettings = require("scripts/managers/ui/ui_font_settings")
-local AchievementUIHelper = require("scripts/managers/achievements/utility/achievement_ui_helper")
-local ColorUtilities = require("scripts/utilities/ui/colors")
 local carousel_penance_size = PenanceOverviewViewSettings.carousel_penance_size
 local penance_grid_background_size = PenanceOverviewViewSettings.penance_grid_background_size
 local penance_grid_size = PenanceOverviewViewSettings.penance_grid_size
@@ -739,7 +739,7 @@ local animations = {
 
 				local ignore_alpha = true
 
-				ColorUtilities.color_lerp(text_style.default_text_color, text_style.anim_text_color, anim_progress, text_style.text_color, ignore_alpha)
+				Colors.color_lerp(text_style.default_text_color, text_style.anim_text_color, anim_progress, text_style.text_color, ignore_alpha)
 			end,
 		},
 		{
@@ -762,7 +762,7 @@ local animations = {
 
 				local ignore_alpha = true
 
-				ColorUtilities.color_lerp(text_style.default_text_color, text_style.anim_text_color, anim_progress, text_style.text_color, ignore_alpha)
+				Colors.color_lerp(text_style.default_text_color, text_style.anim_text_color, anim_progress, text_style.text_color, ignore_alpha)
 			end,
 		},
 	},

@@ -2,6 +2,7 @@
 
 local TestifySnippets = require("scripts/tests/testify_snippets")
 local ArchetypeSettings = require("scripts/settings/archetype/archetype_settings")
+local Archetypes = require("scripts/settings/archetype/archetypes")
 
 UITestCases = {}
 
@@ -48,25 +49,49 @@ UITestCases.change_render_settings = function ()
 	end)
 end
 
+local function _archetype_gender_combinations()
+	local archetype_list = {}
+
+	for _, archetype in pairs(Archetypes) do
+		archetype_list[#archetype_list + 1] = archetype
+	end
+
+	table.sort(archetype_list, function (a, b)
+		return a.ui_selection_order < b.ui_selection_order
+	end)
+
+	local combinations = {}
+
+	for i = 1, #archetype_list do
+		local archetype = archetype_list[i]
+		local genders = archetype.genders
+
+		for j = 1, #genders do
+			combinations[#combinations + 1] = {
+				archetype = archetype.name,
+				gender = genders[j],
+			}
+		end
+	end
+
+	return combinations
+end
+
 UITestCases.create_characters = function ()
 	Testify:run_case(function (dt, t)
-		local NUM_ARCHETYPES = 4
+		local combinations = _archetype_gender_combinations()
 
 		TestifySnippets.skip_splash_and_title_screen()
 		Testify:make_request("wait_for_profile_synchronization")
-		Testify:make_request("delete_all_characters")
-		Testify:make_request("wait_for_profile_synchronization")
+		TestifySnippets.delete_all_characters()
 
-		for i = 1, NUM_ARCHETYPES do
-			Testify:make_request("navigate_to_create_character_from_main_menu")
-			Testify:make_request("class_selection_view_select_archetype", i)
-			TestifySnippets.create_new_character()
-			Testify:make_request("wait_for_state_gameplay_reached")
-			Testify:make_request("exit_to_main_menu")
+		for i = 1, #combinations do
+			local combination = combinations[i]
+
+			TestifySnippets.create_character_from_main_menu(combination.archetype, combination.gender)
+			TestifySnippets.exit_to_main_menu_and_wait()
 			Testify:make_request("wait_for_profile_synchronization")
+			TestifySnippets.delete_all_characters()
 		end
-
-		Testify:make_request("delete_all_characters")
-		Testify:make_request("wait_for_profile_synchronization")
 	end)
 end

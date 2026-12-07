@@ -144,6 +144,10 @@ UIViewHandler.close_view = function (self, view_name, force_close)
 	local view_settings = self:settings_by_view_name(view_name)
 	local use_transition_ui = view_settings.use_transition_ui == true or view_settings.use_transition_ui == "outro"
 
+	if DevParameters.ui_disable_transition_ui then
+		use_transition_ui = false
+	end
+
 	if force_close then
 		self:_force_close(view_name)
 	elseif use_transition_ui then
@@ -773,6 +777,11 @@ UIViewHandler._open = function (self, view_name, opening_duration, context, sett
 	end
 
 	local use_transition_ui = view_settings.use_transition_ui == true or view_settings.use_transition_ui == "intro"
+
+	if DevParameters.ui_disable_transition_ui then
+		use_transition_ui = false
+	end
+
 	local view_data = {
 		allow_next_draw = true,
 		allow_next_input = true,

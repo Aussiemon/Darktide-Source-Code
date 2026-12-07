@@ -11,9 +11,10 @@ TimedSynchronizer.init = function (self, unit, is_server)
 	if timed_synchronizer_extension then
 		local objective_name = self:get_data(unit, "objective_name")
 		local auto_start = self:get_data(unit, "automatic_start")
+		local override_group_locality = self:get_data(unit, "override_objective_group_locality")
 		local curve_power = self:get_data(unit, "curve_power")
 
-		timed_synchronizer_extension:setup_from_component(objective_name, auto_start, curve_power)
+		timed_synchronizer_extension:setup_from_component(objective_name, auto_start, curve_power, override_group_locality)
 
 		self._timed_synchronizer_extension = timed_synchronizer_extension
 	end
@@ -70,6 +71,23 @@ TimedSynchronizer.component_data = {
 		ui_name = "Objective name",
 		ui_type = "text_box",
 		value = "default",
+	},
+	override_objective_group_locality = {
+		ui_name = "Override Objective Group Locality",
+		ui_type = "combo_box",
+		value = false,
+		options_keys = {
+			"No Override",
+			"Global",
+			"Level",
+			"Sublevel",
+		},
+		options_values = {
+			false,
+			"global",
+			"level",
+			"sub_level",
+		},
 	},
 	automatic_start = {
 		ui_name = "Automatic Start On Mission Start",

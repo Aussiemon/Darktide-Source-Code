@@ -383,7 +383,7 @@ end
 
 BtShootAction._start_shooting = function (self, unit, t, scratchpad, action_data)
 	local shoot_template = action_data.shoot_template
-	local shoot_delay = action_data.before_shoot_effect_template_timing or shoot_template.scope_reflection_timing
+	local shoot_delay = action_data.first_shoot_delay or action_data.before_shoot_effect_template_timing or shoot_template.scope_reflection_timing
 
 	MinionAttack.start_shooting(unit, scratchpad, t, action_data, shoot_delay)
 
@@ -567,7 +567,7 @@ BtShootAction._update_strafe_shooting = function (self, unit, t, scratchpad, act
 	local target_unit = scratchpad.perception_component.target_unit
 	local valid_angle = MinionAttack.aim_at_target(unit, scratchpad, t, action_data, breed)
 
-	if not valid_angle then
+	if not valid_angle and not action_data.strafe_override_non_valid_angle then
 		self:_stop_strafe_shooting(unit, t, scratchpad, action_data)
 
 		return true
@@ -575,13 +575,16 @@ BtShootAction._update_strafe_shooting = function (self, unit, t, scratchpad, act
 
 	if not scratchpad.shooting then
 		local attack_allowed = AttackIntensity.minion_can_attack(unit, action_data.attack_intensity_type, target_unit)
+		local strafe_cooldown_ready = not scratchpad.strafe_shoot_cooldown or t >= scratchpad.strafe_shoot_cooldown
 
-		if attack_allowed then
+		if attack_allowed and strafe_cooldown_ready then
 			local shoot_template = action_data.shoot_template
-			local scope_reflection_timing = shoot_template.scope_reflection_timing
+			local shoot_delay = action_data.first_shoot_delay or action_data.before_shoot_effect_template_timing or shoot_template.scope_reflection_timing
 
-			MinionAttack.start_shooting(unit, scratchpad, t, action_data, scope_reflection_timing)
-		else
+			MinionAttack.start_shooting(unit, scratchpad, t, action_data, shoot_delay)
+
+			scratchpad.strafe_shoot_cooldown = nil
+		elseif not attack_allowed then
 			scratchpad.should_reevaluate = true
 		end
 	end
@@ -654,7 +657,11 @@ BtShootAction._update_strafe_shooting = function (self, unit, t, scratchpad, act
 				local diff_cooldown_range = Managers.state.difficulty:get_table_entry_by_challenge(cooldown_range)
 				local first_shoot_timing = math.random_range(diff_cooldown_range[1], diff_cooldown_range[2])
 
-				MinionAttack.start_shooting(unit, scratchpad, t, action_data, first_shoot_timing)
+				if action_data.strafe_cooldown_before_recharge then
+					scratchpad.strafe_shoot_cooldown = t + first_shoot_timing
+				else
+					MinionAttack.start_shooting(unit, scratchpad, t, action_data, first_shoot_timing)
+				end
 
 				if action_data.exit_after_cooldown then
 					scratchpad.should_reevaluate = true
@@ -681,12 +688,18 @@ BtShootAction._stop_strafe_shooting = function (self, unit, t, scratchpad, actio
 	scratchpad.behavior_component.move_state = "idle"
 	scratchpad.extra_spread_multiplier = nil
 
+	local strafe_shoot_cooldown = scratchpad.strafe_shoot_cooldown
+
+	scratchpad.strafe_shoot_cooldown = nil
+
 	if scratchpad.shooting then
 		scratchpad.state = "shooting"
 
 		if action_data.aim_rotation_anims then
 			MinionMovement.set_anim_rotation_driven(scratchpad, true)
 		end
+	elseif strafe_shoot_cooldown and t < strafe_shoot_cooldown then
+		self:_start_cooldown(unit, t, scratchpad, action_data, strafe_shoot_cooldown - t)
 	else
 		self:_start_aiming(unit, t, scratchpad, action_data)
 	end

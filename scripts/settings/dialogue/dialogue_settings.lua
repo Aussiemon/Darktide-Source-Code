@@ -2,13 +2,11 @@
 
 local DialogueSettings = {}
 
+DialogueSettings.default_voice_template = "empty_voice_template"
 DialogueSettings.default_rule_path = "dialogues/generated/"
 DialogueSettings.default_voSources_path = "dialogues/generated/"
 DialogueSettings.default_lookup_path = "dialogues/generated/"
 DialogueSettings.auto_load_files = {
-	"adamant",
-	"broker",
-	"cryptic",
 	"asset_vo",
 	"class_rework",
 	"enemy_vo",
@@ -126,6 +124,7 @@ DialogueSettings.level_specific_load_files = {
 		"mission_vo_km_enforcer_twins",
 	},
 	tg_shooting_range = {
+		"on_demand_vo",
 		"meat_grinder_vo",
 		"mission_vo_psykhanium",
 	},
@@ -145,6 +144,10 @@ DialogueSettings.level_specific_load_files = {
 	},
 	psykhanium = {
 		"mission_vo_psykhanium",
+		"adamant",
+		"broker",
+		"cryptic",
+		"dauntless",
 	},
 	spillway = {
 		"mission_vo_spillway",
@@ -236,64 +239,96 @@ DialogueSettings.player_load_files = {
 		"zealot_male_c",
 	},
 	adamant_female_a = {
+		"adamant",
 		"adamant_a",
 		"adamant_female_a",
 	},
 	adamant_female_b = {
+		"adamant",
 		"adamant_b",
 		"adamant_female_b",
 	},
 	adamant_female_c = {
+		"adamant",
 		"adamant_c",
 		"adamant_female_c",
 	},
 	adamant_male_a = {
+		"adamant",
 		"adamant_a",
 		"adamant_male_a",
 	},
 	adamant_male_b = {
+		"adamant",
 		"adamant_b",
 		"adamant_male_b",
 	},
 	adamant_male_c = {
+		"adamant",
 		"adamant_c",
 		"adamant_male_c",
 	},
 	broker_female_a = {
+		"broker",
 		"broker_a",
 		"broker_female_a",
 	},
 	broker_female_b = {
+		"broker",
 		"broker_b",
 		"broker_female_b",
 	},
 	broker_female_c = {
+		"broker",
 		"broker_c",
 		"broker_female_c",
 	},
 	broker_male_a = {
+		"broker",
 		"broker_a",
 		"broker_male_a",
 	},
 	broker_male_b = {
+		"broker",
 		"broker_b",
 		"broker_male_b",
 	},
 	broker_male_c = {
+		"broker",
 		"broker_c",
 		"broker_male_c",
 	},
 	cryptic_a = {
+		"cryptic",
 		"cryptic_a",
 	},
 	cryptic_b = {
+		"cryptic",
 		"cryptic_b",
 	},
 	cryptic_c = {
+		"cryptic",
 		"cryptic_c",
 	},
 	cryptic_d = {
+		"cryptic",
 		"cryptic_d",
+	},
+	dauntless_a = {
+		"dauntless",
+		"dauntless_a",
+	},
+	dauntless_b = {
+		"dauntless",
+		"dauntless_b",
+	},
+	dauntless_c = {
+		"dauntless",
+		"dauntless_c",
+	},
+	dauntless_d = {
+		"dauntless",
+		"dauntless_d",
 	},
 }
 DialogueSettings.blocked_auto_load_files = {
@@ -447,6 +482,10 @@ DialogueSettings.grouped_heard_speak_rules = {
 	start_zone_direction_43_b = "start_zone_direction_b",
 	start_zone_direction_44_b = "start_zone_direction_b",
 	start_zone_direction_45_b = "start_zone_direction_b",
+}
+DialogueSettings.self_events = {
+	play_ability_dauntless_choir_shouts_defensive = true,
+	play_ability_dauntless_choir_shouts_offensive = true,
 }
 
 return DialogueSettings

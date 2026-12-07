@@ -13,6 +13,8 @@ ActionBlock.init = function (self, action_context, ...)
 	self._block_component = unit_data_extension:write_component("block")
 	self._movement_state_component = unit_data_extension:write_component("movement_state")
 	self._dodge_character_state_component = unit_data_extension:write_component("dodge_character_state")
+	self._buff_given = false
+	self._resource_consumed = false
 end
 
 ActionBlock.start = function (self, action_settings, t, time_scale, action_start_params)
@@ -46,6 +48,22 @@ ActionBlock.start = function (self, action_settings, t, time_scale, action_start
 	if action_settings.weapon_special then
 		self._weapon_extension:set_wielded_weapon_weapon_special_active(t, true, "manual_toggle")
 	end
+
+	if action_settings.buff_to_add and not action_settings.buff_trigger_time then
+		self._buff_extension:add_internally_controlled_buff(action_settings.buff_to_add, t, "item_slot_name", self._wielded_slot)
+
+		self._buff_given = true
+	else
+		self._buff_given = false
+	end
+
+	if action_settings.ability_resource_cost and not action_settings.resource_cost_consumption_time then
+		self._ability_extension:consume_ability_resource("combat_ability", action_settings.ability_resource_cost)
+
+		self._resource_consumed = true
+	else
+		self._resource_consumed = false
+	end
 end
 
 ActionBlock.fixed_update = function (self, dt, t, time_in_action)
@@ -67,6 +85,22 @@ ActionBlock.fixed_update = function (self, dt, t, time_in_action)
 
 	if not action_settings.skip_update_perfect_blocking then
 		Block.update_perfect_blocking(t, self._perfect_block_ends_at_t, self._block_component)
+	end
+
+	local buff_trigger_time = action_settings.buff_trigger_time
+
+	if not self._buff_given and action_settings.buff_to_add and buff_trigger_time and buff_trigger_time <= time_in_action then
+		self._buff_extension:add_internally_controlled_buff(action_settings.buff_to_add, t, "item_slot_name", self._wielded_slot)
+
+		self._buff_given = true
+	end
+
+	local resource_cost_consumption_time = action_settings.resource_cost_consumption_time
+
+	if not self._resource_consumed and action_settings.ability_resource_cost and resource_cost_consumption_time and resource_cost_consumption_time <= time_in_action then
+		self._ability_extension:consume_ability_resource("combat_ability", action_settings.ability_resource_cost)
+
+		self._resource_consumed = true
 	end
 end
 
@@ -130,6 +164,18 @@ ActionBlock.finish = function (self, reason, data, t, time_in_action)
 
 	if action_settings.disallow_dodging then
 		self._dodge_character_state_component.cooldown = t
+	end
+
+	local buff_trigger_time = action_settings.buff_trigger_time
+
+	if not self._buff_given and action_settings.buff_to_add and buff_trigger_time and buff_trigger_time <= time_in_action then
+		self._buff_extension:add_internally_controlled_buff(action_settings.buff_to_add, t, "item_slot_name", self._wielded_slot)
+	end
+
+	local resource_cost_consumption_time = action_settings.resource_cost_consumption_time
+
+	if not self._resource_consumed and action_settings.ability_resource_cost and resource_cost_consumption_time and resource_cost_consumption_time <= time_in_action then
+		self._ability_extension:consume_ability_resource("combat_ability", action_settings.ability_resource_cost)
 	end
 end
 

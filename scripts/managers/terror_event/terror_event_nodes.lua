@@ -378,9 +378,11 @@ TerrorEventNodes.spawn_by_points = {
 			local mission_objective_id = node.mission_objective_id
 			local wanted_sub_faction = Managers.state.pacing:current_faction(spawn_side_name)
 			local breed_pool = BreedQueries.match_minions_by_tags(breed_tags, excluded_breed_tags, wanted_sub_faction)
-			local breed, breed_amount = BreedQueries.pick_random_minion_by_points(breed_pool, points)
+			local max_breed_amount = node.max_breed_amount
+			local max_per_breed = node.max_per_breed
+			local spawn_cart = BreedQueries.pick_random_minion_cart_by_points(breed_pool, points, max_breed_amount, max_per_breed)
 
-			if not breed then
+			if not spawn_cart then
 				local game_mode_settings = Managers.state.game_mode:settings()
 				local side_sub_faction_types = game_mode_settings.side_sub_faction_types
 				local sub_faction_types = side_sub_faction_types[spawn_side_name]
@@ -390,19 +392,13 @@ TerrorEventNodes.spawn_by_points = {
 
 					if sub_faction ~= wanted_sub_faction then
 						breed_pool = BreedQueries.match_minions_by_tags(breed_tags, excluded_breed_tags, sub_faction)
-						breed, breed_amount = BreedQueries.pick_random_minion_by_points(breed_pool, points)
+						spawn_cart = BreedQueries.pick_random_minion_cart_by_points(breed_pool, points, max_breed_amount, max_per_breed)
 
-						if breed then
+						if spawn_cart then
 							break
 						end
 					end
 				end
-			end
-
-			local breed_name = breed.name
-
-			if node.max_breed_amount then
-				breed_amount = math.min(node.max_breed_amount, breed_amount)
 			end
 
 			local side_system = Managers.state.extension:system("side_system")
@@ -425,11 +421,12 @@ TerrorEventNodes.spawn_by_points = {
 			local proximity_spawning = proximity_spawners or inverse_proximity_spawners
 
 			if spawner_group then
-				if proximity_spawning then
+				local side = side_system:get_side(target_side_id)
+				local valid_player_units = side.valid_player_units
+				local num_valid_player_units = #valid_player_units
+
+				if proximity_spawning and num_valid_player_units > 0 then
 					local average_position = Vector3(0, 0, 0)
-					local side = side_system:get_side(target_side_id)
-					local valid_player_units = side.valid_player_units
-					local num_valid_player_units = #valid_player_units
 
 					for i = 1, num_valid_player_units do
 						local target_unit = valid_player_units[i]
@@ -471,16 +468,19 @@ TerrorEventNodes.spawn_by_points = {
 				fx_system:trigger_wwise_event(sound_event_name, sound_position)
 			end
 
-			local attack_selection_template_tag, attack_selection_template_name_or_nil = node.attack_selection_template_tag
+			local attack_selection_template_tag = node.attack_selection_template_tag
 
 			if attack_selection_template_tag then
 				if type(attack_selection_template_tag) == "table" then
 					attack_selection_template_tag = attack_selection_template_tag[math.random(1, #attack_selection_template_tag)]
 				end
 
-				local attack_selection_templates = breed.attack_selection_templates
+				for i = 1, #spawn_cart do
+					local entry = spawn_cart[i]
+					local attack_selection_templates = entry.breed.attack_selection_templates
 
-				attack_selection_template_name_or_nil = MinionAttackSelection.match_template_by_tag(attack_selection_templates, attack_selection_template_tag)
+					entry.attack_selection_template_name = MinionAttackSelection.match_template_by_tag(attack_selection_templates, attack_selection_template_tag)
+				end
 			end
 
 			local spawned_minion_data = scratchpad.spawned_minion_data
@@ -489,9 +489,20 @@ TerrorEventNodes.spawn_by_points = {
 			local group_id = group_system:generate_group_id()
 			local spawn_delay = node.spawn_delay
 
-			BreedQueries.add_spawns_single_breed(spawners, breed_name, breed_amount, spawn_side_id, target_side_id, spawned_minion_data, mission_objective_id, attack_selection_template_name_or_nil, aggro_state, group_id, nil, spawn_delay)
+			BreedQueries.add_spawns_mixed_breeds(spawners, spawn_cart, spawn_side_id, target_side_id, spawned_minion_data, mission_objective_id, aggro_state, group_id, nil, spawn_delay)
 
-			local horde_group_sound_event_names = GROUP_SOUNDS_BY_BREED_NAME[breed_name]
+			local horde_group_sound_event_names, dominant_amount
+
+			for i = 1, #spawn_cart do
+				local entry = spawn_cart[i]
+				local sound_event_names = GROUP_SOUNDS_BY_BREED_NAME[entry.breed_name]
+
+				if sound_event_names and (not dominant_amount or dominant_amount < entry.amount) then
+					horde_group_sound_event_names = sound_event_names
+					dominant_amount = entry.amount
+				end
+			end
+
 			local group = group_system:group_from_id(group_id)
 
 			if horde_group_sound_event_names and not node.passive then
@@ -613,15 +624,14 @@ TerrorEventNodes.try_inject_special_minion = {
 		local wanted_sub_faction = Managers.state.pacing:current_faction()
 		local breed_pool = BreedQueries.match_minions_by_tags(breed_tags, nil, wanted_sub_faction)
 		local spawner_group = node.spawner_group
-		local breed, breed_amount = BreedQueries.pick_random_minion_by_points(breed_pool, points)
-		local breed_name = breed.name
+		local spawn_cart = BreedQueries.pick_random_minion_cart_by_points(breed_pool, points, node.max_breed_amount, node.max_per_breed)
 
-		if node.max_breed_amount then
-			breed_amount = math.min(node.max_breed_amount, breed_amount)
-		end
+		for i = 1, #spawn_cart do
+			local entry = spawn_cart[i]
 
-		for i = 1, breed_amount do
-			Managers.state.pacing:try_inject_special(breed_name, nil, nil, spawner_group)
+			for _ = 1, entry.amount do
+				Managers.state.pacing:try_inject_special(entry.breed_name, nil, nil, spawner_group)
+			end
 		end
 	end,
 	update = function (node, scratchpad, t, dt)

@@ -6,6 +6,7 @@ local Items = require("scripts/utilities/items")
 local ItemSlotSettings = require("scripts/settings/item/item_slot_settings")
 local MasterItems = require("scripts/backend/master_items")
 local NeckLock = require("scripts/utilities/neck_lock")
+local PlayerCharacterBody = require("scripts/utilities/player_character_body")
 local VisualLoadoutCustomization = require("scripts/extension_systems/visual_loadout/utilities/visual_loadout_customization")
 local VisualLoadoutLodGroup = require("scripts/extension_systems/visual_loadout/utilities/visual_loadout_lod_group")
 local unit_alive = Unit.alive
@@ -575,7 +576,7 @@ EquipmentComponent.unequip_slot_dependencies = function (self, slot_config, equi
 	return dependent_items
 end
 
-EquipmentComponent.equip_slot_dependencies = function (self, equipment, slot_equip_order, items, body_deform_override_items, breed_name, character_unit_3p, character_unit_1p, companion_unit_3p)
+EquipmentComponent.equip_slot_dependencies = function (self, profile, equipment, slot_equip_order, items, body_deform_override_items, character_unit_3p, character_unit_1p, companion_unit_3p)
 	local attach_settings = self:_attach_settings()
 
 	for i = 1, #slot_equip_order do
@@ -592,10 +593,12 @@ EquipmentComponent.equip_slot_dependencies = function (self, equipment, slot_equ
 				local parent_slot = equipment[parent_slot_name]
 				local parent_slot_unit_3p = parent_slot.unit_3p
 				local parent_item = parent_slot.item
-				local parent_item_deform_override_items = parent_item.deform_override_items or {}
+				local profile_face_wrap_deform_override_item_names = PlayerCharacterBody.face_wrap_deform_item_names(item, profile)
 
-				for _, parent_item_deform_override_item in pairs(parent_item_deform_override_items) do
-					deform_override_items[#deform_override_items + 1] = parent_item_deform_override_item
+				if profile_face_wrap_deform_override_item_names then
+					for ii = 1, #profile_face_wrap_deform_override_item_names do
+						deform_override_items[#deform_override_items + 1] = profile_face_wrap_deform_override_item_names[ii]
+					end
 				end
 
 				if parent_slot_unit_3p then
@@ -616,6 +619,7 @@ EquipmentComponent.equip_slot_dependencies = function (self, equipment, slot_equ
 			end
 
 			local slot = equipment[slot_name]
+			local breed_name = profile and profile.archetype and profile.archetype.breed
 
 			self:equip_item(parent_unit_3p, parent_unit_1p, slot, item, nil, deform_override_items, breed_name, nil, nil, companion_unit_3p)
 		end
@@ -987,6 +991,15 @@ EquipmentComponent.update_item_visibility = function (equipment, wielded_slot, u
 		_set_slot_hidden(slot, is_hidden_3p, is_hidden_1p)
 	end
 
+	local arms_slot = equipment.slot_body_arms
+	local arms_unit = arms_slot and arms_slot.equipped and not slot_names_to_hide.slot_body_arms and arms_slot[base_unit_name]
+
+	if arms_unit and unit_alive(arms_unit) and Managers.state.extension then
+		local event_name = first_person_mode and "show_first_person_visibility_groups" or "show_third_person_visibility_groups"
+
+		Component.event(arms_unit, event_name)
+	end
+
 	if stabilize_neck then
 		NeckLock.stabilize_neck(unit_3p, stabilize_neck)
 	end
@@ -1113,12 +1126,15 @@ EquipmentComponent.send_component_event = function (slot, event_name, ...)
 
 	Component_event(unit_3p, event_name, ...)
 
-	local attachments_3p = slot.attachments_by_unit_3p[unit_3p]
+	local attachments_by_units_3p = slot.attachments_by_unit_3p
+	local attachments_3p = attachments_by_units_3p and attachments_by_units_3p[unit_3p]
 
-	for i = 1, #attachments_3p do
-		local attachment_unit = attachments_3p[i]
+	if attachments_3p then
+		for ii = 1, #attachments_3p do
+			local attachment_unit = attachments_3p[ii]
 
-		Component_event(attachment_unit, event_name, ...)
+			Component_event(attachment_unit, event_name, ...)
+		end
 	end
 
 	local unit_1p = slot.unit_1p
@@ -1126,12 +1142,15 @@ EquipmentComponent.send_component_event = function (slot, event_name, ...)
 	if unit_1p then
 		Component_event(unit_1p, event_name, ...)
 
-		local attachments_1p = slot.attachments_by_unit_1p[unit_1p]
+		local attachments_by_units_1p = slot.attachments_by_unit_1p
+		local attachments_1p = attachments_by_units_1p and attachments_by_units_1p[unit_1p]
 
-		for i = 1, #attachments_1p do
-			local attachment_unit = attachments_1p[i]
+		if attachments_1p then
+			for ii = 1, #attachments_1p do
+				local attachment_unit = attachments_1p[ii]
 
-			Component_event(attachment_unit, event_name, ...)
+				Component_event(attachment_unit, event_name, ...)
+			end
 		end
 	end
 end

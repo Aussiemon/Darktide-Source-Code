@@ -117,6 +117,7 @@ LocalizationManager.init = function (self)
 
 	self._original_language = language
 	self._enable_string_tags = false
+	self._unlocalized_string_keys = {}
 	self._language = language
 	self._status = LOCALIZATION_MANAGER_STATUS.empty
 
@@ -144,6 +145,13 @@ LocalizationManager.destroy = function (self)
 	self._localizers = nil
 
 	rawset(_G, "Localize", false)
+
+	if next(self._unlocalized_string_keys) then
+		local keys = table.keys(self._unlocalized_string_keys)
+
+		table.sort(keys)
+		Log.error("LocalizationManager", "Unlocalized string keys found:\n%s", table.concat(keys, "\n"))
+	end
 end
 
 LocalizationManager._set_resource_property_preference_order = function (self, language)
@@ -224,7 +232,11 @@ LocalizationManager.append_backend_localizations = function (self, localizations
 	end
 end
 
-local function _handle_error(key, err)
+LocalizationManager._handle_error = function (self, key, err)
+	if not tonumber(key) and (type(key) ~= "string" or key:match("^%s*$") == nil) then
+		self._unlocalized_string_keys[key] = true
+	end
+
 	local display_message = string.format("<unlocalized %q: %s>", key, err)
 
 	return display_message
@@ -244,21 +256,21 @@ LocalizationManager.localize = function (self, key, no_cache, context)
 	local raw_str = self:_lookup(key)
 
 	if not raw_str then
-		return _handle_error(key, "string not found")
+		return self:_handle_error(key, "string not found")
 	end
 
 	if string.sub(key, 1, 4) ~= "loc_" then
 		if ASSERT_ON_MISSING_LOC_PREFIX then
 			ferror("[LocalizationManager] Localized string %s is missing 'loc_' prefix", key)
 		else
-			return _handle_error(key, "missing 'loc_' prefix")
+			return self:_handle_error(key, "missing 'loc_' prefix")
 		end
 	end
 
 	local str, err = self:_process_string(key, raw_str, context)
 
 	if err then
-		return _handle_error(key, err)
+		return self:_handle_error(key, err)
 	end
 
 	string_cache[key] = str

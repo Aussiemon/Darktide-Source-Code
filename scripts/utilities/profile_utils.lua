@@ -6,8 +6,11 @@ local ArchetypeTalents = require("scripts/settings/ability/archetype_talents/arc
 local BotCharacterProfiles = require("scripts/settings/bot_character_profiles")
 local BotSettings = require("scripts/settings/bot/bot_settings")
 local Breeds = require("scripts/settings/breed/breeds")
+local DialogueSettings = require("scripts/settings/dialogue/dialogue_settings")
 local ItemSlotSettings = require("scripts/settings/item/item_slot_settings")
 local MasterItems = require("scripts/backend/master_items")
+local Personalities = require("scripts/settings/character/personalities")
+local PersonalitiesCompatibilityMapping = require("scripts/settings/character/personalities_compatibility_mapping")
 local PlayerCharacterBody = require("scripts/utilities/player_character_body")
 local PlayerTalents = require("scripts/utilities/player_talents/player_talents")
 local PrologueCharacterProfileOverride = require("scripts/settings/prologue_character_profile_override")
@@ -57,7 +60,7 @@ local function _fill_talents_and_selected_nodes(profile, character, archetype_na
 		TalentLayoutParser.selected_talents_from_selected_nodes(active_layout, selected_nodes, talents)
 	end
 
-	PlayerTalents.add_archetype_base_talents(archetype, talents)
+	PlayerTalents.add_archetype_base_talents(profile, talents)
 
 	local active_layouts = TalentLayoutParser.archetype_layouts(archetype)
 
@@ -81,6 +84,11 @@ local function _profile_from_backend_data(backend_profile_data)
 	local talent_points = progression and progression.talentPoints or 0
 	local expertise_points = progression and progression.expertisePoints or 0
 	local item_ids = character.inventory
+	local personality = table.safe_get(character, "lore", "backstory", "personality")
+
+	personality = PersonalitiesCompatibilityMapping[personality] or personality
+
+	local selected_voice = table.safe_get(Personalities, personality, "character_voice") or DialogueSettings.default_voice_template
 	local backend_profile = {
 		loadout = nil,
 		visual_loadout = nil,
@@ -90,15 +98,17 @@ local function _profile_from_backend_data(backend_profile_data)
 		talent_points = talent_points,
 		expertise_points = expertise_points,
 		gender = character.gender,
-		selected_voice = character.selected_voice,
+		selected_voice = selected_voice,
 		voice_effects = character.voice_effects,
 		loadout_item_ids = item_ids,
 		loadout_item_data = {},
 		lore = character.lore,
 		selected_nodes = {},
 		talents = {},
+		runtime_talents = {},
 		name = character.name,
 		character_height = character.character_height,
+		body_build = character.body_build,
 		companion = character.companion,
 		narrative = character.narrative,
 	}
@@ -655,6 +665,11 @@ ProfileUtils.character_to_profile = function (character, gear_list, progression)
 	local talent_points = progression and progression.talentPoints or 0
 	local expertise_points = progression and progression.expertisePoints or 0
 	local item_ids = character.inventory
+	local personality = table.safe_get(character, "lore", "backstory", "personality")
+
+	personality = PersonalitiesCompatibilityMapping[personality] or personality
+
+	local selected_voice = table.safe_get(Personalities, personality, "character_voice") or DialogueSettings.default_voice_template
 	local profile = {
 		character_id = character.id,
 		archetype = archetype,
@@ -662,7 +677,7 @@ ProfileUtils.character_to_profile = function (character, gear_list, progression)
 		talent_points = talent_points,
 		expertise_points = expertise_points,
 		gender = character.gender,
-		selected_voice = character.selected_voice,
+		selected_voice = selected_voice,
 		voice_effects = character.voice_effects,
 		loadout = {},
 		visual_loadout = {},
@@ -671,8 +686,10 @@ ProfileUtils.character_to_profile = function (character, gear_list, progression)
 		lore = character.lore,
 		selected_nodes = {},
 		talents = {},
+		runtime_talents = {},
 		name = character.name,
 		character_height = character.character_height,
+		body_build = character.body_build,
 		companion = character.companion,
 		narrative = character.narrative,
 	}
@@ -829,10 +846,10 @@ ProfileUtils.character_title = function (profile)
 			end
 
 			if color_type == "rarity_colors" then
-				local rarity = title_item.rarity
+				local item_rarity = title_item.rarity
 
-				if rarity and rarity > 0 then
-					local rarity_color = RaritySettings[rarity].color_desaturated
+				if item_rarity and item_rarity > 0 then
+					local rarity_color = RaritySettings[item_rarity].color_desaturated
 
 					if rarity_color then
 						local color_string = "{#color(" .. rarity_color[2] .. "," .. rarity_color[3] .. "," .. rarity_color[4] .. ")}"
@@ -1029,7 +1046,7 @@ ProfileUtils.save_talent_nodes_for_profile_preset = function (profile_preset_id,
 
 	if talent_nodes then
 		for talent_node_name, selection_data in pairs(talent_nodes) do
-			talents[talent_node_name] = selection_data and selection_data > 0 and selection_data or nil
+			talents[talent_node_name] = selection_data and selection_data.tier > 0 and table.clone_instance(selection_data) or nil
 		end
 
 		profile_preset.talents_version = talents_version
@@ -1045,7 +1062,7 @@ ProfileUtils.save_talent_node_for_profile_preset = function (profile_preset_id, 
 		return
 	end
 
-	if selection_data and type(selection_data) ~= "number" then
+	if selection_data and type(selection_data) ~= "table" then
 		return
 	end
 
@@ -1067,7 +1084,7 @@ ProfileUtils.save_talent_node_for_profile_preset = function (profile_preset_id, 
 
 	local talents = profile_preset.talents
 
-	talents[talent_node_name] = selection_data and selection_data > 0 and selection_data or nil
+	talents[talent_node_name] = selection_data and selection_data.tier > 0 and table.clone_instance(selection_data) or nil
 
 	Managers.save:queue_save()
 end
@@ -1221,6 +1238,45 @@ ProfileUtils.has_companion = function (profile)
 	return true, companion_breed
 end
 
+local function _create_lookup(...)
+	local lookup = {}
+
+	for ii = 1, select("#", ...) do
+		lookup[select(ii, ...)] = ii
+	end
+
+	return lookup
+end
+
+local MANNEQUIN_BREED_SORT_ORDER = _create_lookup("human", "cryptic", "ogryn")
+local available_archetypes = {}
+local archetype_selection_order = ArchetypeSettings.archetype_ui_selection_order
+
+for ii = 1, #archetype_selection_order do
+	available_archetypes[ii] = archetype_selection_order[ii]
+end
+
+available_archetypes[#available_archetypes + 1] = "npc"
+
+local MANNEQUIN_ARCHETYPE_SORT_ORDER = _create_lookup(unpack(available_archetypes))
+local MANNEQUIN_GENDER_SORT_ORDER = _create_lookup("female", "male")
+local MANNEQUIN_DEFAULT_GENDER = "male"
+local MANNEQUIN_BODY_BUILD_SORT_ORDER = _create_lookup("standard", "muscular")
+local MANNEQUIN_DEFAULT_BODY_BUILD = "standard"
+
+local function _mannequin_sort_function(sort_order)
+	return function (a, b)
+		local sort_order_a = sort_order[a]
+		local sort_order_b = sort_order[b]
+
+		if not sort_order_a or not sort_order_b then
+			return false
+		end
+
+		return sort_order_a < sort_order_b
+	end
+end
+
 local function _mannequin_breed(item, profile)
 	local mannequin_breed_name
 	local profile_archetype = profile and profile.archetype
@@ -1228,6 +1284,8 @@ local function _mannequin_breed(item, profile)
 	local item_breeds = item.breeds
 
 	if item_breeds and not table.is_empty(item_breeds) then
+		table.sort(item_breeds, _mannequin_sort_function(MANNEQUIN_BREED_SORT_ORDER))
+
 		if profile_breed_name and table.find(item_breeds, profile_breed_name) then
 			mannequin_breed_name = profile_breed_name
 		end
@@ -1254,8 +1312,12 @@ local function _mannequin_archetype(item, profile, mannequin_breed_name)
 	local profile_archetype_name = profile_archetype and profile_archetype.name
 	local item_archetypes = item.archetypes
 
-	if item_archetypes and not table.is_empty(item_archetypes) and profile_archetype_name and table.find(item_archetypes, profile_archetype_name) then
-		mannequin_archetype_name = profile_archetype_name
+	if item_archetypes and not table.is_empty(item_archetypes) then
+		table.sort(item_archetypes, _mannequin_sort_function(MANNEQUIN_ARCHETYPE_SORT_ORDER))
+
+		if profile_archetype_name and table.find(item_archetypes, profile_archetype_name) then
+			mannequin_archetype_name = profile_archetype_name
+		end
 	end
 
 	local archetypes_by_breed = {}
@@ -1325,47 +1387,64 @@ local function _mannequin_archetype(item, profile, mannequin_breed_name)
 	return mannequin_archetype_name or profile_archetype_name
 end
 
-local function _mannequin_gender(item, profile, mannequin_breed_name)
+local function _mannequin_gender(item, profile, mannequin_archetype_name)
 	local mannequin_gender
 	local profile_gender = profile and profile.gender
+	local profile_archetype = profile and profile.archetype
+	local profile_breed_name = profile_archetype and profile_archetype.breed
 	local item_genders = item.genders
+	local mannequin_archetype = Archetypes[mannequin_archetype_name]
 
-	if item_genders and not table.is_empty(item_genders) and profile_gender and table.find(item_genders, profile_gender) then
-		mannequin_gender = profile_gender
-	end
+	if mannequin_archetype then
+		local archetype_breed_name = mannequin_archetype.breed
+		local archetype_genders = mannequin_archetype.genders
 
-	if not mannequin_gender then
-		local breed = Breeds[mannequin_breed_name]
-
-		if breed then
-			local default_gender
-			local breed_genders = breed.genders
-
-			for ii = 1, #breed_genders do
-				local gender = breed_genders[ii]
-
-				if gender == profile_gender then
-					mannequin_gender = profile_gender
-				end
-
-				if gender == "male" then
-					default_gender = gender
-				end
-			end
-
-			mannequin_gender = mannequin_gender or default_gender or breed_genders[1]
+		if archetype_breed_name == profile_breed_name and table.find(archetype_genders, profile_gender) then
+			mannequin_gender = profile_gender
 		end
 
-		mannequin_gender = mannequin_gender or profile_gender
+		if not mannequin_gender then
+			table.sort(archetype_genders, _mannequin_sort_function(MANNEQUIN_GENDER_SORT_ORDER))
+
+			mannequin_gender = archetype_genders[1]
+		end
+	else
+		mannequin_gender = MANNEQUIN_DEFAULT_GENDER
 	end
 
 	return mannequin_gender
 end
 
+local function _mannequin_body_build(item, profile, mannequin_archetype_name)
+	local mannequin_body_build
+	local profile_body_build = profile and profile.body_build
+	local profile_archetype = profile and profile.archetype
+	local profile_breed_name = profile_archetype and profile_archetype.breed
+	local mannequin_archetype = Archetypes[mannequin_archetype_name]
+
+	if mannequin_archetype then
+		local archetype_breed_name = mannequin_archetype.breed
+		local archetype_body_builds = mannequin_archetype.body_builds
+
+		if archetype_breed_name == profile_breed_name and table.find(archetype_body_builds, profile_body_build) then
+			mannequin_body_build = profile_body_build
+		end
+
+		if not mannequin_body_build then
+			table.sort(archetype_body_builds, _mannequin_sort_function(MANNEQUIN_BODY_BUILD_SORT_ORDER))
+
+			mannequin_body_build = archetype_body_builds[1]
+		end
+	end
+
+	return mannequin_body_build or MANNEQUIN_DEFAULT_BODY_BUILD
+end
+
 ProfileUtils.create_mannequin_profile = function (item, profile)
 	local mannequin_breed_name = _mannequin_breed(item, profile)
 	local mannequin_archetype_name = _mannequin_archetype(item, profile, mannequin_breed_name)
-	local mannequin_gender = _mannequin_gender(item, profile, mannequin_breed_name)
+	local mannequin_gender = _mannequin_gender(item, profile, mannequin_archetype_name)
+	local mannequin_body_build = _mannequin_body_build(item, profile, mannequin_archetype_name)
 	local item_slot_name
 
 	if item.slots and not table.is_empty(item.slots) then
@@ -1374,12 +1453,13 @@ ProfileUtils.create_mannequin_profile = function (item, profile)
 
 	local loadout = {}
 
-	PlayerCharacterBody.fill_mannequin_loadout(loadout, item, item_slot_name, mannequin_breed_name, mannequin_archetype_name, mannequin_gender)
+	PlayerCharacterBody.fill_mannequin_loadout(loadout, item, item_slot_name, mannequin_archetype_name, mannequin_gender, mannequin_body_build)
 
 	return {
 		breed = Breeds[mannequin_breed_name],
 		archetype = Archetypes[mannequin_archetype_name],
 		gender = mannequin_gender,
+		body_build = mannequin_body_build,
 		loadout = loadout,
 	}
 end

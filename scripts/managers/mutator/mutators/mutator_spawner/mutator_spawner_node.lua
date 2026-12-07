@@ -15,6 +15,7 @@ MutatorSpawnerNode.SINGLE_PLACEMENT = function (nav_world, spawn_position_boxed,
 end
 
 MutatorSpawnerNode.CIRCLE_PLACEMENT = RoamerSlotPlacementFunctions.circle_placement_guaranteed
+MutatorSpawnerNode.CIRCLE_PLACEMENT_DOUGHNUT = RoamerSlotPlacementFunctions.circle_placement_doughnut
 MutatorSpawnerNode.FLOOD_FILL_PLACEMENT = RoamerSlotPlacementFunctions.flood_fill
 
 MutatorSpawnerNode.init = function (self, template)

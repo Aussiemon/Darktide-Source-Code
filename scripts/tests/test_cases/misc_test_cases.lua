@@ -368,6 +368,22 @@ MiscTestCases.check_unwanted_skin_attachments = function ()
 	end)
 end
 
+local function _wait_for_loading_to_finish()
+	local state = Testify:make_request("current_state_name")
+
+	for _ = 1, 120 do
+		if state ~= "StateLoading" then
+			break
+		end
+
+		TestifySnippets.wait(0.5)
+
+		state = Testify:make_request("current_state_name")
+	end
+
+	return state
+end
+
 MiscTestCases.play_all_cutscenes = function (case_settings)
 	Testify:run_case(function (dt, t)
 		local settings = cjson.decode(case_settings or "{}")
@@ -484,7 +500,8 @@ MiscTestCases.play_all_cutscenes = function (case_settings)
 		table.clear(temp_keys)
 		TestifySnippets.wait(3)
 
-		if Testify:make_request("current_state_name") == "StateGameplay" then
+		if _wait_for_loading_to_finish() == "StateGameplay" then
+			Testify:make_request("wait_for_state_gameplay_reached")
 			TestifySnippets.exit_to_main_menu_and_wait()
 		else
 			Testify:make_request("wait_for_state_main_menu")

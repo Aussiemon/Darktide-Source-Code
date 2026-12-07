@@ -18,6 +18,7 @@ PerformanceTestCases.measure_memory_usage_evolution = function (case_settings)
 		local ascii_separator = "|"
 		local memory_limit = 1
 		local monitor_resources_memory_usage = settings.monitor_resources_memory_usage or false
+		local max_resources_per_type = settings.max_resources_per_type or 20
 
 		TestifySnippets.wait(1)
 
@@ -36,10 +37,8 @@ PerformanceTestCases.measure_memory_usage_evolution = function (case_settings)
 			is_bundled = is_application_bundled,
 		}
 
-		if monitor_resources_memory_usage and not is_application_bundled then
-			local memory_resources_all = TestifySnippets.memory_resources_all(true)
-
-			memory_usage_data.resources_memory_usage = memory_resources_all
+		if monitor_resources_memory_usage then
+			memory_usage_data.resources_memory_usage = TestifySnippets.memory_resources(max_resources_per_type)
 		end
 
 		local length = #cached_memory_usage_data

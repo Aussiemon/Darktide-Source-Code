@@ -10,11 +10,11 @@ local breed_tags = BreedSettings.tags
 local breed_types = BreedSettings.types
 local hit_zone_names = HitZone.hit_zone_names
 local DEFAULT_HEIGHT = BreedSettings.base_player_body_size_heights.human_sized
-local HUMAN_SIZE_VARIATION_RANGE = {
+local SIZE_VARIATION_RANGE = {
 	0.95,
 	1.08,
 }
-local AVERAGE_HUMAN_SIZE = HUMAN_SIZE_VARIATION_RANGE[1] + (HUMAN_SIZE_VARIATION_RANGE[2] - HUMAN_SIZE_VARIATION_RANGE[1]) * 0.5
+local AVERAGE_SIZE = SIZE_VARIATION_RANGE[1] + (SIZE_VARIATION_RANGE[2] - SIZE_VARIATION_RANGE[1]) * 0.5
 local breed_data = {
 	base_unit = "content/characters/player/human/third_person/base",
 	behavior_tree_name = "bot",
@@ -31,10 +31,6 @@ local breed_data = {
 	ladder_whole_movement_anim_distance = 1.4,
 	name = "human",
 	breed_type = breed_types.player,
-	genders = {
-		"male",
-		"female",
-	},
 	hologram_units = {
 		consumed = "content/characters/player/human/attachments_base/shared/see_through_skeleton/see_through_skeleton_bon",
 		default = "content/characters/player/human/attachments_base/shared/see_through_skeleton/see_through_skeleton",
@@ -47,15 +43,15 @@ local breed_data = {
 	},
 	armor_type = armor_types.player,
 	heights = {
-		default = DEFAULT_HEIGHT / AVERAGE_HUMAN_SIZE,
-		sprint = 1.4 / AVERAGE_HUMAN_SIZE,
-		crouch = 1 / AVERAGE_HUMAN_SIZE,
-		slide = 0.85 / AVERAGE_HUMAN_SIZE,
-		vault = 0.9 / AVERAGE_HUMAN_SIZE,
+		default = DEFAULT_HEIGHT / AVERAGE_SIZE,
+		sprint = 1.4 / AVERAGE_SIZE,
+		crouch = 1 / AVERAGE_SIZE,
+		slide = 0.85 / AVERAGE_SIZE,
+		vault = 0.9 / AVERAGE_SIZE,
 	},
-	size_variation_range = HUMAN_SIZE_VARIATION_RANGE,
-	first_person_pose_scale = AVERAGE_HUMAN_SIZE * 1,
-	average_size = AVERAGE_HUMAN_SIZE,
+	size_variation_range = SIZE_VARIATION_RANGE,
+	first_person_pose_scale = AVERAGE_SIZE * 1,
+	average_size = AVERAGE_SIZE,
 	fade = {
 		max_distance = 0.9,
 		max_height_difference = 1,

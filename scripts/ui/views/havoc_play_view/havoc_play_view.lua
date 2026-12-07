@@ -3,6 +3,8 @@
 local HavocPlayViewDefinitions = require("scripts/ui/views/havoc_play_view/havoc_play_view_definitions")
 local CircumstanceTemplates = require("scripts/settings/circumstance/circumstance_templates")
 local Colors = require("scripts/utilities/ui/colors")
+local GrudgeMarksSettings = require("scripts/settings/boss/grudge_marks/grudge_marks_settings")
+local GrudgeMarksUtils = require("scripts/settings/boss/grudge_marks/grudge_marks_utils")
 local MissionTemplates = require("scripts/settings/mission/mission_templates")
 local MissionTypes = require("scripts/settings/mission/mission_types")
 local Promise = require("scripts/foundation/utilities/promise")
@@ -200,6 +202,12 @@ HavocPlayView._setup_current_havoc_mission_data = function (self)
 
 	location_image_material_values.texture_map = mission_template.texture_big
 	location_image_material_values.show_static = 0
+
+	local grudge_mission_type = GrudgeMarksSettings.rules.mission_type
+	local num_grudge_marks_text = GrudgeMarksUtils.num_grudge_marks_text(grudge_mission_type.havoc, current_havoc_order.data.rank)
+
+	content.grudge_marks_text = num_grudge_marks_text and Localize("loc_grudge_marks_mission") or nil
+	content.grudge_marks_count = num_grudge_marks_text
 
 	local objective_widget = widgets_by_name.objective
 

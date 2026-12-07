@@ -19,6 +19,7 @@ local SERVICES = {
 	havoc = require("scripts/managers/data_service/services/havoc_service"),
 	region_latency = require("scripts/managers/data_service/services/region_latency_service"),
 	expedition = require("scripts/managers/data_service/services/expedition_service"),
+	grudge_marks = require("scripts/managers/data_service/services/grudge_marks_service"),
 }
 local DataServiceManager = class("DataServiceManager")
 

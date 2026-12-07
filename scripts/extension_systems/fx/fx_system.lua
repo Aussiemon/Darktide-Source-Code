@@ -6,7 +6,7 @@ require("scripts/extension_systems/fx/projectile_fx_extension")
 
 local EffectTemplates = require("scripts/settings/fx/effect_templates")
 local EffectTemplatesHandler = require("scripts/extension_systems/fx/utilities/effect_templates_handler")
-local FxSequenceHandler = require("scripts/extension_systems/fx/utilities/fx_sequence_handler")
+local EffectSequenceHandler = require("scripts/extension_systems/fx/utilities/effect_sequence_handler")
 local ImpactEffect = require("scripts/utilities/attack/impact_effect")
 local ImpactEffectSettings = require("scripts/settings/damage/impact_effect_settings")
 local MaterialQuerySettings = require("scripts/settings/material_query_settings")
@@ -40,7 +40,7 @@ FxSystem.init = function (self, extension_system_creation_context, ...)
 	self._physics_world = extension_system_creation_context.physics_world
 	self._effect_templates_handler = EffectTemplatesHandler:new(NetworkConstants.max_template_effect_buffer_index, false)
 	self._player_effect_templates_handler = EffectTemplatesHandler:new(NetworkConstants.max_template_effect_buffer_index, true)
-	self._fx_sequence_handler = FxSequenceHandler:new()
+	self._effect_sequence_handler = EffectSequenceHandler:new()
 
 	if not DEDICATED_SERVER then
 		self._local_effect_templates_handler = EffectTemplatesHandler:new(MAX_NUM_LOCAL_RUNNING_EFFECT_TEMPLATES, true)
@@ -128,7 +128,7 @@ FxSystem.destroy = function (self)
 
 	self._effect_templates_handler:clear(template_context)
 	self._player_effect_templates_handler:clear(template_context)
-	self._fx_sequence_handler:clear(template_context)
+	self._effect_sequence_handler:clear(template_context)
 
 	if not DEDICATED_SERVER then
 		self._local_effect_templates_handler:clear(template_context)
@@ -145,7 +145,6 @@ end
 FxSystem.hot_join_sync = function (self, sender, channel)
 	self._effect_templates_handler:hot_join_sync(sender, channel)
 	self._player_effect_templates_handler:hot_join_sync(sender, channel)
-	self._fx_sequence_handler:hot_join_sync(sender, channel)
 	FxSystem.super.hot_join_sync(self, sender, channel)
 end
 
@@ -154,7 +153,7 @@ FxSystem.update = function (self, context, dt, t, ...)
 
 	self._effect_templates_handler:update(template_context, dt, t)
 	self._player_effect_templates_handler:update(template_context, dt, t)
-	self._fx_sequence_handler:update(template_context, dt, t)
+	self._effect_sequence_handler:update(template_context, dt, t)
 
 	if not DEDICATED_SERVER then
 		self._local_effect_templates_handler:update(template_context, dt, t)
@@ -167,23 +166,26 @@ FxSystem.has_running_template_of_name = function (self, unit, template_name)
 	return self._effect_templates_handler:has_running_template_of_name(unit, template_name)
 end
 
-FxSystem.start_template_effect = function (self, template, optional_unit, optional_node, optional_position)
-	local template_name = template.name
-	local global_effect_id = self._effect_templates_handler:add_template_effect(self.unit_to_particle_group_lookup, self._template_context, template, optional_unit, optional_node, optional_position, nil)
+FxSystem.start_template_effect = function (self, template, optional_unit, optional_node, optional_position, optional_target_unit, optional_target_node)
+	local optional_node_idx = type(optional_node) == "string" and Unit.node(optional_unit, optional_node) or optional_node
+	local optional_target_node_idx = type(optional_target_node) == "string" and Unit.node(optional_target_unit, optional_target_node) or optional_target_node
+	local global_effect_id = self._effect_templates_handler:add_template_effect(self.unit_to_particle_group_lookup, self._template_context, template, optional_unit, optional_node_idx, optional_position, nil, optional_target_unit, optional_target_node_idx)
 
 	return global_effect_id
 end
 
-FxSystem.start_player_template_effect = function (self, template, player_owner_unit, optional_unit, optional_node, optional_position)
-	local template_name = template.name
-	local global_effect_id = self._player_effect_templates_handler:add_template_effect(self.unit_to_particle_group_lookup, self._template_context, template, optional_unit, optional_node, optional_position, player_owner_unit)
+FxSystem.start_player_template_effect = function (self, template, player_owner_unit, optional_unit, optional_node, optional_position, optional_target_unit, optional_target_node)
+	local optional_node_idx = type(optional_node) == "string" and Unit.node(optional_unit, optional_node) or optional_node
+	local optional_target_node_idx = type(optional_target_node) == "string" and Unit.node(optional_target_unit, optional_target_node) or optional_target_node
+	local global_effect_id = self._player_effect_templates_handler:add_template_effect(self.unit_to_particle_group_lookup, self._template_context, template, optional_unit, optional_node_idx, optional_position, player_owner_unit, optional_target_unit, optional_target_node_idx)
 
 	return global_effect_id
 end
 
-FxSystem.start_local_template_effect = function (self, template, optional_unit, optional_node, optional_position)
-	local template_name = template.name
-	local local_effect_id = self._local_effect_templates_handler:add_template_effect(self.unit_to_particle_group_lookup, self._template_context, template, optional_unit, optional_node, optional_position, nil)
+FxSystem.start_local_template_effect = function (self, template, optional_unit, optional_node, optional_position, optional_target_unit, optional_target_node)
+	local optional_node_idx = type(optional_node) == "string" and Unit.node(optional_unit, optional_node) or optional_node
+	local optional_target_node_idx = type(optional_target_node) == "string" and Unit.node(optional_target_unit, optional_target_node) or optional_target_node
+	local local_effect_id = self._local_effect_templates_handler:add_template_effect(self.unit_to_particle_group_lookup, self._template_context, template, optional_unit, optional_node_idx, optional_position, nil, optional_target_unit, optional_target_node_idx)
 
 	return local_effect_id
 end
@@ -280,8 +282,9 @@ FxSystem.play_surface_impact_fx = function (self, hit_position, hit_direction, s
 	local world = self._world
 	local t = World.time(world)
 	local particle_group_id_or_nil = self.unit_to_particle_group_lookup[attacking_unit]
+	local _, hit_actor_index = Actor.unit(hit_actor)
 
-	_play_impact_fx_template(t, world, self._wwise_world, self._unit_to_extension_map, self._spawned_impact_fx_units, surface_impact_fx, hit_position, hit_direction, source_parameters, attacking_unit, particle_group_id_or_nil, hit_unit, hit_actor, optional_hit_normal)
+	_play_impact_fx_template(t, world, self._wwise_world, self._unit_to_extension_map, self._spawned_impact_fx_units, surface_impact_fx, hit_position, hit_direction, source_parameters, attacking_unit, particle_group_id_or_nil, hit_unit, hit_actor_index, optional_hit_normal)
 end
 
 FxSystem.play_shotshell_surface_impact_fx = function (self, fire_position, hit_positions, hit_normals, source_parameters, attacking_unit, damage_type, hit_type, optional_will_be_predicted)
@@ -463,7 +466,31 @@ FxSystem.delete_units = function (self)
 end
 
 FxSystem.start_sequence = function (self, unit, sequence_name, ...)
-	self._fx_sequence_handler:start_sequence(unit, sequence_name, ...)
+	return self._effect_sequence_handler:start_sequence(unit, sequence_name, ...)
+end
+
+FxSystem.start_sequence_at_time = function (self, unit, sequence_name, time, ...)
+	return self._effect_sequence_handler:start_sequence_at_time(unit, sequence_name, time, ...)
+end
+
+FxSystem.release_sequence = function (self, unit, sequence_name, ...)
+	return self._effect_sequence_handler:release_sequence(unit, sequence_name, ...)
+end
+
+FxSystem.force_exit_sequence = function (self, unit, sequence_name)
+	return self._effect_sequence_handler:force_exit(unit, sequence_name)
+end
+
+FxSystem.force_exit_all_sequences_on_unit = function (self, unit)
+	return self._effect_sequence_handler:force_exit_all_on_unit(unit)
+end
+
+FxSystem.is_sequence_running = function (self, sequence_name, optional_unit)
+	return self._effect_sequence_handler:is_sequence_running(sequence_name, optional_unit)
+end
+
+FxSystem.get_sequence_instance = function (self, unit, sequence_name)
+	return self._effect_sequence_handler:get_instance(unit, sequence_name)
 end
 
 FxSystem.trigger_flow_event = function (self, unit, event_name)
@@ -475,15 +502,16 @@ FxSystem.trigger_flow_event = function (self, unit, event_name)
 	Managers.state.game_session:send_rpc_clients("rpc_trigger_flow_event", unit_id, event_id)
 end
 
-FxSystem.rpc_start_template_effect = function (self, channel_id, buffer_index, template_id, optional_unit_id, optional_node, optional_position, optional_player_owner_unit_id)
+FxSystem.rpc_start_template_effect = function (self, channel_id, buffer_index, template_id, optional_unit_id, optional_node, optional_position, optional_player_owner_unit_id, optional_target_unit_id, optional_target_node_idx)
 	local template_name = NetworkLookup.effect_templates[template_id]
 	local template = EffectTemplates[template_name]
 	local optional_unit = Managers.state.unit_spawner:unit(optional_unit_id)
+	local optional_target_unit = Managers.state.unit_spawner:unit(optional_target_unit_id)
 	local optional_player_owner_unit = Managers.state.unit_spawner:unit(optional_player_owner_unit_id)
 	local template_context = self._template_context
 	local effect_templates_handler = not optional_player_owner_unit and self._effect_templates_handler or self._player_effect_templates_handler
 
-	effect_templates_handler:start_template_effect_from_rpc(self.unit_to_particle_group_lookup, template_context, buffer_index, template, optional_unit, optional_node, optional_position, optional_player_owner_unit)
+	effect_templates_handler:start_template_effect_from_rpc(self.unit_to_particle_group_lookup, template_context, buffer_index, template, optional_unit, optional_node, optional_position, optional_player_owner_unit, optional_target_unit, optional_target_node_idx)
 end
 
 FxSystem.rpc_stop_template_effect = function (self, channel_id, buffer_index, is_player_effect)
@@ -747,7 +775,9 @@ function _create_projection_decal(t, decal_settings, position, rotation, normal,
 		x = math.random_range(min.x, max.x)
 		y = math.random_range(min.y, max.y)
 
-		if hit_actor then
+		if min.z and max.z then
+			z = math.random_range(min.z, max.z)
+		elseif hit_actor then
 			z = LINKED_DECAL_Z
 		else
 			z = DECAL_Z
@@ -901,6 +931,12 @@ function _play_impact_fx_template(t, world, wwise_world, unit_to_extension_map, 
 			local decal_rotation = Quaternion.look(opposite_direction)
 			local decal_normal = opposite_direction
 			local hit_actor = Unit.actor(optional_target_unit, hit_actors[1])
+
+			_create_projection_decal(t, linked_decal, hit_position, decal_rotation, decal_normal, optional_target_unit, hit_actor, impact_fx_name)
+		elseif linked_decal.allow_on_surface then
+			local decal_rotation = Quaternion.look(opposite_direction)
+			local decal_normal = opposite_direction
+			local hit_actor = Unit.actor(optional_target_unit, optional_node_index)
 
 			_create_projection_decal(t, linked_decal, hit_position, decal_rotation, decal_normal, optional_target_unit, hit_actor, impact_fx_name)
 		end

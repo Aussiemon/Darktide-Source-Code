@@ -10,6 +10,7 @@ local BROADPHASE_CATEGORIES = {
 	"minion_spawner",
 }
 local BROADPHASE_UNIT_RADIUS = 1
+local MAX_SPAWNS_PER_FRAME = 1
 
 MinionSpawnerSystem.init = function (self, extension_system_creation_context, ...)
 	MinionSpawnerSystem.super.init(self, extension_system_creation_context, ...)
@@ -31,7 +32,18 @@ MinionSpawnerSystem.init = function (self, extension_system_creation_context, ..
 	self._traverse_logic = traverse_logic
 	self._extension_broadphase_lookup = {}
 	self._spawner_group_extensions = {}
+	self._spawn_priority_by_unit = {}
+	self._spawn_priority_counter = 0
 	self._broadphase = Broadphase(BROADPHASE_CELL_RADIUS, BROADPHASE_MAX_NUM_ENTITIES, BROADPHASE_CATEGORIES)
+end
+
+MinionSpawnerSystem.on_add_extension = function (self, world, unit, extension_name, extension_init_data, ...)
+	local extension = MinionSpawnerSystem.super.on_add_extension(self, world, unit, extension_name, extension_init_data, ...)
+
+	self._spawn_priority_counter = self._spawn_priority_counter + 1
+	self._spawn_priority_by_unit[unit] = self._spawn_priority_counter
+
+	return extension
 end
 
 MinionSpawnerSystem.extensions_ready = function (self, world, unit, extension_name)
@@ -39,8 +51,60 @@ MinionSpawnerSystem.extensions_ready = function (self, world, unit, extension_na
 end
 
 MinionSpawnerSystem.on_remove_extension = function (self, unit, extension_name)
+	self._spawn_priority_by_unit[unit] = nil
+
 	self:_remove_spawner_groups(unit)
 	MinionSpawnerSystem.super.on_remove_extension(self, unit, extension_name)
+end
+
+MinionSpawnerSystem.update = function (self, context, dt, t, ...)
+	MinionSpawnerSystem.super.update(self, context, dt, t, ...)
+
+	if self._is_server then
+		self:_update_spawning(t, MAX_SPAWNS_PER_FRAME)
+	end
+end
+
+local temp_processed_spawner_units = {}
+
+MinionSpawnerSystem._update_spawning = function (self, t, max_spawns_per_frame)
+	local update_list = self._update_list
+	local spawn_priority_by_unit = self._spawn_priority_by_unit
+
+	for _ = 1, max_spawns_per_frame do
+		local selected_spawner_unit, oldest_spawn_time, oldest_spawn_priority
+
+		for extension_name, _ in pairs(self._extensions) do
+			for unit, extension in pairs(update_list[extension_name].update) do
+				local next_spawn_time = extension:next_spawn_time()
+
+				if next_spawn_time and next_spawn_time <= t and not temp_processed_spawner_units[unit] then
+					local spawn_priority = spawn_priority_by_unit[unit]
+					local is_older = not oldest_spawn_time or next_spawn_time < oldest_spawn_time
+					local is_earlier_tie = next_spawn_time == oldest_spawn_time and spawn_priority < oldest_spawn_priority
+
+					if is_older or is_earlier_tie then
+						selected_spawner_unit = unit
+						oldest_spawn_time, oldest_spawn_priority = next_spawn_time, spawn_priority
+					end
+				end
+			end
+		end
+
+		if not selected_spawner_unit then
+			break
+		end
+
+		local spawner_extension = self._unit_to_extension_map[selected_spawner_unit]
+
+		spawner_extension:spawn_next_minion(t)
+
+		self._spawn_priority_counter = self._spawn_priority_counter + 1
+		spawn_priority_by_unit[selected_spawner_unit] = self._spawn_priority_counter
+		temp_processed_spawner_units[selected_spawner_unit] = true
+	end
+
+	table.clear(temp_processed_spawner_units)
 end
 
 MinionSpawnerSystem.change_spawner_group_names = function (self, unit, spawner_group_names)
@@ -243,6 +307,7 @@ MinionSpawnerSystem.remove_spawner_from_ranged_search = function (self, extensio
 end
 
 MinionSpawnerSystem.destroy = function (self, ...)
+	self._spawn_priority_by_unit = nil
 	self._extension_broadphase_lookup = {}
 	self._spawner_group_extensions = nil
 	self._broadphase = nil

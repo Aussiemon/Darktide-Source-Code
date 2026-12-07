@@ -92,7 +92,7 @@ local behavior_tree = {
 	},
 	{
 		"BtChaosHoundRoamAction",
-		condition = "is_passive",
+		condition = "chaos_hound_should_roam",
 		name = "roaming",
 		action_data = action_data.roaming,
 	},

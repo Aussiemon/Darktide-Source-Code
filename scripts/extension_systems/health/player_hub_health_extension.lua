@@ -140,12 +140,32 @@ PlayerHubHealthExtension.max_wounds = function (self)
 	return self._base_max_wounds
 end
 
+PlayerHubHealthExtension.wound_max_health = function (self)
+	return self:max_health()
+end
+
 PlayerHubHealthExtension.persistent_data = function (self)
 	return
 end
 
 PlayerHubHealthExtension.apply_persistent_data = function (self, damage_percent, permanent_damage_percent)
 	return
+end
+
+PlayerHubHealthExtension.add_golden_health = function (self, amount)
+	return
+end
+
+PlayerHubHealthExtension.remove_golden_health = function (self, amount)
+	return 0
+end
+
+PlayerHubHealthExtension.max_golden_health = function (self)
+	return 0
+end
+
+PlayerHubHealthExtension.golden_health = function (self)
+	return 0
 end
 
 implements(PlayerHubHealthExtension, HealthExtensionInterface)

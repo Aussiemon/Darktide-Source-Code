@@ -145,10 +145,10 @@ end
 ImpactEffect.surface_impact_fx = function (physics_world, attacking_unit, hit_position, hit_normal, hit_direction, damage_type, hit_type)
 	local start_pos = hit_position - hit_direction * MATERIAL_QUERY_DISTANCE
 	local end_pos = hit_position + hit_direction * MATERIAL_QUERY_DISTANCE
-	local hit, material, _, _, hit_unit, hit_actor = MaterialQuery.query_material(physics_world, start_pos, end_pos, "projectile_impact")
+	local hit, material, _, _, hit_unit, hit_actor = MaterialQuery.query_material(start_pos, end_pos, "projectile_impact")
 	local surface_impact_fx = _find_surface_impact_fx(damage_type, material, hit_type)
 
-	return surface_impact_fx, hit_unit
+	return surface_impact_fx, hit_unit, hit_actor
 end
 
 local NUM_FX_MULTIPLIER = 0.4
@@ -175,7 +175,7 @@ ImpactEffect.shotshell_surface_impact_fx = function (physics_world, fire_positio
 		local hit_direction = Vector3.normalize(hit_position - fire_position)
 		local hit_normal = Vector3.normalize(hit_normals[ii])
 
-		hit, hit_material, _, _, hit_unit, hit_actor = MaterialQuery.query_material(physics_world, hit_position - hit_direction * MATERIAL_QUERY_DISTANCE, hit_position + hit_direction * MATERIAL_QUERY_DISTANCE, "projectile_impact")
+		hit, hit_material, _, _, hit_unit, hit_actor = MaterialQuery.query_material(hit_position - hit_direction * MATERIAL_QUERY_DISTANCE, hit_position + hit_direction * MATERIAL_QUERY_DISTANCE, "projectile_impact")
 		surface_impact_fx = _find_surface_impact_fx(damage_type, hit_material, hit_type)
 
 		if surface_impact_fx then

@@ -65,6 +65,23 @@ DifficultyManager.get_table_entry_by_challenge = function (self, t)
 	return t[math.min(#t, challenge)]
 end
 
+DifficultyManager.get_table_entry_by_difficulty = function (self, t)
+	local difficulty = self:get_difficulty()
+
+	return t[math.min(#t, difficulty)]
+end
+
+DifficultyManager.get_difficulty = function (self)
+	local difficulty = self._challenge
+	local danger_settings = self:get_danger_settings()
+
+	if danger_settings.is_auric then
+		difficulty = difficulty + 1
+	end
+
+	return difficulty
+end
+
 DifficultyManager.get_challenge = function (self)
 	return self._challenge
 end

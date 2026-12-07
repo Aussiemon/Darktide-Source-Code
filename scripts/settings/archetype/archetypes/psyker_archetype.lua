@@ -9,7 +9,7 @@ local ArchetypeWarpChargeTemplates = require("scripts/settings/warp_charge/arche
 local UiSoundEvents = require("scripts/settings/ui/ui_sound_events")
 local archetype_data = {
 	archetype_background_large = "content/ui/materials/icons/classes/large/psyker",
-	archetype_badge = "content/ui/materials/icons/class_badges/psyker_01",
+	archetype_badge = "content/ui/textures/icons/class_badges/psyker_01",
 	archetype_description = "loc_class_psyker_description",
 	archetype_icon_large = "content/ui/materials/icons/classes/psyker",
 	archetype_icon_selection_large = "content/ui/materials/icons/classes/psyker_terminal",
@@ -25,12 +25,14 @@ local archetype_data = {
 	character_appearance_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_psyker",
 	character_creation_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_psyker",
 	companion_breed = nil,
-	companion_name_input = nil,
+	companion_name_limits = nil,
 	deluxe_dlc = nil,
+	golden_health = 0,
 	health = 150,
 	inventory_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/inventory/inventory_psyker",
 	knocked_down_health = 1000,
 	main_menu_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_psyker",
+	max_golden_health = 100,
 	mission_intro_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/mission_briefing/mission_briefing_psyker",
 	num_companions = 0,
 	portrait_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/portrait/portrait_psyker",
@@ -41,6 +43,13 @@ local archetype_data = {
 	specialization_talent_package_path = nil,
 	talent_layout_file_path = "scripts/ui/views/talent_builder_view/layouts/psyker_tree",
 	talents_package_path = "packages/ui/views/talent_builder_view/psyker",
+	genders = {
+		"female",
+		"male",
+	},
+	body_builds = {
+		"standard",
+	},
 	toughness = ArchetypeToughnessTemplates.psyker,
 	dodge = ArchetypeDodgeTemplates.psyker,
 	sprint = ArchetypeSprintTemplates.psyker,
@@ -72,8 +81,8 @@ local archetype_data = {
 		},
 	},
 	selection_sound_event = UiSoundEvents.character_create_archetype_psyker,
-	name_input = {
-		error_loc_key = "loc_character_create_name_validation_failed_message",
+	name_limits = {
+		max_digits = nil,
 		max_length = 18,
 	},
 	defining_weapons = {

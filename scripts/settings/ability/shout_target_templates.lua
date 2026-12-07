@@ -105,5 +105,34 @@ shout_target_templates.hordes_zealot_lunge_shout = {
 		damage_profile = DamageProfileTemplates.shout_stagger_veteran,
 	},
 }
+shout_target_templates.dauntless_spell_slinger_shout = {
+	allies = nil,
+	owner = nil,
+	enemies = {
+		buff_to_add = nil,
+		buff_to_add_non_monster = nil,
+		damage_type = nil,
+		force_stagger_type_if_not_staggered = "heavy",
+		force_stagger_type_if_not_staggered_duration = 2.5,
+		power_level = 500,
+		damage_profile = DamageProfileTemplates.dauntless_generic_shout,
+	},
+}
+shout_target_templates.dauntless_generic_holy_shout = {
+	allies = nil,
+	owner = nil,
+	enemies = {
+		buff_to_add = "holy",
+		buff_to_add_non_monster = nil,
+		damage_type = nil,
+		force_stagger_type_if_not_staggered = "heavy",
+		force_stagger_type_if_not_staggered_duration = 2.5,
+		power_level = 500,
+		stacks_to_add = 5,
+		damage_profile = DamageProfileTemplates.dauntless_generic_shout,
+	},
+}
+shout_target_templates.dauntless_banner_shout = table.clone(shout_target_templates.dauntless_generic_holy_shout)
+shout_target_templates.dauntless_banner_shout.enemies.stacks_to_add = TalentSettings.dauntless.abilities.banner.shout.buff_settings.stacks_to_add
 
 return settings("ShoutTargetTemplates", shout_target_templates)

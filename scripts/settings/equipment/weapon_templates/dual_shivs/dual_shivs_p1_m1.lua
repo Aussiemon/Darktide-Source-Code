@@ -60,11 +60,6 @@ local new_start_attack_action_transition = {
 ActionInputHierarchy.update_hierarchy_entry(weapon_template.action_input_hierarchy, "start_attack", new_start_attack_action_transition)
 table.add_missing(weapon_template.action_inputs, BaseTemplateSettings.action_inputs)
 
-local default_weapon_box = {
-	0.1,
-	0.1,
-	1.25,
-}
 local large_weapon_box = {
 	0.125,
 	0.125,
@@ -276,7 +271,6 @@ weapon_template.actions = {
 		hit_stop_anim = "attack_hit",
 		kind = "windup",
 		start_input = "start_attack",
-		stop_input = "attack_cancel",
 		total_time = 2,
 		action_movement_curve = action_movement_curves.windup,
 		allowed_chain_actions = {
@@ -290,6 +284,11 @@ weapon_template.actions = {
 			},
 			block = {
 				action_name = "action_block",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -330,7 +329,6 @@ weapon_template.actions = {
 		hit_stop_anim = "attack_hit",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 2,
 		action_movement_curve = action_movement_curves.windup,
 		allowed_chain_actions = {
@@ -346,6 +344,11 @@ weapon_template.actions = {
 				action_name = "action_block",
 			},
 		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
+			},
+		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
 			return end_reason ~= "new_interrupting_action" and end_reason ~= "action_complete"
 		end,
@@ -358,7 +361,6 @@ weapon_template.actions = {
 		hit_stop_anim = "attack_hit",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 2,
 		action_movement_curve = action_movement_curves.windup,
 		allowed_chain_actions = {
@@ -374,6 +376,11 @@ weapon_template.actions = {
 				action_name = "action_block",
 			},
 		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
+			},
+		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
 			return end_reason ~= "new_interrupting_action" and end_reason ~= "action_complete"
 		end,
@@ -386,7 +393,6 @@ weapon_template.actions = {
 		hit_stop_anim = "attack_hit",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 2,
 		action_movement_curve = action_movement_curves.windup,
 		allowed_chain_actions = {
@@ -402,6 +408,11 @@ weapon_template.actions = {
 				action_name = "action_block",
 			},
 		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
+			},
+		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
 			return end_reason ~= "new_interrupting_action" and end_reason ~= "action_complete"
 		end,
@@ -414,7 +425,6 @@ weapon_template.actions = {
 		hit_stop_anim = "attack_hit",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 2,
 		action_movement_curve = action_movement_curves.windup_slow,
 		allowed_chain_actions = {
@@ -430,6 +440,11 @@ weapon_template.actions = {
 				action_name = "action_block",
 			},
 		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
+			},
+		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
 			return end_reason ~= "new_interrupting_action" and end_reason ~= "action_complete"
 		end,
@@ -442,7 +457,6 @@ weapon_template.actions = {
 		hit_stop_anim = "attack_hit",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 2,
 		action_movement_curve = action_movement_curves.windup,
 		allowed_chain_actions = {
@@ -456,6 +470,11 @@ weapon_template.actions = {
 			},
 			block = {
 				action_name = "action_block",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)

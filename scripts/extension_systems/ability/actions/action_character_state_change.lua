@@ -82,9 +82,7 @@ ActionCharacterStateChange.finish = function (self, reason, data, t, time_in_act
 			local consume_ability_usage_cost = action_settings.consume_ability_usage_cost
 
 			if consume_ability_usage_cost and should_use_charge and valid then
-				local ability_extension = self._ability_extension
-
-				self._ability_cost_at_finish = ability_extension:consume_ability_usage_cost(self._ability_type)
+				self._ability_cost_at_finish = self._ability_extension:consume_ability_usage_cost(self._ability_type)
 			end
 
 			local player_unit = self._player_unit

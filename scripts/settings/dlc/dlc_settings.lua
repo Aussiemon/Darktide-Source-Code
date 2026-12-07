@@ -29,6 +29,9 @@ _create_dlc_entry("scripts/settings/dlc/archetypes/broker_dlc_settings")
 _create_dlc_entry("scripts/settings/dlc/archetypes/cryptic_cosmetic_dlc_settings")
 _create_dlc_entry("scripts/settings/dlc/archetypes/cryptic_deluxe_dlc_settings")
 _create_dlc_entry("scripts/settings/dlc/archetypes/cryptic_dlc_settings")
+_create_dlc_entry("scripts/settings/dlc/archetypes/dauntless_cosmetic_dlc_settings")
+_create_dlc_entry("scripts/settings/dlc/archetypes/dauntless_deluxe_dlc_settings")
+_create_dlc_entry("scripts/settings/dlc/archetypes/dauntless_dlc_settings")
 
 local also_grants = dlc_settings.also_grants
 

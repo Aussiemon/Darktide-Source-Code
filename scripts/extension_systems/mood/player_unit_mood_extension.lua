@@ -31,7 +31,6 @@ PlayerUnitMoodExtension.init = function (self, extension_init_context, unit, ext
 	local unit_data_extension = ScriptUnit.extension(unit, "unit_data_system")
 
 	self._buff_extension = ScriptUnit.extension(unit, "buff_system")
-	self._unit_data_extension = unit_data_extension
 	self._character_state_read_component = unit_data_extension:read_component("character_state")
 	self._warp_charge_read_component = unit_data_extension:read_component("warp_charge")
 	self._lunge_character_state_read_component = unit_data_extension:read_component("lunge_character_state")
@@ -75,6 +74,18 @@ PlayerUnitMoodExtension.destroy = function (self)
 		self._network_event_delegate:unregister_unit_events(self._game_object_id, unpack(CLIENT_RPCS))
 
 		self._unit_rpcs_registered = false
+	end
+
+	if not DEDICATED_SERVER then
+		local camera_handler = self._player.camera_handler
+		local mood_handler = camera_handler and camera_handler:mood_handler(self._unit)
+
+		if mood_handler then
+			local moods_data = self._moods_data
+
+			mood_handler:cleanup_moods(moods_data)
+			self:cleanup_moods()
+		end
 	end
 end
 
@@ -141,7 +152,7 @@ PlayerUnitMoodExtension._update_active_moods = function (self, t)
 	local base_critical_threshold = base_warp_charge_template.critical_threshold
 	local critical_threshold_modifier = weapon_warp_charge_template.critical_threshold_modifier or 1
 	local warped_critical_threshold = base_critical_threshold * critical_threshold_modifier
-	local current_warp_percentage = self._warp_charge_read_component.current_percentage
+	local current_warp_percentage = self._warp_charge_read_component.current_percentage or 0
 	local warped = current_warp_percentage > 0
 	local warped_low_to_high = warped_low_threshold < current_warp_percentage
 	local warped_high_to_critical = warped_high_threshold < current_warp_percentage
@@ -419,6 +430,18 @@ end
 
 PlayerUnitMoodExtension.moods_data = function (self)
 	return self._moods_data
+end
+
+PlayerUnitMoodExtension.cleanup_moods = function (self)
+	local moods_data = self._moods_data
+
+	for mood_type, mood_data in pairs(moods_data) do
+		if mood_data.status ~= mood_status.inactive then
+			mood_data.entered_t = math.huge
+			mood_data.removed_t = math.huge
+			mood_data.status = mood_status.inactive
+		end
+	end
 end
 
 PlayerUnitMoodExtension.remove_all_moods = function (self)

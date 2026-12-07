@@ -295,7 +295,54 @@ local weapon_handling_templates = {
 			max_shots = 1,
 		},
 	},
+	flamer_pistol_burst = {
+		fire_rate = {
+			auto_fire_time = nil,
+			fire_time = 0.1,
+			max_shots = 1,
+		},
+	},
 	flamer_auto = {
+		fire_rate = {
+			auto_fire_time = 0.25,
+			fire_time = 0.1,
+			max_shots = nil,
+		},
+		flamer_ramp_up_times = {
+			{
+				lerp_basic = 0.4,
+				lerp_perfect = 0.2,
+			},
+			{
+				lerp_basic = 0.4,
+				lerp_perfect = 0.2,
+			},
+			{
+				lerp_basic = 0.4,
+				lerp_perfect = 0.2,
+			},
+			{
+				lerp_basic = 0.5,
+				lerp_perfect = 0.25,
+			},
+			{
+				lerp_basic = 0.5,
+				lerp_perfect = 0.25,
+			},
+			{
+				lerp_basic = 0.5,
+				lerp_perfect = 0.25,
+			},
+			{
+				lerp_basic = 0.6,
+				lerp_perfect = 0.3,
+			},
+		},
+		critical_strike = {
+			max_critical_shots = 3,
+		},
+	},
+	flamer_pistol_auto = {
 		fire_rate = {
 			auto_fire_time = 0.25,
 			fire_time = 0.1,
@@ -964,6 +1011,17 @@ local weapon_handling_templates = {
 				lerp_basic = -0.02,
 				lerp_perfect = 0.15,
 			},
+		},
+	},
+	melta_gun = {
+		fire_rate = {
+			auto_fire_time = 0.025,
+			fire_time = 0,
+			max_shots = nil,
+		},
+		critical_strike = {
+			chance_modifier = -0.09,
+			max_critical_shots = 5,
 		},
 	},
 	shotgun_double_shot = {

@@ -312,12 +312,6 @@ CreditsGoodsVendorView._handle_input = function (self, input_service)
 	CreditsGoodsVendorView.super._handle_input(self, input_service)
 end
 
-local _device_list = {
-	Keyboard,
-	Mouse,
-	Pad1,
-}
-
 CreditsGoodsVendorView._check_for_input = function (self, input_service)
 	local any_input_released = false
 	local input_device_list = InputUtils.platform_device_list()

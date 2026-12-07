@@ -13,14 +13,6 @@ local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local unit_alive = Unit.alive
 local expertise_multiplier = 10
 local max_weapon_preview = 0.8
-local WORKFLOW_STATE_ORDER = table.mirror_array_inplace({
-	"TEMPLATE",
-	"BLOCKOUT",
-	"PROTOTYPE",
-	"FUNCTIONAL",
-	"SHIPPABLE",
-	"RELEASABLE",
-})
 local Items = {}
 
 local function _character_save_data()
@@ -336,8 +328,9 @@ end
 Items.sub_display_name = function (item, required_level, include_item_type)
 	local item_type_display_name_localized = Items.type_display_name(item)
 	local text
+	local item_rarity = item.rarity
 
-	if item.rarity then
+	if item_rarity and item_rarity > 0 then
 		local rarity_display_name_localized = Items.rarity_display_name(item)
 
 		text = rarity_display_name_localized
@@ -530,8 +523,6 @@ end
 
 local function _live_trinket_slot_id(layout_item)
 	local slots = _trinket_slots(layout_item.attachments)
-
-	table.dump(slots, "slots", 4)
 
 	for i = 1, #TRINKET_SLOT_IDS do
 		local slot_id = TRINKET_SLOT_IDS[i]
@@ -842,12 +833,13 @@ local _obtained_source_color_context = {
 	g = _key_value_color[3],
 	b = _key_value_color[4],
 }
+local SKIP_LOCALIZATION_CACHE = false
 
 Items.obtained_display_name = function (item)
 	local item_source = item.source
 	local source_settings = item_source and ItemSourceSettings[item_source]
 	local display_name_localization_key = source_settings and source_settings.display_name
-	local display_name_localized = display_name_localization_key and Localize(display_name_localization_key)
+	local display_name_localized = display_name_localization_key and Localize(display_name_localization_key, SKIP_LOCALIZATION_CACHE)
 	local display_name = display_name_localized
 	local optional_description
 
@@ -909,9 +901,9 @@ Items.obtained_display_name = function (item)
 end
 
 Items.rarity_display_name = function (item)
-	local rarity_settings = RaritySettings[item.rarity]
-	local loc_key = rarity_settings and rarity_settings.display_name
-	local rarity_display_name_localized = loc_key and Localize(loc_key) or ""
+	local rarity_settings = RaritySettings[item and item.rarity] or RaritySettings[0]
+	local loc_key = rarity_settings.display_name
+	local rarity_display_name_localized = Localize(loc_key)
 
 	return rarity_display_name_localized
 end
@@ -2079,10 +2071,6 @@ Items.base_unit = function (item, optional_breed_name, optional_is_first_person)
 	end
 
 	return item.base_unit
-end
-
-Items.workflow_state_index = function (workflow_state)
-	return WORKFLOW_STATE_ORDER[workflow_state]
 end
 
 return Items

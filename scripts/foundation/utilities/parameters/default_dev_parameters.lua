@@ -110,6 +110,7 @@ local categories = {
 	"Projectile",
 	"ProximitySystem",
 	"Push",
+	"Ragdoll Pinning",
 	"Renderer",
 	"Respawn",
 	"Roamers",
@@ -1634,7 +1635,13 @@ params.bots_enabled = {
 }
 params.debug_buffs = {
 	category = "Buffs",
-	value = false,
+	value = "none",
+	options = {
+		"none",
+		"both",
+		"player",
+		"minion",
+	},
 }
 params.debug_buffs_hide_predicted = {
 	category = "Buffs",
@@ -1746,6 +1753,10 @@ params.print_current_node_for_selected = {
 	category = "Behavior_tree",
 	value = false,
 }
+params.use_precompiled_behavior_tree_root_tables = {
+	category = "Behavior_tree",
+	value = true,
+}
 params.debug_blackboards = {
 	category = "Blackboard",
 	value = false,
@@ -1792,6 +1803,23 @@ params.debug_draw_moving_line_sfx = {
 params.debug_draw_moving_line_vfx = {
 	category = "Wwise",
 	value = false,
+}
+params.debug_draw_sound_sources = {
+	category = "Wwise",
+	value = false,
+}
+params.debug_draw_sound_sources_range = {
+	category = "Wwise",
+	value = 25,
+}
+params.debug_draw_sound_sources_duration = {
+	category = "Wwise",
+	value = "all",
+	options = {
+		"all",
+		"looping",
+		"one_shot",
+	},
 }
 params.debug_print_portal = {
 	category = "Wwise",
@@ -1989,10 +2017,6 @@ params.debug_flying_navigation = {
 	value = false,
 }
 params.debug_flying_navmesh = {
-	category = "Navigation",
-	value = false,
-}
-params.debug_navigation_svo_generation = {
 	category = "Navigation",
 	value = false,
 }
@@ -2337,6 +2361,18 @@ params.always_validate_weapon_shout_action_condition = {
 	value = false,
 }
 params.debug_draw_action_weapon_shout = {
+	category = "Action",
+	value = false,
+}
+params.debug_draw_shout_ability = {
+	category = "Action",
+	value = false,
+}
+params.debug_draw_dauntless_prayer = {
+	category = "Action",
+	value = false,
+}
+params.debug_draw_dauntless_whip = {
 	category = "Action",
 	value = false,
 }
@@ -2745,7 +2781,15 @@ params.show_minion_health = {
 	category = "Minions",
 	value = false,
 }
+params.show_minion_source = {
+	category = "Minions",
+	value = false,
+}
 params.summoned_minions_allowed = {
+	category = "Minions",
+	value = true,
+}
+params.debug_summoned_minions = {
 	category = "Minions",
 	value = true,
 }
@@ -2960,6 +3004,10 @@ params.resistance = {
 		Managers.state.difficulty:set_resistance(new_value)
 	end,
 }
+params.is_flash = {
+	category = "Difficulty",
+	value = false,
+}
 params.havoc_rank = {
 	category = "Difficulty",
 	value = 0,
@@ -3066,6 +3114,15 @@ params.show_gear_ids = {
 params.only_fallback_items = {
 	category = "Item",
 	value = false,
+}
+params.minimum_accepted_workflow_state = {
+	category = "Item",
+	value = "BLOCKOUT",
+	options_function = function ()
+		local WorkflowState = require("scripts/utilities/workflow_state")
+
+		return WorkflowState.available_workflow_states_array()
+	end,
 }
 params.debug_players_immune_net = {
 	category = "Netgunner",
@@ -3177,6 +3234,10 @@ params.chaos_armored_hound_allowed = {
 	category = "Specials",
 	value = true,
 }
+params.chaos_poxwalker_spewer_allowed = {
+	category = "Specials",
+	value = true,
+}
 params.chaos_hound_mutator_allowed = {
 	category = "Specials",
 	value = true,
@@ -3257,7 +3318,37 @@ params.debug_mutator_monster_pacing = {
 	category = "Monsters",
 	value = false,
 }
+
+local function _grudge_marks_mutator_options()
+	local templates = require("scripts/settings/mutator/templates/mutator_modify_pacing_templates")
+	local options = {}
+
+	for name, _ in pairs(templates) do
+		if string.starts_with(name, "mutator_grudge_marks") then
+			options[#options + 1] = name
+		end
+	end
+
+	table.sort(options)
+
+	return options
+end
+
+params.debug_grudge_marks = {
+	category = "Mutators",
+	value = false,
+}
+params.debug_grudge_marks_mutator = {
+	category = "Mutators",
+	dynamic_contents = true,
+	value = "mutator_grudge_marks_test_1",
+	options_function = _grudge_marks_mutator_options,
+}
 params.mutator_stimmed_enemies_always_stimm = {
+	category = "Mutators",
+	value = false,
+}
+params.debug_poxwalker_spewers = {
 	category = "Mutators",
 	value = false,
 }
@@ -3266,6 +3357,10 @@ params.debug_pacing = {
 	value = false,
 }
 params.debug_heat = {
+	category = "Pacing",
+	value = false,
+}
+params.debug_mission_progression = {
 	category = "Pacing",
 	value = false,
 }
@@ -3388,6 +3483,10 @@ params.hide_hud = {
 	value = false,
 }
 params.hide_hud_allow_smart_tagging = {
+	category = "Hud",
+	value = false,
+}
+params.hide_hud_allow_ability_elements = {
 	category = "Hud",
 	value = false,
 }
@@ -3933,6 +4032,14 @@ params.ui_skip_splash_screen = {
 	category = "UI",
 	value = false,
 }
+params.ui_mash_to_skip_splash = {
+	category = "UI",
+	value = false,
+}
+params.ui_global_hold_skip_splash = {
+	category = "UI",
+	value = false,
+}
 params.ui_view_scale = {
 	category = "UI",
 	num_decimals = 1,
@@ -4012,23 +4119,19 @@ params.ui_debug_lobby_screen = {
 	category = "UI",
 	value = false,
 }
+params.ui_debug_lobby_screen_expeditions = {
+	category = "UI",
+	value = false,
+}
 params.ui_debug_lobby_screen_havoc = {
 	category = "UI",
 	value = false,
 }
-params.ui_debug_loc_strings = {
+params.ui_debug_lobby_screen_horde = {
 	category = "UI",
 	value = false,
 }
 params.ui_debug_mission_intro = {
-	category = "UI",
-	value = false,
-}
-params.ui_debug_mission_outro = {
-	category = "UI",
-	value = false,
-}
-params.ui_debug_news_screen = {
 	category = "UI",
 	value = false,
 }
@@ -4075,10 +4178,6 @@ params.ui_show_social_menu = {
 	category = "UI",
 	value = true,
 }
-params.ui_show_undefined_item_rarity = {
-	category = "UI",
-	value = false,
-}
 params.ui_show_undefined_item_type = {
 	category = "UI",
 	value = false,
@@ -4090,6 +4189,29 @@ params.ui_show_undefined_item_variant = {
 params.ui_unsafe_view_destroy = {
 	category = "UI",
 	value = true,
+}
+params.ui_disable_transition_ui = {
+	category = "UI",
+	value = false,
+}
+params.ui_log_gui_rects = {
+	category = "UI",
+	value = false,
+	on_value_set = function (new_value, old_value)
+		if new_value then
+			if Gui.__actual_gui_rect == nil then
+				Gui.__actual_gui_rect = Gui.rect
+
+				Gui.rect = function (...)
+					Log.info("Gui", Script.callstack())
+					Gui.__actual_gui_rect(...)
+				end
+			end
+		elseif Gui.__actual_gui_rect then
+			Gui.rect = Gui.__actual_gui_rect
+			Gui.__actual_gui_rect = nil
+		end
+	end,
 }
 params.override_stun_type = {
 	category = "Damage",
@@ -4592,8 +4714,40 @@ params.debug_projectile_husk_interpolation = {
 	category = "Projectile",
 	value = false,
 }
+params.debug_projectile_prediction = {
+	category = "Projectile",
+	value = false,
+}
 params.debug_push_attacks = {
 	category = "Push",
+	value = false,
+}
+params.debug_ragdoll_pinnning = {
+	category = "Ragdoll Pinning",
+	value = false,
+}
+params.debug_ragdoll_pinnning_force_normalized_push = {
+	category = "Ragdoll Pinning",
+	value = false,
+}
+params.draw_ragdoll_pinning_collision_checks = {
+	category = "Ragdoll Pinning",
+	value = false,
+}
+params.draw_ragdoll_pinning_draw_joint_creation = {
+	category = "Ragdoll Pinning",
+	value = false,
+}
+params.debug_ragdoll_pinning_log_collision_checks = {
+	category = "Ragdoll Pinning",
+	value = false,
+}
+params.debug_ragdoll_pinning_log_pinning_lifetime = {
+	category = "Ragdoll Pinning",
+	value = false,
+}
+params.debug_ragdoll_pinning_log_joint_creation = {
+	category = "Ragdoll Pinning",
 	value = false,
 }
 params.debug_script_components = {
@@ -5061,6 +5215,10 @@ params.debug_localization_string_cache = {
 	name = "Debug String Cache",
 	value = false,
 }
+params.ui_debug_loc_strings = {
+	category = "Localization",
+	value = false,
+}
 params.volume_event_debug = {
 	category = "Volume",
 	value = false,
@@ -5124,6 +5282,10 @@ params.debug_smart_tag_target_selection = {
 params.debug_smart_tag_log_events = {
 	category = "Smart Tagging",
 	value = true,
+}
+params.debug_text_number_tags_selected_unit = {
+	category = "Smart Tagging",
+	value = false,
 }
 params.debug_use_local_social_backend = {
 	category = "Social Features",
@@ -5210,6 +5372,10 @@ params.debug_draw_hit_scan = {
 	value = false,
 }
 params.debug_draw_flamer_scan = {
+	category = "Weapon",
+	value = false,
+}
+params.debug_draw_beam = {
 	category = "Weapon",
 	value = false,
 }
@@ -5341,6 +5507,14 @@ params.debug_area_buff_drone_effects = {
 	category = "Weapon Effects",
 	value = false,
 }
+params.debug_blessed_weapon_effects = {
+	category = "Weapon Effects",
+	value = false,
+}
+params.debug_burning_maul_wielded_idling_effects = {
+	category = "Weapon Effects",
+	value = false,
+}
 params.debug_chain_weapon_effects = {
 	category = "Weapon Effects",
 	value = false,
@@ -5366,6 +5540,10 @@ params.debug_galvanic_rifle_spin = {
 	value = false,
 }
 params.debug_grimoire_effects = {
+	category = "Weapon Effects",
+	value = false,
+}
+params.debug_meltagun_beam_effects = {
 	category = "Weapon Effects",
 	value = false,
 }
@@ -5426,6 +5604,10 @@ params.debug_wielded_idling_effects = {
 	value = false,
 }
 params.debug_zealot_relic_effects = {
+	category = "Weapon Effects",
+	value = false,
+}
+params.disable_meltagun_impact_effects = {
 	category = "Weapon Effects",
 	value = false,
 }
@@ -6229,8 +6411,8 @@ params.auto_attach_debugger = {
 params.window_title_format = {
 	value = "${app_type:%s :[Network not initialized]}${peer_id:%s:} | ${process_id}${console_port: | port=%s} | ${auth_platform}",
 }
-params.program_name_format = {
-	value = "dt-${GAME.hub_server:hub:}${GAME.mission_server:mission:}${server::client}-${console_port:%d:0}",
+params.tracy_program_name_format = {
+	value = "dt-${GAME.hub_server:hub:}${GAME.mission_server:mission:}${server::client}-${console_port:%d:0}${game_session_id:-gsid-%s:}",
 }
 params.command_window_title_format = {
 	value = "Dedicated ${GAME.hub_server:hub:}${GAME.mission_server:mission:} server | ${process_id}${console_port: | port=%s}",
@@ -6253,19 +6435,6 @@ local function _set_build_override_parameter(parameter_name, value)
 	params[parameter_name].value = value
 end
 
-_set_build_override_parameter("debug_change_time_scale", false)
-_set_build_override_parameter("debug_change_time_scale", false)
-_set_build_override_parameter("debug_change_time_scale", false)
-_set_build_override_parameter("debug_change_time_scale", false)
-_set_build_override_parameter("debug_change_time_scale", false)
-_set_build_override_parameter("debug_change_time_scale", false)
-_set_build_override_parameter("debug_change_time_scale", false)
-_set_build_override_parameter("debug_change_time_scale", false)
-_set_build_override_parameter("debug_change_time_scale", false)
-_set_build_override_parameter("debug_change_time_scale", false)
-_set_build_override_parameter("debug_change_time_scale", false)
-_set_build_override_parameter("debug_change_time_scale", false)
-_set_build_override_parameter("debug_change_time_scale", false)
 _set_build_override_parameter("debug_change_time_scale", false)
 _set_build_override_parameter("debug_change_time_scale", false)
 _set_build_override_parameter("debug_change_time_scale", false)

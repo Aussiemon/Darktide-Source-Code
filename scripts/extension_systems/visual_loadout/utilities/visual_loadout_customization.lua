@@ -288,7 +288,8 @@ function _spawn_attachment(item_data, attach_settings, parent_unit, optional_mis
 	end
 
 	local spawned_unit
-	local pose = parent_unit and Unit.world_pose(parent_unit, attach_node_index) or nil
+	local ignore_parent_pose = item_data.optional_ignore_parent_pose
+	local pose = parent_unit and not ignore_parent_pose and Unit.world_pose(parent_unit, attach_node_index) or nil
 
 	if attach_settings.from_script_component then
 		spawned_unit = World.spawn_unit_ex(attach_settings.world, base_unit, nil, pose)

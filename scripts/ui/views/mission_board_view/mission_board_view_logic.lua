@@ -883,20 +883,26 @@ MissionBoardViewLogic._is_story_mission_complete = function (self, mission)
 end
 
 MissionBoardViewLogic.get_campaign_mission_progression = function (self)
-	local story_missions = self:_get_missions_per_category("story")
+	local campaigns_data = self._campaigns_data
 
-	if not story_missions then
+	if not campaigns_data then
 		return 0, 0
 	end
 
 	local total_missions = 0
 	local completed_missions = 0
 
-	for _, mission in pairs(story_missions) do
-		total_missions = total_missions + 1
+	for _, campaign_data in pairs(campaigns_data) do
+		local campaign_missions = campaign_data.missions
 
-		if mission.completed == true then
-			completed_missions = completed_missions + 1
+		total_missions = total_missions + #campaign_missions
+
+		for _, campaign_mission in ipairs(campaign_missions) do
+			local unlock_data = self:get_mission_unlock_data(campaign_mission.mission, campaign_mission.category, campaign_mission.campaign)
+
+			if unlock_data and unlock_data.completed == true then
+				completed_missions = completed_missions + 1
+			end
 		end
 	end
 

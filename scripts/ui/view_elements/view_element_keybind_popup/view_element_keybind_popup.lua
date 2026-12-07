@@ -8,6 +8,7 @@ local UIWidget = require("scripts/managers/ui/ui_widget")
 local InputUtils = require("scripts/managers/input/input_utils")
 local ViewElementGrid = require("scripts/ui/view_elements/view_element_grid/view_element_grid")
 local BLUR_TIME = 0.3
+local UNSUPPORTED_INPUT_DURATION = 1
 local reserved_keys = {}
 local cancel_keys = {
 	"keyboard_esc",
@@ -186,7 +187,7 @@ ViewElementKeybindPopup._setup_text_grid = function (self)
 	self:_update_text_grid_position()
 end
 
-ViewElementKeybindPopup.setup_popup = function (self, keys_list, key_index, complete_callback)
+ViewElementKeybindPopup.setup_popup = function (self, keys_list, key_index, complete_callback, swap_occupied)
 	local keys_in_use = {}
 	local active_key = keys_list[key_index]
 	local header = _key_display_text(active_key)
@@ -209,7 +210,7 @@ ViewElementKeybindPopup.setup_popup = function (self, keys_list, key_index, comp
 		end
 	end
 
-	local keyboard_cancel = IS_WINDOWS
+	local keyboard_cancel = not not swap_occupied and not not IS_WINDOWS
 
 	self._unsupported_input_timer = nil
 	self._cancel_hint_using_cursor = Managers.ui:using_cursor_navigation()
@@ -224,6 +225,7 @@ ViewElementKeybindPopup.setup_popup = function (self, keys_list, key_index, comp
 		reserved_keys = reserved_keys,
 		current_key = active_key,
 		keys_list = keys_list,
+		swap_occupied = not not swap_occupied,
 		display_header = header,
 		display_value = active_value,
 	}
@@ -303,6 +305,20 @@ ViewElementKeybindPopup._generate_grid = function (self, header, value, alias_us
 		widget_type = "value",
 		text = value and InputUtils.localized_string_from_key_info(value) or self:_localize("loc_keybind_unassigned"),
 	}
+
+	if self._unsupported_input_timer then
+		layout[#layout + 1] = {
+			widget_type = "dynamic_spacing",
+			size = {
+				grid_size[1],
+				10,
+			},
+		}
+		layout[#layout + 1] = {
+			widget_type = "conflict_title",
+			text = Localize("loc_setting_keybind_input_not_supported"),
+		}
+	end
 
 	if alias_used_by_key then
 		layout[#layout + 1] = {
@@ -490,7 +506,7 @@ ViewElementKeybindPopup._set_background_blur = function (self, fraction)
 	WorldRenderUtils.enable_world_fullscreen_blur(world_name, viewport_name, max_value * fraction)
 end
 
-ViewElementKeybindPopup._is_change_valid = function (self, new_key_info, current_key_info, previous_key_info, keys_in_use)
+ViewElementKeybindPopup._is_change_valid = function (self, new_key_info, current_key_info, previous_key_info, keys_in_use, swap_occupied)
 	local new_main = new_key_info and new_key_info.main
 	local new_combo = _conflict_key(new_key_info)
 	local current_combo = _conflict_key(current_key_info)
@@ -514,6 +530,14 @@ ViewElementKeybindPopup._is_change_valid = function (self, new_key_info, current
 		if cancel_key == new_main then
 			return false, "cancel"
 		end
+	end
+
+	if swap_occupied then
+		if not keys_in_use[new_combo] then
+			return false, "unsupported"
+		end
+
+		return true
 	end
 
 	if keys_in_use[new_combo] or previous_combo then
@@ -553,40 +577,89 @@ ViewElementKeybindPopup.update = function (self, dt, t, input_service)
 			end
 		end
 
+		if self._unsupported_input_timer then
+			self._unsupported_input_timer = self._unsupported_input_timer - dt
+
+			if self._unsupported_input_timer <= 0 then
+				self._unsupported_input_timer = nil
+
+				self:_refresh_popup_grid()
+			end
+		end
+
 		local input_manager = Managers.input
 		local new_key = input_manager:key_watch_result()
 
 		if new_key then
-			local current_key = self._active_popup_data.current_key
-			local current_value_key = current_key.alias:get_keys_for_alias(current_key.alias_name, current_key.devices)
-			local stored_key = self._active_popup_data.stored_key
-			local stored_value_key = stored_key and stored_key.alias:get_keys_for_alias(stored_key.alias_name, stored_key.devices)
-			local keys_in_use = self._active_popup_data.keys_in_use
-			local is_valid, reason = self:_is_change_valid(new_key, current_value_key, stored_value_key, keys_in_use)
+			local devices = self._active_popup_data.devices
+			local watch_devices = self._active_popup_data.watch_devices or devices
+			local watching_gamepad = false
 
-			if is_valid or not is_valid and reason == "cancel" then
-				local complete_callback = self._active_popup_data.complete_callback
+			for i = 1, #devices do
+				if InputUtils.is_gamepad(devices[i]) then
+					watching_gamepad = true
 
-				if complete_callback then
-					complete_callback(reason ~= "cancel" and new_key or nil)
+					break
+				end
+			end
+
+			local has_other_enablers = false
+			local enablers = new_key.enablers
+
+			if enablers then
+				for i = 1, #enablers do
+					if enablers[i] ~= new_key.main then
+						has_other_enablers = true
+
+						break
+					end
+				end
+			end
+
+			local main_device_type = InputUtils.key_device_type(new_key.main)
+			local ignore_enablers = watching_gamepad and has_other_enablers and InputUtils.is_gamepad(main_device_type)
+
+			if ignore_enablers then
+				Managers.input:stop_key_watch()
+				Managers.input:start_key_watch(watch_devices)
+			else
+				if watching_gamepad and InputUtils.is_gamepad(main_device_type) then
+					new_key.enablers = {}
 				end
 
-				self._active_popup_data = nil
+				local current_key = self._active_popup_data.current_key
+				local current_value_key = current_key.alias:get_keys_for_alias(current_key.alias_name, current_key.devices)
+				local stored_key = self._active_popup_data.stored_key
+				local stored_value_key = stored_key and stored_key.alias:get_keys_for_alias(stored_key.alias_name, stored_key.devices)
+				local keys_in_use = self._active_popup_data.keys_in_use
+				local is_valid, reason = self:_is_change_valid(new_key, current_value_key, stored_value_key, keys_in_use, self._active_popup_data.swap_occupied)
 
-				self:_destroy_text_grid()
-			else
-				Managers.input:stop_key_watch()
+				if is_valid or not is_valid and reason == "cancel" then
+					local complete_callback = self._active_popup_data.complete_callback
 
-				local devices = self._active_popup_data.devices
+					if complete_callback then
+						complete_callback(reason ~= "cancel" and new_key or nil)
+					end
 
-				Managers.input:start_key_watch(devices)
+					self._active_popup_data = nil
+					self._unsupported_input_timer = nil
 
-				if reason == "duplicate" then
-					local new_key_data = keys_in_use[_conflict_key(new_key)][1]
+					self:_destroy_text_grid()
+				else
+					Managers.input:stop_key_watch()
+					Managers.input:start_key_watch(watch_devices)
 
-					self._active_popup_data.stored_key = new_key_data
+					if reason == "duplicate" then
+						local new_key_data = keys_in_use[_conflict_key(new_key)][1]
 
-					self:_update_popup(new_key_data)
+						self._active_popup_data.stored_key = new_key_data
+
+						self:_update_popup(new_key_data)
+					elseif reason == "unsupported" then
+						self._unsupported_input_timer = UNSUPPORTED_INPUT_DURATION
+
+						self:_refresh_popup_grid()
+					end
 				end
 			end
 		end

@@ -66,6 +66,10 @@ local weapon_component_config = {
 		default_value = false,
 		network_type = "bool",
 	},
+	ammunition_at_action_start = {
+		default_value = 0,
+		network_type = "ammunition_small",
+	},
 	ammunition_at_reload_start = {
 		default_value = 0,
 		network_type = "ammunition_small",
@@ -339,6 +343,7 @@ local constants = {
 				"slot_body_skin_color_secondary",
 				"slot_body_skin_discoloration",
 				"slot_body_hair_color",
+				"slot_body_hair_color_secondary",
 				"slot_body_hair",
 				"slot_body_face_makeup",
 			},
@@ -432,6 +437,7 @@ local constants = {
 			wieldable = false,
 			slot_dependencies = {
 				"slot_body_hair_color",
+				"slot_body_hair_color_secondary",
 			},
 		},
 		slot_body_tattoo = {
@@ -459,6 +465,13 @@ local constants = {
 			wieldable = false,
 		},
 		slot_body_hair_color = {
+			mispredict_packages = true,
+			priority = 50,
+			profile_field = true,
+			slot_type = "body",
+			wieldable = false,
+		},
+		slot_body_hair_color_secondary = {
 			mispredict_packages = true,
 			priority = 50,
 			profile_field = true,
@@ -763,6 +776,11 @@ local constants = {
 		combat_ability = "slot_combat_ability",
 		grenade_ability = "slot_grenade_ability",
 		pocketable_ability = "slot_pocketable_small",
+	},
+	ability_slot_configuration = {
+		slot_combat_ability = "combat_ability",
+		slot_grenade_ability = "grenade_ability",
+		slot_pocketable_small = "pocketable_ability",
 	},
 	action_handler_component_names = table.set({
 		"combat_ability_action",

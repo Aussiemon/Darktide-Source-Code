@@ -183,7 +183,6 @@ local BASE_ACTIONS = {
 		anim_event_3p = "attack_swing_charge_left",
 		kind = "windup",
 		start_input = "start_attack",
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -215,6 +214,11 @@ local BASE_ACTIONS = {
 				t = 1.2,
 			},
 			start_modifier = 1,
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
+			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
 			return end_reason ~= "new_interrupting_action" and end_reason ~= "action_complete"
@@ -392,7 +396,6 @@ local BASE_ACTIONS = {
 		anim_event_3p = "attack_swing_charge_right",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -424,6 +427,11 @@ local BASE_ACTIONS = {
 				t = 1.2,
 			},
 			start_modifier = 1,
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
+			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
 			return end_reason ~= "new_interrupting_action" and end_reason ~= "action_complete"
@@ -601,7 +609,6 @@ local BASE_ACTIONS = {
 		invalid_start_action_for_stat_calculation = true,
 		kind = "windup",
 		start_input = "start_attack",
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -633,6 +640,11 @@ local BASE_ACTIONS = {
 				t = 1.2,
 			},
 			start_modifier = 1,
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
+			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
 			return end_reason ~= "new_interrupting_action" and end_reason ~= "action_complete"
@@ -837,7 +849,6 @@ local BASE_ACTIONS = {
 		invalid_start_action_for_stat_calculation = true,
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -869,6 +880,11 @@ local BASE_ACTIONS = {
 				t = 1.2,
 			},
 			start_modifier = 1,
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
+			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
 			return end_reason ~= "new_interrupting_action" and end_reason ~= "action_complete"
@@ -1133,7 +1149,6 @@ weapon_template.actions = {
 		anim_event_3p = "attack_swing_charge_left",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -1178,6 +1193,11 @@ weapon_template.actions = {
 			},
 			block = {
 				action_name = "action_block",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -1276,7 +1296,6 @@ weapon_template.actions = {
 		anim_event_3p = "attack_swing_charge_right",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -1321,6 +1340,11 @@ weapon_template.actions = {
 			},
 			block = {
 				action_name = "action_block",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -1845,16 +1869,7 @@ weapon_template.fx_sources = {
 	_sweep = "fx_sweep",
 }
 weapon_template.crosshair = {
-	crosshair_type_func = function (condition_func_params)
-		local inventory_slot_component = condition_func_params and condition_func_params.inventory_slot_component
-		local special_active = inventory_slot_component and inventory_slot_component.special_active
-
-		if special_active then
-			return "dot_special"
-		end
-
-		return "dot"
-	end,
+	crosshair_type = "dot",
 }
 weapon_template.hit_marker_type = "center"
 weapon_template.buffs = {

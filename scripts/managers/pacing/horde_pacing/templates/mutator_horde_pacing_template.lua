@@ -5,11 +5,96 @@ local HordeSettings = require("scripts/settings/horde/horde_settings")
 local HordeTemplates = require("scripts/managers/horde/horde_templates")
 local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
 local COORDINATED_HORDE_STRIKE_TYPES = HordeSettings.coordinated_horde_strike_types
+local HAVOC_ELITE_MEDIUM = {
+	renegade = {
+		HordeCompositions.havoc_renegade_medium_elite,
+		HordeCompositions.havoc_infected_medium_elite,
+		HordeCompositions.havoc_renegade_mixed_elite,
+		HordeCompositions.havoc_renegade_mixed_elite,
+		HordeCompositions.havoc_renegade_ogryn_ranged_elite,
+		HordeCompositions.havoc_renegade_ogryn_mixed_elite,
+	},
+	cultist = {
+		HordeCompositions.havoc_cultist_medium_elite,
+		HordeCompositions.havoc_cultist_medium_elite,
+		HordeCompositions.havoc_cultist_mixed_elite,
+		HordeCompositions.havoc_cultist_mixed_elite,
+		HordeCompositions.havoc_cultist_ogryn_ranged_elite,
+		HordeCompositions.havoc_cultist_ogryn_mixed_elite,
+	},
+}
+local HAVOC_ELITE_MIXED = {
+	renegade = {
+		HordeCompositions.havoc_renegade_mixed_elite,
+		HordeCompositions.havoc_renegade_ogryn_ranged_elite,
+	},
+	cultist = {
+		HordeCompositions.havoc_cultist_mixed_elite,
+		HordeCompositions.havoc_cultist_ogryn_ranged_elite,
+	},
+}
+local HAVOC_ELITE_OGRYN_MELEE = {
+	renegade = {
+		HordeCompositions.havoc_renegade_ogryn_melee_elite,
+	},
+	cultist = {
+		HordeCompositions.havoc_cultist_ogryn_melee_elite,
+	},
+}
+local HAVOC_ELITE_OGRYN_MIXED = {
+	renegade = {
+		HordeCompositions.havoc_renegade_ogryn_mixed_elite,
+	},
+	cultist = {
+		HordeCompositions.havoc_cultist_ogryn_mixed_elite,
+	},
+}
+local HAVOC_ELITE_OGRYN_ANY = {
+	renegade = {
+		HordeCompositions.havoc_renegade_ogryn_ranged_elite,
+		HordeCompositions.havoc_renegade_ogryn_mixed_elite,
+		HordeCompositions.havoc_renegade_ogryn_melee_elite,
+	},
+	cultist = {
+		HordeCompositions.havoc_cultist_ogryn_ranged_elite,
+		HordeCompositions.havoc_cultist_ogryn_mixed_elite,
+		HordeCompositions.havoc_cultist_ogryn_melee_elite,
+	},
+}
+local HAVOC_ELITE_INFECTED_MEDIUM = {
+	renegade = {
+		HordeCompositions.havoc_infected_medium_elite,
+	},
+	cultist = {
+		HordeCompositions.havoc_cultist_medium_elite,
+	},
+}
+local HAVOC_ELITE_SMALL = {
+	renegade = {
+		HordeCompositions.havoc_renegade_small_elite,
+	},
+	cultist = {
+		HordeCompositions.havoc_cultist_small_elite,
+	},
+}
+local HAVOC_ELITE_INFECTED_SMALL = {
+	renegade = {
+		HordeCompositions.havoc_infected_small_elite,
+	},
+	cultist = {
+		HordeCompositions.havoc_cultist_infected_small_elite,
+	},
+}
 local STINGER_SOUND_EVENTS = {
+	havoc_cultist_large_elite = "wwise/events/minions/play_minion_horde_poxwalker_ambush_3d",
+	havoc_cultist_medium_elite = "wwise/events/minions/play_signal_horde_poxwalkers_3d",
 	havoc_infected_large = "wwise/events/minions/play_minion_horde_poxwalker_ambush_3d",
+	havoc_infected_large_elite = "wwise/events/minions/play_minion_horde_poxwalker_ambush_3d",
 	havoc_infected_medium = "wwise/events/minions/play_signal_horde_poxwalkers_3d",
+	havoc_infected_medium_elite = "wwise/events/minions/play_signal_horde_poxwalkers_3d",
 	havoc_renegade_large = "wwise/events/minions/play_minion_horde_poxwalker_ambush_3d",
 	havoc_renegade_medium = "wwise/events/minions/play_signal_horde_poxwalkers_3d",
+	havoc_renegade_medium_elite = "wwise/events/minions/play_signal_horde_poxwalkers_3d",
 	infected_large = "wwise/events/minions/play_minion_horde_poxwalker_ambush_3d",
 	infected_medium = "wwise/events/minions/play_signal_horde_poxwalkers_3d",
 	renegade_large = "wwise/events/minions/play_minion_horde_poxwalker_ambush_3d",
@@ -20,10 +105,15 @@ local PRE_STINGER_DELAYS = {
 	far_vector_horde = 3,
 }
 local PRE_STINGER_SOUND_EVENTS = {
+	havoc_cultist_large_elite = "wwise/events/minions/play_minion_horde_poxwalker_ambush_2d",
+	havoc_cultist_medium_elite = "wwise/events/minions/play_signal_horde_poxwalkers_2d",
 	havoc_infected_large = "wwise/events/minions/play_minion_horde_poxwalker_ambush_2d",
+	havoc_infected_large_elite = "wwise/events/minions/play_minion_horde_poxwalker_ambush_2d",
 	havoc_infected_medium = "wwise/events/minions/play_signal_horde_poxwalkers_2d",
+	havoc_infected_medium_elite = "wwise/events/minions/play_signal_horde_poxwalkers_2d",
 	havoc_renegade_large = "wwise/events/minions/play_minion_horde_poxwalker_ambush_2d",
 	havoc_renegade_medium = "wwise/events/minions/play_signal_horde_poxwalkers_2d",
+	havoc_renegade_medium_elite = "wwise/events/minions/play_signal_horde_poxwalkers_2d",
 }
 local HORDE_GROUP_SOUND_EVENTS = {
 	havoc_renegade_medium = {
@@ -41,6 +131,26 @@ local HORDE_GROUP_SOUND_EVENTS = {
 	havoc_infected_large = {
 		start = "wwise/events/minions/play_horde_group_sfx_newly_infected",
 		stop = "wwise/events/minions/stop_horde_group_sfx_newly_infected",
+	},
+	havoc_renegade_medium_elite = {
+		start = "wwise/events/minions/play_horde_group_sfx_poxwalkers",
+		stop = "wwise/events/minions/stop_horde_group_sfx_poxwalkers",
+	},
+	havoc_infected_medium_elite = {
+		start = "wwise/events/minions/play_horde_group_sfx_newly_infected",
+		stop = "wwise/events/minions/stop_horde_group_sfx_newly_infected",
+	},
+	havoc_cultist_medium_elite = {
+		start = "wwise/events/minions/play_horde_group_sfx_poxwalkers",
+		stop = "wwise/events/minions/stop_horde_group_sfx_poxwalkers",
+	},
+	havoc_infected_large_elite = {
+		start = "wwise/events/minions/play_horde_group_sfx_newly_infected",
+		stop = "wwise/events/minions/stop_horde_group_sfx_newly_infected",
+	},
+	havoc_cultist_large_elite = {
+		start = "wwise/events/minions/play_horde_group_sfx_poxwalkers",
+		stop = "wwise/events/minions/stop_horde_group_sfx_poxwalkers",
 	},
 }
 local HIGH_TRICKLE_HORDE_COMPOSITIONS = {
@@ -210,6 +320,106 @@ local function players_backtracking(target_side_id)
 	return false
 end
 
+local HAVOC_ELITE_MIXED_VECTOR_STRIKE = {
+	chance = 0.15,
+	high_chance = 0.5,
+	pre_stinger = "wwise/events/minions/play_signal_horde_poxwalkers_2d",
+	conditions = {
+		has_build_up_tension_or_low,
+		more_than_one_num_alive_players,
+		has_below_high_challenge_rating,
+	},
+	high_chance_conditions = {
+		long_low_period,
+	},
+	total_num_allowed = {
+		1,
+		2,
+	},
+	horde_setup = {
+		{
+			horde_type = "far_vector_horde",
+			stinger = "wwise/events/minions/play_signal_horde_poxwalkers_3d",
+			time_between_waves = 8,
+			time_to_first_wave = 6,
+			num_waves = {
+				3,
+				4,
+			},
+			faction_composition = HAVOC_ELITE_MIXED,
+		},
+	},
+}
+local HAVOC_ELITE_OGRYN_PUSH_STRIKE = {
+	chance = 0.15,
+	high_chance = 0.5,
+	pre_stinger = "wwise/events/minions/play_signal_horde_poxwalkers_2d",
+	conditions = {
+		has_build_up_tension_or_low,
+		more_than_one_num_alive_players,
+		has_below_high_challenge_rating,
+	},
+	high_chance_conditions = {
+		long_low_period,
+	},
+	total_num_allowed = {
+		1,
+		2,
+	},
+	horde_setup = {
+		{
+			horde_type = "far_vector_horde",
+			prefered_direction = "behind",
+			stinger = "wwise/events/minions/play_signal_horde_poxwalkers_3d",
+			time_between_waves = 9,
+			time_to_first_wave = 6,
+			num_waves = {
+				2,
+				3,
+			},
+			faction_composition = HAVOC_ELITE_OGRYN_MELEE,
+		},
+		{
+			horde_type = "far_vector_horde",
+			prefered_direction = "ahead",
+			time_between_waves = 9,
+			time_to_first_wave = 10,
+			num_waves = {
+				1,
+				2,
+			},
+			faction_composition = HAVOC_ELITE_OGRYN_MIXED,
+		},
+	},
+}
+local HAVOC_ELITE_OGRYN_SANDWICH_STRIKE = {
+	chance = 0.15,
+	high_chance = 0.5,
+	pre_stinger = "wwise/events/minions/play_signal_horde_poxwalkers_2d",
+	conditions = {
+		has_build_up_tension_or_low,
+		more_than_one_num_alive_players,
+		has_below_high_challenge_rating,
+	},
+	high_chance_conditions = {
+		long_low_period,
+	},
+	total_num_allowed = {
+		1,
+		2,
+	},
+	horde_setup = {
+		{
+			horde_type = "far_vector_horde",
+			num_waves = 4,
+			stinger = "wwise/events/minions/play_signal_horde_poxwalkers_3d",
+			time_between_waves = 9,
+			time_to_first_wave = 6,
+			two_waves_ahead_and_behind = true,
+			faction_composition = HAVOC_ELITE_OGRYN_ANY,
+		},
+	},
+}
 local horde_pacing_template = {
 	name = "mutator_horde",
 	resistance_templates = {
@@ -249,9 +459,21 @@ local horde_pacing_template = {
 				far_vector_horde = {
 					HordeCompositions.havoc_renegade_medium,
 					HordeCompositions.havoc_infected_medium,
+					{
+						renegade = HordeCompositions.havoc_renegade_medium_elite,
+						cultist = HordeCompositions.havoc_cultist_medium_elite,
+					},
+					{
+						renegade = HordeCompositions.havoc_infected_medium_elite,
+						cultist = HordeCompositions.havoc_cultist_medium_elite,
+					},
 				},
 				ambush_horde = {
 					HordeCompositions.havoc_infected_large,
+					{
+						renegade = HordeCompositions.havoc_infected_large_elite,
+						cultist = HordeCompositions.havoc_cultist_large_elite,
+					},
 				},
 				trickle_horde = HIGH_TRICKLE_HORDE_COMPOSITIONS,
 				flood_horde = {
@@ -269,6 +491,23 @@ local horde_pacing_template = {
 			trickle_horde_cooldown = {
 				40,
 				45,
+			},
+			forced_horde_strike = {
+				name = "havoc_forced_elite_horde",
+				pre_stinger = "wwise/events/minions/play_signal_horde_poxwalkers_2d",
+				horde_setup = {
+					{
+						horde_type = "far_vector_horde",
+						stinger = "wwise/events/minions/play_signal_horde_poxwalkers_3d",
+						time_between_waves = 10,
+						time_to_first_wave = 5,
+						num_waves = {
+							3,
+							4,
+						},
+						faction_composition = HAVOC_ELITE_MEDIUM,
+					},
+				},
 			},
 			coordinated_horde_strike_settings = {
 				[COORDINATED_HORDE_STRIKE_TYPES.long_horde] = {
@@ -292,7 +531,7 @@ local horde_pacing_template = {
 								6,
 								7,
 							},
-							composition = HordeCompositions.renegade_medium,
+							faction_composition = HAVOC_ELITE_MEDIUM,
 						},
 					},
 				},
@@ -325,7 +564,7 @@ local horde_pacing_template = {
 								3,
 								4,
 							},
-							composition = HordeCompositions.infected_medium,
+							faction_composition = HAVOC_ELITE_INFECTED_MEDIUM,
 						},
 					},
 				},
@@ -357,7 +596,7 @@ local horde_pacing_template = {
 								7,
 								8,
 							},
-							composition = HordeCompositions.renegade_small,
+							faction_composition = HAVOC_ELITE_SMALL,
 						},
 					},
 				},
@@ -388,7 +627,7 @@ local horde_pacing_template = {
 								4,
 								5,
 							},
-							composition = HordeCompositions.renegade_small,
+							faction_composition = HAVOC_ELITE_SMALL,
 						},
 						{
 							horde_type = "far_vector_horde",
@@ -528,12 +767,8 @@ local horde_pacing_template = {
 								7,
 							},
 							faction_composition = {
-								renegade = {
-									HordeCompositions.infected_small,
-								},
-								cultist = {
-									HordeCompositions.infected_small,
-								},
+								renegade = HAVOC_ELITE_INFECTED_SMALL.renegade,
+								cultist = HAVOC_ELITE_INFECTED_SMALL.cultist,
 							},
 						},
 					},
@@ -566,12 +801,8 @@ local horde_pacing_template = {
 								6,
 							},
 							faction_composition = {
-								renegade = {
-									HordeCompositions.renegade_medium,
-								},
-								cultist = {
-									HordeCompositions.infected_medium,
-								},
+								renegade = HAVOC_ELITE_MEDIUM.renegade,
+								cultist = HAVOC_ELITE_MEDIUM.cultist,
 							},
 						},
 					},
@@ -602,7 +833,7 @@ local horde_pacing_template = {
 								4,
 								5,
 							},
-							composition = HordeCompositions.renegade_small,
+							faction_composition = HAVOC_ELITE_SMALL,
 						},
 						{
 							horde_type = "far_vector_horde",
@@ -624,6 +855,9 @@ local horde_pacing_template = {
 						},
 					},
 				},
+				[COORDINATED_HORDE_STRIKE_TYPES.havoc_elite_mixed_vector] = HAVOC_ELITE_MIXED_VECTOR_STRIKE,
+				[COORDINATED_HORDE_STRIKE_TYPES.havoc_elite_ogryn_push] = HAVOC_ELITE_OGRYN_PUSH_STRIKE,
+				[COORDINATED_HORDE_STRIKE_TYPES.havoc_elite_ogryn_sandwich] = HAVOC_ELITE_OGRYN_SANDWICH_STRIKE,
 			},
 		},
 		havoc_02 = {
@@ -662,9 +896,21 @@ local horde_pacing_template = {
 				far_vector_horde = {
 					HordeCompositions.havoc_renegade_medium,
 					HordeCompositions.havoc_infected_medium,
+					{
+						renegade = HordeCompositions.havoc_renegade_medium_elite,
+						cultist = HordeCompositions.havoc_cultist_medium_elite,
+					},
+					{
+						renegade = HordeCompositions.havoc_infected_medium_elite,
+						cultist = HordeCompositions.havoc_cultist_medium_elite,
+					},
 				},
 				ambush_horde = {
 					HordeCompositions.havoc_infected_large,
+					{
+						renegade = HordeCompositions.havoc_infected_large_elite,
+						cultist = HordeCompositions.havoc_cultist_large_elite,
+					},
 				},
 				trickle_horde = HIGH_TRICKLE_HORDE_COMPOSITIONS,
 				flood_horde = {
@@ -682,6 +928,23 @@ local horde_pacing_template = {
 			trickle_horde_cooldown = {
 				25,
 				30,
+			},
+			forced_horde_strike = {
+				name = "havoc_forced_elite_horde",
+				pre_stinger = "wwise/events/minions/play_signal_horde_poxwalkers_2d",
+				horde_setup = {
+					{
+						horde_type = "far_vector_horde",
+						stinger = "wwise/events/minions/play_signal_horde_poxwalkers_3d",
+						time_between_waves = 7,
+						time_to_first_wave = 5,
+						num_waves = {
+							3,
+							4,
+						},
+						faction_composition = HAVOC_ELITE_MEDIUM,
+					},
+				},
 			},
 			coordinated_horde_strike_settings = {
 				[COORDINATED_HORDE_STRIKE_TYPES.long_horde] = {
@@ -705,7 +968,7 @@ local horde_pacing_template = {
 								6,
 								7,
 							},
-							composition = HordeCompositions.renegade_medium,
+							faction_composition = HAVOC_ELITE_MEDIUM,
 						},
 					},
 				},
@@ -737,7 +1000,7 @@ local horde_pacing_template = {
 								3,
 								4,
 							},
-							composition = HordeCompositions.infected_medium,
+							faction_composition = HAVOC_ELITE_INFECTED_MEDIUM,
 						},
 					},
 				},
@@ -769,7 +1032,7 @@ local horde_pacing_template = {
 								7,
 								8,
 							},
-							composition = HordeCompositions.renegade_small,
+							faction_composition = HAVOC_ELITE_SMALL,
 						},
 					},
 				},
@@ -800,7 +1063,7 @@ local horde_pacing_template = {
 								4,
 								5,
 							},
-							composition = HordeCompositions.renegade_small,
+							faction_composition = HAVOC_ELITE_SMALL,
 						},
 						{
 							horde_type = "far_vector_horde",
@@ -940,12 +1203,8 @@ local horde_pacing_template = {
 								7,
 							},
 							faction_composition = {
-								renegade = {
-									HordeCompositions.infected_small,
-								},
-								cultist = {
-									HordeCompositions.infected_small,
-								},
+								renegade = HAVOC_ELITE_INFECTED_SMALL.renegade,
+								cultist = HAVOC_ELITE_INFECTED_SMALL.cultist,
 							},
 						},
 					},
@@ -978,12 +1237,8 @@ local horde_pacing_template = {
 								6,
 							},
 							faction_composition = {
-								renegade = {
-									HordeCompositions.renegade_medium,
-								},
-								cultist = {
-									HordeCompositions.infected_medium,
-								},
+								renegade = HAVOC_ELITE_MEDIUM.renegade,
+								cultist = HAVOC_ELITE_MEDIUM.cultist,
 							},
 						},
 					},
@@ -1022,7 +1277,7 @@ local horde_pacing_template = {
 								},
 								cultist = {
 									HordeCompositions.cultist_coordinated_melee_mix,
-									HordeCompositions.renegade_coordinated_melee_mix_2,
+									HordeCompositions.cultist_coordinated_melee_mix_2,
 								},
 							},
 						},
@@ -1065,7 +1320,7 @@ local horde_pacing_template = {
 								},
 								cultist = {
 									HordeCompositions.cultist_coordinated_melee_mix,
-									HordeCompositions.renegade_coordinated_melee_mix_2,
+									HordeCompositions.cultist_coordinated_melee_mix_2,
 								},
 							},
 						},
@@ -1097,7 +1352,7 @@ local horde_pacing_template = {
 								4,
 								5,
 							},
-							composition = HordeCompositions.renegade_small,
+							faction_composition = HAVOC_ELITE_SMALL,
 						},
 						{
 							horde_type = "far_vector_horde",
@@ -1157,6 +1412,9 @@ local horde_pacing_template = {
 						},
 					},
 				},
+				[COORDINATED_HORDE_STRIKE_TYPES.havoc_elite_mixed_vector] = HAVOC_ELITE_MIXED_VECTOR_STRIKE,
+				[COORDINATED_HORDE_STRIKE_TYPES.havoc_elite_ogryn_push] = HAVOC_ELITE_OGRYN_PUSH_STRIKE,
+				[COORDINATED_HORDE_STRIKE_TYPES.havoc_elite_ogryn_sandwich] = HAVOC_ELITE_OGRYN_SANDWICH_STRIKE,
 			},
 		},
 	},

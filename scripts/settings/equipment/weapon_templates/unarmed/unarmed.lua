@@ -35,6 +35,20 @@ weapon_template.actions = {
 				anim_event_3p = "explode_warp_end",
 			},
 		},
+		breed_anim_event_overrides = {
+			ogryn = {
+				anim_events_1p = {
+					explode_finished = "hit_stun_finished",
+					explode_warp_end = "hit_stun_recover",
+					explode_warp_start = "hit_stun_heavy",
+				},
+				anim_events_3p = {
+					explode_finished = "hit_stun_finished",
+					explode_warp_end = "hit_stun_heavy_recover",
+					explode_warp_start = "hit_stun_heavy",
+				},
+			},
+		},
 		explosion_template = ExplosionTemplates.warp_charge_overload,
 		death_damage_profile = DamageProfileTemplates.warp_charge_exploding_tick,
 		death_damage_type = damage_types.warp_overload,

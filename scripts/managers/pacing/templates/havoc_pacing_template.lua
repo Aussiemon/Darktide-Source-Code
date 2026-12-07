@@ -5,6 +5,7 @@ local HordePacingTemplates = require("scripts/managers/pacing/horde_pacing/horde
 local SpecialsPacingTemplates = require("scripts/managers/pacing/specials_pacing/specials_pacing_templates")
 local MonsterPacingTemplates = require("scripts/managers/pacing/monster_pacing/monster_pacing_templates")
 local RoamerPacingTemplates = require("scripts/managers/pacing/roamer_pacing/roamer_pacing_templates")
+local GrudgeMarksConfigs = require("scripts/settings/boss/grudge_marks/grudge_marks_configs")
 local pacing_template = table.clone_instance(DefaultPacingTemplate)
 
 local function _challenge_rating_multiplier_steps(value)

@@ -27,7 +27,6 @@ local ViewElementInputLegend = require("scripts/ui/view_elements/view_element_in
 local ViewElementWeaponStats = require("scripts/ui/view_elements/view_element_weapon_stats/view_element_weapon_stats")
 local Zones = require("scripts/settings/zones/zones")
 local INVENTORY_VIEW_NAME = "inventory_background_view"
-local SOCIAL_VIEW_NAME = "social_menu_view"
 local DEFINITION_PATH = "scripts/ui/views/lobby_view/lobby_view_definitions"
 local loadout_presentation_order = {
 	"ability",
@@ -1766,6 +1765,11 @@ LobbyView._setup_talents_widgets = function (self, spawn_slot)
 		local loadout_id = loadout_presentation_order[ii]
 		local loadout = class_loadout[loadout_id]
 		local node_type = loadout_to_type[loadout_id]
+
+		if spawn_slot.profile.archetype.name == "dauntless" and (loadout_id == "ability" or loadout_id == "blitz") then
+			node_type = "ability_choice"
+		end
+
 		local template = ContentBlueprints.talent
 		local node_type_settings = settings_by_node_type[node_type]
 		local config = {
@@ -1949,13 +1953,19 @@ LobbyView.trigger_on_exit_animation = function (self)
 
 		self:_remove_input_legend()
 
-		if Managers.ui:view_active(INVENTORY_VIEW_NAME) then
-			Managers.ui:close_view(INVENTORY_VIEW_NAME)
-		end
+		local widgets = self._widgets_by_name
 
-		if Managers.ui:view_active(SOCIAL_VIEW_NAME) then
-			Managers.ui:close_view(SOCIAL_VIEW_NAME)
-		end
+		widgets.havoc_title.visible = false
+		widgets.havoc_circumstance_01.visible = false
+		widgets.havoc_circumstance_02.visible = false
+		widgets.havoc_circumstance_03.visible = false
+		widgets.havoc_circumstance_04.visible = false
+
+		local except_view = "lobby_view"
+
+		Managers.ui:close_all_views(true, {
+			except_view,
+		})
 
 		for ii = 1, #self._spawn_slots do
 			local slot = self._spawn_slots[ii]

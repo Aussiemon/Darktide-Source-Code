@@ -3,6 +3,7 @@
 local Options = require("scripts/utilities/ui/options")
 local SaveData = require("scripts/managers/save/save_data")
 local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
+local InputUtils = require("scripts/managers/input/input_utils")
 local SettingsUtilitiesFunction = require("scripts/settings/options/settings_utils")
 local SettingsUtilities = {}
 
@@ -347,6 +348,22 @@ settings_definitions[#settings_definitions + 1] = {
 		return true
 	end,
 	on_value_changed = function (value)
+		if value == "custom" then
+			local CustomControllerLayout = require("scripts/settings/input/custom_controller_layout")
+
+			CustomControllerLayout.apply()
+
+			if IS_PLAYSTATION then
+				Managers.event:trigger("event_update_haptic_trigger_effects_enabled")
+				Managers.event:trigger("event_update_haptic_trigger_melee_resistance_strength")
+				Managers.event:trigger("event_update_haptic_trigger_ranged_resistance_strength")
+				Managers.event:trigger("event_update_haptic_trigger_melee_vibration_strength")
+				Managers.event:trigger("event_update_haptic_trigger_ranged_vibration_strength")
+			end
+
+			return
+		end
+
 		local devices = {
 			{
 				"ps4_controller",
@@ -395,6 +412,35 @@ settings_definitions[#settings_definitions + 1] = {
 	end,
 }
 
+local function _is_custom_controller_layout()
+	local player = Managers.player:local_player(1)
+	local save_manager = Managers.save
+
+	if player and save_manager then
+		local account_data = save_manager:account_data()
+		local input_settings = account_data and account_data.input_settings
+
+		return input_settings and input_settings.controller_layout == "custom"
+	end
+
+	return false
+end
+
+settings_definitions[#settings_definitions + 1] = {
+	display_name = "loc_setting_customize_controller",
+	id = "customize_controller",
+	widget_type = "button",
+	validation_function = _is_custom_controller_layout,
+	pressed_function = function (parent, widget, template)
+		local pages_templates = require("scripts/ui/views/custom_settings_view/custom_settings_view_pages")
+
+		Managers.ui:open_view("custom_settings_view", nil, nil, nil, nil, {
+			can_exit = true,
+			pages = pages_templates.customize_controller_option_settings(),
+		})
+	end,
+}
+
 if IS_PLAYSTATION then
 	settings_definitions[#settings_definitions].display_name = "loc_setting_controller_layout_sony"
 end
@@ -408,9 +454,29 @@ settings_definitions[#settings_definitions + 1] = {
 	display_name = "loc_setting_controller_chat_button_description",
 	shrink_to_fit = true,
 	widget_type = "description",
-	display_params = {
-		input = "+",
-	},
+	update = function (entry)
+		local device_type = InputUtils.last_gamepad_device_type()
+
+		if entry._chat_button_device_type == device_type then
+			return false
+		end
+
+		entry._chat_button_device_type = device_type
+
+		local stick_key = device_type == "ps4_controller" and "r3" or "right_thumb"
+		local key_info = {
+			main = device_type .. "_" .. stick_key,
+			enablers = {
+				device_type .. "_d_right",
+			},
+		}
+
+		entry.display_params = {
+			input = InputUtils.localized_string_from_key_info(key_info),
+		}
+
+		return true
+	end,
 }
 settings_definitions[#settings_definitions + 1] = {
 	display_name = "loc_settings_menu_group_controller_rumble_settings",

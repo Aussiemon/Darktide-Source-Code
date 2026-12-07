@@ -202,11 +202,17 @@ AutoEvent.request_auto_event = function (self, params, debug_position)
 	end
 end
 
-AutoEvent.request_auto_event_end = function (self, uuid)
-	if self._active_events[uuid] then
-		local event_data = self._active_events[uuid]
+AutoEvent.request_auto_event_end = function (self, uuid, optional_stop_spawning)
+	local event_data = self._active_events[uuid]
 
-		event_data.stop_requested = true
+	if not event_data then
+		return
+	end
+
+	event_data.stop_requested = true
+
+	if optional_stop_spawning then
+		event_data.waves_to_spawn = 0
 	end
 end
 
@@ -506,6 +512,8 @@ local MINIUM_AMOUNT_OF_ENEMIES_REQUIRED = 10
 local DEFAULT_TOTAL_MINIONS_ALLOWED_HARDLIMIT = 145
 local DEFAULT_TOTAL_MINIONS_ALLOWED_BEFORE_CUTOFF = 115
 local PAUSE_TRICKLE_TIME = 5
+local FAILED_WAVE_RETRY_TIME = 2
+local MAX_FAILED_WAVE_RETRIES = 3
 
 AutoEvent.update = function (self, dt, t)
 	self:_check_num_events()
@@ -596,16 +604,24 @@ AutoEvent.update = function (self, dt, t)
 			local physics_world = self._physics_world
 			local side_system = Managers.state.extension:system("side_system")
 			local side, target_side = side_system:get_side(self._side_id), side_system:get_side(self._target_side_id)
+			local horde = self:execute(physics_world, nav_world, side, target_side, data.position:unbox(), data)
+			local failed_spawn_attempts = data.failed_spawn_attempts or 0
+			local should_retry = not horde and not data.stop_requested and failed_spawn_attempts < MAX_FAILED_WAVE_RETRIES
 
-			self:execute(physics_world, nav_world, side, target_side, data.position:unbox(), data)
+			if should_retry then
+				data.failed_spawn_attempts = failed_spawn_attempts + 1
+				data.wave_cooldown = t + FAILED_WAVE_RETRY_TIME
+			else
+				data.failed_spawn_attempts = 0
 
-			local waves_cooldown_by_resistance = Managers.state.difficulty:get_table_entry_by_resistance(self._template.waves_cooldown)
-			local waves_cooldown = math.random(waves_cooldown_by_resistance[1], waves_cooldown_by_resistance[2])
+				local waves_cooldown_by_resistance = Managers.state.difficulty:get_table_entry_by_resistance(self._template.waves_cooldown)
+				local waves_cooldown = math.random(waves_cooldown_by_resistance[1], waves_cooldown_by_resistance[2])
 
-			data.wave_cooldown = waves_cooldown + t
-			data.waves_to_spawn = data.waves_to_spawn - 1
+				data.wave_cooldown = waves_cooldown + t
+				data.waves_to_spawn = data.waves_to_spawn - 1
 
-			self:_try_inject_special(data, t)
+				self:_try_inject_special(data, t)
+			end
 		end
 
 		if data.waves_to_spawn == 0 and data.frame_skipped then
@@ -778,9 +794,9 @@ AutoEvent._compose_spawn_list = function (self, event_data)
 		local excluded_breed_tags = choosen_composition.breeds[i].excluded_breed_tags
 		local wanted_sub_faction = Managers.state.pacing:current_faction(SPAWN_SIDE_NAME)
 		local breed_pool = BreedQueries.match_minions_by_tags(breed_tags, excluded_breed_tags, wanted_sub_faction)
-		local breed, breed_amount = BreedQueries.pick_random_minion_by_points(breed_pool, points)
+		local spawn_cart = BreedQueries.pick_random_minion_cart_by_points(breed_pool, points)
 
-		if not breed then
+		if not spawn_cart then
 			local game_mode_settings = Managers.state.game_mode:settings()
 			local side_sub_faction_types = game_mode_settings.side_sub_faction_types
 			local sub_faction_types = side_sub_faction_types[SPAWN_SIDE_NAME]
@@ -790,20 +806,24 @@ AutoEvent._compose_spawn_list = function (self, event_data)
 
 				if sub_faction ~= wanted_sub_faction then
 					breed_pool = BreedQueries.match_minions_by_tags(breed_tags, excluded_breed_tags, sub_faction)
-					breed, breed_amount = BreedQueries.pick_random_minion_by_points(breed_pool, points)
+					spawn_cart = BreedQueries.pick_random_minion_cart_by_points(breed_pool, points)
 
-					if breed then
+					if spawn_cart then
 						break
 					end
 				end
 			end
 		end
 
-		if breed then
-			composition.breeds[#composition.breeds + 1] = {
-				name = breed.name,
-				amount = breed_amount,
-			}
+		if spawn_cart then
+			for ii = 1, #spawn_cart do
+				local entry = spawn_cart[ii]
+
+				composition.breeds[#composition.breeds + 1] = {
+					name = entry.breed_name,
+					amount = entry.amount,
+				}
+			end
 		end
 
 		local data = choosen_composition.breeds[i]
@@ -957,6 +977,7 @@ end
 local MIN_DISTANCE_FROM_PLAYERS, MAX_DISTANCE_FROM_PLAYERS = 10, 60
 local INITIAL_GROUP_OFFSET = 1
 local nearby_spawners, nearby_occluded_positions = {}, {}
+local added_nearby_spawners = {}
 
 AutoEvent._spawn_from_group_spawners = function (self, minion_spawn_system, event_data, navmesh_position, num_to_spawn, spawn_list, side, target_side, nav_world, nav_spawn_points, num_groups)
 	local target_side_id = target_side.side_id
@@ -1086,14 +1107,21 @@ AutoEvent.execute = function (self, physics_world, nav_world, side, target_side,
 	local skip_using_minion_spawners = self._template.skip_using_minion_spawners
 
 	if not skip_using_minion_spawners then
+		table.clear(added_nearby_spawners)
+
 		for i = 1, #minion_spawner_radius_checks do
 			local radius = minion_spawner_radius_checks[i]
 			local spawners = minion_spawn_system:spawners_in_range(navmesh_position, radius)
 
 			if spawners then
 				for j = 1, #spawners do
-					nearby_spawners[#nearby_spawners + 1] = spawners[j]
-					num_spawn_locations = num_spawn_locations + 1
+					local spawner = spawners[j]
+
+					if not added_nearby_spawners[spawner] then
+						added_nearby_spawners[spawner] = true
+						nearby_spawners[#nearby_spawners + 1] = spawner
+						num_spawn_locations = num_spawn_locations + 1
+					end
 				end
 
 				if max_spawn_locations <= num_spawn_locations then
@@ -1101,6 +1129,8 @@ AutoEvent.execute = function (self, physics_world, nav_world, side, target_side,
 				end
 			end
 		end
+
+		table.clear(added_nearby_spawners)
 	end
 
 	local optional_disallowed_positions = event_data.optional_disallowed_positions
@@ -1172,15 +1202,24 @@ AutoEvent.execute = function (self, physics_world, nav_world, side, target_side,
 
 	local num_spawned = 0
 	local spawns_left = num_to_spawn
+	local num_nearby_spawners = #nearby_spawners
+	local has_occluded_positions = #nearby_occluded_positions > 0
 
 	if num_spawn_locations <= num_to_spawn then
-		local spawns_per_location = math.floor(num_to_spawn / num_spawn_locations)
+		local spawns_per_location, remainder
 
-		for i = 1, #nearby_spawners do
+		if has_occluded_positions then
+			spawns_per_location, remainder = math.floor(num_to_spawn / num_spawn_locations), 0
+		else
+			spawns_per_location, remainder = math.floor(num_to_spawn / num_nearby_spawners), num_to_spawn % num_nearby_spawners
+		end
+
+		for i = 1, num_nearby_spawners do
 			local spawner = nearby_spawners[i]
 			local breed_list = {}
+			local spawns_at_location = spawns_per_location + (i <= remainder and 1 or 0)
 
-			for j = 1, spawns_per_location do
+			for j = 1, spawns_at_location do
 				num_spawned = num_spawned + 1
 
 				local breed_name = spawn_list[num_spawned]
@@ -1200,8 +1239,9 @@ AutoEvent.execute = function (self, physics_world, nav_world, side, target_side,
 			end
 		end
 	else
-		for i = 1, #nearby_spawners do
-			local spawns_at_location = math.random(0, spawns_left)
+		for i = 1, num_nearby_spawners do
+			local is_last_spawner = i == num_nearby_spawners
+			local spawns_at_location = is_last_spawner and not has_occluded_positions and spawns_left or math.random(0, spawns_left)
 
 			if spawns_at_location > 0 then
 				local spawner = nearby_spawners[i]

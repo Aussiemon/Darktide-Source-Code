@@ -13,9 +13,7 @@ local damage_types = DamageSettings.damage_types
 local gibbing_power = GibbingSettings.gibbing_power
 local gibbing_types = GibbingSettings.gibbing_types
 local melee_attack_strengths = AttackSettings.melee_attack_strength
-local double_cleave = DamageProfileSettings.double_cleave
 local medium_cleave = DamageProfileSettings.medium_cleave
-local no_cleave = DamageProfileSettings.no_cleave
 local damage_templates = {}
 local overrides = {}
 
@@ -88,72 +86,6 @@ local ninja_light_default_am = {
 		[armor_types.super_armor] = damage_lerp_values.no_damage,
 		[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_0_5,
 		[armor_types.void_shield] = damage_lerp_values.lerp_0_5,
-	},
-}
-local smiter_light_default_am = {
-	attack = {
-		[armor_types.unarmored] = damage_lerp_values.lerp_1,
-		[armor_types.armored] = damage_lerp_values.lerp_1,
-		[armor_types.resistant] = damage_lerp_values.lerp_0_8,
-		[armor_types.player] = damage_lerp_values.lerp_1,
-		[armor_types.berserker] = damage_lerp_values.lerp_0_9,
-		[armor_types.super_armor] = damage_lerp_values.lerp_0_5,
-		[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_0_9,
-		[armor_types.void_shield] = damage_lerp_values.lerp_1_25,
-	},
-	impact = {
-		[armor_types.unarmored] = damage_lerp_values.lerp_1,
-		[armor_types.armored] = damage_lerp_values.lerp_1,
-		[armor_types.resistant] = damage_lerp_values.lerp_1,
-		[armor_types.player] = damage_lerp_values.lerp_1,
-		[armor_types.berserker] = damage_lerp_values.lerp_0_5,
-		[armor_types.super_armor] = damage_lerp_values.lerp_1,
-		[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_0_75,
-		[armor_types.void_shield] = damage_lerp_values.lerp_0_75,
-	},
-}
-local linesman_light_default_am = {
-	attack = {
-		[armor_types.unarmored] = damage_lerp_values.lerp_1,
-		[armor_types.armored] = damage_lerp_values.lerp_0_9,
-		[armor_types.resistant] = damage_lerp_values.lerp_0_8,
-		[armor_types.player] = damage_lerp_values.lerp_1,
-		[armor_types.berserker] = damage_lerp_values.lerp_0_75,
-		[armor_types.super_armor] = damage_lerp_values.lerp_0_4,
-		[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_0_9,
-		[armor_types.void_shield] = damage_lerp_values.lerp_1_25,
-	},
-	impact = {
-		[armor_types.unarmored] = damage_lerp_values.lerp_1,
-		[armor_types.armored] = damage_lerp_values.lerp_1,
-		[armor_types.resistant] = damage_lerp_values.lerp_1,
-		[armor_types.player] = damage_lerp_values.lerp_1,
-		[armor_types.berserker] = damage_lerp_values.lerp_0_5,
-		[armor_types.super_armor] = damage_lerp_values.lerp_1,
-		[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_1,
-		[armor_types.void_shield] = damage_lerp_values.lerp_1,
-	},
-}
-local tank_heavy_default_am = {
-	attack = {
-		[armor_types.unarmored] = damage_lerp_values.lerp_1,
-		[armor_types.armored] = damage_lerp_values.lerp_0_9,
-		[armor_types.resistant] = damage_lerp_values.lerp_0_8,
-		[armor_types.player] = damage_lerp_values.lerp_1,
-		[armor_types.berserker] = damage_lerp_values.lerp_0_8,
-		[armor_types.super_armor] = damage_lerp_values.lerp_0_75,
-		[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_1,
-		[armor_types.void_shield] = damage_lerp_values.lerp_1_33,
-	},
-	impact = {
-		[armor_types.unarmored] = damage_lerp_values.lerp_1_25,
-		[armor_types.armored] = damage_lerp_values.lerp_1_1,
-		[armor_types.resistant] = damage_lerp_values.lerp_1,
-		[armor_types.player] = damage_lerp_values.lerp_1,
-		[armor_types.berserker] = damage_lerp_values.lerp_0_5,
-		[armor_types.super_armor] = damage_lerp_values.lerp_0_5,
-		[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_1,
-		[armor_types.void_shield] = damage_lerp_values.lerp_1,
 	},
 }
 

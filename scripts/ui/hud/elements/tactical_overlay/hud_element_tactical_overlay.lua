@@ -151,16 +151,21 @@ HudElementTacticalOverlay._add_class_buffs_data = function (self, display_buffs,
 	local category_id = "talents"
 
 	for talent_type, talent_data in pairs(class_loadout) do
-		if talent_type == "ability" or talent_type == "blitz" or talent_type == "aura" then
+		if talent_type == "ability" or talent_type == "aura" or talent_type == "ability_choice" or talent_type == "blitz" then
 			local talent_type_lookup = talent_type
 
 			if talent_type == "blitz" then
 				talent_type_lookup = "tactical"
 			end
 
-			local settings_by_node_type = TalentBuilderViewSettings.settings_by_node_type[talent_type_lookup]
+			if profile.archetype.name == "dauntless" and (talent_type == "ability" or talent_type == "blitz") then
+				talent_type_lookup = "ability_choice"
+			end
 
-			if settings_by_node_type then
+			local settings_by_node_type = TalentBuilderViewSettings.settings_by_node_type[talent_type_lookup]
+			local should_be_hidden = talent_data and talent_data.talent and talent_data.talent.is_dummy_ability
+
+			if settings_by_node_type and not should_be_hidden then
 				local frame = settings_by_node_type.frame
 				local icon_mask = settings_by_node_type.icon_mask
 				local title = talent_data.talent and TalentLayoutParser.talent_title(talent_data.talent, 1)
@@ -964,7 +969,7 @@ HudElementTacticalOverlay._update_left_panel_elements = function (self, ui_rende
 				circumstance_description_style.size[1],
 				1000,
 			}, true)
-			local min_height = havoc_circumstance_info.style.icon_01.size[2]
+			local min_height = circumstance_icon.size[2]
 			local title_height = math.max(min_height, circumstance_name_height)
 
 			circumstance_name_style.offset[2] = total_height

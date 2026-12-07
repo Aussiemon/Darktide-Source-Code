@@ -3,6 +3,7 @@
 local ProjectileLocomotionSettings = require("scripts/settings/projectile_locomotion/projectile_locomotion_settings")
 local Health = require("scripts/utilities/health")
 local projectile_impact_results = ProjectileLocomotionSettings.impact_results
+local MIN_SPEED_AFTER_BOUNCE = ProjectileLocomotionSettings.MIN_SPEED_AFTER_BOUNCE
 local MIN_TRAVEL_DISTANCE_TO_INTEGRATE = ProjectileLocomotionSettings.MIN_TRAVEL_DISTANCE_TO_INTEGRATE
 local ProjectileLocomotion = {}
 
@@ -84,26 +85,37 @@ ProjectileLocomotion.check_collision = function (hit_unit, hit_position, integra
 	return true
 end
 
+ProjectileLocomotion.is_glide_surface = function (integrator_parameters, hit_normal)
+	local glide = integrator_parameters.glide
+
+	return glide ~= nil and Vector3.dot(hit_normal, Vector3.up()) >= glide.min_ground_normal_dot
+end
+
 local NO_HITS = {}
 local HITS = Script.new_array(128)
 local LAST_NUM_HITS = 0
 
-ProjectileLocomotion.projectile_cast = function (physics_world, travel_position, new_position, travel_direction, travel_distance, collision_filter, radius, optional_skip_static, optional_statics_radius, optional_static_raycast)
+local function _cast_statics(physics_world, travel_position, new_position, travel_direction, travel_distance, collision_filter, radius, optional_statics_radius, optional_static_raycast, max_hits)
+	if optional_static_raycast and not optional_statics_radius then
+		return PhysicsWorld.immediate_raycast(physics_world, travel_position, travel_direction, travel_distance, "all", "types", "statics", "collision_filter", collision_filter) or NO_HITS
+	end
+
+	return PhysicsWorld.linear_sphere_sweep(physics_world, travel_position, new_position, optional_statics_radius or radius, max_hits, "types", "statics", "collision_filter", collision_filter) or NO_HITS
+end
+
+ProjectileLocomotion.projectile_cast = function (physics_world, travel_position, new_position, travel_direction, travel_distance, collision_filter, radius, optional_skip_static, optional_statics_radius, optional_static_raycast, optional_collision_types)
 	local max_hits = 32
 	local hits
+	local collision_types = optional_collision_types or "both"
+	local include_statics = not optional_skip_static and collision_types ~= "dynamics"
 
-	if optional_skip_static then
+	if not include_statics then
 		hits = PhysicsWorld.linear_sphere_sweep(physics_world, travel_position, new_position, radius, max_hits, "types", "dynamics", "collision_filter", collision_filter) or NO_HITS
+	elseif collision_types == "statics" then
+		hits = _cast_statics(physics_world, travel_position, new_position, travel_direction, travel_distance, collision_filter, radius, optional_statics_radius, optional_static_raycast, max_hits)
 	elseif optional_statics_radius or optional_static_raycast then
 		local all_dynamics_hits = PhysicsWorld.linear_sphere_sweep(physics_world, travel_position, new_position, radius, max_hits, "types", "dynamics", "collision_filter", collision_filter) or NO_HITS
-		local all_statics_hits
-
-		if optional_statics_radius then
-			all_statics_hits = PhysicsWorld.linear_sphere_sweep(physics_world, travel_position, new_position, optional_statics_radius, max_hits, "types", "statics", "collision_filter", collision_filter) or NO_HITS
-		else
-			all_statics_hits = PhysicsWorld.immediate_raycast(physics_world, travel_position, travel_direction, travel_distance, "all", "types", "statics", "collision_filter", collision_filter) or NO_HITS
-		end
-
+		local all_statics_hits = _cast_statics(physics_world, travel_position, new_position, travel_direction, travel_distance, collision_filter, radius, optional_statics_radius, optional_static_raycast, max_hits)
 		local dynamics_i, statics_i = 1, 1
 		local merged_hits = HITS
 		local merged_hits_i = 1
@@ -135,7 +147,7 @@ ProjectileLocomotion.projectile_cast = function (physics_world, travel_position,
 		LAST_NUM_HITS = merged_hits_i - 1
 		hits = merged_hits
 	else
-		hits = PhysicsWorld.linear_sphere_sweep(physics_world, travel_position, new_position, radius, max_hits, "types", "both", "collision_filter", collision_filter) or NO_HITS
+		hits = PhysicsWorld.linear_sphere_sweep(physics_world, travel_position, new_position, radius, max_hits, "types", collision_types, "collision_filter", collision_filter) or NO_HITS
 	end
 
 	return hits
@@ -173,7 +185,7 @@ ProjectileLocomotion.impact_detection_and_resolution = function (integration_dat
 			local statics_radius = integrator_parameters.statics_radius
 			local statics_raycast = integrator_parameters.statics_raycast
 			local skip_static = optional_skip_static or false
-			local hits = ProjectileLocomotion.projectile_cast(physics_world, travel_position, new_position, travel_direction, travel_distance, collision_filter, radius, skip_static, statics_radius, statics_raycast)
+			local hits = ProjectileLocomotion.projectile_cast(physics_world, travel_position, new_position, travel_direction, travel_distance, collision_filter, radius, skip_static, statics_radius, statics_raycast, integration_data.collision_types)
 			local num_hits = #hits
 
 			if num_hits > 0 then
@@ -237,13 +249,14 @@ ProjectileLocomotion.impact_detection_and_resolution = function (integration_dat
 
 							integration_data.have_bounced = true
 
+							local glide_surface = ProjectileLocomotion.is_glide_surface(integrator_parameters, hit_normal)
 							local coefficient_of_restitution = integration_data.coefficient_of_restitution
 
 							if HEALTH_ALIVE[hit_unit] and not used_generous_bouncing then
 								coefficient_of_restitution = coefficient_of_restitution * 0.5
 							end
 
-							if coefficient_of_restitution <= 0 then
+							if coefficient_of_restitution <= 0 and not glide_surface then
 								new_position = bounce_pos
 								integration_data.has_hit = true
 								integration_data.last_hit_unit = hit_unit
@@ -256,19 +269,28 @@ ProjectileLocomotion.impact_detection_and_resolution = function (integration_dat
 								break
 							end
 
-							local dot = Vector3.dot(travel_direction, bounce_normal)
-							local new_direction = travel_direction - 2 * dot * bounce_normal
-							local new_speed = current_speed * coefficient_of_restitution
+							local new_speed
 
-							if true_flight_template and true_flight_template.true_flight_shard_impact_behaviour and integration_data.number_of_bounces == 0 then
-								new_speed = new_speed * 0.8
+							if glide_surface then
+								new_velocity = new_velocity - Vector3.dot(new_velocity, hit_normal) * hit_normal
+								new_speed = Vector3.length(new_velocity)
+							else
+								local dot = Vector3.dot(travel_direction, bounce_normal)
+								local new_direction = travel_direction - 2 * dot * bounce_normal
+
+								new_speed = current_speed * coefficient_of_restitution
+
+								if true_flight_template and true_flight_template.true_flight_shard_impact_behaviour and integration_data.number_of_bounces == 0 then
+									new_speed = new_speed * 0.8
+								end
+
+								new_velocity = new_speed * new_direction
 							end
 
 							integration_data.last_hit_detection_position = bounce_pos
-							new_velocity = new_speed * new_direction
 							new_position = bounce_pos + new_velocity * time_left
 
-							if has_bounced_once and new_speed < 0.3 then
+							if has_bounced_once and new_speed < MIN_SPEED_AFTER_BOUNCE and not integrator_parameters.glide then
 								integration_data.integrate = false
 							else
 								bounced = true

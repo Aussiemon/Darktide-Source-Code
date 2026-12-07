@@ -4,10 +4,6 @@ local BaseExpeditionTemplate = require("scripts/settings/expeditions/settings_te
 local base_settings = table.clone_instance(BaseExpeditionTemplate)
 local overrides = {
 	name = "wastes",
-	events = {},
-	theme_tags = {
-		"default",
-	},
 	location_levels = {
 		"content/levels/expeditions/locations/wastes/location_256m_chasm_002/missions/mission_location_256m_chasm_002",
 		"content/levels/expeditions/locations/wastes/location_256m_colony_001/missions/mission_location_256m_colony_001",

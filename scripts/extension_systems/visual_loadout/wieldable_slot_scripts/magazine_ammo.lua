@@ -28,7 +28,10 @@ MagazineAmmo.init = function (self, context, slot, weapon_template, fx_sources, 
 
 	for ii = 1, num_attachments_1p do
 		local attachment_unit = attachments_1p[ii]
-		local components = Component.get_components_by_name(attachment_unit, "MagazineAmmo")
+		local components = {}
+
+		table.append(components, Component.get_components_by_name(attachment_unit, "MagazineAmmo"))
+		table.append(components, Component.get_components_by_name(attachment_unit, "CrossbowMagazineAmmo"))
 
 		for _, component in ipairs(components) do
 			unit_components[#unit_components + 1] = {
@@ -44,7 +47,10 @@ MagazineAmmo.init = function (self, context, slot, weapon_template, fx_sources, 
 
 	for ii = 1, num_attachments_3p do
 		local attachment_unit = attachments_3p[ii]
-		local components = Component.get_components_by_name(attachment_unit, "MagazineAmmo")
+		local components = {}
+
+		table.append(components, Component.get_components_by_name(attachment_unit, "MagazineAmmo"))
+		table.append(components, Component.get_components_by_name(attachment_unit, "CrossbowMagazineAmmo"))
 
 		for _, component in ipairs(components) do
 			unit_components[#unit_components + 1] = {

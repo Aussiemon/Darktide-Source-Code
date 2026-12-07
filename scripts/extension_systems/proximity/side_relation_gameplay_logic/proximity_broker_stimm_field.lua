@@ -8,15 +8,14 @@ local ExplosionTemplates = require("scripts/settings/damage/explosion_templates"
 local FixedFrame = require("scripts/utilities/fixed_frame")
 local HordesBuffsData = require("scripts/settings/buff/hordes_buffs/hordes_buffs_data")
 local JobInterface = require("scripts/managers/unit_job/job_interface")
+local PlayerUnitVisualLoadout = require("scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout")
 local PowerLevelSettings = require("scripts/settings/damage/power_level_settings")
 local SharedBuffFunctions = require("scripts/settings/buff/helper_functions/shared_buff_functions")
 local TalentSettings = require("scripts/settings/talent/talent_settings")
-local PlayerUnitVisualLoadout = require("scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout")
-local attack_types = AttackSettings.attack_types
 local DEFAULT_POWER_LEVEL = PowerLevelSettings.default_power_level
 local ProximityBrokerStimmField = class("ProximityBrokerStimmField")
 local ability_settings = TalentSettings.broker.combat_ability.stimm_field
-local stimm_talent_settings = TalentSettings.broker_stimm
+local attack_types = AttackSettings.attack_types
 local buff_keywords = BuffSettings.keywords
 local BROADPHASE_RESULTS = {}
 
@@ -86,7 +85,7 @@ ProximityBrokerStimmField.init = function (self, logic_context, init_data, owner
 		end
 	elseif has_broker_syringe then
 		local consume = ability_settings.consume_broker_syringe
-		local can_use_ability = true
+		local can_use_ability
 
 		if consume then
 			local ability = "pocketable_ability"

@@ -137,7 +137,7 @@ local class_selection_view_blueprints = {
 			{
 				pass_type = "texture",
 				style_id = "frame_default",
-				value = "content/ui/materials/frames/talents/circular_small_frame",
+				value = "content/ui/materials/frames/talents/nodes/circular_small_frame",
 				style = {
 					size = {
 						74,
@@ -176,7 +176,7 @@ local class_selection_view_blueprints = {
 			local node_type = element.node_type
 
 			if node_type == "stat" then
-				content.icon = "content/ui/materials/frames/talents/circular_small_bg"
+				content.icon = "content/ui/materials/frames/talents/nodes/circular_small_bg"
 				style.icon.offset[2] = -14
 				style.frame_default.offset[2] = -14
 			else

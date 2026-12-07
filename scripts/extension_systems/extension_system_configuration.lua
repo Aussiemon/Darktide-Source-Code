@@ -34,6 +34,7 @@ _system_require("corruptor", "corruptor_system")
 _system_require("cover", "cover_system")
 _system_require("cutscene_character", "cutscene_character_system")
 _system_require("darkness", "darkness_system")
+_system_require("dauntless_banner", "dauntless_banner_system", "dauntless_banner_extension")
 _system_require("decoder_device", "decoder_device_system")
 _system_require("destructible", "destructible_system")
 _system_require("dialogue", "dialogue_context_system")
@@ -61,6 +62,7 @@ _system_require("light_controller", "light_controller_system")
 _system_require("locomotion", "locomotion_system")
 _system_require("luggable", "luggable_extension")
 _system_require("luggable_socket", "luggable_socket_system")
+_system_require("material", "material_system")
 _system_require("minigame", "minigame_system")
 _system_require("minion_spawner", "minion_spawner_system")
 _system_require("minion_nurgle_flies", "minion_nurgle_flies_extension")
@@ -138,6 +140,18 @@ local systems = {
 		false,
 		{
 			"SideExtension",
+		},
+	},
+	{
+		"dauntless_banner_system",
+		"DauntlessBannerSystem",
+		true,
+		false,
+		false,
+		true,
+		false,
+		{
+			"DauntlessBannerExtension",
 		},
 	},
 	{
@@ -1364,6 +1378,16 @@ local systems = {
 		{
 			"RespawnBeaconExtension",
 		},
+	},
+	{
+		"material_system",
+		"MaterialSystem",
+		false,
+		false,
+		false,
+		true,
+		false,
+		{},
 	},
 	{
 		"mission_objective_system",

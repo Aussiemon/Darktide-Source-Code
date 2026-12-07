@@ -97,7 +97,7 @@ end
 GameModeTrainingGrounds._force_base_talents = function (self, player)
 	local profile = player:profile()
 	local fixed_t = FixedFrame.get_latest_fixed_time()
-	local base_talents = PlayerTalents.base_talents(profile.archetype, nil)
+	local base_talents = PlayerTalents.base_talents(profile, nil)
 	local talent_extension = ScriptUnit.extension(player.player_unit, "talent_system")
 
 	talent_extension:select_new_talents(base_talents, fixed_t)

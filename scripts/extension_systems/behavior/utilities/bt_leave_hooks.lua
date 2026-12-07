@@ -128,6 +128,21 @@ local BtLeaveHooks = {
 
 		behavior_component.vomit_cooldown = t + cooldown
 	end,
+	chaos_poxwalker_spewer_set_vomit_cooldown = function (unit, breed, blackboard, scratchpad, action_data, t, args)
+		local vomit_component = Blackboard.write_component(blackboard, "vomit")
+
+		vomit_component.vomit_cooldown = t + (action_data.vomit_cooldown or 10)
+	end,
+	poxwalker_spewer_melee_push_explode = function (unit, breed, blackboard, scratchpad, action_data, t, args)
+		if not scratchpad.was_staggered_by_melee_push or not HEALTH_ALIVE[unit] then
+			return
+		end
+
+		local push_attacker_unit = scratchpad.melee_push_attacker_unit
+		local attacker_unit = ALIVE[push_attacker_unit] and push_attacker_unit or nil
+
+		Attack.execute(unit, DamageProfileTemplates.poxwalker_bomber_instakill, "attacking_unit", attacker_unit, "instakill", true)
+	end,
 	beast_of_nurgle_set_consume_cooldown = function (unit, breed, blackboard, scratchpad, action_data, t, args)
 		local behavior_component = Blackboard.write_component(blackboard, "behavior")
 		local cooldowns = ChaosBeastOfNurgleSettings.cooldowns

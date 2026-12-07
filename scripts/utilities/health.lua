@@ -104,6 +104,16 @@ Health.is_damagable = function (unit)
 	return not not ScriptUnit.has_extension(unit, "health_system")
 end
 
+Health.max_health = function (unit)
+	local health_extension = ScriptUnit.has_extension(unit, "health_system")
+
+	if not health_extension then
+		return 0
+	end
+
+	return health_extension:max_health(unit)
+end
+
 Health.can_actor_collide_with_attack_type = function (unit, actor, attack_type)
 	local health_ext = ScriptUnit.has_extension(unit, "health_system")
 

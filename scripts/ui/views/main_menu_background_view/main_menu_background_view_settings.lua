@@ -44,6 +44,9 @@ local main_menu_background_view_settings = {
 		broker = {
 			initial_event = "main_menu_idle",
 		},
+		dauntless = {
+			initial_event = "main_menu_idle",
+		},
 	},
 }
 

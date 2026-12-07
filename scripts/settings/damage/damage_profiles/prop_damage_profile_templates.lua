@@ -218,12 +218,12 @@ damage_templates.renegade_wizard_z_catapult = {
 	gibbing_power = GibbingPower.heavy,
 }
 damage_templates.expeditions_lightning_strike_explosion_close = {
-	disorientation_type = "grenadier",
+	disorientation_type = "expeditions_lightning_strike",
 	ignore_stagger_reduction = true,
 	ignore_stun_immunity = true,
 	ignore_toughness = true,
 	interrupt_alternate_fire = true,
-	ogryn_disorientation_type = "grenadier",
+	ogryn_disorientation_type = "expeditions_lightning_strike",
 	override_allow_friendly_fire = true,
 	ragdoll_push_force = 1000,
 	stagger_category = "explosion",

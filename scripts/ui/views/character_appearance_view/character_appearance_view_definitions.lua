@@ -2,10 +2,15 @@
 
 local ButtonPassTemplates = require("scripts/ui/pass_templates/button_pass_templates")
 local CharacterAppearanceViewFontStyle = require("scripts/ui/views/character_appearance_view/character_appearance_view_font_style")
+local CharacterAppearanceViewSettings = require("scripts/ui/views/character_appearance_view/character_appearance_view_settings")
 local Colors = require("scripts/utilities/ui/colors")
 local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local UIWidget = require("scripts/managers/ui/ui_widget")
 local UIWorkspaceSettings = require("scripts/settings/ui/ui_workspace_settings")
+local TALENT_DETAILS_SIZE = CharacterAppearanceViewSettings.talent_details_size
+local TALENT_DETAILS_MARGIN = CharacterAppearanceViewSettings.talent_details_margin
+local TALENT_DETAILS_GRID_OFFSET_Y = 13
+local TALENT_DETAILS_FRAME_INSET = 0
 local scenegraph_definition = {
 	screen = UIWorkspaceSettings.screen,
 	canvas = {
@@ -372,6 +377,31 @@ local scenegraph_definition = {
 			0,
 		},
 	},
+	talent_details = {
+		horizontal_alignment = "right",
+		parent = "canvas",
+		vertical_alignment = "bottom",
+		size = TALENT_DETAILS_SIZE,
+		position = {
+			0,
+			-150,
+			2,
+		},
+	},
+	talent_details_mask = {
+		horizontal_alignment = "left",
+		parent = "talent_details",
+		vertical_alignment = "top",
+		size = {
+			TALENT_DETAILS_SIZE[1] - TALENT_DETAILS_MARGIN * 2,
+			TALENT_DETAILS_SIZE[2] - TALENT_DETAILS_FRAME_INSET,
+		},
+		position = {
+			TALENT_DETAILS_MARGIN,
+			-TALENT_DETAILS_GRID_OFFSET_Y,
+			3,
+		},
+	},
 	backstory_pivot = {
 		horizontal_alignment = "right",
 		parent = "canvas",
@@ -609,6 +639,29 @@ local widget_definitions = {
 			end,
 		},
 	}, "choice_detail"),
+	talent_details_background = UIWidget.create_definition({
+		{
+			pass_type = "texture",
+			value = "content/ui/materials/backgrounds/terminal_basic",
+			style = {
+				horizontal_alignment = "center",
+				scale_to_material = true,
+				vertical_alignment = "top",
+				color = Color.terminal_grid_background(nil, true),
+				size_addition = {
+					15,
+					30,
+				},
+				offset = {
+					0,
+					-15,
+					0,
+				},
+			},
+		},
+	}, "talent_details", {
+		visible = false,
+	}),
 }
 
 local function _create_randomization_legend(required_page, callback_function_name)
@@ -621,6 +674,21 @@ local function _create_randomization_legend(required_page, callback_function_nam
 		end,
 		on_pressed_callback = callback_function_name,
 	}
+end
+
+local function _can_camera_focus_on_selected_option(parent)
+	local grids = parent._pages[parent._active_page_number].grids
+
+	for ii = #grids, 1, -1 do
+		local grid = grids[ii]
+		local option = grid.options()[grid.selected_option()]
+
+		if option and option.camera_focus then
+			return true
+		end
+	end
+
+	return false
 end
 
 local legend_inputs = {
@@ -663,7 +731,7 @@ local legend_inputs = {
 		input_action = "hotkey_menu_special_2",
 		on_pressed_callback = "_zoom_camera",
 		visibility_function = function (parent)
-			return not parent._camera_zoomed and parent._is_character_showing and parent._active_page_name == "appearance" and not parent._disable_zoom and not parent._loading_overlay_visible
+			return not parent._camera_zoomed and parent._is_character_showing and not parent._loading_overlay_visible and parent._active_page_name == "appearance" and _can_camera_focus_on_selected_option(parent)
 		end,
 	},
 	{
@@ -672,7 +740,7 @@ local legend_inputs = {
 		input_action = "hotkey_menu_special_2",
 		on_pressed_callback = "_zoom_camera",
 		visibility_function = function (parent)
-			return parent._camera_zoomed and parent._is_character_showing and parent._active_page_name == "appearance" and not parent._disable_zoom and not parent._loading_overlay_visible
+			return parent._camera_zoomed and parent._is_character_showing and not parent._loading_overlay_visible and parent._active_page_name == "appearance" and _can_camera_focus_on_selected_option(parent)
 		end,
 	},
 }

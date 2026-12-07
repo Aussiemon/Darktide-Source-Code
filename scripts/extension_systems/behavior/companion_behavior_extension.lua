@@ -18,10 +18,8 @@ CompanionBehaviorExtension.init = function (self, extension_init_context, unit, 
 	local game_session = Managers.state.game_session:game_session()
 	local selected_attack_names_or_nil = extension_init_data.selected_attack_names
 	local owner_unit_or_nil = extension_init_data.owner_unit
-	local group_target = extension_init_data.group_target
-	local owning_auto_event_id = extension_init_data.owning_auto_event_id
 
-	self:_init_blackboard_components(blackboard, breed, unit, world, physics_world, game_session, selected_attack_names_or_nil, owner_unit_or_nil, group_target, owning_auto_event_id)
+	self:_init_blackboard_components(blackboard, breed, unit, world, physics_world, game_session, selected_attack_names_or_nil, owner_unit_or_nil, extension_init_data)
 
 	local b_tree_name = extension_init_data.behavior_tree_name
 
@@ -39,7 +37,7 @@ CompanionBehaviorExtension.behavior_state_event = function (self, state_name)
 	self._brain:state_event(state_name)
 end
 
-CompanionBehaviorExtension._init_blackboard_components = function (self, blackboard, breed, unit, world, physics_world, game_session, optional_selected_attack_names, optional_owner_unit, group_target, owning_auto_event_id)
+CompanionBehaviorExtension._init_blackboard_components = function (self, blackboard, breed, unit, world, physics_world, game_session, optional_selected_attack_names, optional_owner_unit, extension_init_data)
 	local spawn_component = Blackboard.write_component(blackboard, "spawn")
 
 	spawn_component.unit = unit
@@ -56,8 +54,16 @@ CompanionBehaviorExtension._init_blackboard_components = function (self, blackbo
 	if Blackboard.has_component(blackboard, "group_data") then
 		local group_data_component = Blackboard.write_component(blackboard, "group_data")
 
-		group_data_component.group_target = group_target
-		group_data_component.owning_auto_event_id = owning_auto_event_id or ""
+		group_data_component.group_target = extension_init_data.group_target
+		group_data_component.owning_auto_event_id = extension_init_data.owning_auto_event_id or ""
+	end
+
+	if Blackboard.has_component(blackboard, "catapulted") then
+		local catapulted_component = Blackboard.write_component(blackboard, "catapulted")
+
+		catapulted_component.is_catapulted = false
+
+		catapulted_component.velocity:store(Vector3.zero())
 	end
 
 	if Blackboard.has_component(blackboard, "weapon_malfunction") then

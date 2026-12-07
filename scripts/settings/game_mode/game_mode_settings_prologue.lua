@@ -53,6 +53,9 @@ local settings = {
 	human_controlled_initial_items_excluded_slots = {
 		"slot_secondary",
 	},
+	flying_navigation = {
+		enable = false,
+	},
 }
 
 return settings

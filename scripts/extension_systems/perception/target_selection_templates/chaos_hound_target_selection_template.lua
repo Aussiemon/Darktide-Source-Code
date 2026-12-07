@@ -41,6 +41,10 @@ local function _calculate_score(breed, unit, target_unit, distance_sq, is_new_ta
 
 	score = score * weight_multiplier
 
+	if not PlayerUnitStatus.is_disableable(target_unit) then
+		score = score - math.huge
+	end
+
 	return math.max(score, 0)
 end
 

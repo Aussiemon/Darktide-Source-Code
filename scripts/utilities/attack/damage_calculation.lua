@@ -6,6 +6,8 @@ local Breed = require("scripts/utilities/breed")
 local Breeds = require("scripts/settings/breed/breeds")
 local BuffSettings = require("scripts/settings/buff/buff_settings")
 local CriticalStrike = require("scripts/utilities/attack/critical_strike")
+local DamageBracketSettings = require("scripts/settings/damage/damage_bracket_settings")
+local DamageBrackets = require("scripts/utilities/attack/damage_brackets")
 local DamageProfile = require("scripts/utilities/attack/damage_profile")
 local DamageSettings = require("scripts/settings/damage/damage_settings")
 local MinionState = require("scripts/utilities/minion_state")
@@ -37,7 +39,7 @@ end
 
 local HEALTHY_MIN_PERCENTAGE = 0.75
 local DamageCalculation = {}
-local _apply_armor_type_buffs_to_damage, _apply_damage_type_buffs_to_damage, _apply_diminishing_returns_to_damage, _backstab_damage, _base_boost_damage, _base_damage, _boost_curve_multiplier, _calculate_damage_buff, _damage_taken_by_breed_multiplier, _dot_damage_multiplier, _finesse_boost_damage, _flanking_damage, _hit_zone_damage_multiplier, _power_level_scaled_damage, _rending_multiplier
+local _apply_armor_type_buffs_to_damage, _apply_damage_brackets_to_damage, _apply_damage_type_buffs_to_damage, _apply_diminishing_returns_to_damage, _backstab_damage, _base_boost_damage, _base_damage, _boost_curve_multiplier, _calculate_damage_buff, _damage_taken_by_breed_multiplier, _dot_damage_multiplier, _finesse_boost_damage, _flanking_damage, _hit_zone_damage_multiplier, _power_level_scaled_damage, _rending_multiplier
 local EMPTY_STAT_BUFFS = {}
 local EMPTY_KEYWORDS = {}
 
@@ -45,6 +47,7 @@ DamageCalculation.calculate = function (damage_profile, damage_type, target_sett
 	attacker_stat_buffs = attacker_stat_buffs or EMPTY_STAT_BUFFS
 	target_stat_buffs = target_stat_buffs or EMPTY_STAT_BUFFS
 
+	local attacker_keywords = attacker_buff_extension and attacker_buff_extension:keywords() or EMPTY_KEYWORDS
 	local target_keywords = target_buff_extension and target_buff_extension:keywords() or EMPTY_KEYWORDS
 	local blackboard = BLACKBOARDS[target_unit]
 	local attacking_unit_blackboard_or_nil = BLACKBOARDS[attacking_unit_or_nil]
@@ -57,7 +60,7 @@ DamageCalculation.calculate = function (damage_profile, damage_type, target_sett
 		power_level = power_level * power_level_multiplier
 	end
 
-	local base_damage, base_buff_damage, attack_power_level = _base_damage(damage_profile, damage_type, target_settings, power_level, charge_level, armor_type, is_critical_strike, hit_weakspot, dropoff_scalar, attack_type, attacker_stat_buffs, target_stat_buffs, attacker_buff_extension, target_buff_extension, lerp_values, num_triggered_staggers, is_attacked_unit_suppressed, breed_or_nil, attacker_owner_breed_or_nil, attacker_breed_or_nil, distance, auto_completed_action, blackboard, target_stagger_count, stagger_impact, attacking_unit_or_nil, target_unit, attacking_unit_blackboard_or_nil, attacker_owner_buff_extension, target_unit_health_extension, target_index)
+	local base_damage, base_buff_damage, attack_power_level = _base_damage(damage_profile, damage_type, target_settings, power_level, charge_level, armor_type, is_critical_strike, hit_weakspot, dropoff_scalar, attack_type, attacker_stat_buffs, attacker_keywords, target_stat_buffs, attacker_buff_extension, target_buff_extension, lerp_values, num_triggered_staggers, is_attacked_unit_suppressed, breed_or_nil, attacker_owner_breed_or_nil, attacker_breed_or_nil, distance, auto_completed_action, blackboard, target_stagger_count, stagger_impact, attacking_unit_or_nil, target_unit, attacking_unit_blackboard_or_nil, attacker_owner_buff_extension, target_unit_health_extension, target_index)
 	local is_target_staggered = num_triggered_staggers > 0 or target_buff_extension and target_buff_extension:has_keyword(keywords.count_as_staggered)
 	local warp_damage_types = DamageSettings.warp_damage_types
 	local is_warp_attack = warp_damage_types[damage_type]
@@ -106,7 +109,16 @@ DamageCalculation.calculate = function (damage_profile, damage_type, target_sett
 	damage = damage * _dot_damage_multiplier(breed_or_nil, damage_type)
 	damage = _apply_armor_type_buffs_to_damage(damage, armor_type, attacker_stat_buffs)
 	damage = _apply_armor_type_buffs_to_damage(damage, armor_type, target_stat_buffs)
+
+	local armor_stat_buffs = damage_profile.armor_stat_buffs_damage
+	local armor_stat_buff = armor_stat_buffs and armor_stat_buffs[armor_type]
+
+	if armor_stat_buff then
+		damage = damage * (attacker_stat_buffs[armor_stat_buff] or 1)
+	end
+
 	damage = _apply_diminishing_returns_to_damage(damage, target_health_extension, breed_or_nil)
+	damage = _apply_damage_brackets_to_damage(damage, target_health_extension, target_keywords)
 
 	local is_push = damage_profile.is_push or armor_type ~= "super_armor" and armor_damage_modifier == 0
 	local damage_efficiency = is_push and "push" or hit_shield and damage <= 0 and damage_efficiencies.negated or armor_damage_modifier_to_damage_efficiency(armor_damage_modifier, armor_type, rending_damage)
@@ -177,6 +189,10 @@ function _apply_damage_type_buffs_to_damage(damage, damage_profile, attack_type,
 
 		if target_index == 1 then
 			melee_damage_stat_buff = melee_damage_stat_buff + (stat_buffs.first_target_melee_damage_modifier or 1) - 1
+
+			if damage_profile.melee_attack_strength == melee_attack_strengths.heavy then
+				melee_damage_stat_buff = melee_damage_stat_buff + (stat_buffs.first_target_heavy_melee_damage_modifier or 1) - 1
+			end
 		end
 
 		damage = damage * melee_damage_stat_buff
@@ -292,6 +308,13 @@ function _calculate_damage_buff(damage_profile, damage_type, target_settings, po
 
 	damage_stat_buffs = damage_stat_buffs + distance_damage_buff
 
+	if (distance or 0) < close_range then
+		local close_range_melee_damage_modifier = (is_melee_attack and attacker_stat_buffs.close_range_melee_damage_modifier or 1) - 1
+		local close_range_ranged_damage_modifier = (is_ranged_attack and attacker_stat_buffs.close_range_ranged_damage_modifier or 1) - 1
+
+		damage_stat_buffs = damage_stat_buffs + close_range_melee_damage_modifier + close_range_ranged_damage_modifier
+	end
+
 	local melee_damage_stat_buff = (is_melee_attack and attacker_stat_buffs.melee_damage or 1) - 1
 
 	damage_stat_buffs = damage_stat_buffs + melee_damage_stat_buff
@@ -308,6 +331,10 @@ function _calculate_damage_buff(damage_profile, damage_type, target_settings, po
 	local melee_heavy_damage_stat_buff = (is_heavy_melee_attack and attacker_stat_buffs.melee_heavy_damage or 1) - 1
 
 	damage_stat_buffs = damage_stat_buffs + melee_heavy_damage_stat_buff
+
+	local first_target_heavy_melee_damage_modifier = (is_first_target and is_heavy_melee_attack and attacker_stat_buffs.first_target_heavy_melee_damage_modifier or 1) - 1
+
+	damage_stat_buffs = damage_stat_buffs + first_target_heavy_melee_damage_modifier
 
 	local is_fully_charged_heavy_attack = auto_completed_action and is_heavy_melee_attack
 	local fully_charged_heavy_attack_damage_stat_buff = (is_fully_charged_heavy_attack and attacker_stat_buffs.melee_fully_charged_damage or 1) - 1
@@ -333,8 +360,9 @@ function _calculate_damage_buff(damage_profile, damage_type, target_settings, po
 
 	local is_target_elite = attacked_breed_or_nil and attacked_breed_or_nil.tags and attacked_breed_or_nil.tags.elite
 	local vs_elites_damage_stat_buff = (is_target_elite and attacker_stat_buffs.damage_vs_elites or 1) - 1
+	local ranged_damage_vs_elites_stat_buff = (is_target_elite and is_ranged_attack and attacker_stat_buffs.ranged_damage_vs_elites or 1) - 1
 
-	damage_stat_buffs = damage_stat_buffs + vs_elites_damage_stat_buff
+	damage_stat_buffs = damage_stat_buffs + vs_elites_damage_stat_buff + ranged_damage_vs_elites_stat_buff
 
 	local is_heavy_melee_vs_elite = is_target_elite and is_heavy_melee_attack
 	local melee_vs_elites_damage_stat_buff = (is_heavy_melee_vs_elite and attacker_stat_buffs.melee_heavy_damage_vs_elites or 1) - 1
@@ -411,6 +439,11 @@ function _calculate_damage_buff(damage_profile, damage_type, target_settings, po
 	local ranged_damage_vs_monsters_stat_buff = (target_is_monster and is_ranged_attack and attacker_stat_buffs.ranged_damage_vs_monsters or 1) - 1
 
 	damage_stat_buffs = damage_stat_buffs + damage_vs_monsters_stat_buff + ranged_damage_vs_monsters_stat_buff
+
+	local target_is_psyker = attacked_breed_or_nil and attacked_breed_or_nil.tags and attacked_breed_or_nil.tags.psyker
+	local damage_vs_psyker_stat_buff = (target_is_psyker and attacker_stat_buffs.damage_vs_psyker or 1) - 1
+
+	damage_stat_buffs = damage_stat_buffs + damage_vs_psyker_stat_buff
 
 	local target_unaggroed
 
@@ -584,7 +617,7 @@ function _calculate_damage_buff(damage_profile, damage_type, target_settings, po
 	return damage_stat_buffs, damage_stat_buffs_bonus
 end
 
-function _base_damage(damage_profile, damage_type, target_settings, power_level, charge_level, armor_type, is_critical_strike, is_weakspot, dropoff_scalar, attack_type, attacker_stat_buffs, target_stat_buffs, attacker_buff_extension, target_buff_extension, lerp_values, num_triggered_staggers, is_attacked_unit_suppressed, attacked_breed_or_nil, attacker_owner_breed_or_nil, attacker_breed_or_nil, distance, auto_completed_action, blackboard, stagger_count, stagger_impact, attacking_unit_or_nil, target_unit_or_nil, target_unit_or_nil, attacker_owner_buff_extension, attacked_health_extension, target_index)
+function _base_damage(damage_profile, damage_type, target_settings, power_level, charge_level, armor_type, is_critical_strike, is_weakspot, dropoff_scalar, attack_type, attacker_stat_buffs, attacker_keywords, target_stat_buffs, attacker_buff_extension, target_buff_extension, lerp_values, num_triggered_staggers, is_attacked_unit_suppressed, attacked_breed_or_nil, attacker_owner_breed_or_nil, attacker_breed_or_nil, distance, auto_completed_action, blackboard, stagger_count, stagger_impact, attacking_unit_or_nil, target_unit_or_nil, attacking_unit_blackboard_or_nil, attacker_owner_buff_extension, attacked_health_extension, target_index)
 	local base_damage, attack_power_level = _power_level_scaled_damage(damage_profile, target_settings, power_level, charge_level, armor_type, is_critical_strike, dropoff_scalar, lerp_values, attacker_stat_buffs, attack_type, is_weakspot, attacking_unit_or_nil, target_unit_or_nil)
 	local damage_stat_buffs, buff_damage_bonus = _calculate_damage_buff(damage_profile, damage_type, target_settings, power_level, charge_level, armor_type, is_critical_strike, dropoff_scalar, attack_type, attacker_stat_buffs, target_stat_buffs, attacker_buff_extension, target_buff_extension, lerp_values, num_triggered_staggers, is_attacked_unit_suppressed, attacked_breed_or_nil, attacker_owner_breed_or_nil, attacker_breed_or_nil, distance, auto_completed_action, blackboard, stagger_count, stagger_impact, attacking_unit_or_nil, target_unit_or_nil, attacker_owner_buff_extension, attacked_health_extension, target_index)
 	local damage_taken_multiplier = target_stat_buffs and target_stat_buffs.damage_taken_multiplier or 1
@@ -598,6 +631,10 @@ function _base_damage(damage_profile, damage_type, target_settings, power_level,
 	local ogryn_damage_taken_multiplier = attacker_is_ogryn and target_stat_buffs and target_stat_buffs.ogryn_damage_taken_multiplier or 1
 	local attacker_is_monster = attacker_owner_breed_or_nil and attacker_owner_breed_or_nil.tags and attacker_owner_breed_or_nil.tags.monster
 	local monster_damage_taken_multiplier = attacker_is_monster and target_stat_buffs and target_stat_buffs.monster_damage_taken_multiplier or 1
+	local attacker_is_captain = attacker_owner_breed_or_nil and attacker_owner_breed_or_nil.tags and (attacker_owner_breed_or_nil.tags.captain or attacker_owner_breed_or_nil.tags.cultist_captain)
+	local captain_damage_taken_multiplier = attacker_is_captain and target_stat_buffs and target_stat_buffs.captain_damage_taken_multiplier or 1
+	local attacker_is_burning = attacker_keywords and attacker_keywords.burning
+	local damage_taken_vs_burning_multiplier = attacker_is_burning and target_stat_buffs and target_stat_buffs.damage_taken_vs_burning_multiplier or 1
 	local warp_damage_types = DamageSettings.warp_damage_types
 	local is_warp_attack = warp_damage_types[damage_type]
 	local warp_damage_taken_multiplier = is_warp_attack and target_stat_buffs and target_stat_buffs.warp_damage_taken_multiplier or 1
@@ -605,8 +642,10 @@ function _base_damage(damage_profile, damage_type, target_settings, power_level,
 	local is_toxic_gas = damage_profile.toxic_gas
 	local toxic_gas_damage_taken_multiplier = is_toxic_gas and target_stat_buffs.damage_taken_from_toxic_gas_multiplier or 1
 	local per_breed_damage_taken_multiplier = _damage_taken_by_breed_multiplier(target_stat_buffs, attacker_owner_breed_or_nil)
+	local is_target_hex_source = target_buff_extension and target_buff_extension:has_keyword(keywords.grudge_hex_source)
+	local hex_damage_multiplier = is_target_hex_source and attacker_stat_buffs.damage_vs_grudge_hex_source_multiplier or 1
 	local damage_taken_modifiers = damage_taken_modifier + melee_damage_taken_modifier - 1
-	local damage_taken_multipliers = damage_taken_multiplier * ranged_damage_taken_multiplier * melee_damage_taken_multiplier * monster_damage_taken_multiplier * ogryn_damage_taken_multiplier * warp_damage_taken_multiplier * non_warp_damage_taken_multiplier * toxic_gas_damage_taken_multiplier * per_breed_damage_taken_multiplier
+	local damage_taken_multipliers = damage_taken_multiplier * ranged_damage_taken_multiplier * melee_damage_taken_multiplier * monster_damage_taken_multiplier * captain_damage_taken_multiplier * damage_taken_vs_burning_multiplier * ogryn_damage_taken_multiplier * warp_damage_taken_multiplier * non_warp_damage_taken_multiplier * toxic_gas_damage_taken_multiplier * hex_damage_multiplier * per_breed_damage_taken_multiplier
 	local damage_taken_stat_buffs = damage_taken_modifiers * damage_taken_multipliers
 	local buff_damage_modifier = damage_stat_buffs * damage_taken_stat_buffs - 1
 	local buff_damage = base_damage * buff_damage_modifier + buff_damage_bonus
@@ -641,7 +680,9 @@ function _rending_multiplier(attacker_stat_buffs, target_stat_buffs, target_keyw
 	local warp_attack_rending = is_warp_attack and attacker_stat_buffs.warp_attacks_rending_multiplier or 1
 	local attacker_vs_staggered_multiplier = is_target_staggered and attacker_stat_buffs.rending_vs_staggered_multiplier or 1
 	local is_target_electrocuted = target_keywords and target_keywords.electrocuted or false
+	local is_target_burning = target_keywords and target_keywords.burning or false
 	local rending_vs_electrocuted_multiplier = is_target_electrocuted and attacker_stat_buffs.rending_vs_electrocuted_multiplier or 1
+	local rending_vs_burning_multiplier = is_target_burning and attacker_stat_buffs.rending_vs_burning_multiplier or 1
 	local melee_rending_multiplier = is_melee and attacker_stat_buffs.melee_rending_multiplier or 1
 	local melee_heavy_rending_multiplier = is_melee and damage_profile.melee_attack_strength == melee_attack_strengths.heavy and attacker_stat_buffs.melee_heavy_rending_multiplier or 1
 	local attacker_melee_vs_staggered_multiplier = is_target_staggered and is_melee and attacker_stat_buffs.melee_rending_vs_staggered_multiplier or 1
@@ -652,8 +693,8 @@ function _rending_multiplier(attacker_stat_buffs, target_stat_buffs, target_keyw
 		close_range_rending_multiplier = attacker_stat_buffs.close_range_rending_multiplier or 1
 	end
 
-	local num_multipliers = 17
-	local rending_multiplier = attacker_multiplier + brittleness_multiplier + attacker_backstab_multiplier + target_backstab_multiplier + attacker_crit_multiplier + target_crit_multiplier + attacker_ranged_crit_multiplier + attacker_flanking_multiplier + target_flanking_multiplier + attacker_vs_staggered_multiplier + attacker_melee_vs_staggered_multiplier + rending_vs_electrocuted_multiplier + melee_rending_multiplier + warp_attack_rending + ranged_rending_multiplier + close_range_rending_multiplier + melee_heavy_rending_multiplier - num_multipliers
+	local num_multipliers = 18
+	local rending_multiplier = attacker_multiplier + brittleness_multiplier + attacker_backstab_multiplier + target_backstab_multiplier + attacker_crit_multiplier + target_crit_multiplier + attacker_ranged_crit_multiplier + attacker_flanking_multiplier + target_flanking_multiplier + attacker_vs_staggered_multiplier + attacker_melee_vs_staggered_multiplier + rending_vs_electrocuted_multiplier + rending_vs_burning_multiplier + melee_rending_multiplier + warp_attack_rending + ranged_rending_multiplier + close_range_rending_multiplier + melee_heavy_rending_multiplier - num_multipliers
 
 	rending_multiplier = math.min(rending_multiplier, 1)
 
@@ -790,6 +831,20 @@ function _apply_diminishing_returns_to_damage(damage, target_health_extension, b
 	local current_health_percent = target_health_extension:current_health_percent()
 
 	return math.lerp(0, damage, math.easeInCubic(current_health_percent))
+end
+
+function _apply_damage_brackets_to_damage(damage, target_health_extension, target_keywords)
+	if not target_health_extension then
+		return damage
+	end
+
+	for keyword, brackets in pairs(DamageBracketSettings.brackets_by_keyword) do
+		if target_keywords[keyword] then
+			damage = DamageBrackets.apply(damage, target_health_extension:max_health(), brackets)
+		end
+	end
+
+	return damage
 end
 
 function _hit_zone_damage_multiplier(breed_or_nil, hit_zone_name, attack_type, ignore_hitzone_multiplier, ignore_hitzone_multipliers_breed_tags_or_nil)

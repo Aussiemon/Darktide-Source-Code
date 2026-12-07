@@ -21,7 +21,7 @@ ActionBlockUnaim.start = function (self, action_settings, t, ...)
 	ActionBlockUnaim.super.start(self, action_settings, t, ...)
 
 	if self._alternate_fire_component.is_active then
-		AlternateFire.stop(self._alternate_fire_component, self._peeking_component, self._first_person_extension, self._weapon_tweak_templates_component, self._animation_extension, self._weapon_template, self._player_unit, true)
+		AlternateFire.stop(self._inventory_slot_component, self._alternate_fire_component, self._peeking_component, self._first_person_extension, self._weapon_tweak_templates_component, self._animation_extension, self._weapon_template, self._player_unit, true)
 	end
 
 	local stop_blocking = true

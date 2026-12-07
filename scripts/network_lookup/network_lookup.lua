@@ -178,7 +178,9 @@ NetworkLookup.damage_types = _create_lookup({
 }, DamageSettings.damage_types)
 NetworkLookup.dialogue_names = DialogueLookup
 NetworkLookup.dialogues_all_concepts = table.clone(DialogueLookupConcepts.all_concepts)
-NetworkLookup.dialogue_voice_profiles = _create_lookup({}, DialogueLookupVoiceProfiles)
+NetworkLookup.dialogue_voice_profiles = _create_lookup({
+	"empty_voice_template",
+}, DialogueLookupVoiceProfiles)
 NetworkLookup.dynamic_smart_tags = _create_lookup({}, DialogueSettings.dynamic_smart_tags)
 NetworkLookup.manual_subtitles = _create_lookup({}, DialogueSettings.manual_subtitles)
 NetworkLookup.backend_vo_groups = _create_lookup({}, DialogueSettings.backend_vo_groups)
@@ -283,6 +285,11 @@ NetworkLookup.assist_type_lookup = {
 	"cleansed",
 	"gifted",
 	"stimmed",
+	"syringe_corruption",
+	"syringe_power",
+	"syringe_speed",
+	"syringe_ability",
+	"syringe_dauntless",
 }
 NetworkLookup.payload_states = _create_lookup({}, PayloadSettings.states)
 NetworkLookup.payload_speed_controllers = _create_lookup({}, PayloadSettings.payload_speed_controllers)
@@ -363,6 +370,10 @@ local player_character_sounds = {
 	["wwise/events/player/play_backstab_indicator_melee"] = true,
 	["wwise/events/player/play_backstab_indicator_melee_elite"] = true,
 	["wwise/events/player/play_backstab_indicator_ranged"] = true,
+	["wwise/events/player/play_dauntless_ability_auto_broadcaster_start"] = true,
+	["wwise/events/player/play_dauntless_ability_pray_revive"] = true,
+	["wwise/events/player/play_dauntless_ability_pray_revive_husk"] = true,
+	["wwise/events/player/play_dauntless_ability_syringe_healed_by_ally"] = true,
 	["wwise/events/player/play_foley_fall_wind_2D"] = true,
 	["wwise/events/player/play_horde_mode_buff_ammo_refill"] = true,
 	["wwise/events/player/play_horde_mode_buff_avoid_hit"] = true,
@@ -382,6 +393,7 @@ local player_character_sounds = {
 	["wwise/events/player/play_horde_mode_buff_super_crit"] = true,
 	["wwise/events/player/play_horde_mode_heal_self_confirmation"] = true,
 	["wwise/events/player/play_pick_up_ammo_01"] = true,
+	["wwise/events/player/play_player_ability_dauntless_banner_hit_ground"] = true,
 	["wwise/events/player/play_player_dodge_melee_success"] = true,
 	["wwise/events/player/play_player_dodge_ranged_success"] = true,
 	["wwise/events/player/play_player_experience_fall_damage_2d"] = true,
@@ -472,6 +484,8 @@ NetworkLookup.force_field_shape_overrides = {
 }
 NetworkLookup.smoke_fog_unit = {
 	"content/characters/player/human/attachments_combat/smoke_fog/smoke_fog_volume",
+	"content/characters/player/human/attachments_combat/smoke_fog/smoke_fog_volume_holy_grenade",
+	"content/characters/player/human/attachments_combat/smoke_fog/smoke_fog_volume_maul_2h_p1_m1",
 	"content/smoke_fog/empty_unit/empty_unit",
 }
 NetworkLookup.smart_tag_replies = _create_lookup({}, SmartTagSettings.replies)

@@ -26,6 +26,37 @@ Proximity.check_proximity_of_position = function (proximity_context, proximity_s
 	table.clear(query_results)
 end
 
+Proximity.check_proximity_of_dauntless_buff_drone = function (proximity_context, proximity_scratchpad, position, rotation, relation_side_names, proximity_check_params, out_result_table, filter_function, broadphase)
+	local radius = proximity_check_params.proximity_radius
+	local forward = Vector3.normalize(Quaternion.forward(rotation))
+	local broadphase_position = position
+	local broadphase_origin_forward_offset = proximity_check_params.broadphase_origin_forward_offset or nil
+
+	if broadphase_origin_forward_offset and forward then
+		broadphase_position = broadphase_position + Vector3.multiply(forward, broadphase_origin_forward_offset)
+	end
+
+	local max_sideways_distance = proximity_check_params.max_sideways_distance
+	local origin_position_flat = Vector3.flat(position)
+	local drone_rotation_matrix_inverse = Matrix4x4.inverse(Quaternion.matrix4x4(rotation))
+	local num_nearby_units = Broadphase.query(broadphase, broadphase_position, radius, query_results, relation_side_names)
+
+	for i = 1, num_nearby_units do
+		local found_unit = query_results[i]
+		local unit_position_flat = Vector3.flat(POSITION_LOOKUP[found_unit])
+		local vector_to_unit = unit_position_flat - origin_position_flat
+		local vector_to_unit_local = Matrix4x4.transform(drone_rotation_matrix_inverse, vector_to_unit)
+		local sideways_distance_to_target = math.abs(vector_to_unit_local.x)
+		local found_result = sideways_distance_to_target <= max_sideways_distance and (not filter_function or filter_function(found_unit))
+
+		if found_result then
+			out_result_table[found_unit] = found_result
+		end
+	end
+
+	table.clear(query_results)
+end
+
 Proximity.check_proximity_of_position_in_cone = function (proximity_context, proximity_scratchpad, position, rotation, relation_side_names, proximity_check_params, out_result_table, filter_function, broadphase)
 	local cone_apex_angle = proximity_check_params.proximity_angle * math.pi
 	local length = proximity_check_params.proximity_radius
@@ -65,6 +96,19 @@ Proximity.check_proximity_line_of_sight = function (proximity_context, proximity
 
 		proximity_scratchpad.results = results
 		proximity_scratchpad.to_nodes = proximity_check_params.to_nodes or {}
+		proximity_scratchpad.valid_breed_types = proximity_check_params.valid_breed_types or nil
+		proximity_scratchpad.valid_breed_tags = proximity_check_params.valid_breed_tags or nil
+
+		local breed_tag_buff_keywords = proximity_check_params.breed_tag_buff_keywords or nil
+
+		if breed_tag_buff_keywords then
+			local owner_unit = proximity_context.owner_unit_or_nil
+			local buff_extension = owner_unit and ScriptUnit.has_extension(owner_unit, "buff_system")
+
+			proximity_scratchpad.buff_extension = buff_extension
+			proximity_scratchpad.breed_tag_buff_keywords = breed_tag_buff_keywords
+			proximity_scratchpad.owner_unit = owner_unit
+		end
 
 		local function _physics_cb_line_of_sight_hit(id, hit, hit_position, hit_distance, hit_normal, hit_actor)
 			local cast_data = queried_units[id]
@@ -73,19 +117,29 @@ Proximity.check_proximity_line_of_sight = function (proximity_context, proximity
 
 			ids[id] = nil
 			queried_units[id] = nil
-			cast_data.success = cast_data.success or not hit
-			results[test_unit] = cast_data.success or nil
+
+			if not cast_data.success then
+				if hit then
+					results[test_unit] = nil
+				else
+					cast_data.success = true
+					results[test_unit] = cast_data.to_nodes[id]
+				end
+			end
+
+			cast_data.to_nodes[id] = nil
 
 			if next(ids) == nil then
 				cast_data.unit = nil
 				cast_data.success = false
+				cast_data.to_node = nil
 				cast_free_list[0] = cast_free_list[0] + 1
 				cast_free_list[cast_free_list[0]] = cast_data
 				queried_units[test_unit] = nil
 			end
 		end
 
-		proximity_scratchpad.raycast = PhysicsWorld.make_raycast(proximity_context.physics_world, _physics_cb_line_of_sight_hit, "types", "statics", "closest", "collision_filter", "filter_simple_geometry")
+		proximity_scratchpad.raycast = PhysicsWorld.make_raycast(proximity_context.physics_world, _physics_cb_line_of_sight_hit, "types", "statics", "closest", "collision_filter", proximity_check_params.raycast_filter or "filter_simple_geometry")
 	end
 
 	local last_unit = proximity_scratchpad.last_unit
@@ -102,6 +156,9 @@ Proximity.check_proximity_line_of_sight = function (proximity_context, proximity
 	local raycast = proximity_scratchpad.raycast
 	local results = proximity_scratchpad.results
 	local to_nodes = proximity_scratchpad.to_nodes
+	local valid_breed_types = proximity_scratchpad.valid_breed_types
+	local valid_breed_tags = proximity_scratchpad.valid_breed_tags
+	local breed_tag_buff_keywords = proximity_scratchpad.breed_tag_buff_keywords
 	local cast_free_list = proximity_scratchpad.cast_free_list
 	local units_per_attempt = 10
 
@@ -113,7 +170,44 @@ Proximity.check_proximity_line_of_sight = function (proximity_context, proximity
 		end
 
 		if last_unit then
-			if not queried_units[last_unit] then
+			local is_valid_target = true
+
+			if is_valid_target and valid_breed_types then
+				is_valid_target = false
+
+				local unit_data = ScriptUnit.has_extension(last_unit, "unit_data_system")
+				local unit_breed = unit_data and unit_data:breed()
+				local breed_type = unit_breed and unit_breed.breed_type
+
+				if breed_type and HEALTH_ALIVE[last_unit] then
+					is_valid_target = not not valid_breed_types[breed_type]
+				end
+			end
+
+			if is_valid_target and valid_breed_tags then
+				is_valid_target = false
+
+				local unit_data = ScriptUnit.has_extension(last_unit, "unit_data_system")
+				local unit_breed = unit_data and unit_data:breed()
+				local breed_tags = unit_breed and unit_breed.tags
+				local buff_extension = proximity_scratchpad.buff_extension
+				local owner_unit = proximity_scratchpad.owner_unit
+
+				if breed_tags and HEALTH_ALIVE[last_unit] and HEALTH_ALIVE[owner_unit] then
+					for valid_tag, _ in pairs(valid_breed_tags) do
+						local required_buff_keyword = breed_tag_buff_keywords and breed_tag_buff_keywords[valid_tag]
+						local has_required_buff_keyword = not required_buff_keyword or buff_extension and buff_extension:has_keyword(required_buff_keyword)
+
+						if breed_tags[valid_tag] and has_required_buff_keyword then
+							is_valid_target = true
+
+							break
+						end
+					end
+				end
+			end
+
+			if is_valid_target and not queried_units[last_unit] then
 				for node_i = 1, #to_nodes do
 					local node_name = to_nodes[node_i]
 
@@ -122,7 +216,9 @@ Proximity.check_proximity_line_of_sight = function (proximity_context, proximity
 						local direction, length = Vector3.direction_length(unit_position - position)
 
 						if length < math.small then
-							results[last_unit] = true
+							results[last_unit] = node_name
+
+							break
 						else
 							local id = raycast:cast(position, direction, length)
 							local cast_data = queried_units[last_unit]
@@ -136,14 +232,18 @@ Proximity.check_proximity_line_of_sight = function (proximity_context, proximity
 										success = false,
 										unit = nil,
 										ids = {},
+										to_nodes = {},
 									}
 								end
 
 								cast_data.unit = last_unit
+								cast_data.success = false
 								queried_units[last_unit] = cast_data
 							end
 
+							cast_data.success = false
 							cast_data.ids[id] = true
+							cast_data.to_nodes[id] = to_nodes[node_i]
 							queried_units[id] = cast_data
 						end
 					end
@@ -167,8 +267,8 @@ Proximity.check_proximity_line_of_sight = function (proximity_context, proximity
 		end
 	end
 
-	for result_unit, result in pairs(results) do
-		out_result_table[result_unit] = true
+	for result_unit, to_node in pairs(results) do
+		out_result_table[result_unit] = to_node
 	end
 end
 

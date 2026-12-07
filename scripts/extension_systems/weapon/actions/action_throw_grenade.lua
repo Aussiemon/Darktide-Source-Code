@@ -7,7 +7,6 @@ local AimProjectile = require("scripts/utilities/aim_projectile")
 local Ammo = require("scripts/utilities/ammo")
 local LagCompensation = require("scripts/utilities/lag_compensation")
 local MasterItems = require("scripts/backend/master_items")
-local PlayerUnitVisualLoadout = require("scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout")
 local ProjectileLocomotionSettings = require("scripts/settings/projectile_locomotion/projectile_locomotion_settings")
 local Vo = require("scripts/utilities/vo")
 local locomotion_states = ProjectileLocomotionSettings.states
@@ -43,7 +42,7 @@ ActionThrowGrenade.start = function (self, action_settings, t, ...)
 end
 
 ActionThrowGrenade.fixed_update = function (self, dt, t, time_in_action)
-	local lag_compensation_halved = LagCompensation.rewind_seconds(self._is_server, self._is_local_unit, self._player) / 2
+	local lag_compensation_halved = LagCompensation.rewind_seconds(self._is_server, self._is_local_unit, self._player) * 0.5
 
 	if self._spawn_at_time and t + lag_compensation_halved > self._spawn_at_time then
 		self._spawn_at_time = nil

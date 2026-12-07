@@ -22,7 +22,7 @@ end
 
 local hud_icon_small = "content/ui/materials/icons/pocketables/hud/small/party_syringe_ability"
 local pickup_name = "syringe_ability_boost_pocketable"
-local assist_notification_type = "stimmed"
+local assist_notification_type = "syringe_ability"
 local vo_event
 local consume_on_use = true
 local givable = true

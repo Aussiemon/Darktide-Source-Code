@@ -568,8 +568,8 @@ BtChaosSpawnGrabAction._align_throwing = function (self, unit, scratchpad, actio
 	local position_up = POSITION_LOOKUP[unit] + Vector3.up() * UP_POSITION_OFFSET
 	local position_down = POSITION_LOOKUP[unit] + Vector3.up() * DOWN_POSITION_OFFSET
 
-	for i = 1, #throw_directions do
-		local test_direction = throw_directions[i]:unbox()
+	for ii = 1, #throw_directions do
+		local test_direction = throw_directions[ii]:unbox()
 		local up_throw_test_position = position_up + test_direction * action_data.throw_test_distance
 		local down_throw_test_position = position_down + test_direction * action_data.throw_test_distance
 		local up_hit = self:_ray_cast(scratchpad.physics_world, position_up, up_throw_test_position)
@@ -806,13 +806,13 @@ BtChaosSpawnGrabAction._calculate_randomized_throw_directions = function (self, 
 	local current_degree = -(DEGREE_RANGE / 2)
 	local directions = {}
 
-	for i = 1, num_directions do
+	for ii = 1, num_directions do
 		current_degree = current_degree + degree_per_direction
 
 		local radians = math.degrees_to_radians(current_degree)
 		local direction = Vector3(math.sin(radians), math.cos(radians), 0)
 
-		directions[i] = Vector3Box(direction)
+		directions[ii] = Vector3Box(direction)
 	end
 
 	table.shuffle(directions)
@@ -828,8 +828,8 @@ BtChaosSpawnGrabAction._add_threat_to_other_targets = function (self, unit, bree
 	local perception_extension = ScriptUnit.extension(unit, "perception_system")
 	local max_threat = breed.threat_config.max_threat
 
-	for i = 1, num_enemies do
-		local target_unit = valid_enemy_player_units[i]
+	for ii = 1, num_enemies do
+		local target_unit = valid_enemy_player_units[ii]
 
 		if target_unit ~= excluded_target then
 			perception_extension:add_threat(target_unit, max_threat)

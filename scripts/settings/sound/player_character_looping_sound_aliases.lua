@@ -70,22 +70,22 @@ local PlayerCharacterLoopingSoundAliases = {
 			event_alias = "stop_melee_charging",
 		},
 	},
-	ranged_charging = {
+	ranged_charging_loop = {
 		has_husk_events = true,
 		start = {
-			event_alias = "play_ranged_charging",
+			event_alias = "play_ranged_charging_loop",
 		},
 		stop = {
-			event_alias = "stop_ranged_charging",
+			event_alias = "stop_ranged_charging_loop",
 		},
 	},
-	ranged_fast_charging = {
+	ranged_fast_charging_loop = {
 		has_husk_events = true,
 		start = {
-			event_alias = "play_ranged_fast_charging",
+			event_alias = "play_ranged_fast_charging_loop",
 		},
 		stop = {
-			event_alias = "stop_ranged_fast_charging",
+			event_alias = "stop_ranged_fast_charging_loop",
 		},
 	},
 	weapon_temperature = {
@@ -114,6 +114,36 @@ local PlayerCharacterLoopingSoundAliases = {
 		},
 		stop = {
 			event_alias = "stop_ranged_braced_shooting",
+		},
+	},
+	beam_impact_surface = {
+		exclude_from_unit_data_components = true,
+		has_husk_events = true,
+		start = {
+			event_alias = "play_beam_impact_surface",
+		},
+		stop = {
+			event_alias = "stop_beam_impact_surface",
+		},
+	},
+	beam_impact_minion = {
+		exclude_from_unit_data_components = true,
+		has_husk_events = true,
+		start = {
+			event_alias = "play_beam_impact_minion",
+		},
+		stop = {
+			event_alias = "stop_beam_impact_minion",
+		},
+	},
+	beam_proximity = {
+		exclude_from_unit_data_components = true,
+		has_husk_events = true,
+		start = {
+			event_alias = "play_beam_proximity",
+		},
+		stop = {
+			event_alias = "stop_beam_proximity",
 		},
 	},
 	toughness_loop = {
@@ -211,14 +241,14 @@ local PlayerCharacterLoopingSoundAliases = {
 			event_alias = "stop_force_weapon_block_loop",
 		},
 	},
-	wind_slash_stage_loop = {
+	weapon_special_stage_loop = {
 		exclude_from_unit_data_components = true,
 		has_husk_events = true,
 		start = {
-			event_alias = "play_wind_slash_stage_loop",
+			event_alias = "play_weapon_special_stage_loop",
 		},
 		stop = {
-			event_alias = "stop_wind_slash_stage_loop",
+			event_alias = "stop_weapon_special_stage_loop",
 		},
 	},
 	interact_loop = {

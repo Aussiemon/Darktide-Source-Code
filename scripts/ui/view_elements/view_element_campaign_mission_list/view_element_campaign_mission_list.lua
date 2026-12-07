@@ -1037,6 +1037,12 @@ ViewElementCampaignMissionList._set_selected_mission = function (self, mission_i
 	end
 end
 
+ViewElementCampaignMissionList.selected_campaign_id = function (self)
+	local required_campaign = self._current_filters and self._current_filters.required_campaign
+
+	return required_campaign and required_campaign[1]
+end
+
 ViewElementCampaignMissionList._get_selected_mission_id = function (self)
 	local parent = self:parent()
 

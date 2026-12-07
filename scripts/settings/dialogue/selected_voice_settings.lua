@@ -37,6 +37,18 @@ local selected_voice_settings = {
 	broker_male_c = {
 		preview_sound_event = "wwise/events/vo/play_preview_mask_broker_male_c",
 	},
+	dauntless_a = {
+		preview_sound_event = "wwise/events/vo/play_preview_mask_dauntless_a",
+	},
+	dauntless_b = {
+		preview_sound_event = "wwise/events/vo/play_preview_mask_dauntless_b",
+	},
+	dauntless_c = {
+		preview_sound_event = "wwise/events/vo/play_preview_mask_dauntless_c",
+	},
+	dauntless_d = {
+		preview_sound_event = "wwise/events/vo/play_preview_mask_dauntless_d",
+	},
 	ogryn_a = {
 		preview_sound_event = "wwise/events/vo/play_preview_mask_ogryn_a",
 	},

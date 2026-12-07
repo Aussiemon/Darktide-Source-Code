@@ -13,10 +13,20 @@ AccountManagerGDKShared.is_owner_of = function (self, product_id)
 	end
 
 	return Promise.until_value_is_true(function ()
-		local result, error_code = XboxLive.acquire_license_for_durables_async_result(async_job)
+		local status = XAsyncBlock.status(async_job)
 
-		if result == nil and error_code == nil then
+		if status == HRESULT.E_PENDING then
 			return false
+		end
+
+		local result, error_code
+
+		if status == HRESULT.S_OK then
+			result, error_code = XboxLive.acquire_license_for_durables_async_result(async_job)
+		else
+			XAsyncBlock.release_block(async_job)
+
+			error_code = status
 		end
 
 		if result ~= nil then

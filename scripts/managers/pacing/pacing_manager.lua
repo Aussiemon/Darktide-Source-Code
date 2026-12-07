@@ -1,6 +1,8 @@
 ﻿-- chunkname: @scripts/managers/pacing/pacing_manager.lua
 
 local AutoEvent = require("scripts/managers/pacing/auto_event/auto_event")
+local GrudgeMarksUtils = require("scripts/settings/boss/grudge_marks/grudge_marks_utils")
+local GrudgeMarksSettings = require("scripts/settings/boss/grudge_marks/grudge_marks_settings")
 local HordePacing = require("scripts/managers/pacing/horde_pacing/horde_pacing")
 local HeatPacing = require("scripts/managers/pacing/heat_pacing/heat_pacing")
 local MinionDifficultySettings = require("scripts/settings/difficulty/minion_difficulty_settings")
@@ -10,7 +12,9 @@ local PacingTemplates = require("scripts/managers/pacing/pacing_templates")
 local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
 local RoamerPacing = require("scripts/managers/pacing/roamer_pacing/roamer_pacing")
 local SpecialsPacing = require("scripts/managers/pacing/specials_pacing/specials_pacing")
+local PromiseContainer = require("scripts/utilities/ui/promise_container")
 local PacingManager = class("PacingManager")
+local grudge_marks_rules = GrudgeMarksSettings.rules
 
 PacingManager.init = function (self, world, nav_world, level_seed, pacing_control, pacing_template)
 	self._tension = 0
@@ -20,6 +24,7 @@ PacingManager.init = function (self, world, nav_world, level_seed, pacing_contro
 	self._time_since_forward_mission_progressed = 0
 	self._time_since_behind_mission_progressed = 0
 	self._last_mission_progressed_time = 0
+	self._previous_progression = 0
 	self._aggroed_minions = {}
 	self._ramp_up_enabled = true
 	self._switch_state_conditions = {
@@ -27,6 +32,9 @@ PacingManager.init = function (self, world, nav_world, level_seed, pacing_contro
 		next = {},
 	}
 	self._world = world
+	self._is_server = Managers.state.game_session:is_server()
+
+	self:_init_grudge_marks()
 
 	local template = PacingTemplates[pacing_template] or PacingTemplates.default
 	local is_havoc = Managers.state.difficulty:get_parsed_havoc_data()
@@ -188,6 +196,10 @@ PacingManager.destroy = function (self)
 	self._roamer_pacing:delete()
 	self._monster_pacing:delete()
 	self._heat_pacing:delete()
+
+	if self._promise_container then
+		self._promise_container:delete()
+	end
 end
 
 PacingManager.update_auto_event_frame_tables = function (self)
@@ -199,6 +211,8 @@ PacingManager.remove_unit_from_auto_event_frame_tables = function (self, unit)
 end
 
 PacingManager.update = function (self, dt, t)
+	self:_poll_grudge_marks_backend_promise()
+
 	local side_id, target_side_id = self._side_id, self._target_side_id
 
 	self:_update_player_combat_state(dt, target_side_id)
@@ -404,8 +418,8 @@ PacingManager.request_auto_event = function (self, params)
 	return uuid
 end
 
-PacingManager.request_auto_event_end = function (self, uuid)
-	self._auto_event:request_auto_event_end(uuid)
+PacingManager.request_auto_event_end = function (self, uuid, optional_stop_spawning)
+	self._auto_event:request_auto_event_end(uuid, optional_stop_spawning)
 end
 
 PacingManager.get_auto_event_data = function (self, uuid)
@@ -439,36 +453,28 @@ PacingManager.get_mission_progression = function (self)
 end
 
 PacingManager._update_mission_progression = function (self, dt, t, side_id, target_side_id)
-	if self._progression_type == "main_path" then
-		local main_path_manager = Managers.state.main_path
+	local main_path_manager = Managers.state.main_path
+	local old_progress = self._mission_progression
 
-		self._mission_progression = main_path_manager:furthest_travel_distance(target_side_id)
+	if self._progression_type == "main_path" then
+		self._mission_progression = self._previous_progression + main_path_manager:furthest_travel_distance(target_side_id)
 		self._time_since_forward_mission_progressed = main_path_manager:time_since_forward_travel_changed(target_side_id)
 		self._time_since_behind_mission_progressed = main_path_manager:time_since_behind_travel_changed(target_side_id)
-
-		return
-	end
-
-	if self._progression_type == "expedition" then
+	elseif self._progression_type == "expedition" then
 		self._time_since_forward_mission_progressed = t - self._last_mission_progressed_time
 		self._time_since_behind_mission_progressed = t - self._last_mission_progressed_time
 
-		if not self._disabled then
-			local old_progress = self._mission_progression
-			local game_mode_manager = Managers.state.game_mode
-			local game_mode = game_mode_manager:game_mode()
+		local game_mode_manager = Managers.state.game_mode
+		local game_mode = game_mode_manager:game_mode()
 
-			self._mission_progression = self._mission_progression + game_mode:pacing_update(dt, t)
+		self._mission_progression = self._mission_progression + game_mode:pacing_update(dt, t)
 
-			if old_progress ~= self._mission_progression then
-				self._last_mission_progressed_time = t
-			end
+		if old_progress ~= self._mission_progression then
+			self._last_mission_progressed_time = t
 		end
-
-		return
+	else
+		Log.error("PacingManager", "Trying to update mission progression but there is no handeling of progressiontype: %s", self._progression_type)
 	end
-
-	Log.error("PacingManager", "Trying to update mission progression but there is no handeling of progressiontype: %s", self._progression_type)
 end
 
 local HARD_ALLOCATED_LIMIT = 145
@@ -758,7 +764,7 @@ PacingManager._update_ramp_up_frequency = function (self, dt, t, target_side_id)
 		self._current_ramp_up_duration = ramp_duration
 	else
 		local travel_change_pause_time = ramp_up_frequency_settings.travel_change_pause_time
-		local time_since_forward_travel_changed = Managers.state.main_path:time_since_forward_travel_changed(target_side_id)
+		local time_since_forward_travel_changed = self._time_since_forward_mission_progressed
 
 		if time_since_forward_travel_changed < travel_change_pause_time then
 			self._current_ramp_up_duration = math.max(self._current_ramp_up_duration - (dt + traveled_this_frame), 0)
@@ -945,6 +951,10 @@ PacingManager.add_monster_spawn_point = function (self, unit, position, path_pos
 	local success = self._monster_pacing:add_spawn_point(unit, position, path_position, travel_distance, section, spawn_type)
 
 	return success
+end
+
+PacingManager.monster_spawn_point_sections = function (self, spawn_type)
+	return self._monster_pacing:spawn_point_sections(spawn_type)
 end
 
 PacingManager.add_trickle_horde = function (self, template)
@@ -1211,6 +1221,10 @@ PacingManager.add_pacing_modifiers = function (self, modify_settings)
 	if auto_event_template then
 		self:set_auto_event_template(auto_event_template)
 	end
+
+	if modify_settings.grudge_marks_config then
+		self._grudge_marks_config = modify_settings.grudge_marks_config
+	end
 end
 
 PacingManager.aggro_roamer_zone_range = function (self, target_unit, range)
@@ -1282,6 +1296,73 @@ end
 
 PacingManager.get_num_specials_owned_by_auto_event = function (self, auto_event_id)
 	return self._specials_pacing:get_num_specials_owned_by_auto_event(auto_event_id)
+end
+
+PacingManager.get_grudge_marks_config = function (self)
+	return self._grudge_marks_config
+end
+
+PacingManager.should_use_grudge_marks_backend_data = function (self)
+	return self._grudge_marks_backend_config ~= nil and self._grudge_marks_backend_templates ~= nil
+end
+
+PacingManager.grudge_marks_promise_pending = function (self)
+	local promise = self._grudge_marks_backend_promise
+
+	return promise and promise:is_pending()
+end
+
+PacingManager.get_grudge_marks_backend_data = function (self)
+	return self._grudge_marks_backend_config, self._grudge_marks_backend_templates
+end
+
+PacingManager._init_grudge_marks = function (self)
+	if not self._is_server then
+		return
+	end
+
+	self._grudge_marks_config = GrudgeMarksUtils.get_config_by_difficulty()
+
+	if not grudge_marks_rules.fetch_backend_settings then
+		return
+	end
+
+	local grudge_marks_backend_key = GrudgeMarksUtils.get_config_key()
+
+	if grudge_marks_backend_key then
+		self._promise_container = PromiseContainer:new()
+		self._grudge_marks_backend_promise = self:fetch_grudge_marks_template(grudge_marks_backend_key)
+	end
+end
+
+PacingManager._poll_grudge_marks_backend_promise = function (self)
+	local promise = self._grudge_marks_backend_promise
+
+	if not promise or promise:is_pending() then
+		return
+	end
+
+	self._grudge_marks_backend_promise = nil
+
+	local backend_return_table = promise:is_fulfilled() and promise.value
+	local use_backend, backend_config, backend_templates
+
+	if backend_return_table and not table.is_empty(backend_return_table) then
+		backend_config = backend_return_table.config
+		backend_templates = backend_return_table.templates
+		use_backend = not backend_return_table.use_local
+	end
+
+	if use_backend and backend_config and backend_templates then
+		self._grudge_marks_backend_config = backend_config
+		self._grudge_marks_backend_templates = backend_templates
+	end
+end
+
+PacingManager.fetch_grudge_marks_template = function (self, template_name, version)
+	return self._promise_container:cancel_on_destroy(Managers.data_service.grudge_marks:get_grudge_marks_settings_by_template(template_name, version)):catch(function (error)
+		Log.error("PacingManager", "Failed retrieve grudge marks template from Backend. Error: %s", table.tostring(error, 3))
+	end)
 end
 
 PacingManager.refund_special_slot = function (self)
@@ -1411,14 +1492,6 @@ PacingManager.reset_traveled_this_frame = function (self)
 	self._specials_pacing:reset_traveled_this_frame()
 end
 
-PacingManager.is_currently_decaying_heat = function (self)
-	return self._heat_pacing:is_currently_decaying_heat()
-end
-
-PacingManager.level_seed = function (self)
-	return self._level_seed
-end
-
 PacingManager.heat = function (self)
 	return self._heat_pacing:heat()
 end
@@ -1427,8 +1500,8 @@ PacingManager.max_heat = function (self)
 	return self._heat_pacing:max_heat()
 end
 
-PacingManager.set_new_heat_stage = function (self, section)
-	self._heat_pacing:set_new_heat_stage(section)
+PacingManager.set_new_heat_stage = function (self, ...)
+	self._heat_pacing:set_new_heat_stage(...)
 end
 
 PacingManager.disable_heat_decay = function (self)
@@ -1451,12 +1524,12 @@ PacingManager.get_table_entry_by_heat_stage = function (self, t)
 	return self._heat_pacing:get_table_entry_by_heat_stage(t)
 end
 
-PacingManager.add_heat_on_oppertunity = function (self, oppertunity_type, level, sub_type)
-	self._heat_pacing:add_heat_on_oppertunity(oppertunity_type, level, sub_type)
+PacingManager.add_heat_from_event = function (self, ...)
+	self._heat_pacing:add_heat_from_event(...)
 end
 
-PacingManager.add_heat_by_type = function (self, lookup_type, unit, reason, optional_player_unit)
-	self._heat_pacing:add_heat_by_type(lookup_type, unit, reason, optional_player_unit)
+PacingManager.add_heat_by_type = function (self, ...)
+	self._heat_pacing:add_heat_by_type(...)
 end
 
 PacingManager.add_on_aggro_heat = function (self, heat_type, unit)
@@ -1497,14 +1570,6 @@ end
 
 PacingManager.lower_heat_on_oppertunity = function (self, heat_reduction_type)
 	self._heat_pacing:lower_heat_on_oppertunity(heat_reduction_type)
-end
-
-PacingManager.set_horde_pacing_rate_modifier = function (self, modifier)
-	self._horde_pacing:set_rate_modifier(modifier)
-end
-
-PacingManager.set_horde_pacing_timer_modifier = function (self, modifier)
-	self._horde_pacing:set_timer_modifier(modifier)
 end
 
 PacingManager.set_trickle_horde_modifers = function (self, params)

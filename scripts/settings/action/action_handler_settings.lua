@@ -54,6 +54,7 @@ action_handler_settings.combo_increase = {
 }
 action_handler_settings.combo_hold = {
 	"windup",
+	"block_windup",
 }
 action_handler_settings.transition_types = table.enum("start", "chain", "forced", "on_slot_wielded")
 action_handler_settings.gameplay_time_scale_limits = {

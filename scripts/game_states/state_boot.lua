@@ -80,6 +80,7 @@ end
 
 StateBoot.sub_states_done = function (self)
 	self:boot_printf("Done!")
+	Log.info("Boot", "MCP_LUA_HOST_READY")
 
 	self._done = true
 end

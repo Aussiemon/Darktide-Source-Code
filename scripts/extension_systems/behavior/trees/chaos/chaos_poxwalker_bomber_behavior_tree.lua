@@ -31,6 +31,16 @@ local behavior_tree = {
 	{
 		"BtSelectorNode",
 		{
+			"BtMinionCatapultedAction",
+			condition = "catapulted",
+			name = "catapulted",
+			action_data = action_data.catapulted,
+		},
+		name = "disable_actions",
+	},
+	{
+		"BtSelectorNode",
+		{
 			"BtTeleportAction",
 			condition = "at_teleport_smart_object",
 			name = "teleport",

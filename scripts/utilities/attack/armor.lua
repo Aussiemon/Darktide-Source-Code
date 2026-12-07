@@ -23,8 +23,9 @@ Armor.aborts_attack = function (unit, breed_or_nil, hit_zone_name_or_nil)
 end
 
 function _character_armor_type(unit, breed, hit_zone_name_or_nil, attack_type_or_nil)
+	local buff_extension = ScriptUnit.has_extension(unit, "buff_system")
+
 	if hit_zone_name_or_nil ~= "captain_void_shield" then
-		local buff_extension = ScriptUnit.has_extension(unit, "buff_system")
 		local buff_armor_override = buff_extension and buff_extension:has_keyword("super_armor_override")
 
 		if buff_armor_override then
@@ -61,6 +62,12 @@ function _character_armor_type(unit, breed, hit_zone_name_or_nil, attack_type_or
 		armor_type = breed.hitzone_armor_override and attack_type_or_nil ~= "impact" and breed.hitzone_armor_override[hit_zone_name_or_nil] or breed.armor_type
 	else
 		armor_type = breed.armor_type
+	end
+
+	local armored_armor_override = buff_extension and buff_extension:has_keyword("armored_armor_increase")
+
+	if armored_armor_override and armor_type == armor_types.unarmored then
+		armor_type = armor_types.armored
 	end
 
 	return armor_type

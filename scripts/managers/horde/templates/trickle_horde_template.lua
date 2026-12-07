@@ -154,7 +154,10 @@ horde_template.execute = function (physics_world, nav_world, side, target_side, 
 	local minion_spawn_manager = Managers.state.minion_spawn
 	local flood_fill_positions = {}
 	local below, above = 2, 2
-	local selected_position = Managers.state.pacing:exp_random_position_away_from_players(1) or horde_position
+	local selected_position
+
+	selected_position = Managers.state.pacing:exp_random_position_away_from_players(1) or horde_position
+
 	local num_positions = GwNavQueries.flood_fill_from_position(nav_world, selected_position, above, below, num_to_spawn, flood_fill_positions)
 	local breeds_can_patrol = true
 

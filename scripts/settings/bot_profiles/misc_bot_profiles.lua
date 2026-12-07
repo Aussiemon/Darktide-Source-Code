@@ -6,6 +6,7 @@ local behavior_gestalts = BotSettings.behavior_gestalts
 local function misc_bot_profiles(all_profiles)
 	all_profiles.darktide_seven_01 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1,
 		current_level = 1,
 		gender = "male",
@@ -37,6 +38,7 @@ local function misc_bot_profiles(all_profiles)
 	}
 	all_profiles.darktide_seven_02 = {
 		archetype = "ogryn",
+		body_build = "standard",
 		character_height = 1,
 		current_level = 1,
 		gender = "male",
@@ -64,6 +66,7 @@ local function misc_bot_profiles(all_profiles)
 	}
 	all_profiles.darktide_seven_03 = {
 		archetype = "zealot",
+		body_build = "standard",
 		character_height = 1,
 		current_level = 1,
 		gender = "female",
@@ -91,6 +94,7 @@ local function misc_bot_profiles(all_profiles)
 	}
 	all_profiles.darktide_seven_04 = {
 		archetype = "psyker",
+		body_build = "standard",
 		character_height = 1,
 		current_level = 1,
 		gender = "male",
@@ -118,6 +122,7 @@ local function misc_bot_profiles(all_profiles)
 	}
 	all_profiles.darktide_seven_05 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1,
 		current_level = 1,
 		gender = "female",
@@ -145,6 +150,7 @@ local function misc_bot_profiles(all_profiles)
 	}
 	all_profiles.darktide_seven_06 = {
 		archetype = "zealot",
+		body_build = "standard",
 		character_height = 1,
 		current_level = 1,
 		gender = "male",
@@ -173,6 +179,7 @@ local function misc_bot_profiles(all_profiles)
 	}
 	all_profiles.darktide_seven_07 = {
 		archetype = "psyker",
+		body_build = "standard",
 		character_height = 1,
 		current_level = 1,
 		gender = "female",

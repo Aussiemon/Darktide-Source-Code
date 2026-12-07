@@ -30,7 +30,7 @@ FadeSystem.destroy = function (self)
 	FadeSystem.super.destroy(self)
 end
 
-FadeSystem.on_add_extension = function (self, world, unit, extension_name)
+FadeSystem.on_add_extension = function (self, world, unit, extension_name, extension_init_data)
 	local min_distance, max_distance, max_height_difference, node_name
 	local unit_data_extension = ScriptUnit.has_extension(unit, "unit_data_system")
 
@@ -44,6 +44,13 @@ FadeSystem.on_add_extension = function (self, world, unit, extension_name)
 			max_height_difference = fade.max_height_difference
 			node_name = fade.node_name
 		end
+	elseif extension_init_data and extension_init_data.fade_settings then
+		local fade_settings = extension_init_data.fade_settings
+
+		min_distance = fade_settings.min_distance
+		max_distance = fade_settings.max_distance
+		max_height_difference = fade_settings.max_height_difference
+		node_name = fade_settings.node_name
 	end
 
 	min_distance = min_distance or DEFAULT_MIN_DISTANCE

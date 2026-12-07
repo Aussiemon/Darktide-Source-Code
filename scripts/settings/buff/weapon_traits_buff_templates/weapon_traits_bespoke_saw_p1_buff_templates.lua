@@ -55,13 +55,13 @@ templates.weapon_trait_bespoke_saw_p1_hit_mass_consumption_reduction_on_kill = {
 	class_name = "proc_buff",
 	predicted = false,
 	proc_events = {
-		[proc_events.on_hit] = 1,
+		[proc_events.on_kill] = 1,
 	},
 	proc_stat_buffs = {
 		[stat_buffs.consumed_hit_mass_modifier] = 0.5,
 	},
 	conditional_proc_func = ConditionalFunctions.is_item_slot_wielded,
-	check_proc_func = CheckProcFunctions.all(CheckProcFunctions.on_item_match, CheckProcFunctions.on_kill),
+	check_proc_func = CheckProcFunctions.on_item_match,
 }
 templates.weapon_trait_bespoke_saw_p1_chained_hits_increases_melee_cleave_parent = table.clone(BaseWeaponTraitBuffTemplates.chained_hits_increases_melee_cleave_parent)
 templates.weapon_trait_bespoke_saw_p1_chained_hits_increases_melee_cleave_parent.child_buff_template = "weapon_trait_bespoke_saw_p1_chained_hits_increases_melee_cleave_child"

@@ -121,6 +121,134 @@ BreedQueries.pick_random_minion_by_points = function (minion_breeds, points)
 	end
 end
 
+local cart_amounts = {}
+local cart_entries_by_breed = {}
+
+local function _gather_affordable_breeds(minion_breeds, remaining_points, optional_max_per_breed)
+	table.clear_array(affordable_breeds, #affordable_breeds)
+
+	for ii = 1, #minion_breeds do
+		local breed = minion_breeds[ii]
+		local cost = breed.point_cost
+		local under_per_breed_cap = not optional_max_per_breed or optional_max_per_breed > (cart_amounts[breed] or 0)
+
+		if cost and cost <= remaining_points and under_per_breed_cap then
+			affordable_breeds[#affordable_breeds + 1] = breed
+		end
+	end
+
+	return #affordable_breeds
+end
+
+BreedQueries.pick_random_minion_cart_by_points = function (minion_breeds, points, optional_max_total_amount, optional_max_per_breed)
+	table.clear(cart_amounts)
+	table.clear(cart_entries_by_breed)
+
+	local cart = {}
+	local remaining_points = points
+	local total_amount = 0
+
+	while not optional_max_total_amount or total_amount < optional_max_total_amount do
+		local num_affordable = _gather_affordable_breeds(minion_breeds, remaining_points, optional_max_per_breed)
+		local is_final_purchase = false
+
+		if num_affordable == 0 then
+			num_affordable = _gather_affordable_breeds(minion_breeds, remaining_points * 2, optional_max_per_breed)
+
+			if num_affordable == 0 then
+				break
+			end
+
+			is_final_purchase = true
+		end
+
+		local breed = affordable_breeds[math.random(num_affordable)]
+		local entry = cart_entries_by_breed[breed]
+
+		if entry then
+			entry.amount = entry.amount + 1
+		else
+			entry = {
+				amount = 1,
+				breed = breed,
+				breed_name = breed.name,
+			}
+			cart[#cart + 1] = entry
+			cart_entries_by_breed[breed] = entry
+		end
+
+		cart_amounts[breed] = entry.amount
+		remaining_points = remaining_points - breed.point_cost
+		total_amount = total_amount + 1
+
+		if is_final_purchase then
+			break
+		end
+	end
+
+	if total_amount == 0 then
+		return nil
+	end
+
+	return cart, total_amount
+end
+
+BreedQueries.add_spawns_mixed_breeds = function (spawners, cart, spawn_side_id, target_side_id, spawned_minion_data, optional_mission_objective_id, optional_aggro_state, optional_group_id, optional_max_health_modifier, optional_spawn_delay)
+	local num_spawners = #spawners
+	local spawner_queue_id = spawned_minion_data.spawner_queue_id
+
+	if not spawner_queue_id then
+		spawner_queue_id = Script.new_map(num_spawners)
+		spawned_minion_data.spawner_queue_id = spawner_queue_id
+	end
+
+	local spawner_index = 0
+
+	for ii = 1, #cart do
+		local entry = cart[ii]
+		local breed_name = entry.breed_name
+		local breed_lists = {}
+
+		for _ = 1, entry.amount do
+			spawner_index = spawner_index % num_spawners + 1
+
+			local breed_list = breed_lists[spawner_index]
+
+			if breed_list then
+				breed_list[#breed_list + 1] = breed_name
+			else
+				breed_lists[spawner_index] = {
+					breed_name,
+				}
+			end
+		end
+
+		for list_spawner_index, breed_list in pairs(breed_lists) do
+			local spawner = spawners[list_spawner_index]
+			local param_table = spawner:request_param_table()
+
+			param_table.target_side_id = target_side_id
+			param_table.spawn_delay = optional_spawn_delay
+			param_table.mission_objective_id = optional_mission_objective_id
+			param_table.group_id = optional_group_id
+			param_table.attack_selection_template_name = entry.attack_selection_template_name
+			param_table.aggro_state = optional_aggro_state
+			param_table.max_health_modifier = optional_max_health_modifier
+
+			local queue_id = spawner:add_spawns(breed_list, spawn_side_id, param_table)
+			local queue_ids = spawner_queue_id[spawner]
+
+			if queue_ids then
+				queue_ids[#queue_ids + 1] = queue_id
+			else
+				spawner_queue_id[spawner] = {
+					queue_id,
+				}
+			end
+		end
+	end
+end
+
 BreedQueries.add_spawns_single_breed = function (spawners, breed_name, breed_amount, spawn_side_id, target_side_id, spawned_minion_data, optional_mission_objective_id, optional_attack_selection_template_name, optional_aggro_state, optional_group_id, optional_max_health_modifier, optional_spawn_delay)
 	local num_spawners = #spawners
 	local breed_lists = {}

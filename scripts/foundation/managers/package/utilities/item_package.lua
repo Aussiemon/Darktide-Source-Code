@@ -65,10 +65,10 @@ ItemPackage._require_level_items = function (level_name, item_data)
 
 						if data_type == "resource" then
 							ItemPackage._get_item_data_from_component(item_data, unit_data, editor_only_component_default, dynamic_data_path)
-						elseif data_type == "resource_array" then
-							ItemPackage._get_items_data_from_component(level_name, item_data, unit_data, editor_only_component_default, dynamic_data_path)
+						elseif data_type == "resource_array" or data_type == "text_box_array" then
+							ItemPackage._get_items_data_from_component(data_type, item_data, unit_data, editor_only_component_default, dynamic_data_path)
 						elseif data_type == "struct_array" then
-							ItemPackage._get_items_data_from_component_struct(level_name, item_data, unit_data, editor_only_component_default, dynamic_data_path, data_info.definition, data_info.control_order)
+							ItemPackage._get_items_data_from_component_struct(item_data, unit_data, editor_only_component_default, dynamic_data_path, data_info.definition, data_info.control_order)
 						else
 							ferror("Unknown data type %s for component %s data field %s", data_type, component_name, data_field)
 						end
@@ -107,7 +107,7 @@ ItemPackage._get_item_data_from_component = function (items, unit_data, editor_o
 	end
 end
 
-ItemPackage._get_items_data_from_component = function (level_name, items, unit_data, editor_only_component_default, path)
+ItemPackage._get_items_data_from_component = function (data_type, items, unit_data, editor_only_component_default, path)
 	local data_field = path[#path]
 
 	path[#path] = "editor_only"
@@ -120,89 +120,78 @@ ItemPackage._get_items_data_from_component = function (level_name, items, unit_d
 
 	path[#path] = data_field
 
-	if not editor_only then
-		local num_items = DynamicData.get_table_size(unit_data, unpack(path)) or 0
-		local found = 0
-		local i = 1
+	if editor_only then
+		return
+	end
 
-		while found <= num_items do
+	if data_type == "resource_array" then
+		for _, i in DynamicData.pairs(unit_data, unpack(path)) do
 			path[#path + 1] = i
 			path[#path + 1] = "resource"
 
-			local field_value = DynamicData.get(unit_data, unpack(path))
+			local item_name = DynamicData.get(unit_data, unpack(path))
 
-			if field_value ~= nil then
-				if field_value ~= "" then
-					ItemPackage._add_item_ref(items, field_value)
-				end
+			table.remove(path)
+			table.remove(path)
 
-				found = found + 1
+			if item_name and item_name ~= "" then
+				ItemPackage._add_item_ref(items, item_name)
 			end
+		end
+	elseif data_type == "text_box_array" then
+		for _, i in DynamicData.pairs(unit_data, unpack(path)) do
+			path[#path + 1] = i
 
-			table.remove(path, #path)
-			table.remove(path, #path)
+			local item_name = DynamicData.get(unit_data, unpack(path))
 
-			i = i + 1
+			table.remove(path)
 
-			if i > 50 then
-				found = num_items + 1
+			if item_name and item_name ~= "" then
+				ItemPackage._add_item_ref(items, item_name)
 			end
 		end
 	end
 end
 
-ItemPackage._get_items_data_from_component_struct = function (level_name, items, unit_data, editor_only_component_default, path, struct_definition, control_order)
+ItemPackage._get_items_data_from_component_struct = function (items, unit_data, editor_only_component_default, path, struct_definition, control_order)
 	local editor_only_idx = table.find(control_order, "editor_only")
-	local num_items = DynamicData.get_table_size(unit_data, unpack(path)) or 0
-	local found = 0
-	local i = 1
 
-	while found <= num_items do
+	for _, i in DynamicData.pairs(unit_data, unpack(path)) do
 		path[#path + 1] = i
 
-		if DynamicData.has(unit_data, unpack(path)) then
-			if editor_only_idx then
-				local field_name = control_order[editor_only_idx]
+		if editor_only_idx then
+			local field_name = control_order[editor_only_idx]
 
+			path[#path + 1] = field_name
+			editor_only_component_default = DynamicData.get(unit_data, unpack(path))
+
+			table.remove(path, #path)
+		end
+
+		for j = 1, #control_order do
+			local field_name = control_order[j]
+			local field_data = struct_definition[field_name]
+
+			if field_data.filter == "item" then
 				path[#path + 1] = field_name
-				editor_only_component_default = DynamicData.get(unit_data, unpack(path))
+
+				local ui_type = field_data.ui_type
+
+				if ui_type == "resource" then
+					ItemPackage._get_item_data_from_component(items, unit_data, editor_only_component_default, path)
+				elseif ui_type == "resource_array" or ui_type == "text_box_array" then
+					ItemPackage._get_items_data_from_component(ui_type, items, unit_data, editor_only_component_default, path)
+				elseif ui_type == "resource_struct" then
+					ItemPackage._get_items_data_from_component_struct(items, unit_data, editor_only_component_default, path, field_data.definition, field_data.control_order)
+				else
+					ferror("Unknown data type %s for data field %s", ui_type, field_name)
+				end
 
 				table.remove(path, #path)
 			end
-
-			for j = 1, #control_order do
-				local field_name = control_order[j]
-				local field_data = struct_definition[field_name]
-
-				if field_data.filter == "item" then
-					path[#path + 1] = field_name
-
-					local ui_type = field_data.ui_type
-
-					if ui_type == "resource" then
-						ItemPackage._get_item_data_from_component(items, unit_data, editor_only_component_default, path)
-					elseif ui_type == "resource_array" then
-						ItemPackage._get_items_data_from_component(level_name, items, unit_data, editor_only_component_default, path)
-					elseif ui_type == "resource_struct" then
-						ItemPackage._get_items_data_from_component_struct(level_name, items, unit_data, editor_only_component_default, path, field_data.definition, field_data.control_order)
-					else
-						ferror("Unknown data type %s for data field %s", ui_type, field_name)
-					end
-
-					table.remove(path, #path)
-				end
-			end
-
-			found = found + 1
 		end
 
 		table.remove(path, #path)
-
-		i = i + 1
-
-		if i > 50 then
-			found = num_items + 1
-		end
 	end
 end
 
@@ -282,13 +271,13 @@ ItemPackage.compile_resource_dependencies = function (item_entry_data, resource_
 
 	local base_unit = item_entry_data.resource or item_entry_data.base_unit
 
-	if base_unit then
+	if base_unit and base_unit ~= "" then
 		resource_dependencies[base_unit] = true
 	end
 
 	local breed_base_unit = item_entry_data.breed_base_unit
 
-	if breed_base_unit then
+	if breed_base_unit and breed_base_unit ~= "" then
 		for breed, base_unit_by_breed in pairs(breed_base_unit) do
 			if base_unit_by_breed ~= "" then
 				resource_dependencies[base_unit_by_breed] = true
@@ -298,7 +287,7 @@ ItemPackage.compile_resource_dependencies = function (item_entry_data, resource_
 
 	local base_unit_1p = item_entry_data.base_unit_1p
 
-	if base_unit_1p then
+	if base_unit_1p and base_unit_1p ~= "" then
 		resource_dependencies[base_unit_1p] = true
 	end
 
@@ -307,8 +296,8 @@ ItemPackage.compile_resource_dependencies = function (item_entry_data, resource_
 	if weapon_template and weapon_template ~= "" then
 		local resource_list = WeaponTemplateResourceDependencies.generate(weapon_template)
 
-		for i = 1, #resource_list do
-			local resource_name = resource_list[i]
+		for ii = 1, #resource_list do
+			local resource_name = resource_list[ii]
 
 			resource_dependencies[resource_name] = true
 		end
@@ -334,7 +323,7 @@ ItemPackage.compile_item_dependencies = function (item, items_dictionary, out_re
 	end
 
 	if not item_entry then
-		Log.error("ItemPackage", "Unable to find item %s", item)
+		Log.error("ItemPackage", "Unable to find item %s", item or "nil")
 
 		return
 	end
@@ -376,12 +365,28 @@ ItemPackage.compile_item_instance_dependencies = function (item, items_dictionar
 		end
 	end
 
-	local deform_override_items = item.deform_override_items
+	local facial_hair_deform_item = item.facial_hair_deform_item
+	local scar_deform_item = item.scar_deform_item
 
-	if deform_override_items then
-		for _, item_name in pairs(deform_override_items) do
-			if item_name and item_name ~= "" then
-				ItemPackage._add_item_dependencies(item_name, items_dictionary, result)
+	if facial_hair_deform_item and facial_hair_deform_item ~= "" then
+		ItemPackage._add_item_dependencies(facial_hair_deform_item, items_dictionary, result)
+	end
+
+	if scar_deform_item and scar_deform_item ~= "" then
+		ItemPackage._add_item_dependencies(scar_deform_item, items_dictionary, result)
+	end
+
+	local headgear_deform_items = item.headgear_deform_items
+
+	if headgear_deform_items then
+		for ii = 1, #headgear_deform_items do
+			local headgear_deform_item_data = headgear_deform_items[ii]
+			local headgear_deform_override_item = headgear_deform_item_data.headgear_deform_override_item
+
+			if headgear_deform_override_item and headgear_deform_override_item ~= "" then
+				ItemPackage._add_item_dependencies(headgear_deform_override_item, items_dictionary, result)
+
+				break
 			end
 		end
 	end
@@ -525,19 +530,35 @@ ItemPackage._resolve_item_packages_recursive = function (attachments, items_dict
 				local material_override_items = item_entry.material_override_items
 
 				if material_override_items then
-					for _, item_name in pairs(material_override_items) do
-						if item_name and item_name ~= "" then
-							ItemPackage._add_item_dependencies(item_name, items_dictionary, result)
+					for _, material_override_item_name in pairs(material_override_items) do
+						if material_override_item_name and material_override_item_name ~= "" then
+							ItemPackage._add_item_dependencies(material_override_item_name, items_dictionary, result)
 						end
 					end
 				end
 
-				local deform_override_items = item_entry.deform_override_items
+				local facial_hair_deform_item = item_entry.facial_hair_deform_item
+				local scar_deform_item = item_entry.scar_deform_item
 
-				if deform_override_items then
-					for _, item_name in pairs(deform_override_items) do
-						if item_name and item_name ~= "" then
-							ItemPackage._add_item_dependencies(item_name, items_dictionary, result)
+				if facial_hair_deform_item and facial_hair_deform_item ~= "" then
+					ItemPackage._add_item_dependencies(facial_hair_deform_item, items_dictionary, result)
+				end
+
+				if scar_deform_item and scar_deform_item ~= "" then
+					ItemPackage._add_item_dependencies(scar_deform_item, items_dictionary, result)
+				end
+
+				local headgear_deform_items = item_entry.headgear_deform_items
+
+				if headgear_deform_items then
+					for ii = 1, #headgear_deform_items do
+						local headgear_deform_item_data = headgear_deform_items[ii]
+						local headgear_deform_override_item = headgear_deform_item_data.headgear_deform_override_item
+
+						if headgear_deform_override_item and headgear_deform_override_item ~= "" then
+							ItemPackage._add_item_dependencies(headgear_deform_override_item, items_dictionary, result)
+
+							break
 						end
 					end
 				end

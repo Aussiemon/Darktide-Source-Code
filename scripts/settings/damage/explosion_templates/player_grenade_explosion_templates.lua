@@ -2,8 +2,10 @@
 
 local DamageProfileTemplates = require("scripts/settings/damage/damage_profile_templates")
 local DamageSettings = require("scripts/settings/damage/damage_settings")
+local LiquidTypes = require("scripts/extension_systems/liquid_area/liquid_types")
 local TalentSettings = require("scripts/settings/talent/talent_settings")
 local arc_grenade_talent_settings = TalentSettings.cryptic.arc_grenade
+local dauntless_talent_settings = TalentSettings.dauntless
 local damage_types = DamageSettings.damage_types
 local TARGETED_TEMPLATE_EFFECT_FINAL_TARGETS = Script.new_array(4)
 local TARGETED_TEMPLATE_EFFECT_SECONDARY = Script.new_array(4)
@@ -609,6 +611,46 @@ local explosion_templates = {
 		},
 		sfx = {
 			"wwise/events/weapon/play_explosion_arc_grenade",
+		},
+	},
+	dauntless_holy_grenade = {
+		clear_liquid = true,
+		collision_filter = "filter_player_character_explosion",
+		damage_falloff = true,
+		scalable_radius = true,
+		skip_ragdoll_interaction = true,
+		static_power_level = 500,
+		radius = dauntless_talent_settings.abilities.holy_grenade.radius,
+		min_radius = dauntless_talent_settings.abilities.holy_grenade.radius,
+		close_radius = dauntless_talent_settings.abilities.holy_grenade.radius / 4,
+		min_close_radius = dauntless_talent_settings.abilities.holy_grenade.radius / 4,
+		close_damage_profile = DamageProfileTemplates.holy_grenade_explosion_close,
+		close_damage_type = damage_types.grenade_frag,
+		damage_profile = DamageProfileTemplates.holy_grenade_explosion,
+		damage_type = damage_types.grenade_frag,
+		broadphase_explosion_filter = {
+			"heroes",
+			"villains",
+		},
+		clear_time = dauntless_talent_settings.abilities.holy_grenade.duration,
+		liquids_to_clear_or_nil = table.set({
+			LiquidTypes.fire,
+		}),
+		explosion_area_suppression = {
+			distance = 10,
+			instant_aggro = true,
+			suppression_falloff = true,
+			suppression_value = 4,
+		},
+		vfx = {
+			"content/fx/particles/weapons/grenades/dauntless_holy_grenade/holy_water_explosion",
+		},
+		sfx = {
+			{
+				event_name = "wwise/events/weapon/play_explosion_holy_water",
+				has_husk_events = true,
+			},
+			"wwise/events/weapon/play_explosion_refl_holy_water",
 		},
 	},
 }

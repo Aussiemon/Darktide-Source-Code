@@ -227,6 +227,22 @@ MinionTargetSelection.taunt_weight_multiplier = function (target_selection_weigh
 	return multiplier
 end
 
+MinionTargetSelection.forced_target_unit = function (buff_extension, target_units)
+	local taunter_unit = buff_extension:owner_of_buff_with_id("taunted")
+
+	if target_units[taunter_unit] then
+		return taunter_unit
+	end
+
+	local hunted_unit = buff_extension:owner_of_buff_with_id("poxwalker_spewer_hunted")
+
+	if target_units[hunted_unit] then
+		return hunted_unit
+	end
+
+	return nil
+end
+
 MinionTargetSelection.knocked_down_weight = function (target_selection_weights, target_unit_data_extension, target_breed)
 	if target_selection_weights.knocked_down_weight and Breed.is_player(target_breed) then
 		local character_state_component = target_unit_data_extension:read_component("character_state")

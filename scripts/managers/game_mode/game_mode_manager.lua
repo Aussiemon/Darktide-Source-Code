@@ -51,7 +51,6 @@ GameModeManager.init = function (self, game_mode_context, game_mode_name, gamepl
 	self._raycast_callback = callback(self, "_async_raycast_result_cb")
 	self._num_physics_safe_callbacks = 0
 	self._physics_safe_callbacks = {}
-	self._wants_single_threaded_physics = {}
 end
 
 GameModeManager.destroy = function (self)
@@ -60,16 +59,6 @@ GameModeManager.destroy = function (self)
 	end
 
 	self._game_mode:destroy()
-end
-
-GameModeManager.set_wants_single_threaded_physics = function (self, single_threaded, reason)
-	Log.info("GameModeManager", "set_wants_single_threaded_physics single_threaded %s, reason: %s ", tostring(single_threaded), tostring(reason))
-
-	self._wants_single_threaded_physics[reason] = single_threaded and single_threaded or nil
-end
-
-GameModeManager.wants_single_threaded_physics = function (self)
-	return next(self._wants_single_threaded_physics) ~= nil
 end
 
 GameModeManager.register_physics_safe_callback = function (self, cb)
@@ -340,8 +329,8 @@ GameModeManager.player_time_until_spawn = function (self, player)
 	return self._game_mode:player_time_until_spawn(player)
 end
 
-GameModeManager.mission_cleanup = function (self, on_shutdown)
-	self._game_mode:mission_cleanup(on_shutdown)
+GameModeManager.mission_cleanup = function (self)
+	self._game_mode:mission_cleanup()
 end
 
 GameModeManager.should_spawn_dead = function (self, player)

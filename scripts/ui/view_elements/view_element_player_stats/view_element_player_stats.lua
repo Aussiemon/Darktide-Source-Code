@@ -16,11 +16,14 @@ local BuffSettings = require("scripts/settings/buff/buff_settings")
 local ToughnessSettings = require("scripts/settings/toughness/toughness_settings")
 local WeaponTweakTemplates = require("scripts/extension_systems/weapon/utilities/weapon_tweak_templates")
 local WeaponTweakTemplateSettings = require("scripts/settings/equipment/weapon_templates/weapon_tweak_template_settings")
+local TalentSettings = require("scripts/settings/talent/talent_settings")
 local ViewElementPlayerStats = class("ViewElementPlayerStats", "ViewElementBase")
 local EMPTY_TABLE = {}
 local template_types = WeaponTweakTemplateSettings.template_types
 local STAT_MARGIN = 5
 local RELEVANT_BUFF_STATS = {
+	combat_ability_max_resource = true,
+	combat_ability_max_resource_modifier = true,
 	critical_strike_chance = true,
 	critical_strike_chance_to_damage_convert = true,
 	critical_strike_damage = true,
@@ -612,6 +615,22 @@ local function _get_critical_category_data(stats_data, stat_buffs, archetype, tw
 	}
 end
 
+local function _get_faith_category_data(stats_data, stat_buffs, archetype, tweak_templates, wield_template, is_melee, is_ranged)
+	if archetype.name ~= "dauntless" then
+		return
+	end
+
+	local base_max_faith = TalentSettings.dauntless.ability_resource_defaults.base_max_resource
+	local max_faith = (base_max_faith + stat_buffs.combat_ability_max_resource) * stat_buffs.combat_ability_max_resource_modifier
+
+	stats_data[#stats_data + 1] = {
+		data_type = "num",
+		id = "faith",
+		title = "loc_term_glossary_dauntless_faith",
+		data = max_faith,
+	}
+end
+
 ViewElementPlayerStats.init = function (self, parent, draw_layer, start_scale, optional_menu_settings)
 	ViewElementPlayerStats.super.init(self, parent, draw_layer, start_scale, Definitions)
 
@@ -822,6 +841,7 @@ ViewElementPlayerStats._generate_stats = function (self)
 	_get_stamina_category_data(stats_data, stat_buffs, archetype, tweak_templates, wield_template, is_melee, is_ranged)
 	_get_dodges_category_data(stats_data, stat_buffs, archetype, tweak_templates, wield_template, is_melee, is_ranged)
 	_get_critical_category_data(stats_data, stat_buffs, archetype, tweak_templates, wield_template, is_melee, is_ranged)
+	_get_faith_category_data(stats_data, stat_buffs, archetype, tweak_templates, wield_template, is_melee, is_ranged)
 
 	for i = 1, #stats_data do
 		local stat_data = stats_data[i]

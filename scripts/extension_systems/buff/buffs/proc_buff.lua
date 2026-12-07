@@ -204,8 +204,18 @@ ProcBuff.update = function (self, dt, t, portable_random, fixed_frame)
 	template_context.active_percentage = self:_active_percentage(t)
 
 	local is_active = self:_is_proc_active(t)
+	local is_cooling_down = self:_is_cooling_down(t)
 
-	template_context.active = not self:_is_cooling_down(t)
+	template_context.active = not is_cooling_down
+
+	local stack_count = self:stack_count()
+	local max_stacks = self:max_stacks()
+
+	if template.refresh_to_max_stacks_when_off_cooldown and not is_cooling_down and stack_count < max_stacks then
+		local stacks_to_add = max_stacks - stack_count
+
+		template_context.buff_extension:add_internally_controlled_buff_with_stacks(template.name, stacks_to_add, t)
+	end
 
 	local has_activated = self._has_activated
 	local proc_update_func = template.proc_update_func
@@ -297,6 +307,13 @@ ProcBuff.update_stat_buffs = function (self, current_stat_buffs, t)
 	if proc_stat_buffs and is_active then
 		self:_calculate_stat_buffs(current_stat_buffs, proc_stat_buffs)
 	end
+
+	local override_off_cooldown_stat_buffs = template_override_data and template_override_data.off_cooldown_stat_buffs
+	local off_cooldown_stat_buffs = override_off_cooldown_stat_buffs or template.off_cooldown_stat_buffs
+
+	if off_cooldown_stat_buffs and not self:_is_cooling_down(t) then
+		self:_calculate_stat_buffs(current_stat_buffs, off_cooldown_stat_buffs)
+	end
 end
 
 local PROCCED_PROC_EVENTS = {}
@@ -331,11 +348,15 @@ ProcBuff.update_proc_events = function (self, t, proc_events, num_proc_events, p
 				local is_check_ok = not check_proc_func or check_proc_func(params, template_data, template_context, t)
 
 				if is_check_ok then
-					local specific_proc_func = template.specific_proc_func and template.specific_proc_func[proc_event_name]
-					local proc_func = specific_proc_func or template.proc_func
+					local skip_proc_func = template.allow_proc_while_active and template.proc_while_active_refresh and self:_is_proc_active(t)
 
-					if proc_func then
-						proc_func(params, template_data, template_context, t)
+					if not skip_proc_func then
+						local specific_proc_func = template.specific_proc_func and template.specific_proc_func[proc_event_name]
+						local proc_func = specific_proc_func or template.proc_func
+
+						if proc_func then
+							proc_func(params, template_data, template_context, t)
+						end
 					end
 
 					procced_proc_events[proc_event_name] = (procced_proc_events[proc_event_name] or 0) + 1

@@ -61,6 +61,9 @@ local inventory_cosmetics_view = {
 		broker = {
 			initial_event = "character_cosmetics_idle",
 		},
+		dauntless = {
+			initial_event = "character_cosmetics_idle",
+		},
 	},
 	grid_spacing = grid_spacing,
 	grid_size = grid_size,

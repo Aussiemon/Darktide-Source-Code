@@ -24,7 +24,13 @@ local cosmetics_inspect_view_settings = {
 		adamant = {
 			initial_event = "character_cosmetics_idle",
 		},
+		broker = {
+			initial_event = "character_cosmetics_idle",
+		},
 		cryptic = {
+			initial_event = "character_cosmetics_idle",
+		},
+		dauntless = {
 			initial_event = "character_cosmetics_idle",
 		},
 		ogryn = {
@@ -37,9 +43,6 @@ local cosmetics_inspect_view_settings = {
 			initial_event = "character_cosmetics_idle",
 		},
 		zealot = {
-			initial_event = "character_cosmetics_idle",
-		},
-		broker = {
 			initial_event = "character_cosmetics_idle",
 		},
 	},

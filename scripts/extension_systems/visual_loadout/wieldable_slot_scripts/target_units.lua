@@ -16,6 +16,7 @@ TargetUnits.init = function (self, context, slot, weapon_template, fx_sources, i
 	self._weapon_actions = weapon_template.actions
 	self._is_husk = context.is_husk
 	self._is_local_unit = context.is_local_unit
+	self._no_outline_on_missing_validate = weapon_template.no_outline_on_missing_validate
 	self._outline_system = Managers.state.extension:system("outline_system")
 
 	local owner_unit = context.owner_unit
@@ -23,6 +24,7 @@ TargetUnits.init = function (self, context, slot, weapon_template, fx_sources, i
 
 	self._action_module_target_finder_component = unit_data_extension:read_component("action_module_target_finder")
 	self._weapon_action_component = unit_data_extension:read_component("weapon_action")
+	self._owner_unit = context.owner_unit
 	self._target_unit_1 = nil
 	self._target_unit_2 = nil
 	self._target_unit_3 = nil
@@ -97,7 +99,15 @@ TargetUnits._update_outlines = function (self, validate_target_func)
 end
 
 TargetUnits._update_unit_outline = function (self, new_unit, old_unit, old_outline_name, validate_target_func)
-	local is_valid = not new_unit or not validate_target_func or validate_target_func(new_unit)
+	local is_valid = not new_unit or not validate_target_func or validate_target_func(new_unit, self._owner_unit)
+	local no_outline = self._no_outline_on_missing_validate and not is_valid
+
+	if no_outline then
+		self:_set_outline(old_unit, false, old_outline_name)
+
+		return nil, nil
+	end
+
 	local new_outline_name = is_valid and OUTLINE_NAME_VALID or OUTLINE_NAMES_INVALID
 
 	if new_unit ~= old_unit or old_outline_name ~= new_outline_name then

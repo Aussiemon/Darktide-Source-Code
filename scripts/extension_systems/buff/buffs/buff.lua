@@ -34,6 +34,24 @@ local function _update_duration(self, template, template_data, template_context,
 	end
 
 	local total_duration = duration
+
+	if not self._player then
+		if self:_conditional_infinite_duration(template, template_data, template_context, t, dt) then
+			local adjusted_start_time = self._start_time + dt
+
+			if not self._infinite_duration_enabled then
+				local current_time_passed = math.min(t - self._start_time, total_duration)
+
+				adjusted_start_time = t - math.max(current_time_passed - 0.1, 0)
+				self._infinite_duration_enabled = true
+			end
+
+			self:set_start_time(adjusted_start_time)
+		elseif self._infinite_duration_enabled then
+			self._infinite_duration_enabled = false
+		end
+	end
+
 	local start_time = self._start_time
 
 	self._duration_progress = math.clamp01((total_duration - (t - start_time)) / total_duration)
@@ -45,6 +63,14 @@ end
 
 local function _update_buff_func(self, template, template_data, template_context, t, dt)
 	template.update_func(template_data, template_context, dt, t, template)
+end
+
+local function _pre_update_buff_func(self, template, template_data, template_context, t, dt)
+	template.pre_update_func(template_data, template_context, dt, t, template)
+end
+
+local function _post_update_buff_func(self, template, template_data, template_context, t, dt)
+	template.post_update_func(template_data, template_context, dt, t, template)
 end
 
 local function _default_conditional_keywords_func()
@@ -88,6 +114,7 @@ Buff.init = function (self, context, template, start_time, instance_id, ...)
 	template_context.template_override_data = template_override_data
 	self._template_data = {}
 	self._template_name = template.name
+	self._infinite_duration_enabled = false
 	self._duration_progress = 1
 	self._start_time = start_time
 	self._instance_id = instance_id
@@ -125,6 +152,14 @@ Buff.init = function (self, context, template, start_time, instance_id, ...)
 
 	self._update_funcs = update_funcs
 	self._num_update_funcs = #update_funcs
+
+	if not self._pre_update_func then
+		self._pre_update_func = template.pre_update_func and _pre_update_buff_func
+	end
+
+	if not self._post_update_func then
+		self._post_update_func = template.post_update_func and _post_update_buff_func
+	end
 
 	local start_function = template.start_func
 
@@ -327,6 +362,22 @@ Buff.update = function (self, dt, t, portable_random, fixed_frame)
 	end
 end
 
+Buff.pre_update = function (self, dt, t, portable_random, fixed_frame)
+	local pre_update_func = self._pre_update_func
+
+	if pre_update_func then
+		pre_update_func(self, self._template, self._template_data, self._template_context, t, dt)
+	end
+end
+
+Buff.post_update = function (self, dt, t, portable_random, fixed_frame)
+	local post_update_func = self._post_update_func
+
+	if post_update_func then
+		post_update_func(self, self._template, self._template_data, self._template_context, t, dt)
+	end
+end
+
 Buff.post_update_keywords_and_stats_func = function (self, t)
 	local template = self._template
 	local post_update_keywords_and_stats_func = template.post_update_keywords_and_stats_func
@@ -513,6 +564,16 @@ Buff.set_stack_count = function (self, wanted_stack_count)
 			end
 		end
 	end
+end
+
+Buff._conditional_infinite_duration = function (self, template, template_data, template_context, t, dt)
+	local conditional_infinite_duration_func = template.conditional_infinite_duration_func
+
+	if not conditional_infinite_duration_func then
+		return false
+	end
+
+	return conditional_infinite_duration_func(template, template_data, template_context, t, dt)
 end
 
 Buff.duration = function (self)
@@ -935,15 +996,15 @@ Buff._is_hud_active = function (self)
 		return true
 	end
 
+	local check_active_func = template.check_active_func
+
+	if check_active_func then
+		return not not check_active_func(self._template_data, self._template_context)
+	end
+
 	local conditional_func = template.conditional_stat_buffs_func or template.conditional_keywords_func
 
 	if conditional_func and not conditional_func(self._template_data, self._template_context) then
-		return false
-	end
-
-	local check_active_func = template.check_active_func
-
-	if check_active_func and not check_active_func(self._template_data, self._template_context) then
 		return false
 	end
 
@@ -968,6 +1029,12 @@ end
 
 Buff._hud_icon = function (self)
 	local template = self._template
+	local template_icon_func = template.hud_icon_func
+
+	if template_icon_func then
+		return template_icon_func(self._template_data, self._template_context)
+	end
+
 	local template_icon = template.hud_icon
 
 	if template_icon then
@@ -1063,6 +1130,12 @@ Buff.description = function (self)
 	local template = self._template
 
 	return template and (template.display_description and Localize(template.display_description) or template.description) or ""
+end
+
+Buff.keep_on_death = function (self)
+	local template = self._template
+
+	return template.keep_on_death
 end
 
 return Buff

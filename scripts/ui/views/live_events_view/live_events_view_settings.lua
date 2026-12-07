@@ -148,6 +148,9 @@ Settings.default_progress_bar_size = {
 Settings.reward_scroll_padding = 50
 Settings.live_events_history_limit = 5
 Settings.live_events_history_entries = {
+	"nurgle_explosion_2026",
+	"torment",
+	"play_spillway",
 	"endless_hordes",
 	"barren",
 	"leftover",

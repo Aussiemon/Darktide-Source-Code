@@ -2,13 +2,16 @@
 
 local NetworkLookup = require("scripts/network_lookup/network_lookup")
 local UnitTemplate = require("scripts/extension_systems/unit_templates/utilities/unit_template")
-local predictable_units = {}
+local predictable_units = {
+	"content/items/weapons/player/dauntless_banner",
+	"content/items/weapons/player/dauntless_drone_area_buff",
+}
 
 table.sort(predictable_units)
 table.mirror_array_inplace(predictable_units)
 
 local predicted_unit_unit_template = {
-	local_unit = function (unit_name, position, rotation, material, peer_id, local_player_id, action_component_name)
+	local_unit = function (unit_name, position, rotation, material, game_object_type, peer_id, local_player_id, action_component_name)
 		return unit_name, position, rotation, material
 	end,
 	husk_unit = function (session, object_id)
@@ -18,10 +21,10 @@ local predicted_unit_unit_template = {
 
 		return unit_name, position, rotation
 	end,
-	game_object_type = function (prop_settings)
-		return "predicted_unit"
+	game_object_type = function (game_object_type)
+		return game_object_type
 	end,
-	local_init = function (unit, config, template_context, game_object_data, unit_name, peer_id, local_player_id, action_component_name, action_component_context_id)
+	local_init = function (unit, config, template_context, game_object_data, game_object_type, unit_name, peer_id, local_player_id, action_component_name, action_component_context_id)
 		config:add("PredictedUnitExtension", {
 			owner_peer_id = peer_id,
 			owner_local_player_id = local_player_id,

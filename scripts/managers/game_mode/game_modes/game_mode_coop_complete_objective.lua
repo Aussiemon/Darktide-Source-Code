@@ -152,6 +152,11 @@ end
 
 GameModeCoopCompleteObjective._gamemode_complete = function (self, result, reason)
 	_log("gamemode_complete, result: %s, reason: %s", result, reason)
+
+	if not DEDICATED_SERVER and Managers.state.ragdoll_pinning then
+		Managers.state.ragdoll_pinning:send_telemetry_data()
+	end
+
 	self:_fetch_session_report()
 	Managers.state.game_session:send_rpc_clients("rpc_fetch_session_report")
 
@@ -161,6 +166,10 @@ GameModeCoopCompleteObjective._gamemode_complete = function (self, result, reaso
 end
 
 GameModeCoopCompleteObjective.rpc_fetch_session_report = function (self)
+	if not DEDICATED_SERVER and Managers.state.ragdoll_pinning then
+		Managers.state.ragdoll_pinning:send_telemetry_data()
+	end
+
 	self:_fetch_session_report()
 end
 

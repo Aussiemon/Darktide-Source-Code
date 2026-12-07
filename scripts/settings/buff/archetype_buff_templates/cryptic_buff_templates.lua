@@ -6,12 +6,11 @@ local Attack = require("scripts/utilities/attack/attack")
 local AttackSettings = require("scripts/settings/damage/attack_settings")
 local Breeds = require("scripts/settings/breed/breeds")
 local BuffSettings = require("scripts/settings/buff/buff_settings")
+local CheckProcFunctions = require("scripts/settings/buff/helper_functions/check_proc_functions")
 local CompanionServoSkullAbility = require("scripts/utilities/companion/companion_servo_skull_ability")
 local CompanionServoSkullSettings = require("scripts/settings/companion/companion_servo_skull_settings")
-local MinionState = require("scripts/utilities/minion_state")
-local CheckProcFunctions = require("scripts/settings/buff/helper_functions/check_proc_functions")
-local CrypticBuffUtils = require("scripts/settings/buff/cryptic_buff_utils")
 local ConditionalFunctions = require("scripts/settings/buff/helper_functions/conditional_functions")
+local CrypticBuffUtils = require("scripts/settings/buff/cryptic_buff_utils")
 local DamageProfileTemplates = require("scripts/settings/damage/damage_profile_templates")
 local DamageSettings = require("scripts/settings/damage/damage_settings")
 local EffectTemplates = require("scripts/settings/fx/effect_templates")
@@ -19,6 +18,7 @@ local Explosion = require("scripts/utilities/attack/explosion")
 local ExplosionTemplates = require("scripts/settings/damage/explosion_templates")
 local FixedFrame = require("scripts/utilities/fixed_frame")
 local HordesBuffsData = require("scripts/settings/buff/hordes_buffs/hordes_buffs_data")
+local MinionState = require("scripts/utilities/minion_state")
 local PlayerDeath = require("scripts/utilities/player_death")
 local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
 local PowerLevelSettings = require("scripts/settings/damage/power_level_settings")
@@ -36,30 +36,31 @@ local damage_types = DamageSettings.damage_types
 local group_keywords = BuffSettings.group_keywords
 local group_to_keywords = BuffSettings.group_to_keywords
 local keywords = BuffSettings.keywords
-local stat_buffs = BuffSettings.stat_buffs
-local special_rules = SpecialRulesSettings.special_rules
 local proc_events = BuffSettings.proc_events
+local special_rules = SpecialRulesSettings.special_rules
+local stat_buffs = BuffSettings.stat_buffs
 local talent_settings = TalentSettings.cryptic
+local arc_grenade_ability_talent_settings = talent_settings.arc_grenade
+local chordclaw_ability_talent_settings = talent_settings.chordclaw_ability
 local combat_ability_cooldown_recharge_on_kill = talent_settings.combat_ability_cooldown_recharge_on_kill
 local discharge_talent_settings = talent_settings.discharge_ability
-local precision_stance_talent_settings = talent_settings.precision_stance
-local chordclaw_ability_talent_settings = talent_settings.chordclaw_ability
 local force_field_ability_talent_settings = talent_settings.force_field
-local arc_grenade_ability_talent_settings = talent_settings.arc_grenade
-local monster_hunter_keystone_talent_settings = talent_settings.monster_hunter
+local precision_stance_talent_settings = talent_settings.precision_stance
 local bionic_senses_talent_settings = talent_settings.bionic_senses
-local surge_keystone_talent_settings = talent_settings.surge
-local power_generation_keystone_talent_settings = talent_settings.power_generation
 local dissector_keystone_talent_settings = talent_settings.dissector
+local monster_hunter_keystone_talent_settings = talent_settings.monster_hunter
 local overload_keystone_talent_settings = talent_settings.overload
+local power_generation_keystone_talent_settings = talent_settings.power_generation
 local power_generation_strength_keystone_talent_settings = talent_settings.power_generation_strength
 local redline_keystone_talent_settings = talent_settings.redline
+local surge_keystone_talent_settings = talent_settings.surge
 local DEFAULT_POWER_LEVEL = PowerLevelSettings.default_power_level
 local TRAINING_GROUNDS_GAME_MODE_NAME = "training_grounds"
 local EPSILON = 0.0001
 local BROADPHASE_RESULTS = {}
 local MAX_ABILITY_CHARGES_NETWORK_VALUE = 25
 local MAX_BUFF_STACK_COUNT = BuffSettings.max_stack_count
+local TOUGHNESS_SHARING_REASON = "shared"
 local COMBAT_ABILITY_SLOT = "slot_combat_ability"
 local COMBAT_ABILITY_TYPE = "combat_ability"
 local GRENADE_ABILITY_TYPE = "grenade_ability"
@@ -105,9 +106,6 @@ local function _toughness_regen_over_time_on_proc_generator()
 				Toughness.replenish_percentage(template_context.unit, toughness_to_regen, false, "cryptic_talent")
 			end
 		end,
-		related_talents = {
-			"cryptic_electrocution_toughness",
-		},
 	}
 end
 
@@ -262,7 +260,7 @@ templates.cryptic_coherency_regen_aura = {
 	buff_category = buff_categories.aura,
 	hud_priority = HUD_PRIORITIES.auras,
 	stat_buffs = {
-		[stat_buffs.min_toughness_coherency_regen_rate_modifier] = talent_settings.cryptic_coherency_regen_aura.min_toughness_coherency_regen_rate_modifier,
+		[stat_buffs.in_combat_toughness_coherency_regen_rate_multiplier] = talent_settings.cryptic_coherency_regen_aura.in_combat_toughness_coherency_regen_rate_multiplier,
 	},
 	related_talents = {
 		"cryptic_coherency_regen_aura",
@@ -280,7 +278,7 @@ templates.cryptic_coherency_regen_aura_improved = {
 	buff_category = buff_categories.aura,
 	hud_priority = HUD_PRIORITIES.auras,
 	stat_buffs = {
-		[stat_buffs.min_toughness_coherency_regen_rate_modifier] = talent_settings.cryptic_coherency_regen_aura_improved.min_toughness_coherency_regen_rate_modifier,
+		[stat_buffs.in_combat_toughness_coherency_regen_rate_multiplier] = talent_settings.cryptic_coherency_regen_aura_improved.in_combat_toughness_coherency_regen_rate_multiplier,
 	},
 	related_talents = {
 		"cryptic_coherency_regen_aura_improved",
@@ -407,10 +405,6 @@ templates.cryptic_precision_stance_one_charge = {
 		template_data.should_restore_toughness_over_time = template_data.talent_extension:has_special_rule(special_rules.cryptic_precision_stance_restores_toughness)
 		template_data.has_damage_on_elite_kills_talent = template_data.talent_extension:has_special_rule(special_rules.cryptic_precision_stance_damage_on_elite_kill)
 		template_data.has_gain_stacks_per_combat_ability_charge_used_talent = template_data.talent_extension:has_special_rule(special_rules.cryptic_overload_keystone_gain_stacks_per_combat_ability_charge_used)
-
-		local unit = template_context.unit
-		local unit_data_extension = ScriptUnit.extension(unit, "unit_data_system")
-
 		template_data.inventory_slot_secondary_component = unit_data_extension:read_component("slot_secondary")
 		template_data.inventory_component = unit_data_extension:read_component("inventory")
 
@@ -539,7 +533,6 @@ templates.cryptic_precision_stance_one_charge = {
 		end
 
 		local world = template_context.world
-		local wwise_world = template_context.wwise_world
 		local smart_targeting_extension = template_data.smart_targeting_extension
 		local targeting_data = smart_targeting_extension:targeting_data()
 		local target_unit = targeting_data.unit
@@ -1547,8 +1540,9 @@ local function _trigger_overload_keystone(params, template_data, template_contex
 		Explosion.create_explosion(template_context.world, template_context.physics_world, player_position, Quaternion.identity(), player_unit, target_explosion_template, DEFAULT_POWER_LEVEL, 1, attack_types.explosion)
 	else
 		local player_fx_extension = template_data.player_fx_extension
+		local all_clients = true
 
-		template_data.fx_system:trigger_vfx("content/fx/particles/abilities/cryptic/cryptic_force_field_electric_explosion", player_position)
+		player_fx_extension:spawn_particles("content/fx/particles/abilities/cryptic/cryptic_force_field_electric_explosion", player_position, nil, nil, nil, nil, all_clients)
 		player_fx_extension:trigger_wwise_event_synced("wwise/events/player/play_player_ability_discharge_light", true, false, nil, player_unit)
 	end
 
@@ -1742,7 +1736,6 @@ templates.cryptic_overload_keystone = {
 				return false
 			end
 
-			local player_unit = template_context.unit
 			local is_in_coherency = template_data.coherency_extension:is_unit_in_coherency(attacking_unit)
 
 			return is_in_coherency
@@ -2783,7 +2776,7 @@ templates.cryptic_shared_toughness = {
 		local actual_recovered_amount = params.recovered_amount
 		local player_toughness_percent = Toughness.current_toughness_percent(player_unit)
 
-		return reason ~= "shared" and wanted_amount > 0 and actual_recovered_amount == 0 and player_toughness_percent >= 1
+		return reason ~= TOUGHNESS_SHARING_REASON and wanted_amount > 0 and actual_recovered_amount == 0 and player_toughness_percent >= 1
 	end,
 	proc_func = function (params, template_data, template_context, t)
 		local player_unit = template_context.unit
@@ -2793,7 +2786,7 @@ templates.cryptic_shared_toughness = {
 
 		for coherency_unit in pairs(units_in_coherency) do
 			if coherency_unit ~= player_unit then
-				Toughness.replenish_flat(coherency_unit, toughness_to_regen, false, "shared")
+				Toughness.replenish_flat(coherency_unit, toughness_to_regen, false, TOUGHNESS_SHARING_REASON)
 			end
 		end
 	end,
@@ -2824,16 +2817,13 @@ templates.cryptic_stamina_increases_damage = {
 		local unit = template_context.unit
 		local stamina_consumed_to_proc = template_context.template.stamina_consumed_to_proc
 		local current_stamina, max_stamina = Stamina.current_and_max_value(unit, template_data.stamina_component, template_data.base_stamina_template)
+		local max_dif = template_data.max_stamina - max_stamina
 		local dif = template_data.last_stamina - current_stamina
 
-		if dif > 0 then
-			local max_dif = template_data.max_stamina - max_stamina
-
-			if max_dif ~= 0 then
-				template_data.max_stamina = max_stamina
-			else
-				template_data.spent_stamina = template_data.spent_stamina + dif
-			end
+		if max_dif ~= 0 then
+			template_data.max_stamina = max_stamina
+		elseif dif > 0 then
+			template_data.spent_stamina = template_data.spent_stamina + dif
 		end
 
 		if stamina_consumed_to_proc <= template_data.spent_stamina then
@@ -2903,11 +2893,8 @@ templates.cryptic_stacking_ranged_damage = {
 	end,
 	update_func = function (template_data, template_context, dt, t, template)
 		local shooting_status_component = template_data.shooting_status_component
-		local weapon_action_component = template_data.weapon_action_component
 		local action_shoot_component = template_data.action_shoot_component
 		local is_shooting = shooting_status_component.shooting
-		local is_full_auto_shooting = is_shooting and weapon_action_component.is_infinite_duration
-		local was_shooting = template_data.is_shooting
 
 		template_data.is_shooting = is_shooting
 

@@ -9,7 +9,6 @@ local Blackboard = require("scripts/extension_systems/blackboard/utilities/black
 local Block = require("scripts/utilities/attack/block")
 local Breed = require("scripts/utilities/breed")
 local BreedSettings = require("scripts/settings/breed/breed_settings")
-local CompanionVisualLoadout = require("scripts/utilities/companion_visual_loadout")
 local Dodge = require("scripts/extension_systems/character_state_machine/character_states/utilities/dodge")
 local EffectTemplates = require("scripts/settings/fx/effect_templates")
 local GroundImpact = require("scripts/utilities/attack/ground_impact")
@@ -140,6 +139,55 @@ MinionAttack.update_scope_reflection = function (unit, scratchpad, t, action_dat
 	if is_dodging then
 		scratchpad.target_dodged_too_early = true
 	end
+end
+
+MinionAttack.trigger_charge_sfx = function (unit, scratchpad, action_data)
+	local charge_sfx = action_data.charge_sfx
+
+	if not charge_sfx then
+		return
+	end
+
+	local target_unit = scratchpad.perception_component.target_unit
+
+	if not ALIVE[target_unit] then
+		return
+	end
+
+	local is_ranged_attack = true
+	local fx_source_name = action_data.fx_source_name
+
+	scratchpad.fx_extension:trigger_inventory_wwise_event(charge_sfx, action_data.inventory_slot, fx_source_name, target_unit, is_ranged_attack)
+end
+
+MinionAttack.trigger_charge_glint = function (unit, scratchpad, action_data)
+	local charge_vfx_name = action_data.charge_vfx_name
+
+	if not charge_vfx_name then
+		return
+	end
+
+	local target_unit = scratchpad.perception_component.target_unit
+
+	if not ALIVE[target_unit] then
+		return
+	end
+
+	local target_unit_data_extension = ScriptUnit.extension(target_unit, "unit_data_system")
+	local target_breed = target_unit_data_extension:breed()
+
+	if Breed.is_minion(target_breed) then
+		return
+	end
+
+	local fx_source_name = action_data.fx_source_name
+	local weapon_item = scratchpad.weapon_item
+	local attachment_unit, node = MinionVisualLoadout.attachment_unit_and_node_from_node_name(weapon_item, fx_source_name)
+	local source_position = Unit.world_position(attachment_unit, node)
+	local source_rotation = Unit.world_rotation(attachment_unit, node)
+	local fx_extension = ScriptUnit.extension(target_unit, "fx_system")
+
+	fx_extension:spawn_exclusive_particle(charge_vfx_name, source_position, source_rotation)
 end
 
 MinionAttack.trigger_shoot_sfx_and_vfx = function (unit, scratchpad, action_data, optional_end_position)
@@ -329,18 +377,18 @@ MinionAttack.shoot_hit_scan = function (world, physics_world, unit, target_unit,
 
 	local hits = HitScan.raycast(physics_world, from_position, spread_direction, range, nil, collision_filter)
 	local is_server = true
-	local end_position, hit_result, _, _result_per_unit
+	local end_position, hit_result, _result_per_unit, _
 	local optional_get_results_per_unit = action_data.get_results_per_unit
 	local attack_type = "ranged"
 
 	if should_hit then
-		end_position, _, _, _, _, _, hit_result, _result_per_unit = HitScan.process_hits(is_server, world, physics_world, unit, shoot_template, hits, from_position, spread_direction, power_level, charge_level, IMPACT_FX_DATA, range, nil, nil, nil, nil, nil, nil, nil, optional_get_results_per_unit)
+		_, end_position, _, _, _, _, _, hit_result, _result_per_unit = HitScan.process_hits(is_server, world, physics_world, unit, shoot_template, hits, from_position, spread_direction, power_level, charge_level, IMPACT_FX_DATA, range, nil, nil, nil, nil, nil, nil, nil, optional_get_results_per_unit)
 
 		_apply_debuff(action_data, hit_result, target_unit, _result_per_unit, attack_type)
 	elseif hits then
 		local diff_toughness_broken_grace_power_multiplier = Managers.state.difficulty:get_table_entry_by_challenge(AttackIntensitySettings.toughness_broken_grace_power_multiplier)
 
-		end_position, _, _, _, _, _, hit_result = HitScan.process_hits(is_server, world, physics_world, unit, shoot_template, hits, from_position, spread_direction, power_level * diff_toughness_broken_grace_power_multiplier, charge_level, IMPACT_FX_DATA, range, nil, nil, nil, nil, nil, nil)
+		_, end_position, _, _, _, _, _, _ = HitScan.process_hits(is_server, world, physics_world, unit, shoot_template, hits, from_position, spread_direction, power_level * diff_toughness_broken_grace_power_multiplier, charge_level, IMPACT_FX_DATA, range, nil, nil, nil, nil, nil, nil)
 	end
 
 	end_position = end_position or from_position + spread_direction * range
@@ -483,6 +531,26 @@ MinionAttack.start_shooting = function (unit, scratchpad, t, action_data, option
 		scratchpad.before_shoot_effect_template_timing = t + first_shoot_timing - before_shoot_effect_template_timing
 	end
 
+	local charge_anim_event = action_data.charge_anim_event
+
+	if charge_anim_event then
+		scratchpad.animation_extension:anim_event(charge_anim_event)
+	end
+
+	local charge_sfx_lead = action_data.charge_sfx_lead
+
+	if charge_sfx_lead then
+		scratchpad.charge_sfx_timing = scratchpad.next_shoot_timing - charge_sfx_lead
+		scratchpad.triggered_charge_sfx = nil
+	end
+
+	local charge_vfx_lead = action_data.charge_vfx_lead
+
+	if charge_vfx_lead then
+		scratchpad.charge_vfx_timing = scratchpad.next_shoot_timing - charge_vfx_lead
+		scratchpad.triggered_charge_vfx = nil
+	end
+
 	scratchpad.shoot_attack_speed = ranged_attack_speed
 end
 
@@ -572,6 +640,22 @@ MinionAttack.update_shooting = function (unit, scratchpad, t, action_data)
 
 	_handle_shoot_dodge(unit, scratchpad, t, action_data, fx_system)
 
+	local charge_sfx_timing = scratchpad.charge_sfx_timing
+
+	if charge_sfx_timing and not scratchpad.triggered_charge_sfx and charge_sfx_timing <= t then
+		MinionAttack.trigger_charge_sfx(unit, scratchpad, action_data)
+
+		scratchpad.triggered_charge_sfx = true
+	end
+
+	local charge_vfx_timing = scratchpad.charge_vfx_timing
+
+	if charge_vfx_timing and not scratchpad.triggered_charge_vfx and charge_vfx_timing <= t then
+		MinionAttack.trigger_charge_glint(unit, scratchpad, action_data)
+
+		scratchpad.triggered_charge_vfx = true
+	end
+
 	if time_left_to_shoot == 0 then
 		local time_per_shot = action_data.time_per_shot
 		local combat_range_shoot_difficulty_settings = action_data.combat_range_shoot_difficulty_settings
@@ -619,6 +703,10 @@ MinionAttack.update_shooting = function (unit, scratchpad, t, action_data)
 			scratchpad.target_dodged_too_early = nil
 			scratchpad.successful_dodge = nil
 			scratchpad.scope_reflection_timing = nil
+			scratchpad.charge_sfx_timing = nil
+			scratchpad.triggered_charge_sfx = nil
+			scratchpad.charge_vfx_timing = nil
+			scratchpad.triggered_charge_vfx = nil
 
 			return true, true
 		else
@@ -653,6 +741,14 @@ MinionAttack.shoot = function (unit, scratchpad, action_data)
 
 	if not has_line_of_sight then
 		spread_multiplier = action_data.suppressive_fire_spread_multiplier
+	end
+
+	local burst_spread_multipliers = action_data.burst_spread_multipliers
+
+	if burst_spread_multipliers then
+		local shot_index = math.clamp(scratchpad.shots_fired or 1, 1, #burst_spread_multipliers)
+
+		spread_multiplier = spread_multiplier * burst_spread_multipliers[shot_index]
 	end
 
 	local target_unit = perception_component.target_unit
@@ -1112,7 +1208,7 @@ function _melee_hit(unit, breed, scratchpad, blackboard, target_unit, hit_positi
 		target_weapon_template = WeaponTemplate.current_weapon_template(weapon_action_component)
 		target_buff_extension = ScriptUnit.extension(target_unit, "buff_system")
 
-		local is_blockable = Block.attack_is_blockable(damage_profile, target_unit, target_weapon_template, target_buff_extension)
+		local is_blockable = Block.attack_is_blockable(damage_profile, attack_type, target_unit, target_weapon_template, target_buff_extension)
 		local is_blocking = Block.is_blocking(target_unit, unit, attack_type, target_weapon_template, true)
 		local is_dodging = Dodge.is_dodging(target_unit, attack_type)
 

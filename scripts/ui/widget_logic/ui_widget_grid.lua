@@ -529,7 +529,7 @@ UIWidgetGrid._align_grid_widgets = function (self, alignment_list)
 	local column = 1
 	local total_length = 0
 	local first_interactable_widget, last_interactable_widget
-	local grid_section_largest_direction_axis = 0
+	local grid_section_largest_direction_axis = -math.huge
 	local grid_smallest_direction_axis = math.huge
 	local grid_section_entry_positions = {}
 	local grid_section_entry_sizes = {}
@@ -598,14 +598,18 @@ UIWidgetGrid._align_grid_widgets = function (self, alignment_list)
 					else
 						position[axis] = position[axis] + (direction_axis + spacing[axis])
 					end
-				elseif negative_direction then
-					position[axis] = position[axis] - (grid_section_largest_direction_axis + spacing[axis])
 				else
-					position[axis] = position[axis] + (grid_section_largest_direction_axis + spacing[axis])
+					local largest_direction_axis = grid_section_largest_direction_axis == -math.huge and 0 or grid_section_largest_direction_axis
+
+					if negative_direction then
+						position[axis] = position[axis] - (largest_direction_axis + spacing[axis])
+					else
+						position[axis] = position[axis] + (largest_direction_axis + spacing[axis])
+					end
 				end
 
 				position[stale_axis] = 0
-				grid_section_largest_direction_axis = 0
+				grid_section_largest_direction_axis = -math.huge
 
 				if use_limit_new_section_spacing then
 					table.clear(grid_section_entry_sizes)

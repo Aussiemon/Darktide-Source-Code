@@ -226,9 +226,9 @@ PlayerUnitWeaponExtension._init_action_components = function (self, unit_data_ex
 
 	action_shoot_pellets.num_pellets_fired = 0
 
-	local action_flamer_gas = unit_data_extension:write_component("action_flamer_gas")
+	local action_shoot_flamer_gas = unit_data_extension:write_component("action_shoot_flamer_gas")
 
-	action_flamer_gas.range = 0
+	action_shoot_flamer_gas.range = 0
 
 	local action_reload = unit_data_extension:write_component("action_reload")
 
@@ -255,6 +255,11 @@ PlayerUnitWeaponExtension._init_action_components = function (self, unit_data_ex
 
 	action_push.has_pushed = false
 
+	local action_area_damage = unit_data_extension:write_component("action_area_damage")
+
+	action_area_damage.has_started = false
+	action_area_damage.last_damage_t = 0
+
 	local action_aim_projectile = unit_data_extension:write_component("action_aim_projectile")
 
 	action_aim_projectile.direction = Vector3.zero()
@@ -274,6 +279,7 @@ PlayerUnitWeaponExtension._init_action_components = function (self, unit_data_ex
 	local action_module_position_finder = unit_data_extension:write_component("action_module_position_finder")
 
 	action_module_position_finder.position = Vector3.zero()
+	action_module_position_finder.very_low_precision_position = Vector3.zero()
 	action_module_position_finder.normal = Vector3.zero()
 	action_module_position_finder.position_valid = false
 	self._action_module_position_finder_component = action_module_position_finder
@@ -488,10 +494,11 @@ PlayerUnitWeaponExtension.fixed_update = function (self, unit, dt, t, fixed_fram
 	local inventory = self._inventory_component
 	local wielded_weapon = self:_wielded_weapon(inventory, self._weapons)
 	local weapon_template = wielded_weapon and wielded_weapon.weapon_template
+	local inventory_slot_component = wielded_weapon and wielded_weapon.inventory_slot_component
 	local alternate_fire_component = self._alternate_fire_write_component
 
 	if AlternateFire.check_exit(alternate_fire_component, weapon_template, self._input_extension, self._stunned_character_state_component, t) then
-		AlternateFire.stop(alternate_fire_component, self._peeking_component, self._first_person_extension, self._weapon_tweak_templates_component, self._animation_extension, weapon_template, self._unit, true)
+		AlternateFire.stop(inventory_slot_component, alternate_fire_component, self._peeking_component, self._first_person_extension, self._weapon_tweak_templates_component, self._animation_extension, weapon_template, self._unit, true)
 	end
 
 	self:_update_overheat(dt, t)
@@ -744,13 +751,14 @@ PlayerUnitWeaponExtension.on_slot_unwielded = function (self, slot_name, t)
 	local weapon = self._weapons[slot_name]
 	local weapon_item = weapon.item
 	local weapon_template = weapon.weapon_template
+	local inventory_slot_component = weapon and weapon.inventory_slot_component
 
 	self:stop_action("unwield", nil, t)
 
 	local alternate_fire = self._alternate_fire_write_component
 
 	if alternate_fire.is_active then
-		AlternateFire.stop(alternate_fire, self._peeking_component, self._first_person_extension, self._weapon_tweak_templates_component, self._animation_extension, weapon_template, self._unit, true)
+		AlternateFire.stop(inventory_slot_component, alternate_fire, self._peeking_component, self._first_person_extension, self._weapon_tweak_templates_component, self._animation_extension, weapon_template, self._unit, true)
 	end
 
 	self._weapon_recoil_system:reset_recoil()
@@ -777,7 +785,6 @@ PlayerUnitWeaponExtension.on_slot_unwielded = function (self, slot_name, t)
 
 	self._action_handler:set_active_template("weapon_action", "none", nil)
 
-	local inventory_slot_component = weapon.inventory_slot_component
 	local buffs = weapon.buffs
 
 	self:_remove_buffs(buffs, buff_targets.on_wield, slot_name, inventory_slot_component)
@@ -910,6 +917,10 @@ end
 
 PlayerUnitWeaponExtension.blocked_attack = function (self, attacking_unit, hit_world_position, block_broken, weapon_template, attack_type, block_cost, is_perfect_block)
 	local weapon = self:_wielded_weapon(self._inventory_component, self._weapons)
+	local first_person_component = self._first_person_component
+	local fp_position = first_person_component.position
+	local flat_hit_direction = Vector3.normalize(Vector3.flat(hit_world_position - fp_position))
+	local flat_block_direction = Vector3.normalize(Vector3.flat(Unit.world_position(attacking_unit, 1) - fp_position))
 	local wanted_weapon_template_name = weapon_template.name
 	local current_weapon_template_name = weapon.weapon_template.name
 	local correct_weapon_wielded = current_weapon_template_name == wanted_weapon_template_name
@@ -942,6 +953,7 @@ PlayerUnitWeaponExtension.blocked_attack = function (self, attacking_unit, hit_w
 	if param_table then
 		param_table.block_broken = block_broken
 		param_table.attacking_unit = attacking_unit
+		param_table.block_direction = Vector3Box(flat_block_direction)
 		param_table.block_cost = block_cost
 		param_table.attack_type = attack_type
 
@@ -954,6 +966,7 @@ PlayerUnitWeaponExtension.blocked_attack = function (self, attacking_unit, hit_w
 		if param_table then
 			param_table.block_broken = block_broken
 			param_table.attacking_unit = attacking_unit
+			param_table.block_direction = Vector3Box(flat_block_direction)
 			param_table.block_cost = block_cost
 			param_table.attack_type = attack_type
 
@@ -984,9 +997,6 @@ PlayerUnitWeaponExtension.blocked_attack = function (self, attacking_unit, hit_w
 		end
 	end
 
-	local first_person_component = self._first_person_component
-	local fp_position = first_person_component.position
-	local flat_hit_direction = Vector3.normalize(Vector3.flat(hit_world_position - fp_position))
 	local sound_position = fp_position + flat_hit_direction * 0.5
 	local fx_sources = weapon.fx_sources
 	local block_source = fx_sources._block
@@ -1000,6 +1010,10 @@ PlayerUnitWeaponExtension.blocked_attack = function (self, attacking_unit, hit_w
 
 	if block_source then
 		fx_extension:spawn_gear_particle_effect_with_source(block_alias, external_properties, block_source, true, "stop")
+	end
+
+	if is_perfect_block then
+		fx_extension:trigger_exclusive_gear_wwise_event("melee_perfect_blocked_attack", external_properties, nil, nil, nil, nil)
 	end
 end
 
@@ -1081,6 +1095,7 @@ PlayerUnitWeaponExtension.condition_func_params = function (self, wielded_slot)
 
 	temp_table.unit = self._unit
 	temp_table.ability_extension = self._ability_extension
+	temp_table.buff_extension = self._buff_extension
 	temp_table.health_extension = self._health_extension
 	temp_table.input_extension = self._input_extension
 	temp_table.talent_extension = self._talent_extension
@@ -1467,12 +1482,18 @@ local CHARGE_ACTIONS = {
 
 PlayerUnitWeaponExtension.move_speed_modifier = function (self, t)
 	local weapon = self:_wielded_weapon(self._inventory_component, self._weapons)
+
+	if not weapon then
+		return 1
+	end
+
 	local weapon_template = weapon and weapon.weapon_template
+	local inventory_slot_component = weapon.inventory_slot_component
 	local alternate_fire_is_active = self._alternate_fire_read_component.is_active
 	local alternate_fire_speed_mod = 1
 
 	if alternate_fire_is_active then
-		alternate_fire_speed_mod = AlternateFire.movement_speed_modifier(self._alternate_fire_read_component, weapon_template, t, self, self._unit)
+		alternate_fire_speed_mod = AlternateFire.movement_speed_modifier(inventory_slot_component, self._alternate_fire_read_component, weapon_template, t, self, self._unit)
 	end
 
 	local weapon_action_speed_mod = self._weapon_action_movement:move_speed_modifier(t)

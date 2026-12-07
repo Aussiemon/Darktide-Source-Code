@@ -3,9 +3,12 @@
 local item_names = {
 	autogun_p1_m1 = "content/items/weapons/player/ranged/autogun_p1_m1",
 	autopistol_p1_m1 = "content/items/weapons/player/ranged/autopistol_p1_m1",
+	chainsword_2h_p2_m1 = "content/items/weapons/player/melee/chainsword_2h_p2_m1",
 	chainsword_p1_m1 = "content/items/weapons/player/melee/chainsword_p1_m1",
 	combatsword_p1_m1 = "content/items/weapons/player/melee/combatsword_p1_m1",
 	combatsword_p1_m3 = "content/items/weapons/player/melee/combatsword_p1_m3",
+	combatsword_p4_m1 = "content/items/weapons/player/melee/combatsword_p4_m1",
+	crossbow_p1_m1 = "content/items/weapons/player/ranged/crossbow_p1_m1",
 	dual_autopistols_p1_m1 = "content/items/weapons/player/ranged/dual_autopistols_p1_m1",
 	dual_shivs_p1_m1 = "content/items/weapons/player/melee/dual_shivs_p1_m1",
 	forcestaff_p1_m1 = "content/items/weapons/player/ranged/forcestaff_p1_m1",

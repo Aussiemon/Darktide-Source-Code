@@ -1,8 +1,8 @@
 ﻿-- chunkname: @scripts/settings/mutator/mutator_monster_spawner_settings.lua
 
-local MutatorMonsterSpawnerSettings = {}
+local mutator_monster_spawner_settings = {}
 
-MutatorMonsterSpawnerSettings.default_locations = {
+mutator_monster_spawner_settings.default_locations = {
 	lm_rails = {
 		{
 			section = 1,
@@ -918,7 +918,7 @@ MutatorMonsterSpawnerSettings.default_locations = {
 		},
 	},
 }
-MutatorMonsterSpawnerSettings.skulls_locations = {
+mutator_monster_spawner_settings.skulls_locations = {
 	lm_rails = {
 		{
 			section = 1,
@@ -1822,7 +1822,7 @@ MutatorMonsterSpawnerSettings.skulls_locations = {
 		},
 	},
 }
-MutatorMonsterSpawnerSettings.expeditions_locations = {
+mutator_monster_spawner_settings.expeditions_locations = {
 	mission_location_256m_ravine_001 = {
 		{
 			section = 1,
@@ -1867,4 +1867,4 @@ MutatorMonsterSpawnerSettings.expeditions_locations = {
 	},
 }
 
-return MutatorMonsterSpawnerSettings
+return settings("MutatorMonsterSpawnerSettings", mutator_monster_spawner_settings)

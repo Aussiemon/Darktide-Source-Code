@@ -52,9 +52,10 @@ end
 ChainWeaponEffects.destroy = function (self)
 	local wwise_world = self._wwise_world
 	local wielded_idling_source = self._fx_extension:sound_source(self._wielded_idling_fx_source_name)
+	local wwise_settings = self._chain_speed_template.sound
 
-	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, "combat_chainsword_throttle", 0)
-	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, "combat_chainsword_cut", 0)
+	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, wwise_settings.throttle.parameter, 0)
+	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, wwise_settings.cut.parameter, 0)
 	self:_stop_vfx_loop(true)
 	ChainWeaponEffects.super.destroy(self)
 end
@@ -62,18 +63,20 @@ end
 ChainWeaponEffects.wield = function (self)
 	local wwise_world = self._wwise_world
 	local wielded_idling_source = self._fx_extension:sound_source(self._wielded_idling_fx_source_name)
+	local wwise_settings = self._chain_speed_template.sound
 
-	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, "combat_chainsword_throttle", 0)
-	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, "combat_chainsword_cut", 0)
+	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, wwise_settings.throttle.parameter, 0)
+	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, wwise_settings.cut.parameter, 0)
 	ChainWeaponEffects.super.wield(self)
 end
 
 ChainWeaponEffects.unwield = function (self)
 	local wwise_world = self._wwise_world
 	local wielded_idling_source = self._fx_extension:sound_source(self._wielded_idling_fx_source_name)
+	local wwise_settings = self._chain_speed_template.sound
 
-	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, "combat_chainsword_throttle", 0)
-	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, "combat_chainsword_cut", 0)
+	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, wwise_settings.throttle.parameter, 0)
+	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, wwise_settings.cut.parameter, 0)
 
 	if self._inventory_slot_component.special_active then
 		self:_play_single_sfx(SPECIAL_OFF_SOUND_ALIAS, self._special_active_fx_source_name)
@@ -97,9 +100,10 @@ end
 ChainWeaponEffects.update_first_person_mode = function (self, first_person_mode)
 	local wwise_world = self._wwise_world
 	local wielded_idling_source = self._fx_extension:sound_source(self._wielded_idling_fx_source_name)
+	local wwise_settings = self._chain_speed_template.sound
 
-	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, "combat_chainsword_throttle", 0)
-	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, "combat_chainsword_cut", 0)
+	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, wwise_settings.throttle.parameter, 0)
+	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, wwise_settings.cut.parameter, 0)
 	ChainWeaponEffects.super.update_first_person_mode(self, first_person_mode)
 end
 
@@ -181,6 +185,7 @@ ChainWeaponEffects._update_intensity = function (self, dt, t)
 	local speed_settings = self._chain_speed_template
 	local max_intensity = speed_settings.max_intensity
 	local intensity_variation = speed_settings.intensity_variation
+	local special_active_settings = speed_settings.special_active
 	local is_sawing = action_sweep_component.is_sticky
 	local special_active = inventory_slot_component.special_active
 	local base_intensity = self._base_intensity or 0
@@ -205,7 +210,7 @@ ChainWeaponEffects._update_intensity = function (self, dt, t)
 		end
 
 		intensity = max - math.random() * variation
-	elseif special_active then
+	elseif not special_active_settings.ignore_special_active_ramp and special_active then
 		self._special_active_end_t = nil
 
 		local special_active_start_t = self._special_active_start_t
@@ -219,7 +224,7 @@ ChainWeaponEffects._update_intensity = function (self, dt, t)
 		local time_since_start = t - special_active_start_t
 		local special_active_t = math.min(time_since_start, time_until_max_throttle) / time_until_max_throttle
 
-		intensity = math.lerp(base_intensity, 1, special_active_t)
+		intensity = math.lerp(base_intensity, special_active_settings.ramp_to_intensity or 1, special_active_t)
 		intensity = intensity * max_intensity.activated
 	else
 		self._special_active_start_t = nil
@@ -236,6 +241,7 @@ ChainWeaponEffects._update_intensity = function (self, dt, t)
 		local special_active_t = math.min(time_since_end, time_until_min_throttle) / time_until_min_throttle
 
 		intensity = math.lerp(self._intensity, base_intensity, special_active_t)
+		intensity = intensity * max_intensity.idle
 	end
 
 	intensity = math.clamp01(intensity)
@@ -246,7 +252,10 @@ ChainWeaponEffects._update_intensity = function (self, dt, t)
 	if intensity_epsilon < intensity_delta or self._force_update then
 		self._intensity = intensity
 
-		WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, "combat_chainsword_throttle", intensity)
+		local wwise_throttle_settings = self._chain_speed_template.sound.throttle
+		local wwise_intensity = math.lerp(wwise_throttle_settings.min, wwise_throttle_settings.max, intensity)
+
+		WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, wwise_throttle_settings.parameter, wwise_intensity)
 
 		local anim_variable = Unit.animation_find_variable(first_person_unit, "throttle")
 
@@ -271,8 +280,10 @@ ChainWeaponEffects._update_intensity = function (self, dt, t)
 	end
 
 	local resistance = is_sawing and 1 - math.random() * 0.1 or 0
+	local wwise_cut_settings = self._chain_speed_template.sound.cut
+	local wwise_resistance = math.lerp(wwise_cut_settings.min, wwise_cut_settings.max, resistance)
 
-	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, "combat_chainsword_cut", resistance)
+	WwiseWorld.set_source_parameter(wwise_world, wielded_idling_source, wwise_cut_settings.parameter, wwise_resistance)
 end
 
 implements(ChainWeaponEffects, WieldableSlotScriptInterface)

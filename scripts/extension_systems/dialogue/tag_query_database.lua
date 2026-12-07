@@ -243,10 +243,6 @@ TagQueryDatabase.define_rule = function (self, rule_definition)
 	local rule_allowed = self:validate_rule(rule_definition)
 
 	if not rule_allowed then
-		if DevParameters.dialogue_enable_loading_logs and not self._rule_id_mapping[rule_definition.name] then
-			Log.info("DialogueSystemDebug", "%q is not allowed to load", rule_definition.name)
-		end
-
 		return
 	end
 
@@ -437,8 +433,7 @@ TagQueryDatabase._iterate_query = function (self, t)
 		return
 	end
 
-	local query_context = query.query_context
-	local source = query_context.source
+	local source = query.source
 	local user_context_list = self._contexts_by_object[source]
 
 	if user_context_list == nil then
@@ -448,7 +443,7 @@ TagQueryDatabase._iterate_query = function (self, t)
 	local nice_array = {}
 
 	nice_array[1] = self.global_context or dummy_table
-	nice_array[2] = query_context or dummy_table
+	nice_array[2] = query or dummy_table
 	nice_array[3] = user_context_list.user_context or dummy_table
 	nice_array[4] = user_context_list.user_memory or dummy_table
 	nice_array[5] = user_context_list.faction_memory or dummy_table

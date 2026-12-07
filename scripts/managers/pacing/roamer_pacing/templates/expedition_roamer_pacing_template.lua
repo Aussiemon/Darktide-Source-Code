@@ -41,57 +41,17 @@ local default_packs = {
 		cultist = RoamerPacks.chaos_poxwalker_encampment,
 	},
 }
-local empty_density_type = {
-	zone_range = {
-		1,
-		1,
-	},
-	num_roamers_range = {
-		renegade = {
-			0,
-			0,
-		},
-		cultist = {
-			0,
-			0,
-		},
-	},
-	roamer_slot_placement_functions = {
-		"circle_placement",
-	},
-	roamer_slot_placement_settings = {
-		circle_placement = {
-			num_slots = 1,
-			position_offset = 1.1,
-		},
-	},
-	packs = {},
-}
 local roamer_pacing_template = {
 	chance_of_encampment = 0,
+	min_members_in_patrol = 1,
 	name = "expedition_roamers",
 	num_encampment_blocked_zones = 30,
+	num_patrols_per_zone = 4,
 	spawn_distance = 75,
 	start_zone_index = 1,
 	use_weighted_sub_zone_positions = true,
 	zone_length = 10,
-	use_num_patrols_override = function ()
-		local heat = Managers.state.pacing:heat()
-
-		if heat > 0 then
-			return Managers.state.pacing:get_table_entry_by_heat_stage({
-				3,
-				2,
-				1,
-				1,
-				1,
-			})
-		end
-
-		return 3
-	end,
 	density_types = {
-		"none",
 		"low",
 		"high",
 	},
@@ -107,7 +67,6 @@ local roamer_pacing_template = {
 	encampment_types = {},
 	density_settings = {
 		{
-			none = empty_density_type,
 			low = {
 				chance_to_skip_limits = 1,
 				zone_range = {
@@ -181,7 +140,6 @@ local roamer_pacing_template = {
 			},
 		},
 		{
-			none = empty_density_type,
 			low = {
 				chance_to_skip_limits = 1,
 				zone_range = {
@@ -255,7 +213,6 @@ local roamer_pacing_template = {
 			},
 		},
 		{
-			none = empty_density_type,
 			low = {
 				chance_to_skip_limits = 1,
 				zone_range = {
@@ -330,7 +287,6 @@ local roamer_pacing_template = {
 			},
 		},
 		{
-			none = empty_density_type,
 			low = {
 				chance_to_skip_limits = 1,
 				zone_range = {
@@ -405,7 +361,6 @@ local roamer_pacing_template = {
 			},
 		},
 		{
-			none = empty_density_type,
 			low = {
 				chance_to_skip_limits = 1,
 				zone_range = {

@@ -491,7 +491,7 @@ MissionBoardViewSettings.view_elements = {
 						local mission_list = parent:_element("mission_list")
 						local is_loading = parent._is_loading
 
-						return not is_loading and mission_list and not mission_list:visible() and not parent._mission_board_options
+						return InputDevice.gamepad_active and not is_loading and mission_list and not mission_list:visible() and not parent._mission_board_options
 					end,
 				},
 				{
@@ -503,7 +503,7 @@ MissionBoardViewSettings.view_elements = {
 						local mission_list = parent:_element("mission_list")
 						local is_loading = parent._is_loading
 
-						return not is_loading and mission_list and mission_list:visible() and not parent._mission_board_options
+						return InputDevice.gamepad_active and not is_loading and mission_list and mission_list:visible() and not parent._mission_board_options
 					end,
 				},
 				{

@@ -36,6 +36,18 @@ local item_source_settings = {
 		display_name = "loc_dlc_cryptic_name_cosmetic_upgrade",
 		dlc_name = "cryptic_cosmetic",
 	},
+	dlc_dauntless = {
+		display_name = "loc_dlc_dauntless_name",
+		dlc_name = "dauntless",
+	},
+	dlc_dauntless_deluxe = {
+		display_name = "loc_dlc_dauntless_name_deluxe",
+		dlc_name = "dauntless_deluxe",
+	},
+	dlc_dauntless_cosmetic = {
+		display_name = "loc_dlc_dauntless_name_cosmetic_upgrade",
+		dlc_name = "dauntless_cosmetic",
+	},
 	credits_store = {
 		display_name = "loc_item_source_credits_cosmetics",
 	},

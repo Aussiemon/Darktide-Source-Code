@@ -71,6 +71,7 @@ local breed_data = {
 	},
 	display_name = BossNameTemplates.spillway_wizard,
 	tags = {
+		[breed_tags.psyker] = true,
 		[breed_tags.lord] = true,
 		[breed_tags.monster] = true,
 		[breed_tags.minion] = true,

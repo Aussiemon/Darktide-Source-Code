@@ -24,6 +24,9 @@ state_machine_settings["content/characters/player/human/third_person/animations/
 state_machine_settings["content/characters/player/ogryn/third_person/animations/grenade"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }
+state_machine_settings["content/characters/player/human/third_person/animations/blessed_grenade"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
 state_machine_settings["content/characters/player/human/third_person/animations/grenade"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }
@@ -57,6 +60,9 @@ state_machine_settings["content/characters/player/ogryn/third_person/animations/
 state_machine_settings["content/characters/player/human/third_person/animations/unarmed_hub"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }
+state_machine_settings["content/characters/player/human/third_person/animations/unarmed_hub_dauntless"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
 state_machine_settings["content/characters/player/ogryn/third_person/animations/unarmed_hub"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }
@@ -64,6 +70,9 @@ state_machine_settings["content/characters/player/human/third_person/animations/
 	blend_time = DEFAULT_BLEND_TIME,
 }
 state_machine_settings["content/characters/player/human/third_person/animations/adamant_drone"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/third_person/animations/dauntless_drone"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }
 state_machine_settings["content/characters/player/human/third_person/animations/auspex_equip"] = {
@@ -76,6 +85,15 @@ state_machine_settings["content/characters/player/human/third_person/animations/
 	blend_time = DEFAULT_BLEND_TIME,
 }
 state_machine_settings["content/characters/player/ogryn/third_person/animations/traps"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/third_person/animations/dauntless_syringe"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/third_person/animations/neural_whip"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/third_person/animations/neural_whip"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }
 

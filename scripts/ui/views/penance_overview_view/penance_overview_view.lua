@@ -433,7 +433,7 @@ PenanceOverviewView._build_category_button_config = function (self)
 				unclaimed_count = 0,
 				category_id = category_id,
 				display_name = category_config.display_name,
-				icon = PenanceOverviewViewSettings.category_icons[category_id] or "content/ui/materials/icons/item_types/upper_bodies",
+				icon = PenanceOverviewViewSettings.category_icons[category_id] or "content/ui/materials/base/ui_default_base",
 				child_categories = {},
 			}
 			category_button_config_by_id[category_id] = category_button_config[#category_button_config]
@@ -2800,20 +2800,21 @@ PenanceOverviewView._delete_penance_category_grid = function (self)
 	self._categories_tab_bar = nil
 end
 
+local BUTTON_SIZE = {
+	60,
+	60,
+}
+local BUTTON_SPACING = 4
+
 PenanceOverviewView._setup_penance_category_buttons = function (self, options)
 	local category_count = #options
-	local button_size = {
-		70,
-		60,
-	}
-	local button_spacing = 4
 	local settings = {
 		grow_vertically = false,
 		horizontal_alignment = "center",
 		vertical_alignment = "top",
 		wrapped_selection = true,
-		button_size = button_size,
-		button_spacing = button_spacing,
+		button_size = BUTTON_SIZE,
+		button_spacing = BUTTON_SPACING,
 		input_label_offset = {
 			25,
 			15,
@@ -2827,11 +2828,10 @@ PenanceOverviewView._setup_penance_category_buttons = function (self, options)
 
 	self._widget_content_by_category = {}
 
-	for i = 1, category_count do
-		local option = options[i]
-		local category_id = option.category_id
+	for ii = 1, category_count do
+		local option = options[ii]
 		local display_name = option.display_name
-		local pressed_callback = callback(self, "on_category_button_pressed", i)
+		local pressed_callback = callback(self, "on_category_button_pressed", ii)
 		local entry_id = categories_tab_bar:add_entry(display_name, pressed_callback, button_template, option.icon)
 		local entry_content = categories_tab_bar:content_by_id(entry_id)
 		local num_total_achievements = option.total_count
@@ -2842,6 +2842,9 @@ PenanceOverviewView._setup_penance_category_buttons = function (self, options)
 		entry_content.text_counter = string.format("%d/%d", num_total_achievements_completed, num_total_achievements)
 		entry_content.has_unclaimed_penances = num_unclaimed_achievements > 0
 		entry_content.has_favorite_penances = num_favorite_achievements > 0
+
+		local category_id = option.category_id
+
 		self._widget_content_by_category[category_id] = entry_content
 	end
 
@@ -2856,7 +2859,7 @@ PenanceOverviewView._setup_penance_category_buttons = function (self, options)
 	self:_select_category(index)
 	self:_update_categories_tab_bar_position()
 
-	self._widgets_by_name.page_header.style.top_bar.size[1] = 32 + category_count * (button_size[1] + button_spacing) + button_spacing
+	self._widgets_by_name.page_header.style.top_bar.size[1] = 32 + category_count * (BUTTON_SIZE[1] + BUTTON_SPACING) + BUTTON_SPACING
 end
 
 PenanceOverviewView._carousel_grid_on_resolution_modified = function (self, scale)

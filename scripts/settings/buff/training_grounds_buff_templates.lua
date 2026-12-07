@@ -81,6 +81,32 @@ templates.tg_on_combat_ability_hook = {
 		Managers.event:trigger("tg_on_combat_ability", params)
 	end,
 }
+templates.tg_maintain_high_ability_resource = {
+	class_name = "proc_buff",
+	predicted = false,
+	proc_events = {
+		[buff_proc_events.on_combat_ability_resource_consumed] = 1,
+		[buff_proc_events.on_grenade_ability_resource_consumed] = 1,
+	},
+	proc_func = function (params, template_data, template_context)
+		template_data.reset_abilities_in = 4
+	end,
+	update_func = function (template_data, template_context, dt, t)
+		if template_data.reset_abilities_in then
+			template_data.reset_abilities_in = template_data.reset_abilities_in - dt
+
+			if template_data.reset_abilities_in < 0 then
+				template_data.reset_abilities_in = nil
+
+				local ability_extension = ScriptUnit.extension(template_context.unit, "ability_system")
+				local ignore_stat_buffs = true
+				local skip_restored_proc_event = true
+
+				ability_extension:restore_ability_resource_percentage("combat_ability", 1, ignore_stat_buffs, skip_restored_proc_event)
+			end
+		end
+	end,
+}
 templates.tg_on_ammo_consumed_hook = {
 	class_name = "proc_buff",
 	predicted = false,

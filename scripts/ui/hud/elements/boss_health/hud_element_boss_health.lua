@@ -1,6 +1,7 @@
 ﻿-- chunkname: @scripts/ui/hud/elements/boss_health/hud_element_boss_health.lua
 
 local Definitions = require("scripts/ui/hud/elements/boss_health/hud_element_boss_health_definitions")
+local GrudgeMarksTemplates = require("scripts/settings/boss/grudge_marks/grudge_marks_templates")
 local HudElementBossHealthSettings = require("scripts/ui/hud/elements/boss_health/hud_element_boss_health_settings")
 local HudElementBossToughnessSettings = require("scripts/ui/hud/elements/boss_health/hud_element_boss_toughness_settings")
 local HudHealthBarLogic = require("scripts/ui/hud/elements/hud_health_bar_logic")
@@ -8,7 +9,13 @@ local UIHudSettings = require("scripts/settings/ui/ui_hud_settings")
 local UISettings = require("scripts/settings/ui/ui_settings")
 local UIWidget = require("scripts/managers/ui/ui_widget")
 local HudElementBossHealth = class("HudElementBossHealth", "HudElementBase")
-local _check_havoc_monster_health
+local _check_havoc_monster_health, _update_grudge_marks, _apply_grudge_marks_to_widget, _sort_target_priority
+local DEFAULT_ADDITIONAL_BARS_ANCHOR = "center"
+local ADDITIONAL_BARS_SETTINGS = {
+	center_x_offset = 170,
+	default_x_offset = 0,
+	x_offset_multipler = 340,
+}
 
 HudElementBossHealth.init = function (self, parent, draw_layer, start_scale)
 	HudElementBossHealth.super.init(self, parent, draw_layer, start_scale, Definitions)
@@ -16,7 +23,9 @@ HudElementBossHealth.init = function (self, parent, draw_layer, start_scale)
 	self._active_targets_array = {}
 	self._active_targets_by_unit = {}
 	self._queued_targets = {}
-	self._max_health_bars = 2
+	self._max_health_bars = 6
+	self._encounter_id = 0
+	self._additional_bars_anchor_point = DEFAULT_ADDITIONAL_BARS_ANCHOR
 
 	self:_setup_widget_groups()
 
@@ -24,6 +33,7 @@ HudElementBossHealth.init = function (self, parent, draw_layer, start_scale)
 
 	event_manager:register(self, "boss_encounter_start", "event_boss_encounter_start")
 	event_manager:register(self, "boss_encounter_end", "event_boss_encounter_end")
+	event_manager:register(self, "event_boss_hud_update_dynamic_bar_anchors", "event_boss_hud_update_dynamic_bar_anchors")
 	self:_set_active(false)
 end
 
@@ -60,6 +70,7 @@ HudElementBossHealth.destroy = function (self, ui_renderer)
 
 	event_manager:unregister(self, "boss_encounter_start")
 	event_manager:unregister(self, "boss_encounter_end")
+	event_manager:unregister(self, "event_boss_hud_update_dynamic_bar_anchors")
 end
 
 HudElementBossHealth.draw = function (self, dt, t, ui_renderer, render_settings, input_service)
@@ -151,7 +162,11 @@ HudElementBossHealth.event_boss_encounter_start = function (self, unit, boss_ext
 
 	local health_bar_logic = HudHealthBarLogic:new(HudElementBossHealthSettings)
 	local toughness_bar_logic = HudHealthBarLogic:new(HudElementBossToughnessSettings)
+
+	self._encounter_id = self._encounter_id + 1
+
 	local target = {
+		num_grudge_marks = 0,
 		health_extension = health_extension,
 		toughness_extension = ScriptUnit.has_extension(unit, "toughness_system"),
 		boss_extension = boss_extension,
@@ -160,10 +175,21 @@ HudElementBossHealth.event_boss_encounter_start = function (self, unit, boss_ext
 		health_bar_logic = health_bar_logic,
 		toughness_bar_logic = toughness_bar_logic,
 		breed = breed,
+		encounter_id = self._encounter_id,
+		buff_extension = ScriptUnit.has_extension(unit, "buff_system"),
+		grudge_mark_template_indices = {},
+		grudge_mark_texts = {
+			"",
+			"",
+			"",
+		},
 	}
 
 	active_targets_by_unit[unit] = target
 	active_targets_array[#active_targets_array + 1] = target
+
+	_sort_target_priority(active_targets_array)
+
 	self._force_update = true
 end
 
@@ -201,6 +227,34 @@ end
 
 local INVULNERABLE_TOUGHNESS_COLOR = UIHudSettings.color_tint_6
 local DEFAULT_TOUGHNESS_COLOR = UIHudSettings.color_tint_secondary_1
+local RITUAL_DAEMONHOST_BREED_NAME = "chaos_mutator_daemonhost"
+local RITUAL_BAR_COLOR_FAST = HudElementBossHealthSettings.ritual_bar_color_fast
+local RITUAL_BAR_COLOR_SLOW = HudElementBossHealthSettings.ritual_bar_color_slow
+local DEFAULT_BOSS_BAR_COLOR = HudElementBossHealthSettings.boss_bar_color_default
+
+local function _health_bar_size_for_group(widget_group_index)
+	if widget_group_index == 1 then
+		return HudElementBossHealthSettings.size
+	end
+
+	if widget_group_index >= 4 then
+		return HudElementBossHealthSettings.size_extra
+	end
+
+	return HudElementBossHealthSettings.size_small
+end
+
+local function _toughness_bar_size_for_group(widget_group_index)
+	if widget_group_index == 1 then
+		return HudElementBossToughnessSettings.size
+	end
+
+	if widget_group_index >= 4 then
+		return HudElementBossToughnessSettings.size_extra
+	end
+
+	return HudElementBossToughnessSettings.size_small
+end
 
 HudElementBossHealth.update = function (self, dt, t, ui_renderer, render_settings, input_service)
 	local is_active = self._is_active
@@ -209,46 +263,62 @@ HudElementBossHealth.update = function (self, dt, t, ui_renderer, render_setting
 		return
 	end
 
-	local widget_groups = self._widget_groups
 	local active_targets_array = self._active_targets_array
 	local num_active_targets = #active_targets_array
 	local num_health_bars_to_update = math.min(num_active_targets, self._max_health_bars)
 
 	for i = 1, num_health_bars_to_update do
 		local widget_group_index = num_active_targets > 1 and i + 1 or i
-		local widget_group = widget_groups[widget_group_index]
+		local widget_group = self:_get_or_create_widget_group(widget_group_index)
 		local target = active_targets_array[i]
 		local unit = target.unit
+		local is_health_alive = HEALTH_ALIVE[unit]
 
-		if ALIVE[unit] then
+		if is_health_alive then
 			local localized_display_name = target.localized_display_name
 
 			widget_group.health.content.text = localized_display_name
 
-			local health_extension = ScriptUnit.has_extension(unit, "health_system")
+			_update_grudge_marks(target)
+			_apply_grudge_marks_to_widget(widget_group.health, target, widget_group_index)
+		end
+
+		local health_extension = ALIVE[unit] and ScriptUnit.has_extension(unit, "health_system")
+
+		if health_extension then
 			local health_bar_logic = target.health_bar_logic
+			local max_health_percentage = 1
+			local current_health_percentage = is_health_alive and health_extension:current_health_percent() or 0
 
-			if health_extension then
-				local max_health_percentage = 1
-				local current_health_percentage = health_extension:current_health_percent()
+			health_bar_logic:update(dt, t, current_health_percentage, max_health_percentage)
 
-				health_bar_logic:update(dt, t, current_health_percentage, max_health_percentage)
+			local health_fraction, health_ghost_fraction, health_max_fraction = health_bar_logic:animated_health_fractions()
 
-				local health_fraction, health_ghost_fraction, health_max_fraction = health_bar_logic:animated_health_fractions()
+			if self._force_update then
+				health_fraction = health_fraction or current_health_percentage
+				health_ghost_fraction = health_ghost_fraction or current_health_percentage
+				health_max_fraction = health_max_fraction or max_health_percentage
+			end
 
-				if self._force_update then
-					health_fraction = health_fraction or current_health_percentage
-					health_ghost_fraction = health_ghost_fraction or current_health_percentage
-					health_max_fraction = health_max_fraction or max_health_percentage
-				end
+			if health_fraction and health_ghost_fraction then
+				local widget = widget_group.health
+				local bar_size = _health_bar_size_for_group(widget_group_index)
+				local bar_width = bar_size[1]
 
-				if health_fraction and health_ghost_fraction then
-					local widget = widget_group.health
-					local bar_size = widget_group_index == 1 and HudElementBossHealthSettings.size or HudElementBossHealthSettings.size_small
-					local bar_width = bar_size[1]
+				self:_apply_widget_bar_fractions(widget, bar_width, health_fraction, health_ghost_fraction, health_max_fraction)
+			end
+		end
 
-					self:_apply_widget_bar_fractions(widget, bar_width, health_fraction, health_ghost_fraction, health_max_fraction)
-				end
+		if is_health_alive then
+			local bar_style = widget_group.health.style.bar
+
+			if target.breed.name == RITUAL_DAEMONHOST_BREED_NAME then
+				local game_session, game_object_id = Managers.state.game_session:game_session(), Managers.state.unit_spawner:game_object_id(unit)
+				local is_full_speed = GameSession.game_object_field(game_session, game_object_id, "ritual_full_speed")
+
+				bar_style.color = is_full_speed and RITUAL_BAR_COLOR_FAST or RITUAL_BAR_COLOR_SLOW
+			else
+				bar_style.color = DEFAULT_BOSS_BAR_COLOR
 			end
 
 			local boss_extension = target.boss_extension
@@ -289,7 +359,7 @@ HudElementBossHealth.update = function (self, dt, t, ui_renderer, render_setting
 						widget.visible = true
 					end
 
-					local bar_size = widget_group_index == 1 and HudElementBossToughnessSettings.size or HudElementBossToughnessSettings.size_small
+					local bar_size = _toughness_bar_size_for_group(widget_group_index)
 					local bar_width = bar_size[1]
 
 					self:_apply_widget_bar_fractions(widget, bar_width, toughness_fraction, toughness_ghost_fraction, toughness_max_fraction)
@@ -300,6 +370,12 @@ HudElementBossHealth.update = function (self, dt, t, ui_renderer, render_setting
 				if widget.visible then
 					widget.visible = false
 				end
+			end
+		else
+			local widget = widget_group.toughness
+
+			if widget.visible then
+				widget.visible = false
 			end
 		end
 	end
@@ -315,11 +391,10 @@ HudElementBossHealth._draw_widgets = function (self, dt, t, input_service, ui_re
 	local active_targets_array = self._active_targets_array
 	local num_active_targets = #active_targets_array
 	local num_health_bars_to_update = math.min(num_active_targets, self._max_health_bars)
-	local widget_groups = self._widget_groups
 
 	for i = 1, num_health_bars_to_update do
 		local widget_group_index = num_active_targets > 1 and i + 1 or i
-		local widget_group = widget_groups[widget_group_index]
+		local widget_group = self:_get_or_create_widget_group(widget_group_index)
 		local target = active_targets_array[i]
 		local unit = target.unit
 
@@ -360,6 +435,83 @@ HudElementBossHealth._apply_widget_bar_fractions = function (self, widget, bar_w
 	widget.style.max.size[1] = max_width
 end
 
+HudElementBossHealth.event_boss_hud_update_dynamic_bar_anchors = function (self, value)
+	if value then
+		self._additional_bars_anchor_point = value
+	end
+
+	local position_setting = self._additional_bars_anchor_point
+	local target_scenegraph_id = "extra_anchor_" .. position_setting
+	local text_align = position_setting
+	local text_offset_x = 0
+
+	if position_setting == "center" then
+		text_align = "center"
+	elseif position_setting == "left" then
+		text_offset_x = 10
+	elseif position_setting == "right" then
+		text_offset_x = -10
+	end
+
+	local widget_groups = self._widget_groups
+	local left_right_index = 0
+
+	for i = 4, #widget_groups do
+		local group = widget_groups[i]
+		local dynamic_index = i - 3
+
+		group.health.scenegraph_id = target_scenegraph_id
+		group.toughness.scenegraph_id = target_scenegraph_id
+
+		local base_y = position_setting == "center" and 180 or 250
+		local y_offset = position_setting == "center" and base_y or base_y + (dynamic_index - 1) * 70
+		local x_offset = 0
+
+		if position_setting == "center" then
+			if i % 2 == 0 then
+				left_right_index = left_right_index + 1
+				x_offset = ADDITIONAL_BARS_SETTINGS.center_x_offset + ADDITIONAL_BARS_SETTINGS.x_offset_multipler * math.clamp(left_right_index - 1, 0, #widget_groups)
+			else
+				x_offset = -1 * ADDITIONAL_BARS_SETTINGS.center_x_offset + -1 * ADDITIONAL_BARS_SETTINGS.x_offset_multipler * math.clamp(left_right_index - 1, 0, #widget_groups)
+			end
+		end
+
+		group.health.offset[2] = y_offset
+		group.toughness.offset[2] = y_offset + -14
+		group.health.offset[1] = x_offset
+		group.toughness.offset[1] = x_offset
+
+		local text_style = group.health.style.text
+
+		text_style.horizontal_alignment = text_align
+		text_style.text_horizontal_alignment = text_align
+		text_style.offset[1] = text_offset_x
+		text_style.font_size = 16
+	end
+end
+
+HudElementBossHealth._get_or_create_widget_group = function (self, widget_group_index)
+	local widget_groups = self._widget_groups
+
+	if widget_groups[widget_group_index] then
+		return widget_groups[widget_group_index]
+	end
+
+	local dynamic_index = widget_group_index - 3
+	local definitions = self._definitions.right_side_widget_template
+	local name_suffix = "_dynamic_" .. dynamic_index
+	local new_group = {
+		health = self:_create_widget("health" .. name_suffix, definitions.health),
+		toughness = self:_create_widget("toughness" .. name_suffix, definitions.toughness),
+	}
+
+	widget_groups[widget_group_index] = new_group
+
+	self:event_boss_hud_update_dynamic_bar_anchors()
+
+	return new_group
+end
+
 function _check_havoc_monster_health(initial_max_health, max_health, breed, localized_display_name)
 	local havoc_extension = Managers.state.game_mode:game_mode():extension("havoc")
 
@@ -385,6 +537,128 @@ function _check_havoc_monster_health(initial_max_health, max_health, breed, loca
 	end
 
 	return localized_display_name
+end
+
+local MAX_GRUDGE_MARK_SLOTS = 3
+local GRUDGE_MARK_SLOT_LAYOUTS = {
+	Horizontal = {
+		{
+			0,
+		},
+		{
+			-0.5,
+			0.5,
+		},
+		{
+			-1,
+			0,
+			1,
+		},
+	},
+	Vertical = {
+		{
+			0.1,
+		},
+		{
+			0.1,
+			0.25,
+		},
+		{
+			0.1,
+			0.25,
+			0.4,
+		},
+	},
+}
+
+local function _grudge_mark_display_name(template)
+	local loc_string = template.loc_string
+
+	if string.sub(loc_string, 1, 4) ~= "loc_" then
+		return loc_string
+	end
+
+	return Localize(loc_string)
+end
+
+function _update_grudge_marks(target)
+	local buff_extension = target.buff_extension
+
+	if not buff_extension then
+		return
+	end
+
+	local active_template_indices = target.grudge_mark_template_indices
+	local num_active = 0
+	local has_changed = false
+
+	for i = 1, #GrudgeMarksTemplates do
+		if buff_extension:has_buff_using_buff_template(GrudgeMarksTemplates[i].buff_name) then
+			num_active = num_active + 1
+
+			if active_template_indices[num_active] ~= i then
+				active_template_indices[num_active] = i
+				has_changed = true
+			end
+		end
+	end
+
+	for i = #active_template_indices, num_active + 1, -1 do
+		active_template_indices[i] = nil
+		has_changed = true
+	end
+
+	if not has_changed then
+		return
+	end
+
+	local grudge_mark_texts = target.grudge_mark_texts
+
+	for i = 1, MAX_GRUDGE_MARK_SLOTS do
+		local template_index = active_template_indices[i]
+
+		grudge_mark_texts[i] = template_index and _grudge_mark_display_name(GrudgeMarksTemplates[template_index]) or ""
+	end
+
+	target.num_grudge_marks = math.min(num_active, MAX_GRUDGE_MARK_SLOTS)
+end
+
+function _apply_grudge_marks_to_widget(widget, target, widget_group_index)
+	local content = widget.content
+	local style = widget.style
+	local grudge_mark_texts = target.grudge_mark_texts
+	local direction = widget_group_index == 1 and "Horizontal" or "Vertical"
+	local layout = GRUDGE_MARK_SLOT_LAYOUTS[direction][target.num_grudge_marks]
+
+	for i = 1, MAX_GRUDGE_MARK_SLOTS do
+		local slot_id = "grudge_mark_" .. i
+		local slot_style = style[slot_id]
+
+		content[slot_id] = grudge_mark_texts[i]
+
+		local slot_position = layout and layout[i]
+
+		if slot_style and slot_position then
+			if widget_group_index == 1 then
+				slot_style.offset[1] = slot_style.grudge_mark_base_offset_x + slot_position * slot_style.grudge_mark_spacing
+			else
+				slot_style.offset[2] = slot_position * slot_style.grudge_mark_spacing
+			end
+		end
+	end
+end
+
+function _sort_target_priority(active_targets_array)
+	table.sort(active_targets_array, function (a, b)
+		local a_prio = a.breed.boss_health_bar_priority or 0
+		local b_prio = b.breed.boss_health_bar_priority or 0
+
+		if a_prio == b_prio then
+			return a.encounter_id < b.encounter_id
+		end
+
+		return b_prio < a_prio
+	end)
 end
 
 return HudElementBossHealth

@@ -64,6 +64,7 @@ ThirdPersonLookDeltaAnimationControl.update = function (self, dt, t, game_object
 	local look_delta_y = math.lerp(self._look_delta_y, wanted_look_delta_y, lerp_constant_y)
 	local world_look_delta_y = Vector3.dot(Vector3.normalize(Vector3.flat(Quaternion.forward(rotation))), Quaternion.up(rotation))
 
+	world_look_delta_y = math.clamp(world_look_delta_y, -1, 1)
 	look_delta_x = math.min(1, math.abs(look_delta_x)) * math.sign(look_delta_x)
 	look_delta_y = math.min(1, math.abs(look_delta_y)) * math.sign(look_delta_y)
 	self._look_delta_x = look_delta_x

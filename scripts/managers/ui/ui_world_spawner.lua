@@ -343,10 +343,9 @@ local function numeric_animation_data(default)
 	}
 end
 
-UIWorldSpawner.create_viewport = function (self, camera_unit, viewport_name, viewport_type, viewport_layer, shading_environment, shading_callback, render_targets)
-	local world = self._world
-
+UIWorldSpawner.destroy_viewport = function (self)
 	if self._viewport then
+		local world = self._world
 		local ignore_camera_destruction = self._ignore_camera_destruction
 
 		ScriptWorld.destroy_viewport(world, self._viewport_name, ignore_camera_destruction)
@@ -354,6 +353,12 @@ UIWorldSpawner.create_viewport = function (self, camera_unit, viewport_name, vie
 		self._viewport = nil
 		self._viewport_name = nil
 	end
+end
+
+UIWorldSpawner.create_viewport = function (self, camera_unit, viewport_name, viewport_type, viewport_layer, shading_environment, shading_callback, render_targets)
+	self:destroy_viewport()
+
+	local world = self._world
 
 	shading_callback = shading_callback or callback(self, "_shading_callback")
 	self._ignore_camera_destruction = camera_unit ~= nil
@@ -861,14 +866,7 @@ UIWorldSpawner.destroy = function (self)
 		self._unit_spawner = nil
 	end
 
-	if self._viewport then
-		local ignore_camera_destruction = self._ignore_camera_destruction
-
-		ScriptWorld.destroy_viewport(world, self._viewport_name, ignore_camera_destruction)
-
-		self._viewport = nil
-		self._viewport_name = nil
-	end
+	self:destroy_viewport()
 
 	if self._level then
 		ScriptWorld.destroy_level(world, self._level_name)

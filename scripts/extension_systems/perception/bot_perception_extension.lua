@@ -33,6 +33,7 @@ BotPerceptionExtension.init = function (self, extension_init_context, unit, exte
 	self._threat_config = threat_config
 	self._threat_decay_disabled = threat_config.decay_disabled
 	self._threat_units = {}
+	self._is_perception_disabled = false
 	self._target_selection_template = breed.target_selection_template
 	self._side_system = Managers.state.extension:system("side_system")
 	self._slot_system = Managers.state.extension:system("slot_system")
@@ -100,6 +101,14 @@ BotPerceptionExtension.enemies_in_proximity = function (self)
 	return self._enemies_in_proximity, self._num_enemies_in_proximity
 end
 
+BotPerceptionExtension.is_perception_disabled = function (self)
+	return self._is_perception_disabled
+end
+
+BotPerceptionExtension.set_perception_disabled = function (self, value)
+	self._is_perception_disabled = value
+end
+
 local broadphase_results = {}
 local FORCED_PRIO_UPDATE_RANGE = 0.75
 
@@ -150,6 +159,8 @@ BotPerceptionExtension.update = function (self, unit, dt, t)
 	self:_update_target_ally(unit, position, perception_component, side, bot_group, t)
 	self:_update_target_level_unit(unit, position, perception_component, t)
 end
+
+local EMPTY_TARGET_UNITS = {}
 
 BotPerceptionExtension._update_target_enemy = function (self, self_unit, self_position, perception_component, behavior_component, enemies_in_proximity, side, bot_group, dt, t)
 	local threat_decay_disabled = self._threat_decay_disabled
@@ -203,10 +214,11 @@ BotPerceptionExtension._update_target_enemy = function (self, self_unit, self_po
 	end
 
 	local breed = self._breed
-	local target_units = side.ai_target_units
+	local target_units = self._is_perception_disabled and EMPTY_TARGET_UNITS or side.ai_target_units
+	local threat_units = self._is_perception_disabled and EMPTY_TARGET_UNITS or self._threat_units
 	local template = self._target_selection_template
 
-	template(self_unit, self_position, side, perception_component, behavior_component, breed, target_units, t, self._threat_units, bot_group, self._target_selection_debug_info)
+	template(self_unit, self_position, side, perception_component, behavior_component, breed, target_units, t, threat_units, bot_group, self._target_selection_debug_info)
 	self:_update_incoming_projectile(self_unit, self_position, perception_component, bot_group)
 end
 

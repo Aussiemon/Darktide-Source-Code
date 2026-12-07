@@ -639,6 +639,30 @@ local widget_definitions = {
 		},
 		{
 			pass_type = "texture",
+			style_id = "glyphs_icon",
+			value = "content/ui/materials/icons/weapons/masteries/pattern_panel_container",
+			value_id = "glyphs_icon",
+			style = {
+				horizontal_alignment = "center",
+				size = {
+					370,
+					320,
+				},
+				offset = {
+					0,
+					29,
+					2,
+				},
+				material_values = {
+					lerp_t = 0,
+					texture_complete = "content/ui/textures/effects/masteries/pattern_panel_glyphs_complete",
+					texture_incomplete = nil,
+					texture_mask = "content/ui/textures/effects/masteries/pattern_panel_glyphs_complete_mask",
+				},
+			},
+		},
+		{
+			pass_type = "texture",
 			style_id = "pattern_icon",
 			value = "content/ui/materials/icons/weapons/masteries/pattern_panel_container",
 			value_id = "pattern_icon",
@@ -654,17 +678,12 @@ local widget_definitions = {
 					2,
 				},
 				material_values = {
-					lerp_t = 1,
-					weapon_texture_complete = nil,
-					weapon_texture_incomplete = nil,
-					weapon_texture_mask = nil,
+					lerp_t = 0,
+					texture_complete = nil,
+					texture_incomplete = nil,
+					texture_mask = nil,
 				},
 			},
-			visibility_function = function (content, style)
-				local material_values = style.material_values
-
-				return not not material_values.weapon_texture_complete and not not material_values.weapon_texture_incomplete and not not material_values.weapon_texture_mask
-			end,
 		},
 	}, "mastery_info", {
 		visible = false,

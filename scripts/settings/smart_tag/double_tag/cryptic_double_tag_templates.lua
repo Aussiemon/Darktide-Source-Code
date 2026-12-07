@@ -10,11 +10,18 @@ local special_rules = SpecialRulesSettings.special_rules
 local vo_concepts = VoQueryConstants.concepts
 local templates = {
 	hacking_over_here_companion = {
-		can_override = true,
 		group = "hacking",
 		is_cancelable = false,
 		lifetime = 10,
 		override_ui_interaction_type = "hacking_companion",
+		can_override = {
+			allowed_own_tags = {
+				hacking_over_here = true,
+			},
+			allowed_other_tags = {
+				hacking_over_here = true,
+			},
+		},
 		voice_tag_concept = vo_concepts.on_demand_vo_tag_item,
 		start = function (tag, tagger_unit)
 			if not tag._is_server then
@@ -65,15 +72,20 @@ local templates = {
 		end,
 	},
 	servo_skull_enemy_companion_target = {
-		can_override = true,
 		display_name = "loc_smart_tag_type_threat",
 		group = "double_tag",
 		lifetime = 25,
+		marker_icon = "content/ui/materials/hud/tagging/tag_enemy_debuff",
 		marker_type = "unit_threat_companion",
-		target_unit_outline = "adamant_smart_tag",
+		target_unit_outline = "companion_order_target",
 		voice_tag_concept = vo_concepts.on_demand_vo_tag_enemy,
 		sound_enter_tagger = UISoundEvents.smart_tag_location_threat_enter,
 		sound_enter_others = UISoundEvents.smart_tag_location_threat_enter_others,
+		can_override = {
+			allowed_own_tags = {
+				enemy_over_here = true,
+			},
+		},
 		start = function (tag, tagger_unit)
 			if not tag._is_server then
 				return

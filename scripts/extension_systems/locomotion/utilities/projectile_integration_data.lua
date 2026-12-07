@@ -18,6 +18,7 @@ local integration_data_interface = {
 	"projectile_unit",
 	"rotate_towards_direction",
 	"flat_look_rotation",
+	"upright_rate",
 	"damage_extension",
 	"fx_extension",
 	"suppression_settings",
@@ -91,6 +92,7 @@ ProjectileIntegrationData.allocate_integration_data = function (store_data)
 	integration_data.bounced_this_frame = false
 	integration_data.rotate_towards_direction = nil
 	integration_data.flat_look_rotation = nil
+	integration_data.upright_rate = nil
 	integration_data.hit_zone_priority = nil
 	integration_data.number_of_bounces = 0
 	integration_data.collision_scratchpad = {}
@@ -132,8 +134,6 @@ end
 ProjectileIntegrationData.fill_integration_data = function (integration_data, owner_unit, projectile_unit, locomotion_template, radius, mass, position, rotation, direction, speed, angular_velocity, target_unit, target_position)
 	local integrator_parameters = locomotion_template.integrator_parameters
 	local true_flight_template = integrator_parameters.true_flight_template
-	local air_density = integrator_parameters.air_density
-	local drag_coefficient = integrator_parameters.drag_coefficient
 	local gravity = integrator_parameters.gravity
 	local coefficient_of_restitution = integrator_parameters.coefficient_of_restitution
 	local max_hit_count = integrator_parameters.max_hit_count
@@ -142,8 +142,9 @@ ProjectileIntegrationData.fill_integration_data = function (integration_data, ow
 	local use_generous_bouncing = integrator_parameters.use_generous_bouncing
 	local rotate_towards_direction = integrator_parameters.rotate_towards_direction
 	local flat_look_rotation = integrator_parameters.flat_look_rotation
+	local upright_rate = integrator_parameters.upright_rate
 	local hit_zone_priority = integrator_parameters.hit_zone_priority
-	local air_drag = drag_coefficient and 0.5 * drag_coefficient * (math.pi * radius * radius) * air_density / mass or 0
+	local air_drag = ProjectileIntegrationData.air_drag(integrator_parameters, mass, radius)
 	local velocity = speed * direction
 
 	integration_data.previous_position = position
@@ -169,6 +170,7 @@ ProjectileIntegrationData.fill_integration_data = function (integration_data, ow
 	integration_data.have_bounced = nil
 	integration_data.rotate_towards_direction = rotate_towards_direction
 	integration_data.flat_look_rotation = flat_look_rotation
+	integration_data.upright_rate = upright_rate
 	integration_data.hit_zone_priority = hit_zone_priority
 	integration_data.last_hit_detection_position = position
 	integration_data.integrator_parameters = integrator_parameters
@@ -249,6 +251,12 @@ ProjectileIntegrationData.mass_radius = function (locomotion_template, optional_
 	end
 
 	return mass, radius
+end
+
+ProjectileIntegrationData.air_drag = function (integrator_parameters, mass, radius)
+	local drag_coefficient = integrator_parameters.drag_coefficient
+
+	return drag_coefficient and 0.5 * drag_coefficient * (math.pi * radius * radius) * integrator_parameters.air_density / mass or 0
 end
 
 return ProjectileIntegrationData

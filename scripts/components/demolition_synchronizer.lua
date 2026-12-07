@@ -18,8 +18,9 @@ DemolitionSynchronizer.init = function (self, unit, is_server)
 		local stage_end_delay = self:get_data(unit, "stage_end_delay")
 		local segment_end_delay = self:get_data(unit, "segment_end_delay")
 		local auto_start = self:get_data(unit, "automatic_start")
+		local override_group_locality = self:get_data(unit, "override_objective_group_locality")
 
-		demolition_synchronizer_extension:setup_from_component(objective_name, total_segments, shuffle_segments, lock_last_segment, stage_end_delay, segment_end_delay, auto_start)
+		demolition_synchronizer_extension:setup_from_component(objective_name, total_segments, shuffle_segments, lock_last_segment, stage_end_delay, segment_end_delay, auto_start, override_group_locality)
 
 		self._demolition_synchronizer_extension = demolition_synchronizer_extension
 	end
@@ -56,6 +57,23 @@ DemolitionSynchronizer.component_data = {
 		ui_name = "Objective Name",
 		ui_type = "text_box",
 		value = "default",
+	},
+	override_objective_group_locality = {
+		ui_name = "Override Objective Group Locality",
+		ui_type = "combo_box",
+		value = false,
+		options_keys = {
+			"No Override",
+			"Global",
+			"Level",
+			"Sublevel",
+		},
+		options_values = {
+			false,
+			"global",
+			"level",
+			"sub_level",
+		},
 	},
 	total_segments = {
 		decimals = 0,

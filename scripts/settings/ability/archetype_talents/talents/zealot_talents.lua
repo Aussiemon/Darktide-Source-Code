@@ -40,7 +40,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.zealot_targeted_dash.cooldown,
+					value = PlayerAbilities.zealot_targeted_dash.resource_cost_per_charge,
 				},
 			},
 			player_ability = {
@@ -54,7 +54,6 @@ local archetype_talents = {
 		zealot_shock_grenade = {
 			description = "loc_ability_shock_grenade_description",
 			display_name = "loc_ability_shock_grenade",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/zealot/zealot_blitz_stun_grenade",
 			name = "G-Ability - Shock Grenade",
 			player_ability = {
@@ -148,7 +147,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.zealot_relic.cooldown,
+					value = PlayerAbilities.zealot_relic.resource_cost_per_charge,
 				},
 			},
 			special_rule = {
@@ -168,7 +167,6 @@ local archetype_talents = {
 		zealot_flame_grenade = {
 			description = "loc_talent_ability_fire_grenade_desc",
 			display_name = "loc_talent_ability_fire_grenade",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/zealot_3/zealot_3_tactical",
 			name = "G-Ability - Flame Grenade",
 			format_values = {
@@ -198,7 +196,6 @@ local archetype_talents = {
 		zealot_throwing_knives = {
 			description = "loc_ability_zealot_throwing_knifes_desc",
 			display_name = "loc_ability_zealot_throwing_knifes",
-			hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 			icon = "content/ui/textures/icons/talents/zealot_2/zealot_2_tactical",
 			name = "G-Ability - Throwing Knives",
 			format_values = {
@@ -320,7 +317,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.zealot_invisibility.cooldown,
+					value = PlayerAbilities.zealot_invisibility.resource_cost_per_charge,
 				},
 			},
 			player_ability = {
@@ -415,7 +412,7 @@ local archetype_talents = {
 				},
 				cooldown = {
 					format_type = "number",
-					value = PlayerAbilities.zealot_targeted_dash_improved.cooldown,
+					value = PlayerAbilities.zealot_targeted_dash_improved.resource_cost_per_charge,
 				},
 			},
 			player_ability = {
@@ -723,7 +720,7 @@ local archetype_talents = {
 			},
 		},
 		zealot_channel_grants_toughness_damage_reduction = {
-			description = "loc_talent_zealot_zealot_channel_defensive_desc ",
+			description = "loc_talent_zealot_zealot_channel_defensive_desc",
 			display_name = "loc_talent_zealot_zealot_channel_grants_defensive_buff",
 			icon = "content/ui/textures/icons/talents/zealot_2/zealot_2_base_3",
 			name = "Bolstering Prayer grants a stacking toughness damage reduction buff",
@@ -792,6 +789,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "zealot_coherency_toughness_damage_resistance",
 				identifier = "zealot_aura",
+				is_aura = true,
 				priority = 1,
 			},
 			passive = {
@@ -818,6 +816,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "zealot_coherency_toughness_damage_resistance_improved",
 				identifier = "zealot_aura",
+				is_aura = true,
 				priority = 2,
 			},
 			passive = {
@@ -833,6 +832,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "zealot_preacher_coherency_corruption_healing",
 				identifier = "zealot_aura",
+				is_aura = true,
 				priority = 1,
 			},
 		},
@@ -854,6 +854,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "zealot_preacher_coherency_corruption_healing_improved",
 				identifier = "zealot_aura",
+				is_aura = true,
 				priority = 2,
 			},
 		},
@@ -878,6 +879,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "zealot_stamina_cost_multiplier_aura",
 				identifier = "zealot_aura",
+				is_aura = true,
 				priority = 2,
 			},
 		},
@@ -899,6 +901,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "zealot_always_in_coherency_buff",
 				identifier = "zealot_aura",
+				is_aura = true,
 				priority = 2,
 			},
 			passive = {
@@ -918,6 +921,7 @@ local archetype_talents = {
 			coherency = {
 				buff_template_name = "zealot_always_in_coherency_buff",
 				identifier = "zealot_aura",
+				is_aura = true,
 				priority = 2,
 			},
 		},
@@ -940,6 +944,14 @@ local archetype_talents = {
 			passive = {
 				buff_template_name = "zealot_martyrdom_base",
 				identifier = "zealot_martyrdom_base",
+			},
+			special_rule = {
+				identifier = {
+					"zealot_martyrdom",
+				},
+				special_rule_name = {
+					special_rules.zealot_martyrdom,
+				},
 			},
 		},
 		zealot_quickness_passive = {
@@ -1434,7 +1446,6 @@ local archetype_talents = {
 		zealot_attack_speed = {
 			description = "loc_talent_zealot_speed_desc",
 			display_name = "loc_talent_zealot_attack_speed",
-			hud_icon = "content/ui/materials/icons/abilities/default",
 			icon = "content/ui/textures/icons/talents/zealot_2/zealot_2_base_4",
 			name = "Increase Melee Attack Speed",
 			format_values = {
@@ -3375,33 +3386,6 @@ local archetype_talents = {
 				more_health = {
 					format_type = "percentage",
 					value = talent_settings.zealot_resist_death_subnodes.heal_percent_kill,
-				},
-			},
-		},
-		zealot_resist_death_recuperate = {
-			description = "loc_talent_zealot_resist_death_recuperate_desc",
-			display_name = "loc_talent_zealot_resist_death_recuperate",
-			name = "zealot_resist_death_recuperate",
-			passive = {
-				buff_template_name = "zealot_resist_death_recuperate",
-				identifier = "zealot_resist_death_recuperate",
-			},
-			special_rule = {
-				identifier = "zealot_resist_death_staggers",
-				special_rule_name = special_rules.zealot_resist_death_staggers,
-			},
-			format_values = {
-				talent_name = {
-					format_type = "loc_string",
-					value = "loc_talent_zealot_resist_death",
-				},
-				health = {
-					format_type = "percentage",
-					value = talent_settings.zealot_resist_death_subnodes.recuperate_percentage,
-				},
-				duration = {
-					format_type = "number",
-					value = talent_settings.zealot_resist_death_subnodes.recuperate_duration,
 				},
 			},
 		},

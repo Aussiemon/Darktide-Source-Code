@@ -71,6 +71,65 @@ MoodHandler.update_moods = function (self, blend_list, moods_data)
 	self:_blend_list(blend_list, moods_data)
 end
 
+MoodHandler.cleanup_moods = function (self, moods_data)
+	local player = self._player
+	local world = self._world
+	local wwise_world = self._wwise_world
+
+	for mood_type, mood_data in pairs(moods_data) do
+		local removing_mood_settings = moods[mood_type]
+
+		if mood_data.status == mood_status.active then
+			local sound_stop_event = removing_mood_settings.sound_stop_event
+
+			if sound_stop_event then
+				local sound_stop_event_func = removing_mood_settings.sound_stop_event_func
+
+				if not sound_stop_event_func or sound_stop_event_func(player.player_unit) then
+					WwiseWorld.trigger_resource_event(wwise_world, sound_stop_event)
+				end
+			end
+
+			local looping_sound_stop_events = removing_mood_settings.looping_sound_stop_events
+
+			if looping_sound_stop_events then
+				for i = 1, #looping_sound_stop_events do
+					local sound_event = looping_sound_stop_events[i]
+
+					WwiseWorld.trigger_resource_event(wwise_world, sound_event)
+				end
+			end
+
+			local wwise_state = removing_mood_settings.wwise_state
+
+			if wwise_state then
+				Wwise.set_state(wwise_state.group, wwise_state.off_state)
+			end
+		end
+	end
+
+	local looping_particles_per_mood = self._looping_particles
+
+	for removing_mood, looping_particles in pairs(looping_particles_per_mood) do
+		for i = #looping_particles, 1, -1 do
+			local particle_id = looping_particles[i]
+
+			World.destroy_particles(world, particle_id)
+
+			looping_particles[i] = nil
+
+			local removing_mood_settings = moods[removing_mood]
+			local particles_material_scalars = removing_mood_settings.particles_material_scalars or removing_mood_settings.particle_material_scalar_funcs
+
+			if particles_material_scalars then
+				for j = 1, #particles_material_scalars do
+					table.clear(self._particle_material_scalar_values[removing_mood][j])
+				end
+			end
+		end
+	end
+end
+
 MoodHandler.remove_all_moods = function (self, moods_data)
 	local player = self._player
 	local wwise_world = self._wwise_world
@@ -321,6 +380,7 @@ MoodHandler._update_particles = function (self, added_moods, removing_moods, rem
 	end
 
 	for removed_mood, _ in pairs(removed_moods) do
+		local removed_mood_settings = moods[removed_mood]
 		local looping_particles = self._looping_particles[removed_mood]
 
 		for i = #looping_particles, 1, -1 do

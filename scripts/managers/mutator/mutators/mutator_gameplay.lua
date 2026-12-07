@@ -42,12 +42,13 @@ MutatorGameplay.activate = function (self)
 		return
 	end
 
-	Managers.event:register(self, "mutator_gameplay_start_module", "_on_event_mutator_gameplay_start_module")
-	Managers.event:register(self, "mutator_gameplay_stop_module", "_on_event_mutator_gameplay_stop_module")
 	Managers.event:register(self, "mutator_pickup_collected", "_on_event_mutator_pickup_collected")
 
 	if start_module_on_activate then
 		self:_on_event_mutator_gameplay_start_module(self._world)
+	else
+		Managers.event:register(self, "mutator_gameplay_start_module", "_on_event_mutator_gameplay_start_module")
+		Managers.event:register(self, "mutator_gameplay_stop_module", "_on_event_mutator_gameplay_stop_module")
 	end
 end
 
@@ -60,8 +61,11 @@ MutatorGameplay.deactivate = function (self)
 	Managers.state.mutator:unregister_client_rpcs(self, unpack(CLIENT_RPCS))
 
 	if self._is_server then
-		Managers.event:unregister(self, "mutator_gameplay_start_module")
-		Managers.event:unregister(self, "mutator_gameplay_stop_module")
+		if not self._template.gameplay_template.start_module_on_activate then
+			Managers.event:unregister(self, "mutator_gameplay_start_module")
+			Managers.event:unregister(self, "mutator_gameplay_stop_module")
+		end
+
 		Managers.event:unregister(self, "mutator_pickup_collected")
 	end
 
@@ -117,7 +121,7 @@ end
 MutatorGameplay.gameplay_instance = function (self, instance_key)
 	local gameplay_instance = self._gameplay_instances[instance_key]
 
-	return gameplay_instance, gameplay_instance and not gameplay_instance.__destroyed
+	return gameplay_instance, gameplay_instance and not gameplay_instance.__deleted
 end
 
 MutatorGameplay.get_gameplay_settings = function (self)

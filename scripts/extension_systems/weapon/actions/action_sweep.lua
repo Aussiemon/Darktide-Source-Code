@@ -169,6 +169,7 @@ ActionSweep.init = function (self, action_context, action_params, action_setting
 	local visual_loadout_extension = ScriptUnit.has_extension(self._player_unit, "visual_loadout_system")
 
 	self._wieldable_slot_scripts = visual_loadout_extension:current_wielded_slot_scripts()
+	self._block_component.is_blocking = false
 
 	local collision_settings = action_settings.collision_settings
 
@@ -273,6 +274,10 @@ ActionSweep.start = function (self, action_settings, t, time_scale, action_start
 		self._weapon_action_component.special_active_at_start = false
 	end
 
+	if action_settings.block_during_sweep then
+		self._block_component.is_blocking = true
+	end
+
 	local fx_extension = self._fx_extension
 	local special_active = self._inventory_slot_component.special_active
 	local sweep_fx_source_name = self._sweep_fx_source_name
@@ -288,6 +293,7 @@ ActionSweep.start = function (self, action_settings, t, time_scale, action_start
 	local param_table = buff_extension:request_proc_event_param_table()
 
 	if param_table then
+		param_table.action_settings = action_settings
 		param_table.is_chain_action = is_chain_action
 		param_table.combo_count = combo_count
 		param_table.is_heavy = is_heavy
@@ -978,6 +984,10 @@ ActionSweep._do_overlap = function (self, t, start_position, start_rotation, end
 	local player_rotation = self._first_person_component.rotation
 	local attack_direction_override = action_settings.attack_direction_override
 	local attack_direction = _calculate_attack_direction(action_settings, start_rotation, end_rotation, player_rotation, attack_direction_override, self._uses_matrix_data)
+	local action_sweep_component = self._action_sweep_component
+
+	action_sweep_component.attack_direction = attack_direction
+
 	local should_save_sweeps = self:_should_save_sweeps(action_settings, t, is_final_frame, num_sweep_results, self._num_saved_entries)
 
 	if should_save_sweeps then
@@ -1405,7 +1415,7 @@ ActionSweep._process_hit = function (self, t, hit_unit, hit_actor, hit_units, ac
 		elseif hit_ragdoll then
 			local herding_template = action_settings.herding_template
 
-			MinionDeath.attack_ragdoll(hit_unit, attack_direction, damage_profile, damage_type, hit_zone_name_or_nil, hit_position, player_unit, hit_actor, herding_template, is_critical_strike)
+			MinionDeath.attack_ragdoll(hit_unit, attack_direction, damage_profile, damage_type, hit_zone_name_or_nil, hit_position, player_unit, hit_actor, herding_template, is_critical_strike, nil)
 		end
 
 		if not target_is_environment then
@@ -1433,7 +1443,7 @@ ActionSweep._process_hit = function (self, t, hit_unit, hit_actor, hit_units, ac
 	end
 
 	if weapon_special_implementation then
-		weapon_special_implementation:process_hit(t, weapon, action_settings, num_hit_enemies, target_is_alive, hit_unit, damage, result, damage_efficiency, stagger_result, hit_position, attack_direction, abort_attack, wielded_slot, damage_profile)
+		weapon_special_implementation:process_hit(t, weapon, action_settings, num_hit_enemies, target_is_alive, hit_unit, damage, result, damage_efficiency, stagger_result, hit_position, attack_direction, abort_attack, wielded_slot, damage_profile, target_index)
 	end
 
 	local weapon_template = self._weapon_template
@@ -1757,6 +1767,25 @@ ActionSweep._damage_type = function (self, sweep_index)
 		damage_type_on_abort = sweep.damage_type_on_abort or damage_type_on_abort or damage_type
 		damage_type_special_active = sweep.damage_type_special_active or damage_type_special_active or damage_type
 		damage_type_special_active_on_abort = sweep.damage_type_special_active_on_abort or damage_type_special_active_on_abort or damage_type_special_active
+	end
+
+	local weapon_special_tweak_data = self._weapon_special_tweak_data
+	local weapon_special_tweak_data_thresholds = weapon_special_tweak_data and weapon_special_tweak_data.thresholds or nil
+	local damage_type_special_thresholds_override = action_settings.damage_type_special_thresholds_override or nil
+
+	if damage_type_special_thresholds_override and weapon_special_tweak_data_thresholds then
+		local num_special_charges = self._inventory_slot_component.num_special_charges
+
+		for threshold_index = #weapon_special_tweak_data_thresholds, 1, -1 do
+			local threshold_data = weapon_special_tweak_data_thresholds[threshold_index]
+
+			if num_special_charges >= threshold_data.threshold then
+				damage_type = damage_type_special_thresholds_override[threshold_index]
+				damage_type_on_abort = damage_type_special_thresholds_override[threshold_index]
+
+				break
+			end
+		end
 	end
 
 	return damage_type, damage_type_special_active, damage_type_on_abort, damage_type_special_active_on_abort

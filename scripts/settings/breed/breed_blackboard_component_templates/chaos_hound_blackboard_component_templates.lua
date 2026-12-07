@@ -17,6 +17,7 @@ local chaos_hound = {
 		lean_dot = "number",
 	},
 	pounce = {
+		instant_pounce = "boolean",
 		pounce_cooldown = "number",
 		pounce_target = "Unit",
 		started_leap = "boolean",

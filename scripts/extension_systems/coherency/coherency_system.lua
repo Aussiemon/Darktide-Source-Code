@@ -24,6 +24,8 @@ CoherencySystem.init = function (self, extension_system_creation_context, ...)
 	local mission_settings = Missions[mission_name]
 
 	self._is_hub = mission_settings.is_hub
+	self._trigger_delay_coherency_buffs_update = false
+	self._delayed_coherency_buffs_update_for_unit = Script.new_map(4)
 
 	return init_result
 end
@@ -76,29 +78,40 @@ CoherencySystem._exit_removed_extension = function (self, exit_unit, exit_cohere
 	end
 end
 
-CoherencySystem.add_external_buff = function (self, target_unit, buff_name)
+CoherencySystem.add_external_buff = function (self, target_unit, buff_name, delay_buff_updated)
 	local unit_to_extension_map = self._unit_to_extension_map
 	local target_extension = unit_to_extension_map[target_unit]
 	local index = target_extension:add_external_buff(buff_name)
-	local units_currently_in_coherency = target_extension:in_coherence_units()
 
-	for neighbour_unit, neighbour_extension in pairs(units_currently_in_coherency) do
-		neighbour_extension:update_buffs_for_unit(target_unit, target_extension)
+	if delay_buff_updated then
+		self._trigger_delay_coherency_buffs_update = true
+		self._delayed_coherency_buffs_update_for_unit[target_unit] = true
+	else
+		local units_currently_in_coherency = target_extension:in_coherence_units()
+
+		for neighbour_unit, neighbour_extension in pairs(units_currently_in_coherency) do
+			neighbour_extension:update_buffs_for_unit(target_unit, target_extension)
+		end
 	end
 
 	return index
 end
 
-CoherencySystem.remove_external_buff = function (self, target_unit, index)
+CoherencySystem.remove_external_buff = function (self, target_unit, index, delay_buff_updated)
 	local unit_to_extension_map = self._unit_to_extension_map
 	local target_extension = unit_to_extension_map[target_unit]
 
 	target_extension:remove_external_buff(index)
 
-	local units_currently_in_coherency = target_extension:in_coherence_units()
+	if delay_buff_updated then
+		self._trigger_delay_coherency_buffs_update = true
+		self._delayed_coherency_buffs_update_for_unit[target_unit] = true
+	else
+		local units_currently_in_coherency = target_extension:in_coherence_units()
 
-	for neighbour_unit, neighbour_extension in pairs(units_currently_in_coherency) do
-		neighbour_extension:update_buffs_for_unit(target_unit, target_extension)
+		for neighbour_unit, neighbour_extension in pairs(units_currently_in_coherency) do
+			neighbour_extension:update_buffs_for_unit(target_unit, target_extension)
+		end
 	end
 end
 
@@ -231,6 +244,26 @@ CoherencySystem.update = function (self, context, dt, t, ...)
 				daisy_chain[other_unit] = self._unit_to_extension_map[other_unit]
 			end
 		end
+	end
+
+	if self._trigger_delay_coherency_buffs_update then
+		local unit_to_extension_map = self._unit_to_extension_map
+
+		for target_unit, _ in pairs(self._delayed_coherency_buffs_update_for_unit) do
+			local target_extension = unit_to_extension_map[target_unit]
+
+			if target_extension then
+				local units_currently_in_coherency = target_extension:in_coherence_units()
+
+				for neighbour_unit, neighbour_extension in pairs(units_currently_in_coherency) do
+					neighbour_extension:update_buffs_for_unit(target_unit, target_extension)
+				end
+			end
+		end
+
+		table.clear(self._delayed_coherency_buffs_update_for_unit)
+
+		self._trigger_delay_coherency_buffs_update = false
 	end
 
 	for unit, extension in pairs(self._unit_to_extension_map) do

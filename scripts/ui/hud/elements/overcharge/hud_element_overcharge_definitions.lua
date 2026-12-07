@@ -123,8 +123,13 @@ local widget_definitions = {
 		},
 	}, "warp_charge"),
 }
+local side_by_side_settings = {
+	anim_speed = 4,
+	offset_x = 85,
+}
 
 return {
 	widget_definitions = widget_definitions,
 	scenegraph_definition = scenegraph_definition,
+	side_by_side_settings = side_by_side_settings,
 }

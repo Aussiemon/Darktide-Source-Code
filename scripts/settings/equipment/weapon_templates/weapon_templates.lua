@@ -60,6 +60,7 @@ local template_groups = {
 		"chain_swords_2h",
 		"chainsword_2h_p1_m1",
 		"chainsword_2h_p1_m2",
+		"chainsword_2h_p2_m1",
 	},
 	{
 		"chain_swords",
@@ -109,6 +110,13 @@ local template_groups = {
 		"combatsword_p3_m1",
 		"combatsword_p3_m2",
 		"combatsword_p3_m3",
+		"combatsword_p4_m1",
+		"combatsword_p4_m2",
+	},
+	{
+		"combat_sword_shields",
+		"combatsword_shield_p1_m1",
+		"combatsword_shield_p1_m2",
 	},
 	{
 		"force_swords_2h",
@@ -120,6 +128,10 @@ local template_groups = {
 		"forcesword_p1_m1",
 		"forcesword_p1_m2",
 		"forcesword_p1_m3",
+	},
+	{
+		"mauls_2h",
+		"maul_2h_p1_m1",
 	},
 	{
 		"ogryn_clubs",
@@ -234,6 +246,10 @@ local template_groups = {
 		"boltpistol_p1_m2",
 	},
 	{
+		"crossbows",
+		"crossbow_p1_m1",
+	},
+	{
 		"dual_autopistols",
 		"dual_autopistols_p1_m1",
 	},
@@ -253,6 +269,10 @@ local template_groups = {
 	{
 		"flamers",
 		"flamer_p1_m1",
+	},
+	{
+		"flamer_pistols",
+		"flamer_pistol_p1_m1",
 	},
 	{
 		"force_staffs",
@@ -303,6 +323,10 @@ local template_groups = {
 		"plasma_rifles",
 		"plasmagun_p1_m1",
 		"plasmagun_p1_m2",
+	},
+	{
+		"melta_guns",
+		"meltagun_p1_m1",
 	},
 	{
 		"ripperguns",
@@ -359,6 +383,11 @@ local template_groups = {
 		"adamant_area_buff_drone",
 		"broker_stimm_field",
 		"cryptic_transonic_claw",
+		"dauntless_area_buff_drone",
+		"dauntless_banner",
+		"dauntless_prayer",
+		"dauntless_syringe",
+		"dauntless_whip",
 		"psyker_force_field_dome",
 		"psyker_force_field",
 		"zealot_relic",
@@ -377,6 +406,7 @@ local template_groups = {
 		"grenades",
 		"adamant_grenade",
 		"shock_mine",
+		"holy_grenade",
 		"tox_grenade",
 		"cryptic_servo_skull_order_point",
 		"arc_grenade",
@@ -609,7 +639,7 @@ local function _find_action_based_on_input(action_inputs, inputs_to_check)
 	for name, data in pairs(action_inputs) do
 		local input_sequence = data.input_sequence
 
-		if input_sequence and #input_sequence == 1 then
+		if input_sequence and not data.invalid_start_input_for_stat_calculation and #input_sequence == 1 then
 			local found = true
 			local inputs = input_sequence[1]
 
@@ -638,12 +668,12 @@ local function _generate_chain_attack_info(weapon_template, working_templates, f
 	local start_action
 	local name = weapon_template.name
 	local actions = weapon_template.actions
-	local start_action_name
+	local start_input_name
 
 	for _, start_input_template in ipairs(start_input_templates) do
-		start_action_name = _find_action_based_on_input(weapon_template.action_inputs, start_input_template)
+		start_input_name = _find_action_based_on_input(weapon_template.action_inputs, start_input_template)
 
-		if start_action_name then
+		if start_input_name then
 			break
 		end
 	end
@@ -652,7 +682,7 @@ local function _generate_chain_attack_info(weapon_template, working_templates, f
 		local start_input = action.start_input
 		local invalid_start_action_for_stat_calculation = action.invalid_start_action_for_stat_calculation
 
-		if start_input == start_action_name and not invalid_start_action_for_stat_calculation then
+		if start_input == start_input_name and not invalid_start_action_for_stat_calculation then
 			start_action = action
 
 			break

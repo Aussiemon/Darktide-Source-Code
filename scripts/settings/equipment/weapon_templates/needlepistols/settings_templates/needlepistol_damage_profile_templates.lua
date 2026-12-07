@@ -225,6 +225,7 @@ damage_templates.needlepistol_explosion_parent = {
 		distance = 4,
 		suppression_value = 0.01,
 	},
+	buffs = {},
 	targets = {
 		default_target = {
 			boost_curve = PowerLevelSettings.boost_curves.default,
@@ -238,8 +239,11 @@ overrides.needlepistol_explosion_1 = {
 	parent_template_name = "needlepistol_explosion_parent",
 	overrides = {
 		{
-			"buff_on_damage",
-			"neurotoxin_interval_buff3",
+			"buffs",
+			"on_damage_dealt",
+			{
+				neurotoxin_interval_buff3 = 1,
+			},
 		},
 	},
 }

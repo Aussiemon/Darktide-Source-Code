@@ -281,8 +281,10 @@ local effect_template = {
 		local target_unit_id = GameSession.game_object_field(game_session, game_object_id, "level_unit_id")
 		local target_unit = target_unit_id ~= NetworkConstants.invalid_level_unit_id and Managers.state.unit_spawner:unit(target_unit_id, true)
 		local valid_target = target_unit and Unit.alive(target_unit)
+		local target_changed = target_unit ~= template_data.target_unit
+		local variation_changed = effect_template_variation_id ~= template_data.effect_template_variation_id
 
-		if not valid_target and template_data.started_effects then
+		if template_data.started_effects and (not valid_target or target_changed or variation_changed) then
 			_stop_effects(template_data, template_context)
 		end
 

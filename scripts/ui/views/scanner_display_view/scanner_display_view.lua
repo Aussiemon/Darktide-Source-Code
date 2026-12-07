@@ -71,17 +71,15 @@ ScannerDisplayView.on_exit = function (self)
 
 	if offscreen_ui_renderer then
 		self:_unlink_material()
+		UIRenderer.destroy_target_material(offscreen_ui_renderer)
 
 		local ui_manager = Managers.ui
 		local world = self._offscreen_world
-		local renderer_name = self._render_name
 		local viewport_name = self._viewport_name
 
-		ui_manager:destroy_renderer(renderer_name)
 		ScriptWorld.destroy_viewport(world, viewport_name)
 
 		self._offscreen_viewport = nil
-		self._offscreen_ui_renderer = nil
 
 		ui_manager:destroy_world(world)
 
@@ -92,8 +90,21 @@ ScannerDisplayView.on_exit = function (self)
 end
 
 ScannerDisplayView.destroy = function (self)
+	local offscreen_ui_renderer = self._offscreen_ui_renderer
+
+	if offscreen_ui_renderer then
+		self:_unlink_material()
+		UIRenderer.destroy_target_material(offscreen_ui_renderer)
+	end
+
 	self._minigame:delete()
 	ScannerDisplayView.super.destroy(self)
+
+	if offscreen_ui_renderer then
+		Managers.ui:destroy_renderer(self._render_name)
+
+		self._offscreen_ui_renderer = nil
+	end
 end
 
 ScannerDisplayView._setup_offscreen_gui = function (self)
@@ -135,9 +146,10 @@ ScannerDisplayView._link_material = function (self)
 				Unit.set_data(plane_unit, "auspex_scanner_display_material_linked", true)
 
 				local plane_mesh = Unit.mesh(plane_unit, "auspex_scanner_display")
-				local material_instance = plane_mesh and Mesh.material(plane_mesh, "auspex_scanner_display")
 
-				Material.set_resource(material_instance, "source", render_target)
+				self._material_instance = plane_mesh and Mesh.material(plane_mesh, "auspex_scanner_display")
+
+				Material.set_resource(self._material_instance, "source", render_target)
 			end
 		end
 	end
@@ -150,10 +162,10 @@ ScannerDisplayView._unlink_material = function (self)
 		local material_linked = Unit.get_data(plane_unit, "auspex_scanner_display_material_linked")
 
 		if material_linked then
-			local plane_mesh = plane_unit and Unit.mesh(plane_unit, "auspex_scanner_display")
-			local material_instance = plane_mesh and Mesh.material(plane_mesh, "auspex_scanner_display")
+			if self._material_instance then
+				Material.set_resource(self._material_instance, "source", nil)
+			end
 
-			Material.set_texture(material_instance, "source", nil)
 			Unit.set_data(plane_unit, "auspex_scanner_display_material_linked", false)
 		end
 	end

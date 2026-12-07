@@ -1,7 +1,5 @@
 ﻿-- chunkname: @scripts/utilities/local_profile_backend_parser.lua
 
-local Archetypes = require("scripts/settings/archetype/archetypes")
-local PlayerTalents = require("scripts/utilities/player_talents/player_talents")
 local LocalProfileBackendParser = {}
 
 LocalProfileBackendParser.parse_profile = function (profile, character_id)
@@ -32,11 +30,9 @@ LocalProfileBackendParser.parse_profile = function (profile, character_id)
 		profile.talents = {}
 	end
 
-	local archetype_name = profile.archetype
-	local talents = profile.talents
-	local archetype = Archetypes[archetype_name]
-
-	PlayerTalents.add_archetype_base_talents(archetype, talents)
+	if not profile.runtime_talents then
+		profile.runtime_talents = {}
+	end
 end
 
 return LocalProfileBackendParser

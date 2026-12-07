@@ -1033,7 +1033,7 @@ local left_panel_widgets_definitions = {
 					10,
 				},
 				size = {
-					400,
+					circumstance_info_size[1] - 75,
 					40,
 				},
 				text_color = Color.golden_rod(255, true),
@@ -1054,7 +1054,7 @@ local left_panel_widgets_definitions = {
 					10,
 				},
 				size = {
-					400,
+					circumstance_info_size[1] - 75,
 					40,
 				},
 				text_color = Color.golden_rod(255, true),
@@ -1075,7 +1075,7 @@ local left_panel_widgets_definitions = {
 					10,
 				},
 				size = {
-					400,
+					circumstance_info_size[1] - 75,
 					40,
 				},
 				text_color = Color.golden_rod(255, true),
@@ -1096,7 +1096,7 @@ local left_panel_widgets_definitions = {
 					10,
 				},
 				size = {
-					400,
+					circumstance_info_size[1] - 75,
 					40,
 				},
 				text_color = Color.golden_rod(255, true),
@@ -1118,7 +1118,7 @@ local left_panel_widgets_definitions = {
 					10,
 				},
 				size = {
-					500,
+					circumstance_info_size[1] - 80,
 					25,
 				},
 				text_color = {
@@ -1145,7 +1145,7 @@ local left_panel_widgets_definitions = {
 					10,
 				},
 				size = {
-					500,
+					circumstance_info_size[1] - 80,
 					25,
 				},
 				text_color = {
@@ -1172,7 +1172,7 @@ local left_panel_widgets_definitions = {
 					10,
 				},
 				size = {
-					500,
+					circumstance_info_size[1] - 80,
 					25,
 				},
 				text_color = {
@@ -1199,7 +1199,7 @@ local left_panel_widgets_definitions = {
 					10,
 				},
 				size = {
-					500,
+					circumstance_info_size[1] - 80,
 					25,
 				},
 				text_color = {

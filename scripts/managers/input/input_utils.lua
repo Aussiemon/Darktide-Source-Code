@@ -318,4 +318,17 @@ InputUtils.platform_device_list = function ()
 	return _temp_device_list
 end
 
+InputUtils.platform_device_list_with_keyboard_and_mouse = function ()
+	local device_list = InputUtils.platform_device_list()
+
+	if IS_XBS or IS_PLAYSTATION then
+		local input_device_list = InputUtils.input_device_list
+
+		table.append(device_list, input_device_list.keyboard)
+		table.append(device_list, input_device_list.mouse)
+	end
+
+	return device_list
+end
+
 return InputUtils

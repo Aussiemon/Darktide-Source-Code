@@ -320,6 +320,10 @@ BtShootNetAction._evaluate_collision = function (self, action_data, hit_unit, ne
 		end
 	end
 
+	if not PlayerUnitStatus.is_disableable(hit_unit) then
+		return false
+	end
+
 	local target_unit_data_extension = ScriptUnit.extension(hit_unit, "unit_data_system")
 	local character_state_component = target_unit_data_extension:read_component("character_state")
 	local is_disabled = PlayerUnitStatus.is_disabled(character_state_component)

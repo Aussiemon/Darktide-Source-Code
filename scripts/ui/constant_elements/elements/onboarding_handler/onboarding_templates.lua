@@ -115,6 +115,16 @@ local function _get_ingame_input_text(input_action)
 	return input_text
 end
 
+local function _inventory_popup_text_function(localization_key)
+	return function ()
+		local param = {
+			input_key = "{#color(226, 199, 126)}" .. _get_view_input_text("hotkey_inventory") .. "{#reset()}",
+		}
+
+		return Localize(localization_key, true, param)
+	end
+end
+
 local function _is_on_story_chapter(story_name, chapter_name)
 	local current_chapter = Managers.narrative:current_chapter(story_name)
 
@@ -161,6 +171,7 @@ local dlc_archetypes = {
 	"adamant",
 	"broker",
 	"cryptic",
+	"dauntless",
 }
 
 local function _is_dlc_archetype()
@@ -325,12 +336,7 @@ local templates = {
 		end,
 		on_activation = function (self)
 			local player = _get_player()
-			local localization_key = "loc_onboarding_popup_inventory"
-			local no_cache = true
-			local param = {
-				input_key = "{#color(226, 199, 126)}" .. _get_view_input_text("hotkey_inventory") .. "{#reset()}",
-			}
-			local localized_text = Localize(localization_key, no_cache, param)
+			local localized_text = _inventory_popup_text_function("loc_onboarding_popup_inventory")
 			local duration = UI_POPUP_INFO_DURATION
 
 			local function close_callback_function()
@@ -863,12 +869,7 @@ local templates = {
 		end,
 		on_activation = function (self)
 			local player = _get_player()
-			local localization_key = "loc_onboarding_popup_device_slot_01"
-			local no_cache = true
-			local param = {
-				input_key = "{#color(226, 199, 126)}" .. _get_view_input_text("hotkey_inventory") .. "{#reset()}",
-			}
-			local localized_text = Localize(localization_key, no_cache, param)
+			local localized_text = _inventory_popup_text_function("loc_onboarding_popup_device_slot_01")
 			local duration = UI_POPUP_INFO_DURATION
 
 			_complete_current_story_chapter("level_unlock_popups")
@@ -1120,12 +1121,7 @@ local templates = {
 		end,
 		on_activation = function (self)
 			local player = _get_player()
-			local localization_key = "loc_onboarding_popup_talent_points_reminder"
-			local no_cache = true
-			local param = {
-				input_key = "{#color(226, 199, 126)}" .. _get_view_input_text("hotkey_inventory") .. "{#reset()}",
-			}
-			local localized_text = Localize(localization_key, no_cache, param)
+			local localized_text = _inventory_popup_text_function("loc_onboarding_popup_talent_points_reminder")
 			local duration = UI_POPUP_INFO_DURATION
 
 			Managers.event:trigger("event_player_display_onboarding_message", player, localized_text, duration)

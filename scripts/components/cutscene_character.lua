@@ -388,6 +388,7 @@ CutsceneCharacter.component_data = {
 	},
 	prop_items = {
 		category = "Attachments",
+		filter = "item",
 		ui_name = "Prop Items",
 		ui_type = "text_box_array",
 		validator = "contentpathsallowed",

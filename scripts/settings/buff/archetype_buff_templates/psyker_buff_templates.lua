@@ -16,7 +16,6 @@ local FixedFrame = require("scripts/utilities/fixed_frame")
 local HitZone = require("scripts/utilities/attack/hit_zone")
 local ImpactEffect = require("scripts/utilities/attack/impact_effect")
 local MinionState = require("scripts/utilities/minion_state")
-local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
 local PlayerUnitVisualLoadout = require("scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout")
 local PowerLevelSettings = require("scripts/settings/damage/power_level_settings")
 local ProjectileTemplates = require("scripts/settings/projectile/projectile_templates")
@@ -268,12 +267,9 @@ function _update_soul_function(template_data, template_context, dt, t)
 
 	template_data.report_time = report_time % REPORT_INTERVAL
 
-	local stacks = template_context.stack_count
 	local current_stacks = template_data.talent_resource_component.current_resource
 
 	if current_stacks ~= stacks then
-		local max_stacks = template_context.template.max_stacks
-
 		template_data.talent_resource_component.current_resource = math.clamp(stacks, 0, max_stacks)
 
 		if stacks < current_stacks then
@@ -673,7 +669,15 @@ function _psyker_marked_enemies_select_unit(template_data, template_context, las
 
 				if dot > 0.5 then
 					local perception_extension = ScriptUnit.has_extension(enemy_unit, "perception_system")
-					local has_line_of_sight = perception_extension and perception_extension:has_line_of_sight(player_unit)
+					local has_line_of_sight = false
+
+					if perception_extension then
+						if perception_extension:is_perception_disabled() then
+							has_line_of_sight = perception_extension:immediate_line_of_sight_check(player_unit)
+						else
+							has_line_of_sight = perception_extension:has_line_of_sight(player_unit)
+						end
+					end
 
 					if has_line_of_sight then
 						local distance_to_unit = Vector3.distance_squared(enemy_pos, distance_check_position)
@@ -733,8 +737,6 @@ function _psyker_marked_enemies_select_unit(template_data, template_context, las
 end
 
 local function _give_stack_of_unnatural_talent(template_data, template_context, weakspot)
-	local template = template_context.template
-
 	if template_data.has_chance_to_vent then
 		local portable_random = template_context.buff_extension:portable_random()
 		local random_value = portable_random:next_random()
@@ -772,6 +774,7 @@ templates.psyker_marked_enemies_passive = {
 	toughness_percentage = 0.25,
 	proc_events = {
 		[proc_events.on_hit] = 1,
+		[proc_events.on_kill] = 1,
 		[proc_events.on_damage_taken] = 1,
 	},
 	start_func = function (template_data, template_context)
@@ -843,8 +846,6 @@ templates.psyker_marked_enemies_passive = {
 
 		if current_target and not HEALTH_ALIVE[current_target] then
 			if template_data.force_update and t > template_data.force_update then
-				local hit_pos = template_data.last_unit_pos and template_data.last_unit_pos:unbox()
-
 				template_data.current_target = nil
 				template_data.force_update = nil
 			elseif not template_data.force_update then
@@ -931,19 +932,7 @@ templates.psyker_marked_enemies_passive = {
 			local current_target = template_data.current_target
 			local kill = params.attack_result == attack_results.died
 
-			if kill then
-				local valid_target = victim_unit == current_target
-
-				if valid_target then
-					local weakspot = template_data.all_weakspot_kills_grant_buff and params.hit_weakspot
-
-					_give_stack_of_unnatural_talent(template_data, template_context, weakspot)
-
-					local hit_pos = params.hit_world_position and params.hit_world_position:unbox() or POSITION_LOOKUP[victim_unit]
-
-					_psyker_marked_enemies_select_unit(template_data, template_context, hit_pos, t)
-				end
-			else
+			if not kill then
 				local boss_unit = params.tags and (params.tags.monster or params.tags.captain or params.tags.cultist_captain)
 
 				if victim_unit == current_target or boss_unit then
@@ -957,6 +946,29 @@ templates.psyker_marked_enemies_passive = {
 						template_context.buff_extension:refresh_duration_of_stacking_buff(template_data.mark_bonus_buff, t)
 					end
 				end
+			end
+
+			if template_data.current_target and (params.attacked_unit == template_data.current_target or params.attacking_unit == template_data.current_target) then
+				template_data.last_encountered = t
+			end
+		end,
+		on_kill = function (params, template_data, template_context, t)
+			if params.attacking_unit ~= template_context.unit then
+				return
+			end
+
+			local victim_unit = params.attacked_unit
+			local current_target = template_data.current_target
+			local valid_target = victim_unit == current_target
+
+			if valid_target then
+				local weakspot = template_data.all_weakspot_kills_grant_buff and params.hit_weakspot
+
+				_give_stack_of_unnatural_talent(template_data, template_context, weakspot)
+
+				local hit_pos = params.hit_world_position and params.hit_world_position:unbox() or POSITION_LOOKUP[victim_unit]
+
+				_psyker_marked_enemies_select_unit(template_data, template_context, hit_pos, t)
 			end
 
 			if template_data.current_target and (params.attacked_unit == template_data.current_target or params.attacking_unit == template_data.current_target) then
@@ -1063,7 +1075,7 @@ templates.psyker_overcharge_stance = {
 		keywords.psychic_fortress,
 	},
 	proc_events = {
-		[proc_events.on_hit] = 1,
+		[proc_events.on_kill] = 1,
 	},
 	start_func = function (template_data, template_context)
 		template_data.on_hit_charge_template = WeaponChargeTemplates.psyker_overcharge_stance_hit
@@ -1111,18 +1123,10 @@ templates.psyker_overcharge_stance = {
 		Toughness.replenish_percentage(template_context.unit, toughness, false, "overcharge_stance")
 	end,
 	proc_func = function (params, template_data, template_context, t)
-		if params.damage == 0 then
-			return
-		end
+		template_data.negative_value = template_data.negative_value + 1
 
-		local attack_result = params.attack_result
-
-		if attack_result == "died" then
-			template_data.negative_value = template_data.negative_value + 1
-
-			if template_data.weakspot_stacks and CheckProcFunctions.on_weakspot_kill(params, template_data, template_context, t) then
-				template_data.bonus_stacks = template_data.bonus_stacks + talent_settings.overcharge_stance.second_per_weakspot
-			end
+		if template_data.weakspot_stacks and CheckProcFunctions.on_weakspot_kill(params, template_data, template_context, t) then
+			template_data.bonus_stacks = template_data.bonus_stacks + talent_settings.overcharge_stance.second_per_weakspot
 		end
 	end,
 	conditional_exit_func = function (template_data, template_context)
@@ -2271,8 +2275,8 @@ end
 templates.psyker_empowered_grenades_passive = {
 	class_name = "proc_buff",
 	predicted = false,
+	base_on_kill_proc_chance = empowered_chain_lightning_chance,
 	proc_events = {
-		[proc_events.on_hit] = empowered_chain_lightning_chance,
 		[proc_events.on_kill] = 1,
 		[proc_events.on_chain_lightning_finish] = 1,
 		[proc_events.on_chain_lightning_start] = 1,
@@ -2343,26 +2347,16 @@ templates.psyker_empowered_grenades_passive = {
 			end
 		end,
 		on_kill = function (params, template_data, template_context)
-			if not template_data.stack_on_elite_kills then
-				return
-			end
-
-			if not params.tags or not params.tags.elite then
-				return
-			end
-
-			_on_empowered_ability_gained(template_data, template_context)
-		end,
-		on_hit = function (params, template_data, template_context)
-			if not CheckProcFunctions.on_kill(params) then
-				return
-			end
-
 			if template_data.stack_on_elite_kills and params.tags and params.tags.elite then
-				return
-			end
+				_on_empowered_ability_gained(template_data, template_context)
+			else
+				local proc_chance = empowered_chain_lightning_chance
+				local random = math.random()
 
-			_on_empowered_ability_gained(template_data, template_context)
+				if random <= proc_chance then
+					_on_empowered_ability_gained(template_data, template_context)
+				end
+			end
 		end,
 		on_chain_lightning_finish = function (params, template_data, template_context)
 			_on_empowered_ability_used(template_data, template_context)
@@ -2525,7 +2519,9 @@ templates.psyker_shield_stun_passive = {
 			end
 
 			local damage_profile = DamageProfileTemplates.psyker_shield_stagger
-			local damage_dealt, attack_result = Attack.execute(unit, damage_profile, "power_level", DEFAULT_POWER_LEVEL, "attack_direction", reflected_direction, "attacking_unit", force_field_owner_unit, "attack_type", attack_types.push, "damage_type", damage_types.electrocution)
+
+			Attack.execute(unit, damage_profile, "power_level", DEFAULT_POWER_LEVEL, "attack_direction", reflected_direction, "attacking_unit", force_field_owner_unit, "attack_type", attack_types.push, "damage_type", damage_types.electrocution)
+
 			local buff_extension = ScriptUnit.has_extension(unit, "buff_system")
 
 			if buff_extension then
@@ -3288,8 +3284,8 @@ templates.psyker_nearby_soulblaze_reduced_damage = {
 			local num_stacks = 0
 			local num_hits = broadphase.query(broadphase, player_position, soulblaze_range, broadphase_results, enemy_side_names)
 
-			for i = 1, num_hits do
-				local enemy_unit = broadphase_results[i]
+			for ii = 1, num_hits do
+				local enemy_unit = broadphase_results[ii]
 				local buff_extension = ScriptUnit.has_extension(enemy_unit, "buff_system")
 
 				if buff_extension then
@@ -3694,11 +3690,6 @@ templates.psyker_alternative_peril_explosion = {
 			if not template_data.kill then
 				local unit = template_context.unit
 				local health_extension = ScriptUnit.extension(unit, "health_system")
-				local health_percentage = health_extension:current_health()
-				local unit_data_extension = ScriptUnit.extension(unit, "unit_data_system")
-				local character_state_component = unit_data_extension:read_component("character_state")
-				local is_knocked_down = PlayerUnitStatus.is_knocked_down(character_state_component)
-				local is_alive = health_percentage > 0 and not is_knocked_down
 				local current_wounds = health_extension:num_wounds()
 
 				if current_wounds <= 1 then

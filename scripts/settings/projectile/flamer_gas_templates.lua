@@ -18,6 +18,36 @@ flamer_gas_templates.burst = {
 		},
 	},
 }
+flamer_gas_templates.pistol_burst = {
+	dot_buff_name = "flamer_assault",
+	num_extra_stacks_crit = 1,
+	num_stacks_base = 1,
+	num_stacks_hit_mass_limit = 1,
+	suppression_cone_dot = 0.75,
+	suppression_radius = 5,
+	damage = {
+		impact = {
+			min_power_level_multiplier = 1,
+			power_level_easing_func = nil,
+			damage_profile = DamageProfileTemplates.default_flamer_pistol_assault_burst,
+		},
+	},
+}
+flamer_gas_templates.pistol_burst_double = {
+	dot_buff_name = "flamer_assault",
+	num_extra_stacks_crit = 1,
+	num_stacks_base = 1,
+	num_stacks_hit_mass_limit = 1,
+	suppression_cone_dot = 0.85,
+	suppression_radius = 7,
+	damage = {
+		impact = {
+			min_power_level_multiplier = 1,
+			power_level_easing_func = nil,
+			damage_profile = DamageProfileTemplates.default_flamer_pistol_assault_burst_double,
+		},
+	},
+}
 flamer_gas_templates.auto = {
 	dot_buff_name = "flamer_assault",
 	num_extra_stacks_crit = 1,
@@ -30,6 +60,36 @@ flamer_gas_templates.auto = {
 			min_power_level_multiplier = 1,
 			power_level_easing_func = nil,
 			damage_profile = DamageProfileTemplates.default_flamer_assault,
+		},
+	},
+}
+flamer_gas_templates.pistol_auto = {
+	dot_buff_name = "flamer_assault",
+	num_extra_stacks_crit = 1,
+	num_stacks_base = 1,
+	num_stacks_hit_mass_limit = 1,
+	suppression_cone_dot = 0.75,
+	suppression_radius = 6,
+	damage = {
+		impact = {
+			min_power_level_multiplier = 1,
+			power_level_easing_func = nil,
+			damage_profile = DamageProfileTemplates.default_flamer_pistol_assault,
+		},
+	},
+}
+flamer_gas_templates.pistol_auto_double = {
+	dot_buff_name = "flamer_assault",
+	num_extra_stacks_crit = 1,
+	num_stacks_base = 1,
+	num_stacks_hit_mass_limit = 1,
+	suppression_cone_dot = 0.85,
+	suppression_radius = 8,
+	damage = {
+		impact = {
+			min_power_level_multiplier = 1,
+			power_level_easing_func = nil,
+			damage_profile = DamageProfileTemplates.default_flamer_pistol_assault_double,
 		},
 	},
 }

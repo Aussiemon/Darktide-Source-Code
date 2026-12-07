@@ -159,16 +159,45 @@ LiquidAreaSystem.paint = function (self, liquid_paint_id, max_liquid_paint_dista
 	return closest_liquid_unit
 end
 
+LiquidAreaSystem.externally_clear_liquid = function (self, position, radius, optional_persistent_clear_time, optional_side, optional_side_relations_to_clear, optional_liquid_types, optional_out_affected_liquids)
+	local Vector3_distance_squared = Vector3.distance_squared
+	local num_affected = 0
+
+	for _, extension in pairs(self._unit_to_extension_map) do
+		if not optional_liquid_types or optional_liquid_types[extension:liquid_type()] then
+			local broadphase_center = extension:broadphase_center()
+			local clear_range = radius + extension:broadphase_radius()
+			local distance_sq = Vector3_distance_squared(broadphase_center, position)
+
+			if distance_sq < clear_range * clear_range then
+				local removed_any = extension:externally_clear_liquid(position, radius, optional_persistent_clear_time, optional_side, optional_side_relations_to_clear)
+
+				if removed_any then
+					num_affected = num_affected + 1
+
+					if optional_out_affected_liquids then
+						optional_out_affected_liquids[num_affected] = extension
+					end
+				end
+			end
+		end
+	end
+
+	return num_affected
+end
+
 LiquidAreaSystem.is_bots_allowed_to_assist_at_position = function (self, position)
 	for _, extension in pairs(self._unit_to_extension_map) do
-		local result = extension:is_position_inside(position)
+		if extension.is_position_inside then
+			local result = extension:is_position_inside(position)
 
-		if result then
-			local template_name = extension:area_template_name()
-			local template = LiquidAreaTemplates[template_name]
+			if result then
+				local template_name = extension:area_template_name()
+				local template = LiquidAreaTemplates[template_name]
 
-			if not template.bots_allowed_to_assist_within then
-				return false
+				if not template.bots_allowed_to_assist_within then
+					return false
+				end
 			end
 		end
 	end
@@ -176,14 +205,16 @@ LiquidAreaSystem.is_bots_allowed_to_assist_at_position = function (self, positio
 	return true
 end
 
-LiquidAreaSystem.is_position_in_liquid = function (self, position)
+LiquidAreaSystem.is_position_in_liquid = function (self, position, optional_liquid_types)
 	local result = false
 
 	for _, extension in pairs(self._unit_to_extension_map) do
-		result = extension:is_position_inside(position)
+		if extension.is_position_inside and (not optional_liquid_types or optional_liquid_types[extension:liquid_type()]) then
+			result = extension:is_position_inside(position)
 
-		if result then
-			break
+			if result then
+				break
+			end
 		end
 	end
 
@@ -192,10 +223,12 @@ end
 
 LiquidAreaSystem.find_liquid_areas_in_position = function (self, position, results)
 	for _, extension in pairs(self._unit_to_extension_map) do
-		local is_inside = extension:is_position_inside(position)
+		if extension.is_position_inside then
+			local is_inside = extension:is_position_inside(position)
 
-		if is_inside then
-			table.insert(results, extension)
+			if is_inside then
+				table.insert(results, extension)
+			end
 		end
 	end
 
@@ -204,12 +237,6 @@ end
 
 LiquidAreaSystem.traverse_logic = function (self)
 	return self._traverse_logic
-end
-
-LiquidAreaSystem.remove_any_cell_inside_of_radius = function (self, position, radius)
-	for _, extension in pairs(self._unit_to_extension_map) do
-		extension:remove_any_cell_inside_of_radius(position, radius)
-	end
 end
 
 LiquidAreaSystem.allow_nav_tag_layer = function (self, layer_name, layer_allowed)

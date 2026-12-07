@@ -36,6 +36,25 @@ local ViewElementInventoryWeaponPreview = require("scripts/ui/view_elements/view
 local ViewElementWallet = require("scripts/ui/view_elements/view_element_wallet/view_element_wallet")
 local VoiceFxPresetSettings = require("scripts/settings/dialogue/voice_fx_preset_settings")
 local WalletSettings = require("scripts/settings/wallet_settings")
+
+local function _initial_rotation_for_item(item, fallback_rotation)
+	local preview_rotation = item and item.optional_initial_rotation_preview
+
+	if preview_rotation then
+		return math.degrees_to_radians(preview_rotation)
+	end
+
+	return fallback_rotation
+end
+
+local function _item_preview_camera_id(item)
+	local preview_camera = item and item.optional_preview_camera
+
+	if type(preview_camera) == "string" and preview_camera ~= "" then
+		return preview_camera
+	end
+end
+
 local StoreItemDetailView = class("StoreItemDetailView", "BaseView")
 local BUNDLE_BUTTON_SIZE = {
 	542,
@@ -1230,13 +1249,16 @@ StoreItemDetailView._present_item = function (self, item, visual_item)
 
 		if slot_name == "slot_gear_extra_cosmetic" then
 			initial_rotation = math.pi
+		elseif slot_name == "slot_animation_end_of_round" then
+			initial_rotation = math.degrees_to_radians(25)
 		else
 			initial_rotation = 0
 		end
 
-		self._initial_rotation = initial_rotation
+		self._initial_rotation = _initial_rotation_for_item(item, initial_rotation)
 		self._mannequin_profile.loadout[slot_name] = item
 		self._gear_profile.loadout[slot_name] = item
+		self._previewed_item = item
 
 		self:_trigger_zoom_logic(self._spawn_player)
 	else
@@ -1248,6 +1270,7 @@ StoreItemDetailView._present_item = function (self, item, visual_item)
 		end
 
 		self._weapon_preview_show_original = false
+		self._previewed_item = nil
 
 		self:_setup_weapon_preview()
 		self:_present_weapon(visual_item)
@@ -1593,6 +1616,7 @@ StoreItemDetailView._setup_background_world = function (self)
 
 	self._body_sizes_default_camera_settings = {}
 	self._body_sizes_item_camera_by_slot_id = {}
+	self._body_sizes_preview_camera_by_id = {}
 
 	local starting_camera_unit
 	local player_breeds = BreedQueries.player_breeds_array()
@@ -1642,6 +1666,32 @@ StoreItemDetailView._setup_background_world = function (self)
 					end
 
 					self:_register_event(item_camera_event_id)
+				end
+			end
+
+			self._body_sizes_preview_camera_by_id[body_size] = {}
+
+			if MasterItems.has_data() then
+				local registered_preview_cameras = {}
+				local master_items = MasterItems.get_cached()
+
+				for _, item in pairs(master_items) do
+					local camera_id = _item_preview_camera_id(item)
+
+					if camera_id and not registered_preview_cameras[camera_id] then
+						registered_preview_cameras[camera_id] = true
+
+						local captured_camera_id = camera_id
+						local event_id = string.format("event_register_%s_%s_preview_item_camera", body_size, captured_camera_id)
+
+						self[event_id] = function (instance, camera_unit)
+							instance._body_sizes_preview_camera_by_id[body_size][captured_camera_id] = camera_unit
+
+							instance:_unregister_event(event_id)
+						end
+
+						self:_register_event(event_id)
+					end
 				end
 			end
 		end
@@ -1845,7 +1895,10 @@ StoreItemDetailView._set_camera_item_slot_focus = function (self, body_size, slo
 	local world_spawner = self._world_spawner
 	local body_sizes_item_camera_by_slot_id = self._body_sizes_item_camera_by_slot_id
 	local body_size_item_camera_by_slot_id = body_sizes_item_camera_by_slot_id[body_size]
-	local slot_camera = body_size_item_camera_by_slot_id and body_size_item_camera_by_slot_id[slot_name]
+	local preview_cameras = self._body_sizes_preview_camera_by_id[body_size]
+	local camera_id = _item_preview_camera_id(self._previewed_item)
+	local item_camera = camera_id and preview_cameras and preview_cameras[camera_id]
+	local slot_camera = item_camera or body_size_item_camera_by_slot_id and body_size_item_camera_by_slot_id[slot_name]
 
 	world_spawner:interpolate_to_camera(slot_camera, zoom_percentage, time, func_ptr)
 end

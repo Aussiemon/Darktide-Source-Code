@@ -25,19 +25,19 @@ ActionShootProjectile.init = function (self, action_context, action_params, acti
 	self._side_system = Managers.state.extension:system("side_system")
 end
 
-ActionShootProjectile._shoot = function (self, position, rotation, power_level, charge_level, t, fire_config)
+ActionShootProjectile._shoot = function (self, dt, t, position, rotation, power_level, charge_level, fire_config)
 	local item = self:_get_projectile_item()
 	local action_settings = self._action_settings
 	local projectile_template = fire_config.projectile
 	local locomotion_template = projectile_template.locomotion_template
 	local buff_extension = ScriptUnit.extension(self._player_unit, "buff_system")
-	local action_component = self._action_component
+	local action_shoot_component = self._action_shoot_component
 	local param_table = buff_extension:request_proc_event_param_table()
 
 	if param_table then
 		param_table.attacking_unit = self._player_unit
 		param_table.projectile_template_name = projectile_template.name
-		param_table.num_shots_fired = action_component.num_shots_fired
+		param_table.num_shots_fired = action_shoot_component.num_shots_fired
 		param_table.combo_count = self._combo_count
 
 		buff_extension:add_proc_event(proc_events.on_shoot_projectile, param_table)
@@ -47,8 +47,8 @@ ActionShootProjectile._shoot = function (self, position, rotation, power_level, 
 	local material
 	local weapon_item = self._weapon.item
 	local skip_aiming = fire_config and fire_config.skip_aiming
-	local shoot_position = action_component.shooting_position
-	local shoot_rotation = action_component.shooting_rotation
+	local shoot_position = action_shoot_component.shooting_position
+	local shoot_rotation = action_shoot_component.shooting_rotation
 	local position, rotation, direction, speed, momentum = AimProjectile.get_spawn_parameters_from_current_aim(action_settings, shoot_position, shoot_rotation, locomotion_template)
 
 	if not skip_aiming then

@@ -47,7 +47,7 @@ TrainingGroundsOptionsView._register_button_callbacks = function (self)
 	local widgets_by_name = self._widgets_by_name
 	local play_button = widgets_by_name.play_button
 
-	play_button.content.hotspot.pressed_callback = callback(self, "_start_training_grounds", mechanism_context)
+	play_button.content.hotspot.pressed_callback = callback(self, "_request_start_training_grounds", mechanism_context)
 end
 
 local function _apply_live_item_icon_cb_func(widget, grid_index, rows, columns, render_target)
@@ -117,7 +117,24 @@ TrainingGroundsOptionsView._set_play_button_text = function (self)
 	button_content.hotspot.is_selected = gamepad_active
 end
 
-TrainingGroundsOptionsView._start_training_grounds = function (self, mechanism_context)
+TrainingGroundsOptionsView._request_start_training_grounds = function (self, mechanism_context)
+	local hotspot = self._widgets_by_name.play_button.content.hotspot
+
+	if hotspot.disabled or self.closing_view then
+		return
+	end
+
+	local difficulty_selector = self:_element("difficulty_selector")
+	local danger_level = difficulty_selector and difficulty_selector:get_current_selected_difficulty() or 1
+
+	self._pending_training_grounds = {
+		mechanism_context = mechanism_context,
+		danger_level = danger_level,
+	}
+	hotspot.disabled = true
+end
+
+TrainingGroundsOptionsView._start_training_grounds = function (self, mechanism_context, danger_level)
 	Managers.ui:play_2d_sound(TrainingGroundsSoundEvents.tg_hub_button)
 
 	local level = Managers.state.mission:mission_level()
@@ -126,13 +143,11 @@ TrainingGroundsOptionsView._start_training_grounds = function (self, mechanism_c
 		Level.trigger_event(level, "training_grounds_started")
 	end
 
-	local difficulty_stepper = self:_element("difficulty_selector")
-	local danger_level = difficulty_stepper and difficulty_stepper:get_current_selected_difficulty() or 1
 	local difficulty_setting = DANGER_LEVELS[danger_level]
 	local challenge_level = difficulty_setting and difficulty_setting.challenge
 
 	if not challenge_level then
-		Log.warning("TrainingGroundsOptionsView", "Missing challenge: %s", difficulty_stepper.content.danger)
+		Log.warning("TrainingGroundsOptionsView", "Missing challenge: %s", danger_level)
 
 		challenge_level = 1
 	end
@@ -162,6 +177,8 @@ TrainingGroundsOptionsView._start_training_grounds = function (self, mechanism_c
 end
 
 TrainingGroundsOptionsView.on_exit = function (self)
+	self._pending_training_grounds = nil
+
 	local save_data = Managers.save:character_data()
 	local show_difficulty_stepper = self.training_grounds_settings == "shooting_range"
 	local difficulty_stepper = show_difficulty_stepper and self:_element("difficulty_selector")
@@ -286,14 +303,12 @@ TrainingGroundsOptionsView.draw = function (self, dt, t, input_service, layer)
 end
 
 TrainingGroundsOptionsView.post_update = function (self, dt, t, input_service)
-	local difficulty_selector = self:_element("difficulty_selector")
+	local pending_training_grounds = self._pending_training_grounds
 
-	if difficulty_selector then
-		local danger = difficulty_selector:get_current_selected_difficulty()
+	if pending_training_grounds and not self.closing_view then
+		self._pending_training_grounds = nil
 
-		if self._selected_danger ~= danger then
-			self._selected_danger = danger
-		end
+		self:_start_training_grounds(pending_training_grounds.mechanism_context, pending_training_grounds.danger_level)
 	end
 end
 

@@ -171,6 +171,16 @@ CinematicSceneSystem.on_gameplay_post_init = function (self, level)
 			self:_on_spawn_group_loaded()
 		end
 	end
+
+	if self._pending_skip_cinematics then
+		local pending = self._pending_skip_cinematics
+
+		self._pending_skip_cinematics = nil
+
+		for _, cinematic_name in ipairs(pending) do
+			self:_skip_cinematics(cinematic_name)
+		end
+	end
 end
 
 local function _live_level_unit_id(unit)
@@ -216,9 +226,20 @@ CinematicSceneSystem.intro_played_unit_ids = function (self)
 	return _live_level_unit_id(intro_played_data.scene_unit_origin), _live_level_unit_id(intro_played_data.scene_unit_destination)
 end
 
+CinematicSceneSystem._skip_cinematics = function (self, cinematic_name)
+	if not self._level then
+		self._pending_skip_cinematics = self._pending_skip_cinematics or {}
+		self._pending_skip_cinematics[#self._pending_skip_cinematics + 1] = cinematic_name
+
+		return
+	end
+
+	self:_store_intro_units()
+end
+
 CinematicSceneSystem._can_play = function (self, cinematic_name, check_currently_playing, check_sub_cinematics, check_cinematics_setup)
 	if GameParameters.skip_cinematics then
-		self:_store_intro_units()
+		self:_skip_cinematics(cinematic_name)
 
 		return false
 	end

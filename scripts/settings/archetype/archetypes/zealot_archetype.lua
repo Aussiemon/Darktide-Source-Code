@@ -9,7 +9,7 @@ local ArchetypeWarpChargeTemplates = require("scripts/settings/warp_charge/arche
 local UiSoundEvents = require("scripts/settings/ui/ui_sound_events")
 local archetype_data = {
 	archetype_background_large = "content/ui/materials/icons/classes/large/zealot",
-	archetype_badge = "content/ui/materials/icons/class_badges/zealot_01",
+	archetype_badge = "content/ui/textures/icons/class_badges/zealot_01",
 	archetype_description = "loc_class_zealot_description",
 	archetype_icon_large = "content/ui/materials/icons/classes/zealot",
 	archetype_icon_selection_large = "content/ui/materials/icons/classes/zealot_terminal",
@@ -25,12 +25,14 @@ local archetype_data = {
 	character_appearance_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_zealot",
 	character_creation_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_zealot",
 	companion_breed = nil,
-	companion_name_input = nil,
+	companion_name_limits = nil,
 	deluxe_dlc = nil,
+	golden_health = 0,
 	health = 200,
 	inventory_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/inventory/inventory_zealot",
 	knocked_down_health = 1000,
 	main_menu_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/character_customization/character_customization_zealot",
+	max_golden_health = 100,
 	mission_intro_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/mission_briefing/mission_briefing_zealot",
 	num_companions = 0,
 	portrait_state_machine = "content/characters/player/human/third_person/animations/menu/state_machines/portrait/portrait_zealot",
@@ -41,6 +43,13 @@ local archetype_data = {
 	specialization_talent_package_path = nil,
 	talent_layout_file_path = "scripts/ui/views/talent_builder_view/layouts/zealot_tree",
 	talents_package_path = "packages/ui/views/talent_builder_view/zealot",
+	genders = {
+		"female",
+		"male",
+	},
+	body_builds = {
+		"standard",
+	},
 	toughness = ArchetypeToughnessTemplates.zealot,
 	dodge = ArchetypeDodgeTemplates.zealot,
 	sprint = ArchetypeSprintTemplates.default,
@@ -72,8 +81,8 @@ local archetype_data = {
 		},
 	},
 	selection_sound_event = UiSoundEvents.character_create_archetype_zealot,
-	name_input = {
-		error_loc_key = "loc_character_create_name_validation_failed_message",
+	name_limits = {
+		max_digits = nil,
 		max_length = 18,
 	},
 	defining_weapons = {

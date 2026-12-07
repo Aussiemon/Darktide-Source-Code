@@ -20,7 +20,19 @@ DecreasingStatAchievement.verifier = function (achievement_definition)
 	local has_target = type(achievement_definition.target) == "number"
 	local stat_exists = StatDefinitions[achievement_definition.stat_name] ~= nil
 
-	return has_stat and has_target and stat_exists
+	if not has_stat then
+		return false, string.format("Stat '%s' is not a string", achievement_definition.stat_name)
+	end
+
+	if not has_target then
+		return false, string.format("Target '%s' is not a number", achievement_definition.target)
+	end
+
+	if not stat_exists then
+		return false, string.format("Stat '%s' does not exist", achievement_definition.stat_name)
+	end
+
+	return true
 end
 
 DecreasingStatAchievement.get_triggers = function (achievement_definition)

@@ -5,6 +5,7 @@ local UIWorkspaceSettings = require("scripts/settings/ui/ui_workspace_settings")
 local ButtonPassTemplates = require("scripts/ui/pass_templates/button_pass_templates")
 local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local ColorUtilities = require("scripts/utilities/ui/colors")
+local GrudgeMarksCard = require("scripts/utilities/ui/grudge_marks_card")
 local StepperPassTemplates = require("scripts/ui/pass_templates/stepper_pass_templates")
 local Text = require("scripts/utilities/ui/text")
 local column_width = 483
@@ -1134,7 +1135,7 @@ local widget_definitions = {
 			value = Localize("loc_havoc_name"),
 		},
 	}, "page_header"),
-	detail = UIWidget.create_definition({
+	detail = UIWidget.create_definition(table.concat_arrays({
 		{
 			pass_type = "rect",
 			scenegraph_id = "detail_header",
@@ -1248,6 +1249,7 @@ local widget_definitions = {
 				},
 			},
 		},
+	}, GrudgeMarksCard.passes(7, "detail_location"), {
 		{
 			pass_type = "rect",
 			scenegraph_id = "detail_location",
@@ -1412,7 +1414,7 @@ local widget_definitions = {
 				return content.locked
 			end,
 		},
-	}, "detail"),
+	}), "detail"),
 	objective = UIWidget.create_definition({
 		{
 			pass_type = "texture",

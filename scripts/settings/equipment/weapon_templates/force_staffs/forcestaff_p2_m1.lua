@@ -8,7 +8,6 @@ local DamageSettings = require("scripts/settings/damage/damage_settings")
 local FlamerGasTemplates = require("scripts/settings/projectile/flamer_gas_templates")
 local FootstepIntervalsTemplates = require("scripts/settings/equipment/footstep/footstep_intervals_templates")
 local HapticTriggerTemplates = require("scripts/settings/equipment/haptic_trigger_templates")
-local PlayerCharacterConstants = require("scripts/settings/player_character/player_character_constants")
 local SmartTargetingTemplates = require("scripts/settings/equipment/smart_targeting_templates")
 local WeaponTraitsBespokeForcestaffP2 = require("scripts/settings/equipment/weapon_traits/weapon_traits_bespoke_forcestaff_p2")
 local WeaponTraitTemplates = require("scripts/settings/equipment/weapon_templates/weapon_trait_templates/weapon_trait_templates")
@@ -17,7 +16,6 @@ local buff_keywords = BuffSettings.keywords
 local buff_stat_buffs = BuffSettings.stat_buffs
 local damage_types = DamageSettings.damage_types
 local template_types = WeaponTweakTemplateSettings.template_types
-local wield_inputs = PlayerCharacterConstants.wield_inputs
 local burninating_trait_templates = WeaponTraitTemplates[template_types.burninating]
 local charge_trait_templates = WeaponTraitTemplates[template_types.charge]
 local damage_trait_templates = WeaponTraitTemplates[template_types.damage]
@@ -427,8 +425,8 @@ weapon_template.actions = {
 			},
 		},
 		charge_effects = {
-			looping_effect_alias = "ranged_charging",
-			looping_sound_alias = "ranged_charging",
+			looping_effect_alias = "ranged_charging_loop",
+			looping_sound_alias = "ranged_charging_loop",
 			sfx_parameter = "charge_level",
 			sfx_source_name = "_overheat",
 			vfx_source_name = "_muzzle",

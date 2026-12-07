@@ -52,13 +52,14 @@ local INSTANT_RAGDOLL_STAGGER_TYPES = {
 	running = true,
 }
 
-MinionDeathManager.die = function (self, unit, attacking_unit_or_nil, attack_direction, hit_zone_name_or_nil, damage_profile, attack_type_or_nil, herding_template_or_nil, is_critical_strike_or_nil, damage_type_or_nil)
+MinionDeathManager.die = function (self, unit, attacking_unit_or_nil, attack_direction, hit_actor_index_or_nil, hit_zone_name_or_nil, damage_profile, attack_type_or_nil, herding_template_or_nil, is_critical_strike_or_nil, damage_type_or_nil)
 	local blackboard = BLACKBOARDS[unit]
 	local death_component = Blackboard.write_component(blackboard, "death")
 
 	death_component.attack_direction:store(attack_direction)
 
 	death_component.hit_zone_name = hit_zone_name_or_nil
+	death_component.hit_actor_index = hit_actor_index_or_nil or -1
 
 	local damage_profile_name = damage_profile.name
 
@@ -157,7 +158,7 @@ local extensions_to_keep = {
 	WoundsExtension = "wounds_system",
 }
 
-MinionDeathManager.set_dead = function (self, unit, attack_direction, hit_zone_name, damage_profile_name, do_ragdoll_push, herding_template_name)
+MinionDeathManager.set_dead = function (self, unit, attack_direction, hit_zone_name, damage_profile_name, do_ragdoll_push, herding_template_name, hit_actor_index_or_nil)
 	local minions_awaiting_death = self._minions_awaiting_death
 	local unit_data_extension = ScriptUnit.extension(unit, "unit_data_system")
 	local breed = unit_data_extension:breed()
@@ -166,6 +167,7 @@ MinionDeathManager.set_dead = function (self, unit, attack_direction, hit_zone_n
 		unit = unit,
 		attack_direction = Vector3Box(attack_direction),
 		hit_zone_name = hit_zone_name,
+		hit_actor_index_or_nil = hit_actor_index_or_nil,
 		damage_profile_name = damage_profile_name,
 		do_ragdoll_push = do_ragdoll_push,
 		herding_template_name = herding_template_name,
@@ -191,7 +193,7 @@ MinionDeathManager.set_dead = function (self, unit, attack_direction, hit_zone_n
 end
 
 MinionDeathManager.update = function (self, dt, t)
-	self._minion_ragdoll:update(self._soft_cap_out_of_bounds_units)
+	self._minion_ragdoll:update(self._soft_cap_out_of_bounds_units, t)
 
 	if self._is_server then
 		self:_server_update_minions_awaiting_death(t)
@@ -254,13 +256,13 @@ MinionDeathManager.client_finalize_death = function (self, unit, unit_id)
 	self._minions_awaiting_death[unit] = nil
 end
 
-MinionDeathManager.rpc_minion_set_dead = function (self, channel_id, unit_id, attack_direction, hit_zone_id, damage_profile_id, do_ragdoll_push, herding_template_id_or_nil)
+MinionDeathManager.rpc_minion_set_dead = function (self, channel_id, unit_id, attack_direction, hit_zone_id, damage_profile_id, do_ragdoll_push, herding_template_id_or_nil, optional_actor_node_index)
 	local unit = Managers.state.unit_spawner:unit(unit_id)
 	local hit_zone_name = hit_zone_id and NetworkLookup.hit_zones[hit_zone_id]
 	local damage_profile_name = NetworkLookup.damage_profile_templates[damage_profile_id]
 	local herding_template_name = herding_template_id_or_nil and NetworkLookup.herding_templates[herding_template_id_or_nil]
 
-	self:set_dead(unit, attack_direction, hit_zone_name, damage_profile_name, do_ragdoll_push, herding_template_name)
+	self:set_dead(unit, attack_direction, hit_zone_name, damage_profile_name, do_ragdoll_push, herding_template_name, optional_actor_node_index)
 end
 
 MinionDeathManager.minion_ragdoll = function (self)
@@ -401,24 +403,26 @@ function _trigger_on_kill_procs(unit, breed, attacking_unit_or_nil, attack_type_
 			if victim_is_bleeding then
 				local bleed_stacks = victim_buff_extension:current_stacks("bleed")
 
-				param_table = buff_extension:request_proc_event_param_table()
+				if bleed_stacks > 0 then
+					local bleeding_param_table = buff_extension:request_proc_event_param_table()
 
-				if bleed_stacks > 0 and param_table then
-					param_table.dying_unit = unit
-					param_table.attacking_unit = attacking_unit_or_nil
-					param_table.attack_type = attack_type_or_nil
-					param_table.attack_result = attack_results.died
-					param_table.damage_profile_name = damage_profile.name
-					param_table.damage_type = damage_type_or_nil
-					param_table.is_critical_strike = is_critical_strike_or_nil
-					param_table.breed_name = breed.name
-					param_table.side_name = victim_side:name()
-					param_table.position = Vector3Box(victim_position)
-					param_table.tags = breed.tags
-					param_table.dying_unit_id_or_level_index = unit_id
-					param_table.bleed_stacks = bleed_stacks
+					if bleeding_param_table then
+						bleeding_param_table.dying_unit = unit
+						bleeding_param_table.attacking_unit = attacking_unit_or_nil
+						bleeding_param_table.attack_type = attack_type_or_nil
+						bleeding_param_table.attack_result = attack_results.died
+						bleeding_param_table.damage_profile_name = damage_profile.name
+						bleeding_param_table.damage_type = damage_type_or_nil
+						bleeding_param_table.is_critical_strike = is_critical_strike_or_nil
+						bleeding_param_table.breed_name = breed.name
+						bleeding_param_table.side_name = victim_side:name()
+						bleeding_param_table.position = Vector3Box(victim_position)
+						bleeding_param_table.tags = breed.tags
+						bleeding_param_table.dying_unit_id_or_level_index = unit_id
+						bleeding_param_table.bleed_stacks = bleed_stacks
 
-					buff_extension:add_proc_event(proc_events.on_bleeding_minion_death, param_table)
+						buff_extension:add_proc_event(proc_events.on_bleeding_minion_death, bleeding_param_table)
+					end
 				end
 			end
 		end

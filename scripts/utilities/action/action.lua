@@ -38,6 +38,12 @@ Action.previous_action = function (weapon_action_component, weapon_template)
 	return action_name, action_settings
 end
 
+Action.is_current_action_windup = function (weapon_action_component, weapon_template)
+	local _, action_settings = Action.current_action(weapon_action_component, weapon_template)
+
+	return action_settings and (action_settings.kind == "windup" or action_settings.kind == "block_windup") or false
+end
+
 Action.action_settings = function (weapon_template, action_name)
 	local action_settings = weapon_template.actions[action_name]
 
@@ -104,6 +110,8 @@ Action.damage_template = function (action_settings, optional_index)
 			damage_template = fire_configuration.projectile.damage
 		elseif fire_configuration.shotshell then
 			damage_template = fire_configuration.shotshell.damage
+		elseif fire_configuration.beam_template then
+			damage_template = fire_configuration.beam_template.damage
 		end
 	end
 

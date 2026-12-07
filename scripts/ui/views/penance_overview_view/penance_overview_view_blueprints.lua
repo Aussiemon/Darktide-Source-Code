@@ -676,10 +676,10 @@ local function _setup_blueprint_penance_score_and_reward(input_size, edge_paddin
 
 			content.display_name = reward_display_name
 
-			local rarity = item.rarity
 			local item_type = Items.type_display_name(item)
+			local item_rarity = item and item.rarity
 
-			if rarity then
+			if item_rarity and item_rarity > 0 then
 				local rarity_color, dark_rarity_color = Items.rarity_color(item)
 
 				style.icon_background_gradient.color = table.clone(dark_rarity_color)
@@ -1302,7 +1302,7 @@ local function _setup_blueprint_penance_category(input_size, edge_padding)
 				category = parent_name or achivement_category
 			end
 
-			content.icon = PenanceOverviewViewSettings.category_icons[category] or "content/ui/materials/icons/item_types/upper_bodies"
+			content.icon = PenanceOverviewViewSettings.category_icons[category] or "content/ui/materials/base/ui_default_base"
 		end,
 	}
 end

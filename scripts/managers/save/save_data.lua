@@ -47,6 +47,7 @@ SaveData.default_account_data = {
 		controller_response_curve_strength = 50,
 		controller_response_curve_strength_ranged = 50,
 		diagonal_forward_dodge = true,
+		disable_non_forward_dodges = false,
 		haptic_trigger_effects_enabled = true,
 		haptic_trigger_melee_resistance_strength = "strong",
 		haptic_trigger_melee_vibration_strength = "strong",
@@ -67,6 +68,7 @@ SaveData.default_account_data = {
 		weapon_switch_scroll_wrap = true,
 		hold_to_sprint = default_hold,
 		hold_to_crouch = default_hold,
+		custom_controller_layout = require("scripts/settings/input/custom_controller_layout").default_layout(),
 	},
 	interface_settings = {
 		aim_trajectory_enabled = true,
@@ -91,6 +93,9 @@ SaveData.default_account_data = {
 		crosshair_enabled = true,
 		crosshair_type_override = "weapon",
 		crossplay_enabled = true,
+		dauntless_ability_resource_crosshair_bar_enabled = false,
+		dauntless_ability_resource_insufficient_dimming_enabled = true,
+		dauntless_ability_resource_threshold_notches_enabled = false,
 		dot_special_crosshair_enabled = true,
 		forced_dot_crosshair_enabled = false,
 		group_buff_icon_in_categories = true,
@@ -141,7 +146,7 @@ SaveData.default_character_data = {
 	new_completed_contracts = {},
 	view_settings = {},
 	profile_presets = {
-		profile_presets_version = 1,
+		profile_presets_version = 2,
 	},
 	favorite_items = {},
 	group_finder_search_tags = {},
@@ -195,17 +200,22 @@ SaveData.populate = function (self, save_data)
 
 							local profile_presets = character_id_data.profile_presets
 
-							if profile_presets.profile_presets_version > default_character_data.profile_presets.profile_presets_version then
-								Log.info("SaveData", "Revert presets for character (%s) as we went to an earlier profile preset version. (%s > %s)", character_id, profile_presets.profile_presets_version, default_character_data.profile_presets.profile_presets_version)
+							if profile_presets.profile_presets_version < default_character_data.profile_presets.profile_presets_version then
+								Log.info("SaveData", "Profile presets for character (%s) are outdated. Current version: %s. Our default is: %s", character_id, profile_presets.profile_presets_version, default_character_data.profile_presets.profile_presets_version)
 
-								if profile_presets.profile_presets_version == 2 then
+								if profile_presets.profile_presets_version == 1 then
+									Log.info("SaveData", "Migrating profile presets for character (%s) from version 1 to version 2", character_id)
+
 									for _, preset in ipairs(profile_presets) do
 										local talents = preset.talents
 
 										if talents then
-											for node_name, selection_data in pairs(talents) do
-												if type(selection_data) == "table" then
-													talents[node_name] = selection_data.tier
+											for node_name, tier in pairs(talents) do
+												if type(tier) == "number" then
+													talents[node_name] = {
+														choice = 0,
+														tier = tier,
+													}
 												end
 											end
 										end

@@ -165,6 +165,24 @@ local splash_definitions = {
 		duration = 1,
 	},
 }
+
+if DevParameters.ui_mash_to_skip_splash then
+	for _, data in pairs(splash_definitions) do
+		if data.hold_to_skip then
+			data.hold_to_skip = nil
+			data.mash_to_skip = true
+		end
+	end
+end
+
+if DevParameters.ui_global_hold_skip_splash then
+	for _, data in pairs(splash_definitions) do
+		if data.hold_to_skip then
+			data.reset_global_skip = true
+		end
+	end
+end
+
 local legend_inputs = {
 	{
 		alignment = "left_alignment",
@@ -186,6 +204,7 @@ end
 
 return {
 	time_between_pages = 1,
+	global_hold_skip = DevParameters.ui_global_hold_skip_splash,
 	pages = splash_definitions,
 	duration = total_duration,
 	legend_inputs = legend_inputs,

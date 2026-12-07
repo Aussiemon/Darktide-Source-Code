@@ -120,26 +120,30 @@ local function show_xbox_purchase_ui(product_id)
 
 	if not async_job then
 		return Promise.rejected({
+			error_code = error_code,
 			message = string.format("show_purchase_ui_async returned error_code=0x%x", error_code),
 		})
 	end
 
 	return Promise.until_value_is_true(function ()
-		local result = XboxLive.show_purchase_ui_async_result(async_job)
+		local status = XAsyncBlock.status(async_job)
 
-		if result == nil then
+		if status == HRESULT.E_PENDING then
 			return false
 		end
 
-		if result == 0 then
-			return {
-				success = true,
-			}
+		local result = status
+
+		if status == HRESULT.S_OK then
+			result = XboxLive.show_purchase_ui_async_result(async_job)
 		else
-			return {
-				success = false,
-			}
+			XAsyncBlock.release_block(async_job)
 		end
+
+		return {
+			success = result == HRESULT.S_OK,
+			error_code = result ~= HRESULT.S_OK and result or nil,
+		}
 	end)
 end
 
@@ -486,10 +490,20 @@ ExternalPaymentPlatformXbox.query_license_token = function (self, product_ids, s
 	end
 
 	return Promise.until_value_is_true(function ()
-		local result, error_code = XStore.query_license_token_async_result(async_job)
+		local status = XAsyncBlock.status(async_job)
 
-		if result == nil and error_code == nil then
+		if status == HRESULT.E_PENDING then
 			return false
+		end
+
+		local result, error_code
+
+		if status == HRESULT.S_OK then
+			result, error_code = XStore.query_license_token_async_result(async_job)
+		else
+			XAsyncBlock.release_block(async_job)
+
+			error_code = status
 		end
 
 		if error_code ~= nil then

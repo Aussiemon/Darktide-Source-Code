@@ -770,6 +770,39 @@ haptic_trigger_templates.ranged.killshot_fast = {
 		},
 	},
 }
+haptic_trigger_templates.ranged.crossbow = {
+	right = {
+		scale_vibration_with_ammo = false,
+		use_template_vibration_frequency = true,
+		slope_feedback = {
+			end_position = 5,
+			end_strength = 3,
+			start_position = 3,
+			start_strength = 8,
+		},
+		vibration = {
+			amplitude = 5,
+			frequency = 30,
+			position = 7,
+		},
+	},
+	left = {
+		multi_position_feedback = {
+			strength = {
+				0,
+				0,
+				0,
+				1,
+				3,
+				1,
+				2,
+				1,
+				0,
+				0,
+			},
+		},
+	},
+}
 haptic_trigger_templates.ranged.bolter = {
 	right = {
 		scale_vibration_with_ammo = true,

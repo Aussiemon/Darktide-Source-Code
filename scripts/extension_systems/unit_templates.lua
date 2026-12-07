@@ -5,6 +5,8 @@ local UNIT_TEMPLATES = {
 	"area_of_effect_unit_spawner",
 	"broker_stimm_field_crate_deployable",
 	"cryptic_personal_force_field",
+	"dauntless_banner",
+	"dauntless_buff_drone",
 	"deployable_mine",
 	"expedition_airstrike_bomb",
 	"expedition_airstrike_supply",

@@ -13,10 +13,11 @@ local size = {
 
 template.size = size
 template.name = "chat_bubble"
+template.unit_node = "j_head"
 template.position_offset = {
 	0,
 	0,
-	0.2,
+	0.6,
 }
 template.check_line_of_sight = true
 template.max_distance = 20
@@ -62,42 +63,8 @@ local template_visual_definitions = {
 				scale_to = 1,
 			},
 		},
-		template_settings_overrides_by_breed = {
-			human = {
-				position_offset = {
-					0,
-					0,
-					2.2,
-				},
-			},
-			ogryn = {
-				position_offset = {
-					0,
-					0,
-					2.8,
-				},
-			},
-			cryptic = {
-				position_offset = {
-					0,
-					0,
-					2.4,
-				},
-			},
-		},
 	},
 }
-
-local function get_interactee_unit_breed(marker)
-	local marker_unit = marker.unit
-	local player = Managers.player:player_by_unit(marker_unit)
-
-	if player then
-		local breed_name = player:breed_name()
-
-		return breed_name
-	end
-end
 
 local function setup_chat_bubble_by_type(widget, marker, bubble_type)
 	local content = widget.content
@@ -111,19 +78,6 @@ local function setup_chat_bubble_by_type(widget, marker, bubble_type)
 		local new_template = table.clone(marker.template)
 
 		marker.template = table.merge_recursive(new_template, template_settings_overrides)
-	end
-
-	local template_settings_overrides_by_breed = visual_definition.template_settings_overrides_by_breed
-
-	if template_settings_overrides_by_breed then
-		local breed_name = get_interactee_unit_breed(marker)
-		local override_settings = breed_name and template_settings_overrides_by_breed[breed_name]
-
-		if override_settings then
-			local new_template = table.clone(marker.template)
-
-			marker.template = table.merge_recursive(new_template, override_settings)
-		end
 	end
 
 	for style_id, pass_style in pairs(style) do

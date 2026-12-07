@@ -7,7 +7,7 @@ local Sway = require("scripts/utilities/sway")
 local proc_events = BuffSettings.proc_events
 local AlternateFire = {}
 
-AlternateFire.start = function (alternate_fire_component, weapon_tweak_templates_component, spread_control_component, sway_control_component, sway_component, movement_state_component, locomotion_component, inair_state_component, peeking_component, first_person_extension, animation_extension, weapon_extension, weapon_template, player_unit, t)
+AlternateFire.start = function (inventory_slot_component, alternate_fire_component, weapon_tweak_templates_component, spread_control_component, sway_control_component, sway_component, movement_state_component, locomotion_component, inair_state_component, peeking_component, first_person_extension, animation_extension, weapon_extension, weapon_template, player_unit, t)
 	local alternate_fire_settings = weapon_template.alternate_fire_settings
 	local spread_template_name, recoil_template_name, sway_template_name, suppression_template_name, toughness_template_name
 
@@ -24,10 +24,17 @@ AlternateFire.start = function (alternate_fire_component, weapon_tweak_templates
 	weapon_tweak_templates_component.suppression_template_name = suppression_template_name
 	weapon_tweak_templates_component.toughness_template_name = toughness_template_name
 
-	local start_anim_event, start_anim_event_3p
+	local start_anim_event, start_anim_event_3p, special_start_anim_event, special_start_anime_event_3p
 
 	start_anim_event = alternate_fire_settings.start_anim_event
 	start_anim_event_3p = alternate_fire_settings.start_anime_event_3p or start_anim_event
+	special_start_anim_event = alternate_fire_settings.special_start_anim_event or nil
+	special_start_anime_event_3p = alternate_fire_settings.special_start_anime_event_3p or special_start_anim_event
+
+	if special_start_anim_event and inventory_slot_component and inventory_slot_component.special_active then
+		start_anim_event = special_start_anim_event
+		start_anim_event_3p = special_start_anime_event_3p
+	end
 
 	if start_anim_event and start_anim_event_3p then
 		animation_extension:anim_event_1p(start_anim_event)
@@ -62,7 +69,7 @@ AlternateFire.start = function (alternate_fire_component, weapon_tweak_templates
 	Managers.stats:record_private("hook_alternate_fire_start", player)
 end
 
-AlternateFire.stop = function (alternate_fire_component, peeking_component, first_person_extension, weapon_tweak_templates_component, animation_extension, weapon_template, player_unit, from_action_input)
+AlternateFire.stop = function (inventory_slot_component, alternate_fire_component, peeking_component, first_person_extension, weapon_tweak_templates_component, animation_extension, weapon_template, player_unit, from_action_input)
 	alternate_fire_component.is_active = false
 
 	local spread_template_name = weapon_template.spread_template or "none"
@@ -82,10 +89,17 @@ AlternateFire.stop = function (alternate_fire_component, peeking_component, firs
 	end
 
 	local alternate_fire_settings = weapon_template.alternate_fire_settings
-	local stop_anim_event, stop_anim_event_3p
+	local stop_anim_event, stop_anim_event_3p, special_stop_anim_event, special_stop_anim_event_3p
 
 	stop_anim_event = alternate_fire_settings.stop_anim_event
 	stop_anim_event_3p = alternate_fire_settings.stop_anim_event_3p or stop_anim_event
+	special_stop_anim_event = alternate_fire_settings.special_stop_anim_event or nil
+	special_stop_anim_event_3p = alternate_fire_settings.special_stop_anim_event_3p or special_stop_anim_event
+
+	if special_stop_anim_event and inventory_slot_component and inventory_slot_component.special_active then
+		stop_anim_event = special_stop_anim_event
+		stop_anim_event_3p = special_stop_anim_event_3p
+	end
 
 	if stop_anim_event and stop_anim_event_3p then
 		animation_extension:anim_event_1p(stop_anim_event)
@@ -123,7 +137,7 @@ AlternateFire.check_exit = function (alternate_fire_component, weapon_template, 
 	end
 end
 
-AlternateFire.movement_speed_modifier = function (alternate_fire_component, weapon_template, t, weapon_extension, unit)
+AlternateFire.movement_speed_modifier = function (inventory_slot_component, alternate_fire_component, weapon_template, t, weapon_extension, unit)
 	if not alternate_fire_component.is_active then
 		return 1
 	end
@@ -132,6 +146,10 @@ AlternateFire.movement_speed_modifier = function (alternate_fire_component, weap
 	local movement_speed_modifier
 
 	movement_speed_modifier = alternate_fire_settings.movement_speed_modifier
+
+	if alternate_fire_settings.special_movement_speed_modifier and inventory_slot_component and inventory_slot_component.special_active then
+		movement_speed_modifier = alternate_fire_settings.special_movement_speed_modifier
+	end
 
 	if not movement_speed_modifier then
 		return 1

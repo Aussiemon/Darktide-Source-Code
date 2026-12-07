@@ -32,7 +32,7 @@ MechanismAdventure.init = function (self, ...)
 		self._is_owner_mission_server = Managers.connection:is_dedicated_mission_server()
 
 		local mission_name = context.mission_name
-		local challenge, resistance, circumstance_name, havoc_data, side_mission, backend_mission_id
+		local challenge, resistance, circumstance_name, havoc_data, side_mission, backend_mission_id, is_flash
 		local host_type = Managers.connection:host_type()
 
 		if self._is_owner_mission_server then
@@ -53,6 +53,8 @@ MechanismAdventure.init = function (self, ...)
 
 				havoc_data = data
 			end
+
+			is_flash = context.is_flash
 
 			Log.info("MechanismAdventure", "Using mission backend data for challenge(%s), resistance (%s), circumstance(%s), side_mission(%s)", challenge, resistance, circumstance_name, side_mission)
 		else
@@ -82,6 +84,12 @@ MechanismAdventure.init = function (self, ...)
 
 			backend_mission_id = nil
 
+			if context.is_flash ~= nil then
+				is_flash = context.is_flash
+			else
+				is_flash = DevParameters.is_flash
+			end
+
 			Log.info("MechanismAdventure", "Using context or dev parameters for challenge(%s), resistance (%s), circumstance(%s), side_mission(%s)", challenge, resistance, circumstance_name, side_mission)
 		end
 
@@ -103,6 +111,7 @@ MechanismAdventure.init = function (self, ...)
 		data.ready_voting_completed = false
 		data.pacing_control = context.pacing_control
 		data.havoc_data = havoc_data
+		data.is_flash = is_flash
 
 		local do_vote = self._is_owner_mission_server
 
@@ -293,9 +302,7 @@ MechanismAdventure._check_state_change = function (self, state, data)
 				Managers.grpc:create_empty_party(Managers.connection.combined_hash):next(function (response)
 					Log.info("MechanismAdventure", "response:%s", table.tostring(response))
 
-					local voting_template = "stay_in_party"
-
-					return Managers.voting:start_voting(voting_template, {
+					return Managers.voting:start_voting("stay_in_party", {
 						new_party_id = response.party_id,
 						new_party_invite_token = response.invite_token,
 					}):next(function (voting_id)

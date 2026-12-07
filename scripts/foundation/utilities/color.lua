@@ -2285,9 +2285,9 @@ local color_definitions = {
 	},
 	item_rarity_desaturated_6 = {
 		255,
-		198,
-		52,
-		53,
+		204,
+		80,
+		80,
 	},
 	ui_achievement_icon = {
 		255,

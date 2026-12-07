@@ -6,6 +6,7 @@ local behavior_gestalts = BotSettings.behavior_gestalts
 local function ingame_bot_profiles(all_profiles)
 	all_profiles.bot_1 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1.075,
 		current_level = 1,
 		gender = "male",
@@ -38,6 +39,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_2 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1.04,
 		current_level = 1,
 		gender = "male",
@@ -70,6 +72,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_3 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1.02,
 		current_level = 1,
 		gender = "male",
@@ -102,6 +105,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_4 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 0.97,
 		current_level = 1,
 		gender = "female",
@@ -134,6 +138,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_5 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 0.95,
 		current_level = 1,
 		gender = "female",
@@ -166,7 +171,8 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_6 = {
 		archetype = "veteran",
-		character_height = 1.09,
+		body_build = "standard",
+		character_height = 1.08,
 		current_level = 1,
 		gender = "female",
 		planet = "option_6",
@@ -198,6 +204,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.low_bot_1 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1.075,
 		current_level = 1,
 		gender = "male",
@@ -230,6 +237,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.low_bot_2 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1.04,
 		current_level = 1,
 		gender = "male",
@@ -262,6 +270,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.low_bot_3 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1.02,
 		current_level = 1,
 		gender = "male",
@@ -294,6 +303,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.low_bot_4 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 0.97,
 		current_level = 1,
 		gender = "female",
@@ -326,6 +336,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.low_bot_5 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 0.95,
 		current_level = 1,
 		gender = "female",
@@ -358,7 +369,8 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.low_bot_6 = {
 		archetype = "veteran",
-		character_height = 1.09,
+		body_build = "standard",
+		character_height = 1.08,
 		current_level = 1,
 		gender = "female",
 		planet = "option_6",
@@ -390,6 +402,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.medium_bot_1 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1.075,
 		current_level = 1,
 		gender = "male",
@@ -422,6 +435,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.medium_bot_2 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1.04,
 		current_level = 1,
 		gender = "male",
@@ -454,6 +468,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.medium_bot_3 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1.02,
 		current_level = 1,
 		gender = "male",
@@ -486,6 +501,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.medium_bot_4 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 0.97,
 		current_level = 1,
 		gender = "female",
@@ -518,6 +534,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.medium_bot_5 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 0.95,
 		current_level = 1,
 		gender = "female",
@@ -550,7 +567,8 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.medium_bot_6 = {
 		archetype = "veteran",
-		character_height = 1.09,
+		body_build = "standard",
+		character_height = 1.08,
 		current_level = 1,
 		gender = "female",
 		planet = "option_6",
@@ -582,6 +600,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.high_bot_1 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1.075,
 		current_level = 1,
 		gender = "male",
@@ -614,6 +633,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.high_bot_2 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1.04,
 		current_level = 1,
 		gender = "male",
@@ -646,6 +666,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.high_bot_3 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 1.02,
 		current_level = 1,
 		gender = "male",
@@ -678,6 +699,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.high_bot_4 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 0.97,
 		current_level = 1,
 		gender = "female",
@@ -710,6 +732,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.high_bot_5 = {
 		archetype = "veteran",
+		body_build = "standard",
 		character_height = 0.95,
 		current_level = 1,
 		gender = "female",
@@ -742,7 +765,8 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.high_bot_6 = {
 		archetype = "veteran",
-		character_height = 1.09,
+		body_build = "standard",
+		character_height = 1.08,
 		current_level = 1,
 		gender = "female",
 		planet = "option_6",
@@ -774,6 +798,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_adamant_ma = {
 		archetype = "adamant",
+		body_build = "standard",
 		character_height = 1.075,
 		current_level = 1,
 		gender = "male",
@@ -806,6 +831,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_adamant_mb = {
 		archetype = "adamant",
+		body_build = "standard",
 		character_height = 1.04,
 		current_level = 1,
 		gender = "male",
@@ -838,6 +864,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_adamant_mc = {
 		archetype = "adamant",
+		body_build = "standard",
 		character_height = 1.02,
 		current_level = 1,
 		gender = "male",
@@ -870,6 +897,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_adamant_fa = {
 		archetype = "adamant",
+		body_build = "standard",
 		character_height = 0.97,
 		current_level = 1,
 		gender = "female",
@@ -902,6 +930,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_adamant_fb = {
 		archetype = "adamant",
+		body_build = "standard",
 		character_height = 0.95,
 		current_level = 1,
 		gender = "female",
@@ -934,7 +963,8 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_adamant_fc = {
 		archetype = "adamant",
-		character_height = 1.09,
+		body_build = "standard",
+		character_height = 1.08,
 		current_level = 1,
 		gender = "female",
 		planet = "option_6",
@@ -966,6 +996,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_broker_ma = {
 		archetype = "broker",
+		body_build = "standard",
 		character_height = 1.075,
 		current_level = 1,
 		gender = "male",
@@ -998,6 +1029,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_broker_mb = {
 		archetype = "broker",
+		body_build = "standard",
 		character_height = 1.04,
 		current_level = 1,
 		gender = "male",
@@ -1030,6 +1062,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_broker_mc = {
 		archetype = "broker",
+		body_build = "standard",
 		character_height = 1.02,
 		current_level = 1,
 		gender = "male",
@@ -1062,6 +1095,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_broker_fa = {
 		archetype = "broker",
+		body_build = "standard",
 		character_height = 0.97,
 		current_level = 1,
 		gender = "female",
@@ -1094,6 +1128,7 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_broker_fb = {
 		archetype = "broker",
+		body_build = "standard",
 		character_height = 0.95,
 		current_level = 1,
 		gender = "female",
@@ -1126,7 +1161,8 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_broker_fc = {
 		archetype = "broker",
-		character_height = 1.09,
+		body_build = "standard",
+		character_height = 1.08,
 		current_level = 1,
 		gender = "female",
 		planet = "option_6",
@@ -1158,7 +1194,8 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_cryptic_a = {
 		archetype = "cryptic",
-		character_height = 1.09,
+		body_build = "standard",
+		character_height = 1.08,
 		current_level = 1,
 		gender = "male",
 		planet = "option_6",
@@ -1206,7 +1243,8 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_cryptic_b = {
 		archetype = "cryptic",
-		character_height = 1.09,
+		body_build = "standard",
+		character_height = 1.08,
 		current_level = 1,
 		gender = "male",
 		planet = "option_6",
@@ -1254,7 +1292,8 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_cryptic_c = {
 		archetype = "cryptic",
-		character_height = 1.09,
+		body_build = "standard",
+		character_height = 1.08,
 		current_level = 1,
 		gender = "male",
 		planet = "option_6",
@@ -1302,7 +1341,8 @@ local function ingame_bot_profiles(all_profiles)
 	}
 	all_profiles.bot_cryptic_d = {
 		archetype = "cryptic",
-		character_height = 1.09,
+		body_build = "standard",
+		character_height = 1.08,
 		current_level = 1,
 		gender = "male",
 		planet = "option_6",
@@ -1345,6 +1385,138 @@ local function ingame_bot_profiles(all_profiles)
 			vox_effect_01 = math.random(1, 100),
 			vox_effect_02 = math.random(1, 100),
 			vox_effect_03 = math.random(1, 100),
+		},
+		talents = {},
+	}
+	all_profiles.bot_dauntless_a = {
+		archetype = "dauntless",
+		body_build = "standard",
+		character_height = 1.08,
+		current_level = 1,
+		gender = "female",
+		planet = "option_6",
+		selected_voice = "dauntless_a",
+		loadout = {
+			slot_body_arms = "content/items/characters/player/human/attachment_base/female_arms",
+			slot_body_eye_color = "content/items/characters/player/eye_colors/eye_color_blue_01",
+			slot_body_face = "content/items/characters/player/human/faces/female_caucasian_face_04",
+			slot_body_face_hair = "content/items/characters/player/human/face_hair/female_facial_hair_d",
+			slot_body_face_scar = "content/items/characters/player/human/face_scars/empty_face_scar",
+			slot_body_face_tattoo = "content/items/characters/player/human/face_tattoo/face_tattoo_05",
+			slot_body_hair = "content/items/characters/player/human/hair/hair_short_modular_b",
+			slot_body_hair_color = "content/items/characters/player/hair_colors/hair_color_red_02",
+			slot_body_legs = "content/items/characters/player/human/gear_legs/empty_legs",
+			slot_body_skin_color = "content/items/characters/player/skin_colors/skin_color_pale_02",
+			slot_body_tattoo = "content/items/characters/player/human/body_tattoo/empty_body_tattoo",
+			slot_body_torso = "content/items/characters/player/human/gear_torso/empty_torso",
+			slot_gear_head = "content/items/characters/player/human/gear_head/empty_headgear",
+			slot_gear_lowerbody = "content/items/characters/player/human/gear_lowerbody/prisoner_lowerbody_c",
+			slot_gear_upperbody = "content/items/characters/player/human/gear_upperbody/prisoner_upperbody_c",
+			slot_primary = "content/items/weapons/player/melee/bot_combataxe_linesman",
+			slot_secondary = "content/items/weapons/player/ranged/bot_lasgun_killshot",
+		},
+		bot_gestalts = {
+			melee = behavior_gestalts.linesman,
+			ranged = behavior_gestalts.killshot,
+		},
+		talents = {},
+	}
+	all_profiles.bot_dauntless_b = {
+		archetype = "dauntless",
+		body_build = "standard",
+		character_height = 1.08,
+		current_level = 1,
+		gender = "female",
+		planet = "option_6",
+		selected_voice = "dauntless_b",
+		loadout = {
+			slot_body_arms = "content/items/characters/player/human/attachment_base/female_arms",
+			slot_body_eye_color = "content/items/characters/player/eye_colors/eye_color_blue_01",
+			slot_body_face = "content/items/characters/player/human/faces/female_caucasian_face_04",
+			slot_body_face_hair = "content/items/characters/player/human/face_hair/female_facial_hair_d",
+			slot_body_face_scar = "content/items/characters/player/human/face_scars/empty_face_scar",
+			slot_body_face_tattoo = "content/items/characters/player/human/face_tattoo/face_tattoo_05",
+			slot_body_hair = "content/items/characters/player/human/hair/hair_short_modular_b",
+			slot_body_hair_color = "content/items/characters/player/hair_colors/hair_color_red_02",
+			slot_body_legs = "content/items/characters/player/human/gear_legs/empty_legs",
+			slot_body_skin_color = "content/items/characters/player/skin_colors/skin_color_pale_02",
+			slot_body_tattoo = "content/items/characters/player/human/body_tattoo/empty_body_tattoo",
+			slot_body_torso = "content/items/characters/player/human/gear_torso/empty_torso",
+			slot_gear_head = "content/items/characters/player/human/gear_head/empty_headgear",
+			slot_gear_lowerbody = "content/items/characters/player/human/gear_lowerbody/prisoner_lowerbody_c",
+			slot_gear_upperbody = "content/items/characters/player/human/gear_upperbody/prisoner_upperbody_c",
+			slot_primary = "content/items/weapons/player/melee/bot_combataxe_linesman",
+			slot_secondary = "content/items/weapons/player/ranged/bot_lasgun_killshot",
+		},
+		bot_gestalts = {
+			melee = behavior_gestalts.linesman,
+			ranged = behavior_gestalts.killshot,
+		},
+		talents = {},
+	}
+	all_profiles.bot_dauntless_c = {
+		archetype = "dauntless",
+		body_build = "standard",
+		character_height = 1.08,
+		current_level = 1,
+		gender = "female",
+		planet = "option_6",
+		selected_voice = "dauntless_c",
+		loadout = {
+			slot_body_arms = "content/items/characters/player/human/attachment_base/female_arms",
+			slot_body_eye_color = "content/items/characters/player/eye_colors/eye_color_blue_01",
+			slot_body_face = "content/items/characters/player/human/faces/female_caucasian_face_04",
+			slot_body_face_hair = "content/items/characters/player/human/face_hair/female_facial_hair_d",
+			slot_body_face_scar = "content/items/characters/player/human/face_scars/empty_face_scar",
+			slot_body_face_tattoo = "content/items/characters/player/human/face_tattoo/face_tattoo_05",
+			slot_body_hair = "content/items/characters/player/human/hair/hair_short_modular_b",
+			slot_body_hair_color = "content/items/characters/player/hair_colors/hair_color_red_02",
+			slot_body_legs = "content/items/characters/player/human/gear_legs/empty_legs",
+			slot_body_skin_color = "content/items/characters/player/skin_colors/skin_color_pale_02",
+			slot_body_tattoo = "content/items/characters/player/human/body_tattoo/empty_body_tattoo",
+			slot_body_torso = "content/items/characters/player/human/gear_torso/empty_torso",
+			slot_gear_head = "content/items/characters/player/human/gear_head/empty_headgear",
+			slot_gear_lowerbody = "content/items/characters/player/human/gear_lowerbody/prisoner_lowerbody_c",
+			slot_gear_upperbody = "content/items/characters/player/human/gear_upperbody/prisoner_upperbody_c",
+			slot_primary = "content/items/weapons/player/melee/bot_combataxe_linesman",
+			slot_secondary = "content/items/weapons/player/ranged/bot_lasgun_killshot",
+		},
+		bot_gestalts = {
+			melee = behavior_gestalts.linesman,
+			ranged = behavior_gestalts.killshot,
+		},
+		talents = {},
+	}
+	all_profiles.bot_dauntless_d = {
+		archetype = "dauntless",
+		body_build = "standard",
+		character_height = 1.08,
+		current_level = 1,
+		gender = "female",
+		planet = "option_6",
+		selected_voice = "dauntless_d",
+		loadout = {
+			slot_body_arms = "content/items/characters/player/human/attachment_base/female_arms",
+			slot_body_eye_color = "content/items/characters/player/eye_colors/eye_color_blue_01",
+			slot_body_face = "content/items/characters/player/human/faces/female_caucasian_face_04",
+			slot_body_face_hair = "content/items/characters/player/human/face_hair/female_facial_hair_d",
+			slot_body_face_scar = "content/items/characters/player/human/face_scars/empty_face_scar",
+			slot_body_face_tattoo = "content/items/characters/player/human/face_tattoo/face_tattoo_05",
+			slot_body_hair = "content/items/characters/player/human/hair/hair_short_modular_b",
+			slot_body_hair_color = "content/items/characters/player/hair_colors/hair_color_red_02",
+			slot_body_legs = "content/items/characters/player/human/gear_legs/empty_legs",
+			slot_body_skin_color = "content/items/characters/player/skin_colors/skin_color_pale_02",
+			slot_body_tattoo = "content/items/characters/player/human/body_tattoo/empty_body_tattoo",
+			slot_body_torso = "content/items/characters/player/human/gear_torso/empty_torso",
+			slot_gear_head = "content/items/characters/player/human/gear_head/empty_headgear",
+			slot_gear_lowerbody = "content/items/characters/player/human/gear_lowerbody/prisoner_lowerbody_c",
+			slot_gear_upperbody = "content/items/characters/player/human/gear_upperbody/prisoner_upperbody_c",
+			slot_primary = "content/items/weapons/player/melee/bot_combataxe_linesman",
+			slot_secondary = "content/items/weapons/player/ranged/bot_lasgun_killshot",
+		},
+		bot_gestalts = {
+			melee = behavior_gestalts.linesman,
+			ranged = behavior_gestalts.killshot,
 		},
 		talents = {},
 	}

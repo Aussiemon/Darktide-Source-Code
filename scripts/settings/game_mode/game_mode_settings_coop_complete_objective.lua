@@ -78,6 +78,9 @@ local settings = {
 		ignore_disabled_players = true,
 		location = "mission",
 	},
+	flying_navigation = {
+		enable = false,
+	},
 }
 
 return settings

@@ -279,11 +279,12 @@ TerrorEventManager.get_active_events_spawners = function (self)
 			local proximity_spawning = proximity_spawners or inverse_proximity_spawners
 
 			if spawner_group then
-				if proximity_spawning then
+				local side = side_system:get_side(target_side_id)
+				local valid_player_units = side.valid_player_units
+				local num_valid_player_units = #valid_player_units
+
+				if proximity_spawning and num_valid_player_units > 0 then
 					local average_position = Vector3(0, 0, 0)
-					local side = side_system:get_side(target_side_id)
-					local valid_player_units = side.valid_player_units
-					local num_valid_player_units = #valid_player_units
 
 					for i = 1, num_valid_player_units do
 						local target_unit = valid_player_units[i]
@@ -455,12 +456,12 @@ TerrorEventManager._update_terror_trickle = function (self, dt, t)
 		if spawner_group then
 			local side_system = Managers.state.extension:system("side_system")
 			local proximity_spawners = data.proximity_spawners
+			local side = side_system:get_side(data.target_side_id)
+			local valid_player_units = side.valid_player_units
+			local num_valid_player_units = #valid_player_units
 
-			if proximity_spawners then
+			if proximity_spawners and num_valid_player_units > 0 then
 				local average_position = Vector3(0, 0, 0)
-				local side = side_system:get_side(data.target_side_id)
-				local valid_player_units = side.valid_player_units
-				local num_valid_player_units = #valid_player_units
 
 				for i = 1, num_valid_player_units do
 					local target_unit = valid_player_units[i]
@@ -470,7 +471,7 @@ TerrorEventManager._update_terror_trickle = function (self, dt, t)
 				end
 
 				average_position = average_position / num_valid_player_units
-				spawners = proximity_spawners and minion_spawn_system:spawners_in_group_distance_sorted(spawner_group, average_position)
+				spawners = minion_spawn_system:spawners_in_group_distance_sorted(spawner_group, average_position)
 			else
 				spawners = minion_spawn_system:spawners_in_group(spawner_group)
 			end

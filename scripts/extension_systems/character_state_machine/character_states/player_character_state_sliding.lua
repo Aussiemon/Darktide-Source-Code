@@ -211,7 +211,7 @@ end
 PlayerCharacterStateSliding._do_material_query = function (self)
 	local length = 0.3
 	local raycast_position = self._locomotion_component.position + Vector3(0, 0, length * 0.5)
-	local hit, material, _, _, _, _ = MaterialQuery.query_material(self._physics_world, raycast_position, raycast_position - Vector3(0, 0, length), "slide")
+	local hit, material = MaterialQuery.query_material(raycast_position, raycast_position - Vector3(0, 0, length), "slide")
 
 	if hit and material then
 		return material
@@ -242,8 +242,9 @@ PlayerCharacterStateSliding._check_transition = function (self, unit, t, next_st
 	local movement_state_component = self._movement_state_component
 	local locomotion_component = self._locomotion_component
 	local inair_state_component = self._inair_state_component
+	local can_jump = movement_state_component.can_jump and self:_can_jump_in_move_direction(input_source)
 
-	if commit_period_over and input_source:get("jump") and (not is_crouching or Crouch.can_exit(unit)) and movement_state_component.can_jump then
+	if commit_period_over and input_source:get("jump") and (not is_crouching or Crouch.can_exit(unit)) and can_jump then
 		if is_crouching then
 			Crouch.exit(unit, self._first_person_extension, anim_extension, self._weapon_extension, movement_state_component, locomotion_component, inair_state_component, self._sway_control_component, self._sway_component, self._spread_control_component, t)
 		end

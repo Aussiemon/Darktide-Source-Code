@@ -24,6 +24,7 @@ ability_action_data.actions = {
 	cryptic_chordclaw_charge = _require_ability_action("action_cryptic_chordclaw_charge"),
 	cryptic_discharge = _require_ability_action("action_cryptic_discharge"),
 	cryptic_precision_stance_toggle = _require_ability_action("action_cryptic_precision_stance_toggle"),
+	dauntless_syringe = _require_ability_action("action_dauntless_syringe"),
 	directional_dash_aim = _require_ability_action("action_directional_dash_aim"),
 	ogryn_shout = _require_ability_action("action_ogryn_shout"),
 	order_companion = _require_ability_action("action_order_companion"),
@@ -49,6 +50,7 @@ ability_action_data.action_kind_condition_funcs = {
 	ogryn_shout = _can_use_ability_check,
 	psyker_shout = _can_use_ability_check,
 	shout_aim = _can_use_ability_check,
+	dauntless_syringe = _can_use_ability_check,
 	veteran_shout_aim = function (action_settings, condition_func_params, used_input, t, time_in_action)
 		local can_use_ability = _can_use_ability_check(action_settings, condition_func_params, used_input)
 
@@ -156,9 +158,6 @@ ability_action_data.action_kind_condition_funcs = {
 			return false
 		end
 
-		local ability_extension = condition_func_params.ability_extension
-		local talent_extension = condition_func_params.talent_extension
-		local ability_charges_remaining = ability_extension:remaining_ability_charges("combat_ability")
 		local unit_data_extension = condition_func_params.unit_data_extension
 		local combat_ability_component = unit_data_extension:read_component("combat_ability")
 

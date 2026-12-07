@@ -16,6 +16,10 @@ local hud_element_boss_toughness_settings = {
 		305,
 		5,
 	},
+	size_extra = {
+		math.floor(228.75),
+		math.floor(3.75),
+	},
 }
 
 return settings("HudElementBossToughnessSettings", hud_element_boss_toughness_settings)

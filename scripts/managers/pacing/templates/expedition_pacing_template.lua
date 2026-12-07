@@ -17,48 +17,6 @@ local function _multiplier_step(value)
 	return multiplier_step
 end
 
-local function _indexed_by_location(...)
-	local indexed_by_location = {}
-	local length = select("#", ...)
-	local previous_index = 1
-	local difference, steps, mutliplier_per_step, previous_data
-	local stepped = 0
-
-	for i = 1, length do
-		local data = select(i, ...)
-		local should_interpolate = data[3]
-
-		if i ~= 1 then
-			previous_data = select(i - 1, ...)
-		end
-
-		if previous_data then
-			difference = data[2] - previous_data[2]
-			steps = data[1] - previous_data[1]
-			mutliplier_per_step = difference / steps
-		end
-
-		if data[1] == previous_index + 1 or not previous_data then
-			indexed_by_location[#indexed_by_location + 1] = data[2]
-			previous_index = data[1]
-		else
-			for ii = previous_index, data[1] - 1 do
-				if should_interpolate and previous_data then
-					stepped = stepped + 1
-					indexed_by_location[#indexed_by_location + 1] = mutliplier_per_step * stepped + previous_data[2]
-				else
-					indexed_by_location[#indexed_by_location + 1] = data[2]
-				end
-			end
-
-			stepped = 0
-			previous_index = data[1]
-		end
-	end
-
-	return indexed_by_location
-end
-
 local function _multiplier_step_desc(value)
 	local multiplier_step = {
 		value * 1.75,
@@ -372,43 +330,6 @@ local SPECIALS_ONLY_UPDATE_INJECTED_SLOTS = {
 	none = true,
 	undetected = true,
 }
-local HORDE_TIMER_MULTIPLIER = {
-	none = {
-		1,
-		1,
-		1,
-		1,
-		1,
-	},
-	undetected = {
-		1,
-		1,
-		1,
-		1,
-		1,
-	},
-	alert = {
-		1,
-		1,
-		1,
-		1,
-		1,
-	},
-	detected = {
-		1,
-		1,
-		1,
-		0.7,
-		0.6,
-	},
-	max = {
-		1,
-		1,
-		1,
-		0.8,
-		0.7,
-	},
-}
 local HORDE_RATE_MULTIPLIER = {
 	none = {
 		1,
@@ -435,15 +356,15 @@ local HORDE_RATE_MULTIPLIER = {
 		1.2,
 		1.3,
 		1.3,
-		1.7,
+		2.4,
 		2.5,
 	},
 	max = {
 		1.2,
 		1.5,
 		1.4,
-		2.2,
-		2.5,
+		2.7,
+		3,
 	},
 }
 local TRICKLE_HORDE_COOLDOWN_MODIFER = {
@@ -637,7 +558,6 @@ local function _generate_heat_settings()
 				specials_use_full_update = SPECIALS_ONLY_UPDATE_INJECTED_SLOTS[stage_type],
 				allowed_to_drop_stage = ALLOWED_TO_DROP_STAGE[stage_type][difficulty_index],
 				required_time_at_stage = REQUIRED_TIME_AT_STAGE[stage_type][difficulty_index],
-				horde_timer_multiplier = HORDE_TIMER_MULTIPLIER[stage_type][difficulty_index],
 				horde_rate_multiplier = HORDE_RATE_MULTIPLIER[stage_type][difficulty_index],
 				extraction_wait_timings = EXTRACTION_WAIT_TIMINGS[stage_type],
 				trickle_horde_overrides = {
@@ -749,32 +669,6 @@ local pacing_template = {
 				undetected = 0.5,
 			},
 		},
-		heat_multiplier = {
-			aggroed = _indexed_by_location({
-				1,
-				1,
-			}, {
-				2,
-				1,
-				true,
-			}),
-			pickups = _indexed_by_location({
-				1,
-				1,
-			}, {
-				2,
-				1,
-				true,
-			}),
-			oppertunity = _indexed_by_location({
-				1,
-				1,
-			}, {
-				2,
-				1,
-				true,
-			}),
-		},
 		heat_decay_rate = _multiplier_step_desc(0.05),
 		max_heat = MAX_HEAT,
 		lowest_decay_allowed = _multiplier_step(10),
@@ -787,7 +681,7 @@ local pacing_template = {
 			trickle_patrol = true,
 		},
 		heat_lookups = {
-			opportunities = {
+			events = {
 				escape_event = 35,
 				high = 15,
 				low = 5,

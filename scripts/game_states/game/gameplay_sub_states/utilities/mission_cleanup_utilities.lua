@@ -54,7 +54,11 @@ MissionCleanupUtilies.cleanup = function (shared_state, gameplay_state, initiali
 	end
 
 	if Managers.state.game_mode then
-		Managers.state.game_mode:mission_cleanup(on_shutdown)
+		Managers.state.game_mode:mission_cleanup()
+	end
+
+	if not DEDICATED_SERVER and Managers.state.ragdoll_pinning then
+		Managers.state.ragdoll_pinning:mission_cleanup()
 	end
 
 	if world then

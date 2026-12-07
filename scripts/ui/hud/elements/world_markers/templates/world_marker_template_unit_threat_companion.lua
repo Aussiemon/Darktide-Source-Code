@@ -150,7 +150,13 @@ local function setup_marker_by_visual_type(widget, marker, visual_type, tag_temp
 		end
 	end
 
+	local marker_icon = tag_template and tag_template.marker_icon
+
 	for content_id, value in pairs(default_textures) do
+		if marker_icon and content_id == "icon" then
+			value = marker_icon
+		end
+
 		content[content_id] = value ~= StrictNil and value or nil
 	end
 
@@ -254,7 +260,7 @@ template.create_widget_defintion = function (template, scenegraph_id)
 				color = Color.ui_hud_red_light(255, true),
 			},
 			visibility_function = function (content, style)
-				return content.is_clamped
+				return content.is_clamped and not content.hide_cluster_arrow
 			end,
 			change_function = function (content, style)
 				style.angle = content.angle
@@ -290,7 +296,11 @@ template.create_widget_defintion = function (template, scenegraph_id)
 				},
 			},
 			visibility_function = function (content, style)
-				return content.distance >= 5 and (content.is_hovered or content.is_clamped)
+				if content.hide_cluster_label then
+					return false
+				end
+
+				return content.distance >= 5 and (content.is_hovered or content.is_clamped or content.cluster_hovered)
 			end,
 			change_function = function (content, style)
 				return
@@ -337,6 +347,9 @@ template.update_function = function (parent, ui_renderer, widget, marker, templa
 
 	local spawn_progress_timer = content.spawn_progress_timer
 	local is_hovered = data.is_hovered
+
+	content.cluster_hovered = data.cluster_hovered
+
 	local anim_hover_speed = 3
 
 	if anim_hover_speed then
@@ -403,7 +416,10 @@ template.update_function = function (parent, ui_renderer, widget, marker, templa
 
 	content.text = distance > 1 and distance_text or ""
 	data.distance_text = distance_text
-	marker.ignore_scale = content.is_clamped or is_hovered
+
+	local cluster_hovered = data.cluster_hovered
+
+	marker.ignore_scale = content.is_clamped or is_hovered or cluster_hovered
 	content.is_hovered = is_hovered
 
 	return animating

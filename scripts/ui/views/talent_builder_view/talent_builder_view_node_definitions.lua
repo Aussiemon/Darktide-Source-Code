@@ -206,8 +206,8 @@ local node_definitions = {
 			value_id = "icon",
 			style = {
 				material_values = {
-					frame = "content/ui/textures/frames/talents/circular_frame",
-					icon_mask = "content/ui/textures/frames/talents/circular_frame_mask",
+					frame = "content/ui/textures/frames/talents/nodes/circular_frame",
+					icon_mask = "content/ui/textures/frames/talents/nodes/circular_frame_mask",
 					intensity = -0.5,
 					saturation = 1,
 				},
@@ -222,7 +222,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_shadow",
-			value = "content/ui/materials/frames/talents/circular_frame_glow",
+			value = "content/ui/materials/frames/talents/nodes/circular_frame_glow",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -246,7 +246,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_selected",
-			value = "content/ui/materials/frames/talents/circular_filled",
+			value = "content/ui/materials/frames/talents/nodes/circular_filled",
 			style = {
 				offset = {
 					0,
@@ -264,7 +264,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "highlight",
-			value = "content/ui/materials/frames/talents/circular_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -284,7 +284,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked",
-			value = "content/ui/materials/frames/talents/circular_blocked",
+			value = "content/ui/materials/frames/talents/nodes/circular_blocked",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -315,7 +315,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked_highlight",
-			value = "content/ui/materials/frames/talents/circular_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -393,9 +393,9 @@ local node_definitions = {
 			value_id = "icon",
 			style = {
 				material_values = {
-					frame = "content/ui/textures/frames/talents/hex_frame",
+					frame = "content/ui/textures/frames/talents/nodes/hex_frame",
 					gradient_map = "content/ui/textures/color_ramps/talent_ability",
-					icon_mask = "content/ui/textures/frames/talents/hex_frame_mask",
+					icon_mask = "content/ui/textures/frames/talents/nodes/hex_frame_mask",
 					intensity = -0.5,
 					saturation = 1,
 				},
@@ -410,7 +410,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_shadow",
-			value = "content/ui/materials/frames/talents/hex_frame_glow",
+			value = "content/ui/materials/frames/talents/nodes/hex_frame_glow",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -434,7 +434,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_shadow",
-			value = "content/ui/materials/frames/talents/hex_frame_glow",
+			value = "content/ui/materials/frames/talents/nodes/hex_frame_glow",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -458,7 +458,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_selected",
-			value = "content/ui/materials/frames/talents/hex_filled",
+			value = "content/ui/materials/frames/talents/nodes/hex_filled",
 			style = {
 				offset = {
 					0,
@@ -476,7 +476,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "highlight",
-			value = "content/ui/materials/frames/talents/hex_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/hex_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -496,7 +496,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked",
-			value = "content/ui/materials/frames/talents/hex_blocked",
+			value = "content/ui/materials/frames/talents/nodes/hex_blocked",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -527,7 +527,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked_highlight",
-			value = "content/ui/materials/frames/talents/hex_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/hex_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -605,8 +605,8 @@ local node_definitions = {
 			value_id = "icon",
 			style = {
 				material_values = {
-					frame = "content/ui/textures/frames/talents/hex_frame",
-					icon_mask = "content/ui/textures/frames/talents/hex_frame_mask",
+					frame = "content/ui/textures/frames/talents/nodes/hex_frame",
+					icon_mask = "content/ui/textures/frames/talents/nodes/hex_frame_mask",
 					intensity = -0.5,
 					saturation = 1,
 				},
@@ -621,7 +621,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_shadow",
-			value = "content/ui/materials/frames/talents/hex_frame_glow",
+			value = "content/ui/materials/frames/talents/nodes/hex_frame_glow",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -645,7 +645,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_shadow",
-			value = "content/ui/materials/frames/talents/hex_frame_glow",
+			value = "content/ui/materials/frames/talents/nodes/hex_frame_glow",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -669,7 +669,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_selected",
-			value = "content/ui/materials/frames/talents/hex_filled",
+			value = "content/ui/materials/frames/talents/nodes/hex_filled",
 			style = {
 				offset = {
 					0,
@@ -687,7 +687,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "highlight",
-			value = "content/ui/materials/frames/talents/hex_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/hex_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -707,7 +707,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked",
-			value = "content/ui/materials/frames/talents/hex_blocked",
+			value = "content/ui/materials/frames/talents/nodes/hex_blocked",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -738,7 +738,430 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked_highlight",
-			value = "content/ui/materials/frames/talents/hex_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/hex_frame_selected",
+			style = {
+				offset = {
+					0,
+					0,
+					4,
+				},
+				color = {
+					255,
+					246,
+					69,
+					69,
+				},
+			},
+			change_function = function (content, style)
+				local draw_blocked_highlight = content.draw_blocked_highlight
+				local block_speed = 5
+				local block_anim_progress = 0.5 + math.sin(Application.time_since_launch() * block_speed) * 0.5
+				local anim_blocked_progress = content.anim_blocked_progress or 0
+
+				style.color[1] = draw_blocked_highlight and anim_blocked_progress * (155 + 100 * block_anim_progress) or 0
+			end,
+		},
+	}, "talent", nil, nil),
+	node_definition_ability_choice = UIWidget.create_definition({
+		{
+			pass_type = "texture",
+			style_id = "chosen_effect",
+			value = "content/ui/materials/frames/talents/effects/node_selection",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				size = {
+					151.2,
+					240.79999999999998,
+				},
+				offset = {
+					0,
+					0,
+					0,
+				},
+				color = Color.white(255, true),
+				material_values = {
+					progress = 1,
+				},
+			},
+			change_function = function (content, style, _, dt)
+				local material_values = style.material_values
+				local progress = material_values.progress
+
+				if content.play_select_anim then
+					content.play_select_anim = false
+					progress = 0
+				end
+
+				if progress < 1 then
+					local selection_anim_speed = 1
+
+					progress = progress + dt * selection_anim_speed
+					material_values.progress = math.min(progress, 1)
+				end
+			end,
+		},
+		{
+			content_id = "hotspot",
+			pass_type = "hotspot",
+			style_id = "hotspot",
+			content = {
+				hover_type = "circle",
+			},
+		},
+		{
+			pass_type = "texture",
+			style_id = "icon",
+			value = "content/ui/materials/frames/talents/talent_icon_container",
+			value_id = "icon",
+			style = {
+				material_values = {
+					frame = "content/ui/textures/frames/talents/nodes/quatrefoil_frame",
+					gradient_map = "content/ui/textures/color_ramps/talent_ability",
+					icon_mask = "content/ui/textures/frames/talents/nodes/quatrefoil_frame_mask",
+					intensity = -0.5,
+					saturation = 1,
+				},
+				offset = {
+					0,
+					0,
+					1,
+				},
+			},
+			change_function = node_icon_change_function,
+		},
+		{
+			pass_type = "texture",
+			style_id = "frame_shadow",
+			value = "content/ui/materials/frames/talents/nodes/quatrefoil_frame_glow",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				offset = {
+					0,
+					0,
+					-11,
+				},
+				size_addition = {
+					0,
+					0,
+				},
+				color = {
+					180,
+					0,
+					0,
+					0,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			style_id = "frame_shadow",
+			value = "content/ui/materials/frames/talents/nodes/quatrefoil_frame_glow",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				offset = {
+					0,
+					0,
+					-11,
+				},
+				size_addition = {
+					0,
+					0,
+				},
+				color = {
+					180,
+					0,
+					0,
+					0,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			style_id = "frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/quatrefoil_filled",
+			style = {
+				offset = {
+					0,
+					0,
+					5,
+				},
+				color = Color.white(255, true),
+				material_values = {
+					blur_color = nil,
+					fill_color = nil,
+				},
+			},
+			change_function = node_highligt_change_function,
+		},
+		{
+			pass_type = "texture",
+			style_id = "highlight",
+			value = "content/ui/materials/frames/talents/nodes/quatrefoil_frame_selected",
+			style = {
+				offset = {
+					0,
+					0,
+					3,
+				},
+				color = Color.ui_terminal(255, true),
+			},
+			change_function = function (content, style)
+				local hotspot = content.hotspot
+				local anim_progress = math.max(hotspot.anim_hover_progress, hotspot.anim_select_progress)
+				local hover_alpha = anim_progress * 255
+
+				style.color[1] = hover_alpha
+			end,
+		},
+		{
+			pass_type = "texture",
+			style_id = "blocked",
+			value = "content/ui/materials/frames/talents/nodes/quatrefoil_blocked",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				material_values = {
+					saturation = 1,
+				},
+				offset = {
+					0,
+					0,
+					6,
+				},
+				color = Color.white(255, true),
+			},
+			change_function = function (content, style, _, dt)
+				local anim_block_speed = 5
+				local anim_blocked_progress = content.anim_blocked_progress or 0
+
+				if content.is_blocked then
+					anim_blocked_progress = math.min(anim_blocked_progress + dt * anim_block_speed, 1)
+				else
+					anim_blocked_progress = math.max(anim_blocked_progress - dt * anim_block_speed, 0)
+				end
+
+				content.anim_blocked_progress = anim_blocked_progress
+				style.color[1] = anim_blocked_progress * 255
+			end,
+		},
+		{
+			pass_type = "texture",
+			style_id = "blocked_highlight",
+			value = "content/ui/materials/frames/talents/nodes/quatrefoil_frame_selected",
+			style = {
+				offset = {
+					0,
+					0,
+					4,
+				},
+				color = {
+					255,
+					246,
+					69,
+					69,
+				},
+			},
+			change_function = function (content, style)
+				local draw_blocked_highlight = content.draw_blocked_highlight
+				local block_speed = 5
+				local block_anim_progress = 0.5 + math.sin(Application.time_since_launch() * block_speed) * 0.5
+				local anim_blocked_progress = content.anim_blocked_progress or 0
+
+				style.color[1] = draw_blocked_highlight and anim_blocked_progress * (155 + 100 * block_anim_progress) or 0
+			end,
+		},
+	}, "talent", nil, nil),
+	node_definition_ability_choice_modifier = UIWidget.create_definition({
+		{
+			pass_type = "texture",
+			style_id = "chosen_effect",
+			value = "content/ui/materials/frames/talents/effects/node_selection",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				size = {
+					151.2,
+					240.79999999999998,
+				},
+				offset = {
+					0,
+					0,
+					0,
+				},
+				color = Color.white(255, true),
+				material_values = {
+					progress = 1,
+				},
+			},
+			change_function = function (content, style, _, dt)
+				local material_values = style.material_values
+				local progress = material_values.progress
+
+				if content.play_select_anim then
+					content.play_select_anim = false
+					progress = 0
+				end
+
+				if progress < 1 then
+					local selection_anim_speed = 1
+
+					progress = progress + dt * selection_anim_speed
+					material_values.progress = math.min(progress, 1)
+				end
+			end,
+		},
+		{
+			content_id = "hotspot",
+			pass_type = "hotspot",
+			style_id = "hotspot",
+			content = {
+				hover_type = "circle",
+			},
+		},
+		{
+			pass_type = "texture",
+			style_id = "icon",
+			value = "content/ui/materials/frames/talents/talent_icon_container",
+			value_id = "icon",
+			style = {
+				material_values = {
+					frame = "content/ui/textures/frames/talents/nodes/quatrefoil_frame",
+					icon_mask = "content/ui/textures/frames/talents/nodes/quatrefoil_frame_mask",
+					intensity = -0.5,
+					saturation = 1,
+				},
+				offset = {
+					0,
+					0,
+					1,
+				},
+			},
+			change_function = node_icon_change_function,
+		},
+		{
+			pass_type = "texture",
+			style_id = "frame_shadow",
+			value = "content/ui/materials/frames/talents/nodes/quatrefoil_frame_glow",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				offset = {
+					0,
+					0,
+					-11,
+				},
+				size_addition = {
+					0,
+					0,
+				},
+				color = {
+					180,
+					0,
+					0,
+					0,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			style_id = "frame_shadow",
+			value = "content/ui/materials/frames/talents/nodes/quatrefoil_frame_glow",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				offset = {
+					0,
+					0,
+					-11,
+				},
+				size_addition = {
+					0,
+					0,
+				},
+				color = {
+					180,
+					0,
+					0,
+					0,
+				},
+			},
+		},
+		{
+			pass_type = "texture",
+			style_id = "frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/quatrefoil_filled",
+			style = {
+				offset = {
+					0,
+					0,
+					5,
+				},
+				color = Color.white(255, true),
+				material_values = {
+					blur_color = nil,
+					fill_color = nil,
+				},
+			},
+			change_function = node_highligt_change_function,
+		},
+		{
+			pass_type = "texture",
+			style_id = "highlight",
+			value = "content/ui/materials/frames/talents/nodes/quatrefoil_frame_selected",
+			style = {
+				offset = {
+					0,
+					0,
+					3,
+				},
+				color = Color.ui_terminal(255, true),
+			},
+			change_function = function (content, style)
+				local hotspot = content.hotspot
+				local anim_progress = math.max(hotspot.anim_hover_progress, hotspot.anim_select_progress)
+				local hover_alpha = anim_progress * 255
+
+				style.color[1] = hover_alpha
+			end,
+		},
+		{
+			pass_type = "texture",
+			style_id = "blocked",
+			value = "content/ui/materials/frames/talents/nodes/quatrefoil_blocked",
+			style = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				material_values = {
+					saturation = 1,
+				},
+				offset = {
+					0,
+					0,
+					6,
+				},
+				color = Color.white(255, true),
+			},
+			change_function = function (content, style, _, dt)
+				local anim_block_speed = 5
+				local anim_blocked_progress = content.anim_blocked_progress or 0
+
+				if content.is_blocked then
+					anim_blocked_progress = math.min(anim_blocked_progress + dt * anim_block_speed, 1)
+				else
+					anim_blocked_progress = math.max(anim_blocked_progress - dt * anim_block_speed, 0)
+				end
+
+				content.anim_blocked_progress = anim_blocked_progress
+				style.color[1] = anim_blocked_progress * 255
+			end,
+		},
+		{
+			pass_type = "texture",
+			style_id = "blocked_highlight",
+			value = "content/ui/materials/frames/talents/nodes/quatrefoil_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -812,7 +1235,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "icon",
-			value = "content/ui/materials/frames/talents/circular_small_bg",
+			value = "content/ui/materials/frames/talents/nodes/circular_small_bg",
 			value_id = "icon",
 			style = {
 				ignore_icon = true,
@@ -831,7 +1254,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_shadow",
-			value = "content/ui/materials/frames/talents/circular_small_frame_glow",
+			value = "content/ui/materials/frames/talents/nodes/circular_small_frame_glow",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -855,7 +1278,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_selected",
-			value = "content/ui/materials/frames/talents/circular_small_filled",
+			value = "content/ui/materials/frames/talents/nodes/circular_small_filled",
 			style = {
 				offset = {
 					0,
@@ -873,7 +1296,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "highlight",
-			value = "content/ui/materials/frames/talents/circular_small_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/circular_small_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -893,7 +1316,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked",
-			value = "content/ui/materials/frames/talents/circular_small_blocked",
+			value = "content/ui/materials/frames/talents/nodes/circular_small_blocked",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -924,7 +1347,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked_highlight",
-			value = "content/ui/materials/frames/talents/circular_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -1002,8 +1425,8 @@ local node_definitions = {
 			value_id = "icon",
 			style = {
 				material_values = {
-					frame = "content/ui/textures/frames/talents/circular_frame",
-					icon_mask = "content/ui/textures/frames/talents/circular_frame_mask",
+					frame = "content/ui/textures/frames/talents/nodes/circular_frame",
+					icon_mask = "content/ui/textures/frames/talents/nodes/circular_frame_mask",
 					intensity = -0.5,
 					saturation = 1,
 				},
@@ -1018,7 +1441,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_shadow",
-			value = "content/ui/materials/frames/talents/circular_frame_glow",
+			value = "content/ui/materials/frames/talents/nodes/circular_frame_glow",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -1042,7 +1465,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_selected",
-			value = "content/ui/materials/frames/talents/circular_filled",
+			value = "content/ui/materials/frames/talents/nodes/circular_filled",
 			style = {
 				offset = {
 					0,
@@ -1060,7 +1483,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "highlight",
-			value = "content/ui/materials/frames/talents/circular_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -1080,7 +1503,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked",
-			value = "content/ui/materials/frames/talents/circular_blocked",
+			value = "content/ui/materials/frames/talents/nodes/circular_blocked",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -1111,7 +1534,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked_highlight",
-			value = "content/ui/materials/frames/talents/circular_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -1189,8 +1612,8 @@ local node_definitions = {
 			value_id = "icon",
 			style = {
 				material_values = {
-					frame = "content/ui/textures/frames/talents/square_frame",
-					icon_mask = "content/ui/textures/frames/talents/square_frame_mask",
+					frame = "content/ui/textures/frames/talents/nodes/square_frame",
+					icon_mask = "content/ui/textures/frames/talents/nodes/square_frame_mask",
 					intensity = -0.5,
 					saturation = 1,
 				},
@@ -1205,7 +1628,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_shadow",
-			value = "content/ui/materials/frames/talents/square_frame_glow",
+			value = "content/ui/materials/frames/talents/nodes/square_frame_glow",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -1229,7 +1652,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_selected",
-			value = "content/ui/materials/frames/talents/square_filled",
+			value = "content/ui/materials/frames/talents/nodes/square_filled",
 			style = {
 				offset = {
 					0,
@@ -1247,7 +1670,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "highlight",
-			value = "content/ui/materials/frames/talents/square_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/square_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -1267,7 +1690,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked",
-			value = "content/ui/materials/frames/talents/square_blocked",
+			value = "content/ui/materials/frames/talents/nodes/square_blocked",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -1298,7 +1721,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked_highlight",
-			value = "content/ui/materials/frames/talents/square_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/square_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -1376,8 +1799,8 @@ local node_definitions = {
 			value_id = "icon",
 			style = {
 				material_values = {
-					frame = "content/ui/textures/frames/talents/square_frame",
-					icon_mask = "content/ui/textures/frames/talents/square_frame_mask",
+					frame = "content/ui/textures/frames/talents/nodes/square_frame",
+					icon_mask = "content/ui/textures/frames/talents/nodes/square_frame_mask",
 					intensity = -0.5,
 					saturation = 1,
 				},
@@ -1392,7 +1815,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_shadow",
-			value = "content/ui/materials/frames/talents/square_frame_glow",
+			value = "content/ui/materials/frames/talents/nodes/square_frame_glow",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -1416,7 +1839,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_selected",
-			value = "content/ui/materials/frames/talents/square_filled",
+			value = "content/ui/materials/frames/talents/nodes/square_filled",
 			style = {
 				offset = {
 					0,
@@ -1434,7 +1857,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "highlight",
-			value = "content/ui/materials/frames/talents/square_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/square_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -1454,7 +1877,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked",
-			value = "content/ui/materials/frames/talents/square_blocked",
+			value = "content/ui/materials/frames/talents/nodes/square_blocked",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -1485,7 +1908,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked_highlight",
-			value = "content/ui/materials/frames/talents/square_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/square_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -1563,8 +1986,8 @@ local node_definitions = {
 			value_id = "icon",
 			style = {
 				material_values = {
-					frame = "content/ui/textures/frames/talents/circular_frame",
-					icon_mask = "content/ui/textures/frames/talents/circular_frame_mask",
+					frame = "content/ui/textures/frames/talents/nodes/circular_frame",
+					icon_mask = "content/ui/textures/frames/talents/nodes/circular_frame_mask",
 					intensity = -0.5,
 					saturation = 1,
 				},
@@ -1579,7 +2002,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_shadow",
-			value = "content/ui/materials/frames/talents/circular_frame_glow",
+			value = "content/ui/materials/frames/talents/nodes/circular_frame_glow",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -1603,7 +2026,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_selected",
-			value = "content/ui/materials/frames/talents/circular_filled",
+			value = "content/ui/materials/frames/talents/nodes/circular_filled",
 			style = {
 				offset = {
 					0,
@@ -1621,7 +2044,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "highlight",
-			value = "content/ui/materials/frames/talents/circular_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -1641,7 +2064,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked",
-			value = "content/ui/materials/frames/talents/circular_blocked",
+			value = "content/ui/materials/frames/talents/nodes/circular_blocked",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -1672,7 +2095,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked_highlight",
-			value = "content/ui/materials/frames/talents/circular_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -1874,8 +2297,8 @@ local node_definitions = {
 			value_id = "icon",
 			style = {
 				material_values = {
-					frame = "content/ui/textures/frames/talents/diamond_frame",
-					icon_mask = "content/ui/textures/frames/talents/diamond_frame_mask",
+					frame = "content/ui/textures/frames/talents/nodes/diamond_frame",
+					icon_mask = "content/ui/textures/frames/talents/nodes/diamond_frame_mask",
 					intensity = -0.5,
 					saturation = 1,
 				},
@@ -1892,7 +2315,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "frame_shadow",
-			value = "content/ui/materials/frames/talents/diamond_frame_glow",
+			value = "content/ui/materials/frames/talents/nodes/diamond_frame_glow",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -1948,7 +2371,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "highlight",
-			value = "content/ui/materials/frames/talents/diamond_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/diamond_frame_selected",
 			style = {
 				offset = {
 					0,
@@ -1968,7 +2391,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked",
-			value = "content/ui/materials/frames/talents/circular_blocked",
+			value = "content/ui/materials/frames/talents/nodes/circular_blocked",
 			style = {
 				horizontal_alignment = "center",
 				vertical_alignment = "center",
@@ -1999,7 +2422,7 @@ local node_definitions = {
 		{
 			pass_type = "texture",
 			style_id = "blocked_highlight",
-			value = "content/ui/materials/frames/talents/diamond_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/diamond_frame_selected",
 			style = {
 				offset = {
 					0,

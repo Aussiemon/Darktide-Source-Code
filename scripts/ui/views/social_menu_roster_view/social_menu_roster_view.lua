@@ -1466,6 +1466,22 @@ SocialMenuRosterView._unload_widget_avatar = function (self, widget)
 	local material_values = avatar_style and avatar_style.material_values
 
 	if avatar_texture and material_values and material_values.texture_icon == avatar_texture then
+		local passes = widget.passes
+
+		for i = 1, #passes do
+			local pass = passes[i]
+
+			if pass.style_id == "portrait" then
+				local material = pass.data and pass.data.material
+
+				if material then
+					Material.set_resource(material, "texture_icon", nil)
+				end
+
+				break
+			end
+		end
+
 		material_values.use_placeholder_texture = 1
 		material_values.grid_index = 1
 		material_values.texture_icon = nil

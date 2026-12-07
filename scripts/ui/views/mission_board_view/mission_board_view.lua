@@ -1371,7 +1371,11 @@ MissionBoardView._set_selected_quickplay = function (self, move_gamepad_cursor, 
 end
 
 MissionBoardView._set_selected_campaign_playlist_upsell = function (self, move_gamepad_cursor, force_reload)
-	return self:_set_selected("campaign_playlist_upsell", "_set_quickplay_sidebar", move_gamepad_cursor, force_reload)
+	if InputDevice.gamepad_active then
+		return self:_set_selected("campaign_playlist_upsell", "_set_quickplay_sidebar", move_gamepad_cursor, force_reload)
+	else
+		self:_callback_open_replay_campaign_missions_view()
+	end
 end
 
 MissionBoardView._set_mission_sidebar = function (self, mission_id)
@@ -2041,6 +2045,14 @@ end
 
 MissionBoardView.is_campaign_mission = function (self, mission)
 	return self._mission_board_logic and self._mission_board_logic:is_story_mission(mission)
+end
+
+MissionBoardView.selected_campaign_id = function (self)
+	if not self:_is_campaign_mission_list_visible() then
+		return nil
+	end
+
+	return self:_element("mission_list"):selected_campaign_id()
 end
 
 MissionBoardView.get_bonus_data = function (self, bonus_type)

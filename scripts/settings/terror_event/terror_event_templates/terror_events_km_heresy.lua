@@ -745,6 +745,10 @@ local template = {
 				start_event_name = "km_heresy_ritualists",
 			},
 			{
+				"delay",
+				duration = 2,
+			},
+			{
 				"continue_when",
 				duration = 120,
 				condition = function ()

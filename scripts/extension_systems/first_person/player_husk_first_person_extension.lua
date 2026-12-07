@@ -31,6 +31,7 @@ PlayerHuskFirstPersonExtension.init = function (self, extension_init_context, un
 	local movement_state_component = unit_data_extension:read_component("movement_state")
 	local weapon_action_component = unit_data_extension:read_component("weapon_action")
 	local alternate_fire_component = unit_data_extension:read_component("alternate_fire")
+	local block_component = unit_data_extension:read_component("block")
 
 	self._first_person_mode_component = unit_data_extension:read_component("first_person_mode")
 	self._unit_data_extension = unit_data_extension
@@ -72,6 +73,7 @@ PlayerHuskFirstPersonExtension.init = function (self, extension_init_context, un
 		unit = unit,
 		breed = breed,
 		alternate_fire_component = alternate_fire_component,
+		block_component = block_component,
 		character_state_component = character_state_component,
 		movement_state_component = movement_state_component,
 		sprint_character_state_component = sprint_character_state_component,

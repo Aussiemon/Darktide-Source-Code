@@ -64,6 +64,7 @@ end
 
 local mutator_templates = {
 	mutator_live_event_barren_melee_elite_drops = {
+		activate_on_load = true,
 		class = "scripts/managers/mutator/mutators/mutator_base",
 		random_spawn_buff_templates = {
 			buffs = {
@@ -79,6 +80,7 @@ local mutator_templates = {
 		},
 	},
 	mutator_live_event_barren_monstrosity_drops = {
+		activate_on_load = true,
 		class = "scripts/managers/mutator/mutators/mutator_base",
 		random_spawn_buff_templates = {
 			buffs = {
@@ -94,6 +96,7 @@ local mutator_templates = {
 		},
 	},
 	mutator_live_event_barren_grenadier_drops = {
+		activate_on_load = true,
 		class = "scripts/managers/mutator/mutators/mutator_base",
 		random_spawn_buff_templates = {
 			buffs = {
@@ -106,6 +109,7 @@ local mutator_templates = {
 		},
 	},
 	mutator_live_event_barren_ranged_elite_drops = {
+		activate_on_load = true,
 		class = "scripts/managers/mutator/mutators/mutator_base",
 		random_spawn_buff_templates = {
 			buffs = {
@@ -126,6 +130,7 @@ local mutator_templates = {
 		},
 	},
 	mutator_live_event_barren_drop_small_metal_on_death = {
+		activate_on_load = true,
 		class = "scripts/managers/mutator/mutators/mutator_base",
 		random_spawn_buff_templates = {
 			buffs = {
@@ -135,6 +140,7 @@ local mutator_templates = {
 		},
 	},
 	mutator_live_event_barren_drop_small_platinum_on_death = {
+		activate_on_load = true,
 		class = "scripts/managers/mutator/mutators/mutator_base",
 		random_spawn_buff_templates = {
 			buffs = {

@@ -360,8 +360,8 @@ weapon_template.actions = {
 			wwise_parameter_name = "charge_level",
 		},
 		charge_effects = {
-			looping_effect_alias = "ranged_charging",
-			looping_sound_alias = "ranged_charging",
+			looping_effect_alias = "ranged_charging_loop",
+			looping_sound_alias = "ranged_charging_loop",
 			sfx_source_name = "_charge",
 			vfx_source_name = "_charge",
 		},
@@ -433,8 +433,8 @@ weapon_template.actions = {
 			wwise_parameter_name = "charge_level",
 		},
 		charge_effects = {
-			looping_effect_alias = "ranged_charging",
-			looping_sound_alias = "ranged_charging",
+			looping_effect_alias = "ranged_charging_loop",
+			looping_sound_alias = "ranged_charging_loop",
 			sfx_source_name = "_charge",
 			vfx_source_name = "_charge",
 		},
@@ -504,8 +504,8 @@ weapon_template.actions = {
 			wwise_parameter_name = "charge_level",
 		},
 		charge_effects = {
-			looping_effect_alias = "ranged_charging",
-			looping_sound_alias = "ranged_charging",
+			looping_effect_alias = "ranged_charging_loop",
+			looping_sound_alias = "ranged_charging_loop",
 			sfx_source_name = "_charge",
 			vfx_source_name = "_charge",
 		},

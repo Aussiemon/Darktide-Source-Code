@@ -27,6 +27,7 @@ PlayerUnitAttackIntensityExtension.init = function (self, extension_init_context
 	self._attack_allowed_timer = 0
 	self._in_combat_timer = 0
 	self._num_attacks_in_melee = 0
+	self._attacker_units = Script.new_map(8)
 
 	local unit_data_extension = ScriptUnit.extension(unit, "unit_data_system")
 
@@ -38,6 +39,7 @@ end
 PlayerUnitAttackIntensityExtension.extensions_ready = function (self, world, unit)
 	self._slot_extension = ScriptUnit.extension(unit, "slot_system")
 	self._visual_loadout_extension = ScriptUnit.extension(unit, "visual_loadout_system")
+	self._buff_extension = ScriptUnit.extension(unit, "buff_system")
 end
 
 PlayerUnitAttackIntensityExtension._setup_intensities = function (self)
@@ -254,6 +256,18 @@ end
 
 PlayerUnitAttackIntensityExtension.monster_attacker = function (self)
 	return self._monster_attacker_unit
+end
+
+PlayerUnitAttackIntensityExtension.add_attacker_unit = function (self, attacker_unit)
+	self._attacker_units[attacker_unit] = true
+end
+
+PlayerUnitAttackIntensityExtension.remove_attacker_unit = function (self, attacker_unit)
+	self._attacker_units[attacker_unit] = nil
+end
+
+PlayerUnitAttackIntensityExtension.get_attacker_units = function (self)
+	return self._attacker_units
 end
 
 PlayerUnitAttackIntensityExtension.get_intensity = function (self, intensity_type)

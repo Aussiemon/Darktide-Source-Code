@@ -25,7 +25,7 @@ SmartTagExtension.init = function (self, extension_init_context, unit, extension
 	end
 
 	self._owned_tag_ids = {}
-	self._tag_id = nil
+	self._tag_ids = {}
 	self._display_name = nil
 	self._replied_tag_ids = {}
 end
@@ -43,7 +43,7 @@ end
 SmartTagExtension.destroy = function (self)
 	self._unit = nil
 	self._owned_tag_ids = nil
-	self._tag_id = nil
+	self._tag_ids = nil
 	self._replied_tag_ids = nil
 end
 
@@ -276,17 +276,24 @@ SmartTagExtension.owned_tag_ids = function (self)
 end
 
 SmartTagExtension.register_tag = function (self, tag_id)
-	self._tag_id = tag_id
+	local tag_ids = self._tag_ids
+
+	if not self:can_add_tag() then
+		return false
+	end
+
+	tag_ids[#tag_ids + 1] = tag_id
 end
 
 SmartTagExtension.unregister_tag = function (self, tag_id)
-	if not tag_id or self._tag_id == tag_id then
-		self._tag_id = nil
-	end
+	local tag_ids = self._tag_ids
+	local remove_index = table.index_of(tag_ids, tag_id)
+
+	table.remove(tag_ids, remove_index)
 end
 
-SmartTagExtension.tag_id = function (self)
-	return self._tag_id
+SmartTagExtension.tag_ids = function (self)
+	return self._tag_ids
 end
 
 SmartTagExtension.display_name = function (self, tagger_unit)
@@ -313,6 +320,28 @@ end
 
 SmartTagExtension.target_actor = function (self)
 	return self._target_actor
+end
+
+SmartTagExtension.max_number_of_tags = function (self, target_type)
+	local config = SmartTagSettings.max_number_of_tags
+	local default = config and config.default or 1
+
+	if target_type == "breed" then
+		return config and config.breed or default
+	end
+
+	return default
+end
+
+SmartTagExtension.can_add_tag = function (self)
+	local tag_ids = self._tag_ids
+	local max_number_of_tags = self:max_number_of_tags(self._target_type)
+
+	if max_number_of_tags <= #tag_ids then
+		return false
+	end
+
+	return true
 end
 
 return SmartTagExtension

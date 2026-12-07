@@ -7,6 +7,7 @@ local DamageProfile = require("scripts/utilities/attack/damage_profile")
 local PowerLevelSettings = require("scripts/settings/damage/power_level_settings")
 local Stagger = require("scripts/utilities/attack/stagger")
 local Suppression = require("scripts/utilities/attack/suppression")
+local ShoutAbility = require("scripts/extension_systems/ability/utilities/shout_ability")
 local DEFAULT_POWER_LEVEL = PowerLevelSettings.default_power_level
 local CLOSE_RANGE = 9
 local ActionWeaponShout = class("ActionWeaponShout", "ActionWeaponBase")
@@ -276,6 +277,17 @@ ActionWeaponShout._collect_targets = function (self, t, action_settings, side, a
 			overlap_radius = overlap_radius * 0.8
 			done = shout_range <= distance_moved + initial_overlap_radius
 		until done
+	elseif shout_shape == "sphere" then
+		local radius = shout_template.close_radius
+
+		ShoutAbility.execute(radius, shout_template, self._player_unit, t, self._locomotion_component)
+
+		local weapon_template = self._weapon_template
+		local weapon_shout_spawn_unit = weapon_template and weapon_template.weapon_shout_spawn_unit
+
+		if weapon_shout_spawn_unit then
+			self:_spawn_optional_unit(weapon_shout_spawn_unit.spawn_unit, self._player_unit, self._locomotion_component)
+		end
 	end
 end
 

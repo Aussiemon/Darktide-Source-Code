@@ -9,7 +9,24 @@ DroneTargetPositionFinderActionModule.init = function (self, is_server, physics_
 	self._player_unit = player_unit
 	self._position_finder_component = position_finder_component
 	self._action_settings = action_settings
-	self._instant_cast = action_settings.instant_cast
+
+	local default_cast_settings = {
+		gravity = -19.64,
+		instant_cast = false,
+		max_steps = 5,
+		max_time = 2,
+		speed = 12.5,
+		angle = math.pi / 16,
+	}
+	local cast_settings = action_settings.cast_settings
+
+	self._max_steps = cast_settings and cast_settings.max_steps or default_cast_settings.max_steps
+	self._max_time = cast_settings and cast_settings.max_time or default_cast_settings.max_time
+	self._instant_cast = cast_settings and cast_settings.instant_cast or default_cast_settings.instant_cast
+	self._speed = cast_settings and cast_settings.speed or default_cast_settings.speed
+	self._angle = cast_settings and cast_settings.angle or default_cast_settings.angle
+	self._gravity = cast_settings and cast_settings.gravity or default_cast_settings.gravity
+	self._vertical_offset = action_settings.position_finder_vertical_offset or 2
 
 	local unit_data_extension = ScriptUnit.extension(player_unit, "unit_data_system")
 
@@ -24,12 +41,12 @@ end
 DroneTargetPositionFinderActionModule.fixed_update = function (self, dt, t)
 	local physics_world = self._physics_world
 	local collision_filter = "filter_place_force_field"
-	local max_steps = 5
-	local max_time = 2
+	local max_steps = self._max_steps
+	local max_time = self._max_time
 	local instant_cast = self._instant_cast
-	local speed = instant_cast and 2.5 or 12.5
-	local angle = math.pi / 16
-	local gravity = -19.64
+	local speed = instant_cast and 2.5 or self._speed
+	local angle = self._angle
+	local gravity = self._gravity
 	local hit, hit_position, _, normal, actor = BallisticRaycast.cast(physics_world, collision_filter, self._first_person_component, max_steps, max_time, speed, angle, gravity)
 
 	if hit and Vector3.dot(normal, Vector3.up()) < 0.75 then
@@ -47,7 +64,7 @@ DroneTargetPositionFinderActionModule.fixed_update = function (self, dt, t)
 		end
 	end
 
-	hit_position = hit_position and hit_position + Vector3.up() * 2
+	hit_position = hit_position and hit_position + Vector3.up() * self._vertical_offset
 	self._position_finder_component.position = hit_position
 end
 

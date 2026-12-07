@@ -75,6 +75,14 @@ RoomsAndPortalsManager.update = function (self, dt, t)
 	end
 end
 
+RoomsAndPortalsManager.rooms = function (self)
+	return self._rooms
+end
+
+RoomsAndPortalsManager.portals = function (self)
+	return self._portals
+end
+
 RoomsAndPortalsManager.register_room = function (self, room)
 	self._rooms[room] = -1
 end

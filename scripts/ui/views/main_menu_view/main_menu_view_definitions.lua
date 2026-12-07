@@ -401,8 +401,8 @@ local scenegraph_definition = {
 			40,
 		},
 		position = {
-			200,
-			30,
+			100,
+			70,
 			2,
 		},
 	},
@@ -521,7 +521,8 @@ local widget_definitions = {
 	character_info = UIWidget.create_definition({
 		{
 			pass_type = "texture",
-			value = "",
+			style_id = "archetype_icon",
+			value = "content/ui/materials/icons/class_badges/container",
 			value_id = "archetype_icon",
 			style = {
 				horizontal_alignment = "center",
@@ -540,6 +541,9 @@ local widget_definitions = {
 					0,
 					0,
 					1,
+				},
+				material_values = {
+					effect_progress = 0,
 				},
 			},
 		},

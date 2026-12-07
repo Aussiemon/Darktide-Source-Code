@@ -58,6 +58,7 @@ local VECTOR3_NETWORK_TYPE_TOLERANCES = {
 	high_precision_direction = 1e-05,
 	high_precision_velocity = 1e-05,
 	locomotion_position = 0.001,
+	very_low_precision_position = 0.1,
 }
 local FIXED_FRAME_OFFSET_NETWORK_TYPES = {
 	fixed_frame_offset = true,

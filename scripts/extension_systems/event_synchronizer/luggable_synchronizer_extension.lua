@@ -39,17 +39,19 @@ LuggableSynchronizerExtension.destroy = function (self)
 	end
 end
 
-LuggableSynchronizerExtension.setup_from_component = function (self, objective_name, objective_stages, auto_start, shuffle_stages, use_safe_zone, manual_luggable_spawn, max_socket_target, keep_unused_sockets, luggable_should_respawn, luggable_respawn_timer, luggable_reset_timer, luggable_consume_timer, is_side_mission_synchronizer, automatic_start_on_level_spawned)
+LuggableSynchronizerExtension.setup_from_component = function (self, objective_name, objective_stages, auto_start, shuffle_stages, use_safe_zone, manual_luggable_spawn, max_socket_target, keep_unused_sockets, luggable_should_respawn, luggable_respawn_timer, luggable_reset_timer, luggable_consume_timer, is_side_mission_synchronizer, automatic_start_on_level_spawned, override_group_locality)
 	local unit = self._unit
 	local mission_manager = Managers.state.mission
 	local side_mission = mission_manager:side_mission()
 	local should_register_side_mission_unit = is_side_mission_synchronizer and side_mission and mission_manager:side_mission_is_luggable()
 
+	self._override_group_locality = override_group_locality
+
 	if not is_side_mission_synchronizer or should_register_side_mission_unit then
 		local mission_objective_system = Managers.state.extension:system("mission_objective_system")
 
 		objective_name = is_side_mission_synchronizer and side_mission.name or objective_name
-		self._group_id = mission_objective_system:register_objective_synchronizer(objective_name, unit)
+		self._group_id = mission_objective_system:register_objective_synchronizer(objective_name, unit, override_group_locality)
 	end
 
 	self._objective_name = objective_name
@@ -402,7 +404,7 @@ LuggableSynchronizerExtension._register_spawned_luggable = function (self, lugga
 
 	local mission_objective_system = self._mission_objective_system
 
-	mission_objective_system:register_objective_unit(objective_name, luggable_unit, objective_stage)
+	mission_objective_system:register_objective_unit(objective_name, luggable_unit, objective_stage, self._override_group_locality)
 end
 
 LuggableSynchronizerExtension.add_marker_on_luggable = function (self, spawner_unit)

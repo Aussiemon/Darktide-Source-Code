@@ -441,7 +441,7 @@ DialogueSystem._update_currently_playing_dialogues = function (self, dt, t)
 					local result = used_query ~= nil and used_query.result
 
 					if result then
-						local source = used_query.query_context.source
+						local source = used_query.source
 						local success_rule = used_query.validated_rule
 						local on_done = success_rule.on_done
 
@@ -507,7 +507,7 @@ DialogueSystem._update_currently_playing_dialogues = function (self, dt, t)
 									local default_mission_giver_voice_profile = voice_over_spawn_manager:current_voice_profile()
 									local default_mission_giver_unit = voice_over_spawn_manager:voice_over_unit(default_mission_giver_voice_profile)
 									local default_mission_giver_dialogue_extension = unit_to_extension_map[default_mission_giver_unit]
-									local default_mission_giver_class = default_mission_giver_dialogue_extension._context.class_name
+									local default_mission_giver_class = default_mission_giver_dialogue_extension:get_context().class_name
 									local breed_setting = DialogueBreedSettings[default_mission_giver_class]
 									local voices = breed_setting.wwise_voices
 
@@ -975,6 +975,15 @@ DialogueSystem.append_faction_event = function (self, source_unit, event_name, e
 				break
 			end
 
+			local source_extension = self._unit_to_extension_map[source_unit]
+			local relationship = Vo.get_player_relationship(extension, source_extension)
+
+			if relationship then
+				event_data.relationship = relationship
+			else
+				event_data.relationship = nil
+			end
+
 			self:append_event_to_queue(unit, event_name, event_data, identifier)
 			extension:set_is_disabled_override(false)
 		until true
@@ -991,6 +1000,10 @@ end
 
 DialogueSystem.populate_faction_contexts = function (self, nice_array, base_index, target_faction, source_unit)
 	local total_faction_contexts = 0
+	local source_extension = self._unit_to_extension_map[source_unit]
+	local source_class_name = source_extension:vo_class_name()
+	local source_voice_profile = source_extension:get_voice_profile()
+	local source_relationship_settings = DialogueBreedSettings[source_class_name] and DialogueBreedSettings[source_class_name].relationship
 
 	for unit, extension in pairs(self._unit_to_extension_map) do
 		repeat
@@ -1002,9 +1015,26 @@ DialogueSystem.populate_faction_contexts = function (self, nice_array, base_inde
 				break
 			end
 
-			if extension._context then
+			local voice_profile = extension:get_voice_profile()
+			local source_relationship = source_relationship_settings and source_relationship_settings[voice_profile]
+			local context = extension:get_context()
+
+			if context then
 				total_faction_contexts = total_faction_contexts + 1
-				nice_array[base_index + total_faction_contexts] = extension._context
+
+				if source_relationship then
+					context.player_relationship = source_relationship
+				else
+					local target_class_name = extension:vo_class_name()
+					local target_relationship_settings = DialogueBreedSettings[target_class_name] and DialogueBreedSettings[target_class_name].relationship
+					local target_relationship = target_relationship_settings and target_relationship_settings[source_voice_profile]
+
+					if target_relationship then
+						context.player_relationship = target_relationship
+					end
+				end
+
+				nice_array[base_index + total_faction_contexts] = context
 			end
 		until true
 	end
@@ -1449,7 +1479,7 @@ end
 local interrupt_dialogue_list = {}
 
 DialogueSystem._process_query = function (self, query, t, is_a_delayed_query)
-	local dialogue_actor_unit = query.query_context.source
+	local dialogue_actor_unit = query.source
 	local extension = self._unit_to_extension_map[dialogue_actor_unit]
 
 	if extension == nil then
@@ -1583,7 +1613,7 @@ DialogueSystem._get_speaker_route_settings = function (self, query)
 	local target_unit
 
 	if speaker_target then
-		target_unit = query.query_context.target_unit
+		target_unit = query.target_unit
 	end
 
 	local is_single_target = speaker_target == "dialogist" and target_unit

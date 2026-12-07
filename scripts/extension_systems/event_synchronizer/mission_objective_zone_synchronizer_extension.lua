@@ -16,26 +16,28 @@ MissionObjectiveZoneSynchronizerExtension.init = function (self, extension_init_
 	self._spline_follower_extension = nil
 	self._current_zone_index = 1
 	self._on_last_spline = false
+	self._override_group_locality = false
 
 	Unit.flow_event(unit, "lua_unit_visibility_disable")
 end
 
-MissionObjectiveZoneSynchronizerExtension.setup_from_component = function (self, num_zones_in_mission_objective, objective_name, auto_start, register_on_spawn)
+MissionObjectiveZoneSynchronizerExtension.setup_from_component = function (self, num_zones_in_mission_objective, objective_name, auto_start, register_on_spawn, override_group_locality)
 	local unit = self._unit
 
 	self._num_zones_in_mission_objective = num_zones_in_mission_objective
 	self._objective_name = objective_name
 	self._auto_start = auto_start
+	self._override_group_locality = override_group_locality
 
 	if register_on_spawn then
-		self._group_id = self._mission_objective_system:register_objective_synchronizer(objective_name, unit)
+		self._group_id = self._mission_objective_system:register_objective_synchronizer(objective_name, unit, override_group_locality)
 	end
 end
 
 MissionObjectiveZoneSynchronizerExtension.register = function (self)
 	local unit = self._unit
 
-	self._group_id = self._mission_objective_system:register_objective_synchronizer(self._objective_name, unit)
+	self._group_id = self._mission_objective_system:register_objective_synchronizer(self._objective_name, unit, self._override_group_locality)
 end
 
 MissionObjectiveZoneSynchronizerExtension.destroy = function (self)

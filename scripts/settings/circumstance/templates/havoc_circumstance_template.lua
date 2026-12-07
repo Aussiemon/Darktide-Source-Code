@@ -120,17 +120,16 @@ local circumstance_templates = {
 		},
 		mission_overrides = {},
 	},
-	mutator_havoc_sticky_poxbursters = {
+	mutator_havoc_poxwalker_spewers = {
 		ui = {
 			background = "content/ui/materials/backgrounds/mutators/havoc_mutator_nurgle",
-			description = "loc_havoc_sticky_poxbursters_description",
-			display_name = "loc_havoc_sticky_poxbursters_name",
+			description = "loc_havoc_poxwalker_spewers_description",
+			display_name = "loc_havoc_poxwalker_spewers_name",
 			happening_display_name = "loc_happening_nurgle_manifestation",
 			icon = "content/ui/materials/icons/circumstances/nurgle_manifestation_01",
 		},
 		mutators = {
-			"mutator_havoc_sticky_poxburster",
-			"mutator_armored_bombers",
+			"mutator_havoc_poxwalker_spewer",
 		},
 		mission_overrides = {},
 	},

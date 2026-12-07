@@ -26,6 +26,14 @@ end
 ActionUseSyringe.start = function (self, action_settings, t, time_scale, action_start_params)
 	ActionUseSyringe.super.start(self, action_settings, t, time_scale, action_start_params)
 
+	if action_settings.use_lunge_target then
+		local lunge_character_state_component = self._lunge_character_state_component
+
+		if not lunge_character_state_component.lunge_target then
+			lunge_character_state_component.lunge_target = self._action_module_target_finder_component.target_unit_1
+		end
+	end
+
 	local is_resimulating = self._unit_data_extension.is_resimulating
 	local target_unit = self:_target_unit()
 	local anim_event = not target_unit and action_settings.no_target_cast_anim_event or action_settings.has_target_anim_event
@@ -44,7 +52,7 @@ ActionUseSyringe.start = function (self, action_settings, t, time_scale, action_
 	local gear_sound_alias = action_settings.gear_sound_alias
 
 	if gear_sound_alias and not is_resimulating then
-		self._fx_extension:trigger_gear_wwise_event(gear_sound_alias)
+		self._fx_extension:trigger_gear_wwise_event_with_source(gear_sound_alias, nil, "head", true, false)
 	end
 
 	self._did_use = false
@@ -53,21 +61,31 @@ end
 ActionUseSyringe.finish = function (self, reason, data, t, time_in_action)
 	ActionUseSyringe.super.finish(self, reason, data, t, time_in_action)
 
+	local action_settings = self._action_settings
 	local action_module_target_finder_component = self._action_module_target_finder_component
 
 	action_module_target_finder_component.target_unit_1 = nil
 	action_module_target_finder_component.target_unit_2 = nil
 	action_module_target_finder_component.target_unit_3 = nil
 
+	if action_settings.use_lunge_target then
+		self._lunge_character_state_component.lunge_target = nil
+	end
+
 	if self._did_use then
 		local inventory_slot_component = self._inventory_slot_component
-		local action_settings = self._action_settings
 
 		if action_settings.remove_item_from_inventory then
 			inventory_slot_component.unequip_slot = true
 		else
 			inventory_slot_component.unwield_slot = true
 		end
+	end
+end
+
+ActionUseSyringe.running_action_state = function (self, t, time_in_action)
+	if self:_should_exit_without_target(time_in_action) then
+		return "exit_without_target"
 	end
 end
 
@@ -114,7 +132,7 @@ ActionUseSyringe.fixed_update = function (self, dt, t, time_in_action)
 		local buff_name = has_override_buff_rule and action_settings.override_buff_name_one or has_override_buff_rule_two and action_settings.override_buff_name_two or action_settings.buff_name
 		local target_buff_extension = ScriptUnit.has_extension(target_unit, "buff_system")
 
-		if target_buff_extension then
+		if target_buff_extension and buff_name then
 			if target_unit == self._player_unit or self._is_server then
 				target_buff_extension:add_internally_controlled_buff(buff_name, t, "owner_unit", self._player_unit)
 			end
@@ -122,7 +140,11 @@ ActionUseSyringe.fixed_update = function (self, dt, t, time_in_action)
 			local assist_notification_type = action_settings.assist_notification_type
 
 			if self._is_server and assist_notification_type and ALIVE[target_unit] then
-				PlayerAssistNotifications.show_notification(target_unit, self._player_unit, assist_notification_type)
+				if action_settings.team_notification then
+					PlayerAssistNotifications.show_team_notification(target_unit, self._player_unit, assist_notification_type)
+				else
+					PlayerAssistNotifications.show_notification(target_unit, self._player_unit, assist_notification_type)
+				end
 			end
 		end
 
@@ -134,7 +156,7 @@ ActionUseSyringe.fixed_update = function (self, dt, t, time_in_action)
 		end
 
 		if action_settings.on_target_hit_func then
-			action_settings.on_target_hit_func(self._player_unit, target_unit, self._is_server)
+			action_settings.on_target_hit_func(self._player_unit, target_unit, self._is_server, action_settings)
 		end
 
 		if self._is_server then
@@ -193,9 +215,20 @@ ActionUseSyringe.fixed_update = function (self, dt, t, time_in_action)
 		end
 	end
 
-	if not self._did_use and not target_unit and action_settings.exit_without_target and time_in_action > action_settings.minimum_time then
-		return true
+	if self:_should_exit_without_target(time_in_action) then
+		local running_action_state_to_action_input = action_settings.running_action_state_to_action_input
+		local chains_exit = running_action_state_to_action_input and running_action_state_to_action_input.exit_without_target
+
+		if not chains_exit then
+			return true
+		end
 	end
+end
+
+ActionUseSyringe._should_exit_without_target = function (self, time_in_action)
+	local action_settings = self._action_settings
+
+	return not self._did_use and not self:_target_unit() and action_settings.exit_without_target and time_in_action > action_settings.minimum_time
 end
 
 ActionUseSyringe._play_hit_react_anim = function (self, action_settings, target_unit)
@@ -224,7 +257,7 @@ ActionUseSyringe._target_unit = function (self)
 	local target_unit
 
 	if action_settings.use_lunge_target then
-		target_unit = self._lunge_character_state_component.lunge_target
+		target_unit = self._lunge_character_state_component.lunge_target or self._action_module_target_finder_component.target_unit_1
 	else
 		target_unit = self._action_module_target_finder_component.target_unit_1
 	end

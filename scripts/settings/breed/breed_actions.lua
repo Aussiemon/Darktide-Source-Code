@@ -12,6 +12,7 @@ end
 _create_breed_action_entry("scripts/settings/breed/breed_actions/bot_actions")
 _create_breed_action_entry("scripts/settings/breed/breed_actions/chaos/chaos_armored_hound_actions")
 _create_breed_action_entry("scripts/settings/breed/breed_actions/chaos/chaos_armored_infected_actions")
+_create_breed_action_entry("scripts/settings/breed/breed_actions/chaos/chaos_poxwalker_spewer_actions")
 _create_breed_action_entry("scripts/settings/breed/breed_actions/chaos/chaos_beast_of_nurgle_actions")
 _create_breed_action_entry("scripts/settings/breed/breed_actions/chaos/chaos_daemonhost_actions")
 _create_breed_action_entry("scripts/settings/breed/breed_actions/chaos/chaos_daemonhost_torment_actions")

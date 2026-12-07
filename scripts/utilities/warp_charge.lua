@@ -239,7 +239,11 @@ WarpCharge.update = function (dt, t, warp_charge_component, player, unit, first_
 	_set_current_percentage(warp_charge_component, new_warp_charge, buff_extension)
 end
 
-WarpCharge.can_vent = function (warp_charge_component, action_settings)
+WarpCharge.can_vent = function (warp_charge_component, action_settings, archetype_warp_charge_template)
+	if not archetype_warp_charge_template.can_vent then
+		return false
+	end
+
 	local warp_charge_state = warp_charge_component.state
 	local warp_charge_current_percentage = warp_charge_component.current_percentage
 	local new_state = WarpCharge.check_new_state(warp_charge_component)

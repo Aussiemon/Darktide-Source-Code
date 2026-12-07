@@ -127,7 +127,12 @@ local layouts = {
 					"xbox_controller_left",
 				},
 			},
-			View = table.add_missing({}, default_view_settings.aliases),
+			View = {
+				hotkey_inventory = {
+					"ps4_controller_d_left",
+					"xbox_controller_d_left",
+				},
+			},
 		},
 	},
 	BlitzFocus = {
@@ -246,7 +251,12 @@ local layouts = {
 					"xbox_controller_left",
 				},
 			},
-			View = table.add_missing({}, default_view_settings.aliases),
+			View = {
+				hotkey_inventory = {
+					"ps4_controller_d_left",
+					"xbox_controller_d_left",
+				},
+			},
 		},
 	},
 	BumperAttackerBlocker = {
@@ -365,7 +375,12 @@ local layouts = {
 					"xbox_controller_left",
 				},
 			},
-			View = table.add_missing({}, default_view_settings.aliases),
+			View = {
+				hotkey_inventory = {
+					"ps4_controller_d_left",
+					"xbox_controller_d_left",
+				},
+			},
 		},
 	},
 	TriggerDodgerBumperAttacker = {
@@ -483,7 +498,12 @@ local layouts = {
 					"xbox_controller_left",
 				},
 			},
-			View = table.add_missing({}, default_view_settings.aliases),
+			View = {
+				hotkey_inventory = {
+					"ps4_controller_d_left",
+					"xbox_controller_d_left",
+				},
+			},
 		},
 	},
 	v2 = {
@@ -602,7 +622,12 @@ local layouts = {
 					"xbox_controller_left",
 				},
 			},
-			View = table.add_missing({}, default_view_settings.aliases),
+			View = {
+				hotkey_inventory = {
+					"ps4_controller_d_left",
+					"xbox_controller_d_left",
+				},
+			},
 		},
 	},
 	toms = {
@@ -720,7 +745,12 @@ local layouts = {
 					"xbox_controller_left",
 				},
 			},
-			View = table.add_missing({}, default_view_settings.aliases),
+			View = {
+				hotkey_inventory = {
+					"ps4_controller_d_left",
+					"xbox_controller_d_left",
+				},
+			},
 		},
 	},
 	special_1 = {
@@ -839,7 +869,12 @@ local layouts = {
 					"xbox_controller_left",
 				},
 			},
-			View = table.add_missing({}, default_view_settings.aliases),
+			View = {
+				hotkey_inventory = {
+					"ps4_controller_d_left",
+					"xbox_controller_d_left",
+				},
+			},
 		},
 	},
 	special_2 = {
@@ -958,8 +993,22 @@ local layouts = {
 					"xbox_controller_left",
 				},
 			},
-			View = table.add_missing({}, default_view_settings.aliases),
+			View = {
+				hotkey_inventory = {
+					"ps4_controller_d_left",
+					"xbox_controller_d_left",
+				},
+			},
 		},
+	},
+	custom = {
+		display_name = "loc_setting_controller_layout_custom",
+		haptic_trigger_effects_allowed = true,
+		input_settings = {
+			Ingame = {},
+			View = {},
+		},
+		sort_order = math.huge,
 	},
 }
 

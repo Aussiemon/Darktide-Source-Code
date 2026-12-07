@@ -1,55 +1,46 @@
 ﻿-- chunkname: @scripts/settings/buff/archetype_buff_templates/broker_buff_templates.lua
 
-local Action = require("scripts/utilities/action/action")
 local Ammo = require("scripts/utilities/ammo")
 local Attack = require("scripts/utilities/attack/attack")
 local AttackSettings = require("scripts/settings/damage/attack_settings")
 local Breed = require("scripts/utilities/breed")
 local Breeds = require("scripts/settings/breed/breeds")
-local BuffSettings = require("scripts/settings/buff/buff_settings")
 local BrokerBuffUtils = require("scripts/settings/buff/broker_buff_utils")
+local BuffSettings = require("scripts/settings/buff/buff_settings")
 local CheckProcFunctions = require("scripts/settings/buff/helper_functions/check_proc_functions")
 local ConditionalFunctions = require("scripts/settings/buff/helper_functions/conditional_functions")
 local CriticalStrike = require("scripts/utilities/attack/critical_strike")
 local DamageProfileTemplates = require("scripts/settings/damage/damage_profile_templates")
-local DamageProfileSettings = require("scripts/settings/damage/damage_profile_settings")
 local DamageSettings = require("scripts/settings/damage/damage_settings")
+local Explosion = require("scripts/utilities/attack/explosion")
+local ExplosionTemplates = require("scripts/settings/damage/explosion_templates")
 local FixedFrame = require("scripts/utilities/fixed_frame")
 local Pickups = require("scripts/settings/pickup/pickups")
-local PlayerCharacterConstants = require("scripts/settings/player_character/player_character_constants")
+local PlayerAbilities = require("scripts/settings/ability/player_abilities/player_abilities")
 local PlayerUnitAction = require("scripts/extension_systems/visual_loadout/utilities/player_unit_action")
 local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
 local PlayerUnitVisualLoadout = require("scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout")
 local PowerLevelSettings = require("scripts/settings/damage/power_level_settings")
 local ReloadStates = require("scripts/extension_systems/weapon/utilities/reload_states")
+local ShoutAbility = require("scripts/extension_systems/ability/utilities/shout_ability")
 local SpecialRulesSettings = require("scripts/settings/ability/special_rules_settings")
 local Sprint = require("scripts/extension_systems/character_state_machine/character_states/utilities/sprint")
-local Stamina = require("scripts/utilities/attack/stamina")
-local Suppression = require("scripts/utilities/attack/suppression")
-local Sway = require("scripts/utilities/sway")
-local TalentSettings = require("scripts/settings/talent/talent_settings")
-local Toughness = require("scripts/utilities/toughness/toughness")
 local Stagger = require("scripts/utilities/attack/stagger")
 local StaggerSettings = require("scripts/settings/damage/stagger_settings")
-local Blackboard = require("scripts/extension_systems/blackboard/utilities/blackboard")
-local PlayerAbilities = require("scripts/settings/ability/player_abilities/player_abilities")
-local ShoutAbility = require("scripts/extension_systems/ability/utilities/shout_ability")
-local Explosion = require("scripts/utilities/attack/explosion")
-local ExplosionTemplates = require("scripts/settings/damage/explosion_templates")
+local Stamina = require("scripts/utilities/attack/stamina")
+local TalentSettings = require("scripts/settings/talent/talent_settings")
+local Toughness = require("scripts/utilities/toughness/toughness")
 local attack_types = AttackSettings.attack_types
-local attack_results = AttackSettings.attack_results
-local damage_types = DamageSettings.damage_types
 local buff_categories = BuffSettings.buff_categories
+local buff_proc_events = BuffSettings.proc_events
+local damage_types = DamageSettings.damage_types
 local keywords = BuffSettings.keywords
 local proc_events = BuffSettings.proc_events
-local slot_configuration = PlayerCharacterConstants.slot_configuration
 local special_rules = SpecialRulesSettings.special_rules
 local stagger_results = AttackSettings.stagger_results
 local stat_buffs = BuffSettings.stat_buffs
-local buff_proc_events = BuffSettings.proc_events
-local talent_settings = TalentSettings.broker
 local stimm_talent_settings = TalentSettings.broker_stimm
-local grenade_explosion_damage_types = DamageProfileSettings.grenade_explosion_damage_types
+local talent_settings = TalentSettings.broker
 local templates = {}
 
 table.make_unique(templates)
@@ -689,7 +680,7 @@ templates.broker_punk_rage_stance = {
 
 				if template_data.duration_extend_talent then
 					local tags = params.tags
-					local special = tags.elite or tags.special or tags.monster or tags.captain
+					local special = tags.elite or tags.special or tags.monster or tags.captain or tags.cultist_captain
 
 					if special then
 						max_duration = template_context.template.sub_4_duration_max_improved
@@ -4121,7 +4112,6 @@ templates.syringe_broker_buff = {
 		template_data.talent_tiers = {}
 
 		local first_time_affected = template_context.first_time_affected
-		local skip_toughness_replenishment = not first_time_affected
 
 		table.clear(TEMP_BUFF_APPLY_ARR)
 
@@ -4206,6 +4196,7 @@ templates.syringe_broker_buff = {
 }
 
 local stat_buff_types = BuffSettings.stat_buff_types
+local _combined_talent_tiers_scratch = 0
 
 for talent_name, data in pairs(stimm_talent_settings) do
 	local syringe_stat_buffs = templates.syringe_broker_buff.stat_buffs
@@ -4219,17 +4210,47 @@ for talent_name, data in pairs(stimm_talent_settings) do
 			local existing_func = multiplier_funcs[stat_name]
 
 			multiplier_funcs[stat_name] = function (template_data, template_context, ...)
-				local value
 				local stat_buff_type = stat_buff_types[stat_name]
+				local master_buff
+
+				_combined_talent_tiers_scratch = 0
+
+				local buff_extension = template_context.buff_extension
+				local buffs = buff_extension:buffs()
+
+				for i = 1, #buffs do
+					local buff_instance = buffs[i]
+					local buff_template = buff_instance:template()
+
+					if buff_template.name == "syringe_broker_buff" or buff_template.name == "syringe_broker_buff_stimm_field" then
+						if not master_buff then
+							if buff_instance ~= template_context.buff then
+								if stat_buff_type == "multiplicative_multiplier" then
+									return 1
+								else
+									return 0
+								end
+							end
+
+							master_buff = buff_instance
+						end
+
+						local buff_instance_template_data = buff_instance:template_data()
+
+						_combined_talent_tiers_scratch = math.max(_combined_talent_tiers_scratch, buff_instance_template_data.talent_tiers[talent_name])
+					end
+				end
+
+				local value
 
 				if stat_buff_type == "multiplicative_multiplier" then
-					value = stat_value^template_data.talent_tiers[talent_name]
+					value = stat_value^_combined_talent_tiers_scratch
 
 					if existing_func then
 						value = value * existing_func(template_data, template_context, ...)
 					end
 				else
-					value = stat_value * template_data.talent_tiers[talent_name]
+					value = stat_value * _combined_talent_tiers_scratch
 
 					if existing_func then
 						value = value + existing_func(template_data, template_context, ...)

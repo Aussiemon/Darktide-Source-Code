@@ -47,9 +47,6 @@ local CharacterAppearanceViewTestify = {
 
 		profile_spawner:set_character_rotation(0)
 	end,
-	create_new_character = function (character_appearance_view)
-		Managers.event:trigger("event_create_new_character_continue")
-	end,
 }
 
 return CharacterAppearanceViewTestify

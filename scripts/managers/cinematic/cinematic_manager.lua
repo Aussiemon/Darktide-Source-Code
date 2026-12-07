@@ -16,11 +16,6 @@ local CLIENT_RPCS = {
 local SERVER_RPCS = {
 	"rpc_cinematic_loaded",
 }
-local device_list = {
-	Keyboard,
-	Mouse,
-	Pad1,
-}
 
 CinematicManager.init = function (self, world, is_server, network_event_delegate)
 	self._stories = {}
@@ -196,26 +191,13 @@ CinematicManager.update = function (self, dt, t)
 					skip_all = true
 					story_done = true
 				end
-			elseif IS_XBS or IS_PLAYSTATION then
-				local input_device_list = InputUtils.input_device_list
-				local console_controllers = IS_XBS and input_device_list.xbox_controller or IS_PLAYSTATION and input_device_list.ps4_controller
-
-				for i = 1, #console_controllers do
-					local console_controller = console_controllers[i]
-
-					if console_controller.active() and console_controller.any_released() then
-						if story.popup_info and self._count_released < 1 then
-							self._count_released = self._count_released + 1
-						else
-							Managers.event:trigger("event_cinematic_skip_state", true)
-						end
-					end
-				end
 			else
-				for i = 1, #device_list do
-					local device = device_list[i]
+				local input_device_list = InputUtils.platform_device_list_with_keyboard_and_mouse()
 
-					if device and device.active and device.any_released() then
+				for i = 1, #input_device_list do
+					local device = input_device_list[i]
+
+					if device.active() and device.any_released() then
 						if story.popup_info and self._count_released < 1 then
 							self._count_released = self._count_released + 1
 						else
@@ -637,16 +619,12 @@ CinematicManager._on_levels_loaded = function (self, request_id, load_only, cine
 
 		self._on_levels_spawned_callback[request_id] = nil
 	end
-
-	Managers.state.game_mode:set_wants_single_threaded_physics(false, "CinematicManager")
 end
 
 CinematicManager.load_levels = function (self, cinematic_name, level_names, on_levels_spawned_callback, client_channel_id, hotjoin_only, load_only, preload_id)
 	local request_id = cinematic_name .. "_" .. tostring(client_channel_id)
 
 	self._on_levels_spawned_callback[request_id] = on_levels_spawned_callback
-
-	Managers.state.game_mode:set_wants_single_threaded_physics(true, "CinematicManager")
 
 	local on_levels_loaded = callback(self, "_on_levels_loaded", request_id, load_only)
 	local loader_context = {

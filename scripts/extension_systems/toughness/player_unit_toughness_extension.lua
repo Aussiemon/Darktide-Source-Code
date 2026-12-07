@@ -24,6 +24,7 @@ PlayerUnitToughnessExtension.init = function (self, extension_init_context, unit
 	self._is_human_controlled = extension_init_data.is_human_controlled
 	self._stat_coherency_tougness_counter = 0
 	self._total_amount_restored = 0
+	self._toughness_regen_delay = 0
 
 	local toughness_template = extension_init_data.toughness_template
 
@@ -123,9 +124,9 @@ PlayerUnitToughnessExtension._update_toughness = function (self, dt, t)
 	local regen_rate = 0
 	local buffs = self._buff_extension:stat_buffs()
 	local is_out_of_combat = num_occupied_slots == 0
-	local coherency_rate_modifier = buffs.toughness_coherency_regen_rate_modifier
-	local min_toughness_coherency_regen_rate_modifier = math.max(buffs.min_toughness_coherency_regen_rate_modifier - 1, 0)
-	local can_regen_coherency_toughness_at_all_times = coherency_rate_modifier > 0 and min_toughness_coherency_regen_rate_modifier > 0
+	local in_combat_toughness_coherency_regen_rate_multiplier = math.max(buffs.in_combat_toughness_coherency_regen_rate_multiplier - 1, 0)
+	local coherency_rate_modifier = math.max(buffs.toughness_coherency_regen_rate_modifier, buffs.min_toughness_coherency_regen_rate_modifier)
+	local can_regen_coherency_toughness_at_all_times = coherency_rate_modifier > 0 and in_combat_toughness_coherency_regen_rate_multiplier > 0
 
 	if (is_out_of_combat or can_regen_coherency_toughness_at_all_times) and toughness_damage > 0 and toughness_regen_delay < t and not toughness_regen_disabled then
 		local weapon_toughness_template = self._weapon_extension:toughness_template()
@@ -138,7 +139,7 @@ PlayerUnitToughnessExtension._update_toughness = function (self, dt, t)
 		local buff_rate_modifier = buffs.toughness_regen_rate_modifier * buffs.toughness_regen_rate_multiplier
 
 		if not is_out_of_combat and can_regen_coherency_toughness_at_all_times then
-			coherency_rate_modifier = coherency_rate_modifier * min_toughness_coherency_regen_rate_modifier
+			coherency_rate_modifier = coherency_rate_modifier * in_combat_toughness_coherency_regen_rate_multiplier
 		end
 
 		coherency_rate_modifier = coherency_rate_modifier + (buffs.toughness_extra_regen_rate or 0)
@@ -415,6 +416,8 @@ local ABILITIES_ALLOW_RECOVERY_REASONS = {
 	adamant_charge = true,
 	bull_rush_toughness_talent = true,
 	cryptic_precision_stance = true,
+	dauntless_banner = true,
+	dauntless_whip = true,
 	lunging = true,
 	ogryn_ranged_stance_reload = true,
 	ogryn_ranged_stance_shoot = true,
@@ -433,6 +436,8 @@ local COMBAT_ABILITIES_ALLOWED_RECOVERY_REASONS = {
 	adamant_charge = true,
 	bull_rush_toughness_talent = true,
 	cryptic_precision_stance = true,
+	dauntless_banner = true,
+	dauntless_whip = true,
 	lunging = true,
 	ogryn_ranged_stance_reload = true,
 	ogryn_taunt_restore_toughness = true,

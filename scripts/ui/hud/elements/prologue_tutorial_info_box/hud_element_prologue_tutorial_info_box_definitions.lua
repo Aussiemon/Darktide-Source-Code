@@ -1,14 +1,8 @@
 ﻿-- chunkname: @scripts/ui/hud/elements/prologue_tutorial_info_box/hud_element_prologue_tutorial_info_box_definitions.lua
 
 local HudElementPrologueTutorialInfoBoxSettings = require("scripts/ui/hud/elements/prologue_tutorial_info_box/hud_element_prologue_tutorial_info_box_settings")
-local UIWorkspaceSettings = require("scripts/settings/ui/ui_workspace_settings")
-local UIFontSettings = require("scripts/managers/ui/ui_font_settings")
-local UIHudSettings = require("scripts/settings/ui/ui_hud_settings")
 local UIWidget = require("scripts/managers/ui/ui_widget")
-
-require("scripts/foundation/utilities/color")
-
-local get_hud_color = UIHudSettings.get_hud_color
+local UIWorkspaceSettings = require("scripts/settings/ui/ui_workspace_settings")
 local info_box_settings = HudElementPrologueTutorialInfoBoxSettings
 local scenegraph_definition = {
 	screen = UIWorkspaceSettings.screen,

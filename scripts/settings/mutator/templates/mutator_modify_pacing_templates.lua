@@ -2,6 +2,7 @@
 
 local HordeCompositions = require("scripts/managers/pacing/horde_pacing/horde_compositions")
 local RoamerPacks = require("scripts/settings/roamer/roamer_packs")
+local GrudgeMarksConfigs = require("scripts/settings/boss/grudge_marks/grudge_marks_configs")
 local mutator_templates = {
 	mutator_more_specials = {
 		class = "scripts/managers/mutator/mutators/mutator_modify_pacing",
@@ -769,6 +770,18 @@ local mutator_templates = {
 			breed_replacement = {
 				renegade_gunner = "renegade_plasma_gunner",
 			},
+		},
+	},
+	mutator_grudge_marks_test_1 = {
+		class = "scripts/managers/mutator/mutators/mutator_modify_pacing",
+		init_modify_pacing = {
+			grudge_marks_config = GrudgeMarksConfigs.test_1,
+		},
+	},
+	mutator_grudge_marks_test_2 = {
+		class = "scripts/managers/mutator/mutators/mutator_modify_pacing",
+		init_modify_pacing = {
+			grudge_marks_config = GrudgeMarksConfigs.test_2,
 		},
 	},
 }

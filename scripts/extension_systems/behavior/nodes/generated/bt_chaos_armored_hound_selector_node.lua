@@ -214,10 +214,53 @@ BtChaosArmoredHoundSelectorNode.evaluate = function (self, unit, blackboard, scr
 
 	do
 		local node_roaming = children[5]
-		local perception_component = blackboard.perception
-		local aggro_state = perception_component.aggro_state
-		local is_passive = aggro_state == "passive"
-		local condition_result = is_passive
+		local is_running = last_leaf_node_running and last_running_node == node_roaming
+		local condition_result
+
+		repeat
+			local perception_component = blackboard.perception
+
+			if perception_component.aggro_state == "passive" then
+				condition_result = true
+
+				break
+			end
+
+			local summon_component = blackboard.summon_unit
+			local owner_unit = summon_component and summon_component.owner
+
+			if not HEALTH_ALIVE[owner_unit] then
+				condition_result = false
+
+				break
+			end
+
+			local sub_condition_result_01
+
+			do
+				local condition_result
+
+				repeat
+					local perception_component = blackboard.perception
+
+					if not is_running and perception_component.lock_target then
+						condition_result = false
+
+						break
+					end
+
+					local target_unit = perception_component.target_unit
+
+					condition_result = HEALTH_ALIVE[target_unit]
+				until true
+
+				sub_condition_result_01 = condition_result
+			end
+
+			local has_target_unit = sub_condition_result_01
+
+			condition_result = not has_target_unit
+		until true
 
 		if condition_result then
 			new_running_child_nodes[node_identifier] = node_roaming

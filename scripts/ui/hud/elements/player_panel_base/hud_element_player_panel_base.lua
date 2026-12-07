@@ -157,6 +157,7 @@ end
 
 local DEFAULT_TOUGHNESS_COLOR = UIHudSettings.color_tint_6
 local OVERSHIELDED_TOUGHNESS_COLOR = UIHudSettings.color_tint_10
+local GOLDEN_HEALTH_COLOR = UIHudSettings.color_tint_10
 
 HudElementPlayerPanelBase._update_player_features = function (self, dt, t, player, ui_renderer)
 	local supported_features = self._supported_features
@@ -646,6 +647,20 @@ HudElementPlayerPanelBase._update_player_features = function (self, dt, t, playe
 		local permanent_damage = health_extension and health_extension:permanent_damage_taken() or 0
 		local health_percentage = health_extension and health_extension:current_health_percent() or 0
 		local health_max_percentage = max_health > 0 and 1 - permanent_damage / max_health or 0
+		local bar_max_health = health_extension and math.max(health_extension:wound_max_health(), max_health) or 0
+
+		if bar_max_health > 0 then
+			health_percentage = health_percentage * max_health / bar_max_health
+			health_max_percentage = 1 - permanent_damage / bar_max_health
+		end
+
+		local health_reduced_fraction = bar_max_health > 0 and 1 - max_health / bar_max_health or 0
+
+		if health_reduced_fraction ~= self._health_reduced_fraction then
+			self._health_reduced_fraction = health_reduced_fraction
+			self._draw_health_segments = true
+		end
+
 		local health_bar_logic = self._health_bar_logic
 
 		health_bar_logic:update(dt, t, health_percentage, health_max_percentage)
@@ -664,8 +679,53 @@ HudElementPlayerPanelBase._update_player_features = function (self, dt, t, playe
 			self:_apply_health_fraction(bar_fraction, bar_ghost_fraction, bar_max_fraction, max_wounds, force_update)
 
 			if supported_features.health_text and (bar_fraction ~= self._health_fraction or update_max_health) then
-				self:_apply_widget_number_text("health_text", bar_fraction * max_health, max_health)
+				self:_apply_widget_number_text("health_text", bar_fraction * bar_max_health, max_health)
 			end
+		end
+
+		local golden_health = health_extension and health_extension:golden_health() or 0
+
+		if supported_features.golden_health_text and golden_health ~= self._golden_health then
+			local text_widget = self._widgets_by_name.golden_health_text
+
+			if text_widget then
+				local text_widget_style = text_widget.style
+				local key = "text_1"
+
+				text_widget.dirty = true
+
+				if golden_health > 0 then
+					self:_set_widget_visible(text_widget, true, ui_renderer)
+
+					text_widget_style[key].text_color = GOLDEN_HEALTH_COLOR
+					text_widget.content[key] = math.floor(golden_health)
+					text_widget.content.plus_sign = "+"
+
+					if golden_health < 10 then
+						text_widget_style[key].offset[1] = 68
+					else
+						text_widget_style[key].offset[1] = 76
+					end
+				else
+					self:_set_widget_visible(text_widget, false, ui_renderer)
+				end
+			end
+		end
+
+		if supported_features.golden_health_bar then
+			local old_golden_health = self._golden_health
+
+			if golden_health <= 0 and (not old_golden_health or old_golden_health > 0) then
+				self._draw_health_segments = true
+			elseif golden_health > 0 and (not old_golden_health or old_golden_health <= 0) then
+				self._draw_health_segments = true
+			end
+		end
+
+		self._golden_health = golden_health
+
+		if supported_features.reduced_health_text then
+			self:_update_reduced_health_text(bar_max_health - max_health, ui_renderer)
 		end
 
 		self._max_wounds = max_wounds
@@ -785,6 +845,40 @@ HudElementPlayerPanelBase._set_speaking = function (self, speaking, ui_renderer)
 
 		self._speaking = speaking
 	end
+end
+
+local REDUCED_HEALTH_TEXT_GOLDEN_HEALTH_SHIFT = 24
+
+HudElementPlayerPanelBase._update_reduced_health_text = function (self, reduced_health, ui_renderer)
+	local amount = math.max(math.floor(reduced_health), 0)
+	local has_golden_health = (self._golden_health or 0) > 0
+
+	if amount == self._reduced_health_amount and has_golden_health == self._reduced_health_has_golden_health then
+		return
+	end
+
+	self._reduced_health_amount = amount
+	self._reduced_health_has_golden_health = has_golden_health
+
+	local text_widget = self._widgets_by_name.reduced_health_text
+
+	if not text_widget then
+		return
+	end
+
+	local has_reduction = amount > 0
+
+	self:_set_widget_visible(text_widget, has_reduction, ui_renderer)
+
+	if not has_reduction then
+		return
+	end
+
+	local text_style = text_widget.style.text
+
+	text_style.offset[1] = text_style.default_offset[1] + (has_golden_health and REDUCED_HEALTH_TEXT_GOLDEN_HEALTH_SHIFT or 0)
+	text_widget.content.text = string.format("(-%d)", amount)
+	text_widget.dirty = true
 end
 
 HudElementPlayerPanelBase._set_widget_visible = function (self, widget, visible, ui_renderer)
@@ -1437,6 +1531,7 @@ HudElementPlayerPanelBase._draw_health_bar = function (self, dt, t, ui_renderer)
 	local is_dead = self._dead
 	local knocked_down = self._knocked_down
 	local hogtied = self._hogtied
+	local golden_health = self._golden_health or 0
 	local health_max_wounds = (is_dead or hogtied) and 0 or self._health_max_wounds or 1
 
 	if self._previously_drawn_health_segments and self._previously_drawn_health_segments ~= health_max_wounds then
@@ -1456,6 +1551,7 @@ HudElementPlayerPanelBase._draw_health_bar = function (self, dt, t, ui_renderer)
 	local health_fraction = self._health_fraction or 1
 	local health_ghost_fraction = knocked_down and 0 or self._health_ghost_fraction
 	local health_max_fraction = knocked_down and 1 or self._health_max_fraction
+	local health_reduced_fraction = not knocked_down and self._health_reduced_fraction or 0
 	local num_segments = health_max_wounds
 	local spacing = 4
 	local bar_size = self:scenegraph_size("bar")
@@ -1497,6 +1593,19 @@ HudElementPlayerPanelBase._draw_health_bar = function (self, dt, t, ui_renderer)
 		local widget_style = widget.style
 
 		widget_style.corruption.size[1] = segment_fraction_corruption * segment_width
+
+		local reduced_health_style = widget_style.reduced_health
+
+		if reduced_health_style then
+			local start_value = (i - 1) * step_fraction
+			local end_value = start_value + step_fraction
+			local reduced_start = math.max(health_fraction, start_value)
+			local reduced_end = math.min(health_fraction + health_reduced_fraction, health_max_fraction, end_value)
+
+			reduced_health_style.offset[1] = (reduced_start - start_value) / step_fraction * segment_width
+			reduced_health_style.size[1] = math.max(reduced_end - reduced_start, 0) / step_fraction * segment_width
+		end
+
 		widget_style.ghost.size[1] = segment_fraction_health_ghost * segment_width
 		widget_style.health.size[1] = segment_fraction_health * segment_width
 		widget_style.background.size[1] = segment_width
@@ -1505,6 +1614,8 @@ HudElementPlayerPanelBase._draw_health_bar = function (self, dt, t, ui_renderer)
 
 		if knocked_down then
 			self:_apply_color_values(widget_style.health.color, UIHudSettings.color_tint_alert_2, true)
+		elseif golden_health > 0 then
+			self:_apply_color_values(widget_style.health.color, GOLDEN_HEALTH_COLOR, true)
 		else
 			self:_apply_color_values(widget_style.health.color, UIHudSettings.color_tint_main_1, true)
 		end

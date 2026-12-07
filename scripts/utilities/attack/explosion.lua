@@ -372,9 +372,9 @@ Explosion.create_husk_explosion = function (world, physics_world, wwise_world, a
 					local close_hit = close_radius > 0 and hit_distance_squared < close_radius_squared
 
 					if close_hit then
-						MinionDeath.attack_ragdoll(hit_unit, hit_direction, explosion_template.close_damage_profile, nil, hit_zone_name_or_nil, nil, nil)
+						MinionDeath.attack_ragdoll(hit_unit, hit_direction, explosion_template.close_damage_profile, nil, hit_zone_name_or_nil, nil, nil, nil, nil, nil, nil)
 					else
-						MinionDeath.attack_ragdoll(hit_unit, hit_direction, explosion_template.damage_profile, nil, hit_zone_name_or_nil, nil, nil)
+						MinionDeath.attack_ragdoll(hit_unit, hit_direction, explosion_template.damage_profile, nil, hit_zone_name_or_nil, nil, nil, nil, nil, nil, nil)
 					end
 
 					number_of_attack_units = number_of_attack_units + 1
@@ -565,7 +565,7 @@ function _play_husk_effects(world, physics_world, wwise_world, attacking_owner_u
 		local should_play_husk_effect, _, material_or_nil
 
 		if source_is_player then
-			_, material_or_nil = MaterialQuery.query_material(physics_world, position + Vector3.up() * 0.5, position + Vector3.down() * 0.5)
+			_, material_or_nil = MaterialQuery.query_material(position + Vector3.up() * 0.5, position + Vector3.down() * 0.5)
 
 			local source_player_fx_extension = ScriptUnit.has_extension(attacking_owner_unit_or_nil, "fx_system")
 

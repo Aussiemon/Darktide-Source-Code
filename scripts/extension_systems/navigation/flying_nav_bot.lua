@@ -51,7 +51,7 @@ FlyingNavBot.update_position = function (nav_bot, position)
 end
 
 FlyingNavBot.cancel_async_path_computation = function (nav_bot)
-	_flying_navigation_system():cancel_async_path_computation(nav_bot)
+	_flying_navigation_system():clear_async_path_computation(nav_bot)
 end
 
 FlyingNavBot.has_reached_destination = function (nav_bot)

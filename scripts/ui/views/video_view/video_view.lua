@@ -8,11 +8,6 @@ local InputUtils = require("scripts/managers/input/input_utils")
 local ViewElementInputLegend = require("scripts/ui/view_elements/view_element_input_legend/view_element_input_legend")
 local UISettings = require("scripts/settings/ui/ui_settings")
 local UIWidget = require("scripts/managers/ui/ui_widget")
-local device_list = {
-	Keyboard,
-	Mouse,
-	Pad1,
-}
 local DUMMY_VIDEO_TIME = 5
 local VideoView = class("VideoView", "BaseView")
 
@@ -262,7 +257,7 @@ VideoView._update_package_loading = function (self)
 end
 
 VideoView._update_input = function (self)
-	local input_device_list = InputUtils.platform_device_list()
+	local input_device_list = InputUtils.platform_device_list_with_keyboard_and_mouse()
 
 	for i = 1, #input_device_list do
 		local device = input_device_list[i]

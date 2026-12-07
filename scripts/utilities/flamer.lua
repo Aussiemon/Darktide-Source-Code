@@ -146,7 +146,7 @@ Flamer.update_shooting_fx = function (t, unit, vfx, sfx, wwise_world, world, phy
 	local ground_impact_particle_name = vfx.ground_impact_particle
 
 	if ground_impact_particle_name then
-		local hit_ground, _, ground_hit_position, ground_hit_normal = _query_ground_impact(physics_world, aim_position)
+		local hit_ground, _, ground_hit_position, ground_hit_normal = _query_ground_impact(aim_position)
 		local ground_impact_particle_id = data.ground_impact_particle_id
 
 		if hit_ground then
@@ -176,7 +176,7 @@ Flamer.update_shooting_fx = function (t, unit, vfx, sfx, wwise_world, world, phy
 	local ground_impact_sfx_start_event = sfx.ground_impact_sfx_start_event
 
 	if ground_impact_sfx_start_event then
-		local hit_ground, _, ground_hit_position = _query_ground_impact(physics_world, aim_position)
+		local hit_ground, _, ground_hit_position = _query_ground_impact(aim_position)
 		local ground_impact_sfx_source_id = data.ground_impact_sfx_source_id
 
 		if hit_ground then
@@ -283,11 +283,11 @@ end
 
 local DEFAULT_GROUND_SAMPLE_RANGE = 1
 
-function _query_ground_impact(physics_world, aim_position, optional_sample_range)
+function _query_ground_impact(aim_position, optional_sample_range)
 	local range = optional_sample_range or DEFAULT_GROUND_SAMPLE_RANGE
 	local from = aim_position + Vector3.up() * range
 	local to = aim_position + Vector3.down() * range
-	local hit, material, position, normal, _, _ = MaterialQuery.query_material(physics_world, from, to, "flamer")
+	local hit, material, position, normal, _, _ = MaterialQuery.query_material(from, to, "flamer")
 
 	return hit, material, position, normal
 end

@@ -51,9 +51,10 @@ CrypticCharacterCreateVoiceScreen.init = function (self, unit)
 	local shading_environment_name = GameParameters.default_ui_shading_environment
 	local viewport = ScriptWorld.create_viewport(world, viewport_name, viewport_type, viewport_layer, nil, nil, nil, nil, shading_environment_name, nil, nil, render_target)
 	local screen_mesh = Unit.mesh(self._unit, self._mesh_name)
-	local material_instance = screen_mesh and Mesh.material(screen_mesh, self._material_slot_name)
 
-	Material.set_resource(material_instance, "source", render_target)
+	self._render_target_material = screen_mesh and Mesh.material(screen_mesh, self._material_slot_name)
+
+	Material.set_resource(self._render_target_material, "source", render_target)
 
 	local font_type = "mono_tide_regular"
 	local font_data = UIFonts.data_by_type(font_type)
@@ -177,6 +178,18 @@ CrypticCharacterCreateVoiceScreen.disable = function (self, unit)
 end
 
 CrypticCharacterCreateVoiceScreen.destroy = function (self, unit)
+	if self._render_target_material then
+		Material.set_resource(self._render_target_material, "source", nil)
+
+		self._render_target_material = nil
+	end
+
+	if self._ui_world and self._gui then
+		World.destroy_gui(self._ui_world, self._gui)
+
+		self._gui = nil
+	end
+
 	if self._render_target then
 		Renderer.destroy_resource(self._render_target)
 
@@ -184,12 +197,10 @@ CrypticCharacterCreateVoiceScreen.destroy = function (self, unit)
 	end
 
 	if self._ui_world then
-		if self._gui then
-			World.destroy_gui(self._ui_world, self._gui)
-		end
-
 		ScriptWorld.destroy_viewport(self._ui_world, "voice_screen_viewport")
 		Managers.world:destroy_world(self._ui_world)
+
+		self._ui_world = nil
 	end
 end
 

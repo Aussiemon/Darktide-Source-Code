@@ -293,14 +293,16 @@ PackageSynchronizerHost._merge_old_and_new_profile_changes = function (self, old
 	return merged_profile_fields
 end
 
-local EMPTY_TABLE = {}
-
 PackageSynchronizerHost._calculate_player_unit_respawn = function (self, profile, new_profile)
 	if profile.archetype.name ~= new_profile.archetype.name then
 		return true
 	end
 
 	if profile.gender ~= new_profile.gender then
+		return true
+	end
+
+	if profile.body_build ~= new_profile.body_build then
 		return true
 	end
 

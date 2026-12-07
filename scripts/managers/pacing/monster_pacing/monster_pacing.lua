@@ -840,6 +840,10 @@ MonsterPacing.num_aggroed_monsters = function (self)
 	return #aggroed_monster_units
 end
 
+MonsterPacing.spawn_point_sections = function (self, spawn_type)
+	return self._spawn_type_point_sections[spawn_type]
+end
+
 MonsterPacing.set_num_monsters_override = function (self, override)
 	self._num_monsters_override = override
 end
@@ -854,34 +858,6 @@ end
 
 MonsterPacing.set_num_captains_override = function (self, override)
 	self._num_captains_override = override
-end
-
-MonsterPacing._expedition_setup_monster_loot = function (self, pacing_type, spawned_unit)
-	if not Managers.state.pacing:heat_active() then
-		return
-	end
-
-	local unit_data_extension = ScriptUnit.extension(spawned_unit, "unit_data_system")
-	local breed = unit_data_extension:breed()
-	local is_monster_or_captain = breed.tags.monster or breed.tags.captain or breed.tags.cultist_captain
-
-	if is_monster_or_captain then
-		local game_mode_manager = Managers.state.game_mode
-		local game_mode = game_mode_manager:game_mode()
-		local game_mode_name = game_mode:name()
-		local game_mode_template = game_mode:get_expedition_template()
-		local loot_settings = game_mode_template.loot_settings.monster_initial_loot_amount_indexed_by_heat or {
-			404,
-			404,
-			404,
-			404,
-			404,
-		}
-
-		if game_mode_name == "expedition" then
-			game_mode:set_minion_spawn_loot_amount(spawned_unit, Managers.state.pacing:get_table_entry_by_heat_stage(loot_settings))
-		end
-	end
 end
 
 MonsterPacing._spawn_monster = function (self, monster, ahead_target_unit, side_id, optional_patrol_position)
@@ -933,10 +909,6 @@ MonsterPacing._spawn_monster = function (self, monster, ahead_target_unit, side_
 		local buff_extension = ScriptUnit.extension(spawned_unit, "buff_system")
 
 		buff_extension:add_internally_controlled_buff("empowered_twin", t)
-	end
-
-	if pacing_type == pacing_types.timer_based then
-		self:_expedition_setup_monster_loot(pacing_type, spawned_unit)
 	end
 
 	if monster.stinger and not pacing_type == pacing_types.timer_based then
@@ -1036,11 +1008,6 @@ MonsterPacing._spawn_boss_patrol = function (self, boss_patrol, ahead_travel_dis
 		param_table.optional_group_id = group_id
 
 		local unit = minion_spawn_manager:spawn_minion(breed_name, spawn_position, Quaternion.identity(), side_id, param_table)
-
-		if pacing_type == pacing_types.timer_based then
-			self:_expedition_setup_monster_loot(pacing_type, unit)
-		end
-
 		local blackboard = BLACKBOARDS[unit]
 		local patrol_component = Blackboard.write_component(blackboard, "patrol")
 

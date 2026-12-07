@@ -45,6 +45,7 @@ AccountManagerWinGDK.reset = function (self)
 	self._xuid = nil
 	self._user_id = nil
 	self._gamertag = nil
+	self._age_group = nil
 	self._mute_list = {}
 	self._block_list = {}
 	self._block_list_refreshed = false
@@ -94,6 +95,14 @@ end
 
 AccountManagerWinGDK.user_display_name = function (self)
 	return self._gamertag
+end
+
+AccountManagerWinGDK.age_group = function (self)
+	return self._age_group
+end
+
+AccountManagerWinGDK.user_age_restricted = function (self)
+	return self._age_group ~= XUserAgeGroup.Adult
 end
 
 AccountManagerWinGDK.is_guest = function (self)
@@ -269,6 +278,10 @@ AccountManagerWinGDK.user_has_restriction = function (self, xuid, restriction)
 	return self._xbox_privileges:user_has_restriction(xuid, restriction)
 end
 
+AccountManagerWinGDK.user_generated_content_restricted = function (self)
+	return not self._xbox_privileges:has_privilege(XUserPrivilege.UserGeneratedContent)
+end
+
 AccountManagerWinGDK.user_restriction_verified = function (self, xuid, restriction)
 	return self._xbox_privileges:user_restriction_verified(xuid, restriction)
 end
@@ -329,11 +342,13 @@ end
 AccountManagerWinGDK._set_user_data = function (self, user_id)
 	local user_info = XUser.user_info(user_id)
 	local gamertag = XUser.get_gamertag(user_id)
+	local user_age_group = XUser.user_age_group(user_id)
 
 	self._is_guest = user_info.guest
 	self._xuid = user_info.xuid
 	self._user_id = user_id
 	self._gamertag = gamertag
+	self._age_group = user_age_group
 
 	Crashify.print_property("gdk_user_id", self._user_id)
 	Crashify.print_property("gdk_gamertag", self._gamertag)
@@ -481,6 +496,7 @@ AccountManagerWinGDK.open_to_store = function (self, product_id)
 
 	if not async_job then
 		return Promise.rejected({
+			error_code = error_code,
 			message = string.format("show_product_page_ui_async returned error_code=0x%x", error_code),
 		})
 	end
@@ -502,21 +518,24 @@ AccountManagerWinGDK.open_to_store = function (self, product_id)
 			return false
 		end
 
-		local result = XboxLive.show_product_page_ui_async_result(async_job)
+		local status = XAsyncBlock.status(async_job)
 
-		if result == nil then
+		if status == HRESULT.E_PENDING then
 			return false
 		end
 
-		if result == 0 then
-			return {
-				success = true,
-			}
+		local result = status
+
+		if status == HRESULT.S_OK then
+			result = XboxLive.show_product_page_ui_async_result(async_job)
 		else
-			return {
-				success = false,
-			}
+			XAsyncBlock.release_block(async_job)
 		end
+
+		return {
+			success = result == HRESULT.S_OK,
+			error_code = result ~= HRESULT.S_OK and result or nil,
+		}
 	end)
 end
 

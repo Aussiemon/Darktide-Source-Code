@@ -27,6 +27,7 @@ SplashView.init = function (self, settings, context)
 	self._hold_timer = 0
 	self._total_duration = SplashPageDefinitions.duration
 	self._page_definitions = table.clone(SplashPageDefinitions.pages)
+	self._global_hold_skip = SplashPageDefinitions.global_hold_skip
 	self._pass_draw = false
 	self._pass_input = false
 	self._done = false
@@ -58,7 +59,7 @@ SplashView._setup_input_legend = function (self)
 
 	self._input_legends_by_key = input_legends_by_key
 
-	if self._hold_to_skip then
+	if self._hold_to_skip or self._mash_to_skip then
 		local id = self._input_legends_by_key.hold_skip.id
 		local entry = self._input_legend_element:_get_entry_by_id(id)
 		local entry_widget = entry.widget
@@ -222,9 +223,21 @@ SplashView._draw_widgets = function (self, dt, t, input_service, ui_renderer)
 
 					self._two_step_skip = page.two_step_skip or false
 					self._hold_to_skip = page.hold_to_skip or false
-					self._show_skip = false
+					self._mash_to_skip = page.mash_to_skip or false
 					self._legend_active = 0
 					self._hold_timer = 0
+
+					if self._global_hold_skip then
+						self._two_step_skip = true
+						self._hold_to_skip = true
+
+						if page.reset_global_skip then
+							page.reset_global_skip = false
+							self._global_skip_complete = false
+						end
+					else
+						self._show_skip = false
+					end
 				end
 
 				if local_time < time_between_pages then
@@ -319,8 +332,13 @@ SplashView._draw_widgets = function (self, dt, t, input_service, ui_renderer)
 
 						if page.initialized then
 							self._two_step_skip = false
-							self._show_skip = false
+
+							if not self._global_hold_skip then
+								self._show_skip = false
+							end
+
 							self._hold_to_skip = false
+							self._mash_to_skip = false
 							self._legend_active = 0
 							self._hold_timer = 0
 							page.initialized = nil
@@ -346,6 +364,10 @@ SplashView._on_skip_pressed = function (self)
 			total_page_duration = total_page_duration + page_duration
 
 			if current_time < total_page_duration then
+				if page.reset_global_skip then
+					return
+				end
+
 				self._current_time = total_page_duration
 
 				break
@@ -363,6 +385,10 @@ SplashView.on_skip_pressed = function (self)
 end
 
 SplashView.update = function (self, dt, t, input_service)
+	if self._global_skip_complete then
+		self:_on_skip_pressed()
+	end
+
 	if self._show_skip and not self._input_legend_element then
 		self:_setup_input_legend()
 	elseif not self._show_skip and self._input_legend_element then
@@ -370,7 +396,11 @@ SplashView.update = function (self, dt, t, input_service)
 	end
 
 	if self._input_legend_element then
-		if input_service:get("skip_cinematic_hold") or input_service:get("left_hold") and self._skip_pressed == true and self._hold_to_skip == true then
+		if self._mash_to_skip then
+			if input_service:get("skip_cinematic") or input_service:get("left_released") then
+				self._hold_timer = self._hold_timer + UISettings.cutscenes_skip.hold_time / 3.99
+			end
+		elseif input_service:get("skip_cinematic_hold") or input_service:get("left_hold") and self._skip_pressed == true and self._hold_to_skip == true then
 			self._hold_timer = self._hold_timer + dt
 			self._legend_active = 0
 		elseif self._skip_pressed == true and self._hold_to_skip == true then
@@ -385,7 +415,12 @@ SplashView.update = function (self, dt, t, input_service)
 	if self._hold_timer > UISettings.cutscenes_skip.hold_time then
 		self._legend_active = 0
 		self._hold_timer = 0
-		self._show_skip = false
+
+		if self._global_hold_skip then
+			self._global_skip_complete = true
+		else
+			self._show_skip = false
+		end
 
 		self:_on_skip_pressed()
 	elseif self._legend_active > UISettings.cutscenes_skip.fade_inactivity_time then
@@ -394,7 +429,7 @@ SplashView.update = function (self, dt, t, input_service)
 		self._hold_timer = 0
 	end
 
-	local input_device_list = InputUtils.platform_device_list()
+	local input_device_list = InputUtils.platform_device_list_with_keyboard_and_mouse()
 
 	for i = 1, #input_device_list do
 		local device = input_device_list[i]

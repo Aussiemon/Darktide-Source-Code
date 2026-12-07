@@ -287,11 +287,14 @@ reward_description_no_icon_style.font_size = 20
 
 local error_style = table.clone(UIFontSettings.body)
 
-error_style.text_horizontal_alignment = "right"
 error_style.text_vertical_alignment = "center"
 error_style.font_size = 18
 error_style.text_color = Color.ui_red_medium(255, true)
 error_style.offset = {
+	10,
+	0,
+}
+error_style.size_addition = {
 	-10,
 	0,
 }

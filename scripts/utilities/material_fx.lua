@@ -20,7 +20,7 @@ local _external_properties = {}
 local _place_flow_player_3p_cb_footstep, _trigger_player_footstep_and_foley
 local MaterialFx = {}
 
-MaterialFx.flow_cb_player_3p_footstep = function (world, wwise_world, physics_world, unit, left_sound_alias, left_decal_alias, right_sound_alias, right_decal_alias, use_cached_material_hit)
+MaterialFx.flow_cb_player_3p_footstep = function (world, wwise_world, unit, left_sound_alias, left_decal_alias, right_sound_alias, right_decal_alias, use_cached_material_hit)
 	local fx_extension = ScriptUnit.has_extension(unit, "fx_system")
 
 	if not fx_extension or not ALIVE[unit] then
@@ -28,11 +28,11 @@ MaterialFx.flow_cb_player_3p_footstep = function (world, wwise_world, physics_wo
 	end
 
 	if left_sound_alias or left_decal_alias then
-		_place_flow_player_3p_cb_footstep(fx_extension, world, wwise_world, physics_world, unit, left_sound_alias, left_decal_alias, "left", use_cached_material_hit)
+		_place_flow_player_3p_cb_footstep(fx_extension, world, wwise_world, unit, left_sound_alias, left_decal_alias, "left", use_cached_material_hit)
 	end
 
 	if right_sound_alias or right_decal_alias then
-		_place_flow_player_3p_cb_footstep(fx_extension, world, wwise_world, physics_world, unit, right_sound_alias, right_decal_alias, "right", use_cached_material_hit)
+		_place_flow_player_3p_cb_footstep(fx_extension, world, wwise_world, unit, right_sound_alias, right_decal_alias, "right", use_cached_material_hit)
 	end
 end
 
@@ -42,16 +42,14 @@ local DEFAULT_EXTENTS = {
 	1,
 }
 
-MaterialFx.trigger_material_fx = function (unit, world, wwise_world, physics_world, sound_alias, source_id, query_from, query_to, optional_set_speed_parameter, optional_set_first_person_parameter, optional_decal_alias, optional_decal_direction, use_cached_material_hit)
-	local fx_extension = ScriptUnit.has_extension(unit, "fx_system")
-
-	if not fx_extension then
+MaterialFx._material_fx_query_cb = function (use_cached_material_hit, unit, sound_alias, wwise_world, source_id, optional_set_speed_parameter, optional_set_first_person_parameter, world, optional_decal_alias, optional_decal_direction, hit, material, position, normal)
+	if not hit and not use_cached_material_hit then
 		return
 	end
 
-	local hit, material, position, normal, _, _ = MaterialQuery.query_material(physics_world, query_from, query_to, sound_alias)
+	local fx_extension = ScriptUnit.has_extension(unit, "fx_system")
 
-	if not hit and not use_cached_material_hit then
+	if not fx_extension then
 		return
 	end
 
@@ -125,6 +123,22 @@ MaterialFx.trigger_material_fx = function (unit, world, wwise_world, physics_wor
 	end
 end
 
+MaterialFx.trigger_material_fx = function (unit, world, wwise_world, sound_alias, source_id, query_from, query_to, optional_set_speed_parameter, optional_set_first_person_parameter, optional_decal_alias, optional_decal_direction, use_cached_material_hit)
+	local fx_extension = ScriptUnit.has_extension(unit, "fx_system")
+
+	if not fx_extension then
+		return
+	end
+
+	local material_system = Managers.state.extension and Managers.state.extension:system("material_system")
+
+	if material_system then
+		local cb = callback(MaterialFx._material_fx_query_cb, use_cached_material_hit, unit, sound_alias, wwise_world, source_id, optional_set_speed_parameter, optional_set_first_person_parameter, world, optional_decal_alias, optional_decal_direction and Vector3Box(optional_decal_direction) or nil)
+
+		MaterialQuery.query_material(query_from, query_to, sound_alias, cb)
+	end
+end
+
 local WEAPON_FOLEY = "sfx_weapon_locomotion"
 local EXTRA_FOLEY = "sfx_player_extra_slot"
 local SPEED_EPSILON = 0.010000000000000002
@@ -184,6 +198,7 @@ MaterialFx.update_1p_footsteps = function (t, footstep_time, right_foot_next, pr
 
 		local is_crouching = context.movement_state_component.is_crouching
 		local alternate_fire_active = context.alternate_fire_component.is_active
+		local is_blocking = context.block_component.is_blocking
 		local sprint_character_state_component = context.sprint_character_state_component
 		local interval
 
@@ -191,9 +206,21 @@ MaterialFx.update_1p_footsteps = function (t, footstep_time, right_foot_next, pr
 			interval = sprint_character_state_component.sprint_overtime > 0 and footstep_intervals.sprinting_overtime or footstep_intervals.sprinting
 		elseif character_state_name == "walking" then
 			if is_crouching then
-				interval = alternate_fire_active and footstep_intervals.crouch_walking_alternate_fire or footstep_intervals.crouch_walking
+				if alternate_fire_active then
+					interval = footstep_intervals.crouch_walking_alternate_fire
+				elseif is_blocking then
+					interval = footstep_intervals.crouch_walking_blocking
+				end
+
+				interval = interval or footstep_intervals.crouch_walking
 			else
-				interval = alternate_fire_active and footstep_intervals.walking_alternate_fire or footstep_intervals.walking
+				if alternate_fire_active then
+					interval = footstep_intervals.walking_alternate_fire
+				elseif is_blocking then
+					interval = footstep_intervals.walking_blocking
+				end
+
+				interval = interval or footstep_intervals.walking
 			end
 		end
 
@@ -227,7 +254,6 @@ end
 
 function _trigger_player_footstep_and_foley(context, footstep_sound_alias, footstep_decal_alias, first_person_mode_parameter, ...)
 	local world = context.world
-	local physics_world = context.physics_world
 	local wwise_world = context.wwise_world
 	local unit = context.unit
 	local query_from = POSITION_LOOKUP[unit] + Vector3(0, 0, 0.5)
@@ -237,7 +263,7 @@ function _trigger_player_footstep_and_foley(context, footstep_sound_alias, foots
 	local decal_direction
 	local use_cached_material_hit = true
 
-	MaterialFx.trigger_material_fx(unit, world, wwise_world, physics_world, footstep_sound_alias, context.feet_source_id, query_from, query_to, set_speed_parameter, set_first_person_parameter, footstep_decal_alias, decal_direction, use_cached_material_hit)
+	MaterialFx.trigger_material_fx(unit, world, wwise_world, footstep_sound_alias, context.feet_source_id, query_from, query_to, set_speed_parameter, set_first_person_parameter, footstep_decal_alias, decal_direction, use_cached_material_hit)
 
 	local foley_source_id = context.foley_source_id
 
@@ -256,7 +282,7 @@ function _trigger_player_footstep_and_foley(context, footstep_sound_alias, foots
 	end
 end
 
-function _place_flow_player_3p_cb_footstep(fx_extension, world, wwise_world, physics_world, unit, sound_alias, decal_alias, foot, use_cached_material_hit)
+function _place_flow_player_3p_cb_footstep(fx_extension, world, wwise_world, unit, sound_alias, decal_alias, foot, use_cached_material_hit)
 	local foot_source = FOOT_TO_SOURCE_NAME_LOOKUP[foot].foot
 	local toe_source = FOOT_TO_SOURCE_NAME_LOOKUP[foot].toe
 	local _, _, foot_unit_3p, foot_node_3p = fx_extension:vfx_spawner_unit_and_node(foot_source)
@@ -270,7 +296,7 @@ function _place_flow_player_3p_cb_footstep(fx_extension, world, wwise_world, phy
 	local set_speed_parameter = true
 	local set_first_person_parameter = true
 
-	MaterialFx.trigger_material_fx(unit, world, wwise_world, physics_world, sound_alias, source_id, query_from, query_to, set_speed_parameter, set_first_person_parameter, decal_alias, decal_direction, use_cached_material_hit)
+	MaterialFx.trigger_material_fx(unit, world, wwise_world, sound_alias, source_id, query_from, query_to, set_speed_parameter, set_first_person_parameter, decal_alias, decal_direction, use_cached_material_hit)
 end
 
 return MaterialFx

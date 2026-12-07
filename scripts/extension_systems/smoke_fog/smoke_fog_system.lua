@@ -2,7 +2,6 @@
 
 local SmokeFogSystem = class("SmokeFogSystem", "ExtensionSystemBase")
 local DELETE_AFTER_DURATION_TIMER = 8
-local SMOKE_EFFECT_DURATION = 4
 local DEFAULT_PLAYER_RADIUS = 0.5
 
 SmokeFogSystem.init = function (self, context, system_init_data, ...)
@@ -60,6 +59,8 @@ SmokeFogSystem.on_remove_extension = function (self, removed_unit, extension_nam
 		end
 	end
 
+	local unit_to_extension_map = self._unit_to_extension_map
+	local extension = unit_to_extension_map[removed_unit]
 	local unit_los_blocking_list = self._unit_los_blocking_list
 
 	for key, unit in pairs(unit_los_blocking_list) do
@@ -95,7 +96,7 @@ SmokeFogSystem.update = function (self, context, dt, t, ...)
 
 	for unit, extension in pairs(unit_to_extension_map) do
 		local remaining_duration = extension:remaining_duration(t)
-		local remaining_effect_duration = remaining_duration - SMOKE_EFFECT_DURATION
+		local remaining_effect_duration = extension:effect_remaining_duration(t)
 
 		if remaining_effect_duration <= 0 and not stopped_particles_map[unit] then
 			Unit.flow_event(unit, "lua_stop_spawning_particles")

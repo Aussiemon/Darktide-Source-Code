@@ -110,6 +110,14 @@ MinionSpawnManager.update = function (self, dt, t)
 	end
 end
 
+MinionSpawnManager.set_testify_summoning_disabled = function (self, disabled)
+	self._testify_summoning_disabled = disabled
+end
+
+MinionSpawnManager.testify_summoning_disabled = function (self)
+	return self._testify_summoning_disabled == true
+end
+
 local TEMP_INIT_DATA = {}
 
 MinionSpawnManager.request_param_table = function (self)
@@ -271,12 +279,17 @@ MinionSpawnManager._update_spawn_queue = function (self)
 	local queue = self._spawn_queue
 	local read_index = self._spawn_queue_read_index
 	local queue_entry = queue[read_index]
+	local on_spawned = queue_entry.optional_on_spawned
+	local spawned_unit = self:spawn_minion(queue_entry.breed_name, queue_entry.position:unbox(), queue_entry.rotation:unbox(), queue_entry.side_id, queue_entry)
 
-	self:spawn_minion(queue_entry.breed_name, queue_entry.position:unbox(), queue_entry.rotation:unbox(), queue_entry.side_id, queue_entry)
 	table.clear(queue_entry)
 
 	self._spawn_queue_read_index = read_index % MINION_QUEUE_RING_BUFFER_SIZE + 1
 	self._spawn_queue_size = self._spawn_queue_size - 1
+
+	if on_spawned then
+		on_spawned(spawned_unit)
+	end
 end
 
 MinionSpawnManager.total_allocated_num_enemies = function (self)

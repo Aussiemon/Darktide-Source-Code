@@ -4,9 +4,8 @@ local Text = require("scripts/utilities/ui/text")
 local UISettings = require("scripts/settings/ui/ui_settings")
 local PlayerManager = require("scripts/foundation/managers/player/player_manager")
 local CLIENT_RPCS = {
-	"rpc_client_expedition_currency_collected",
-	"rpc_client_expedition_remove_currency_collected",
 	"rpc_client_expedition_currency_set",
+	"rpc_client_expedition_currency_notification",
 }
 local SERVER_RPCS = {}
 local ExpeditionCurrencyHandler = class("ExpeditionCurrencyHandler")
@@ -67,7 +66,7 @@ ExpeditionCurrencyHandler._event_client_connected = function (self, peer_id, pla
 	if grant_currency then
 		self._currency_stored_by_account_id[account_id] = nil
 
-		Managers.state.game_session:send_rpc_clients("rpc_client_expedition_currency_set", peer_id, grant_currency, false)
+		Managers.state.game_session:send_rpc_clients("rpc_client_expedition_currency_set", peer_id, grant_currency)
 		self:_set_player_currency(peer_id, grant_currency)
 	end
 end
@@ -111,10 +110,17 @@ ExpeditionCurrencyHandler.event_expedition_currency_collected = function (self, 
 
 			if valid_player then
 				local peer_id = player:peer_id()
+				local stored_currency = self._currency_by_peer[peer_id] or 0
+				local currency_amount = stored_currency + amount
+
+				Managers.state.game_session:send_rpc_clients("rpc_client_expedition_currency_set", peer_id, currency_amount)
+				self:_set_player_currency(peer_id, currency_amount)
+
 				local expedition_currency_show_notification = peer_id == interactor_peer_id
 
-				Managers.state.game_session:send_rpc_clients("rpc_client_expedition_currency_collected", peer_id, amount, expedition_currency_show_notification)
-				self:_add_player_currency(peer_id, amount)
+				if expedition_currency_show_notification then
+					Managers.state.game_session:send_rpc_clients("rpc_client_expedition_currency_notification", peer_id, amount)
+				end
 			end
 		end
 
@@ -126,17 +132,6 @@ ExpeditionCurrencyHandler.event_expedition_currency_collected = function (self, 
 	end
 end
 
-ExpeditionCurrencyHandler._add_player_currency = function (self, peer_id, amount)
-	local currency_by_peer = self._currency_by_peer
-
-	if not currency_by_peer[peer_id] then
-		currency_by_peer[peer_id] = 0
-	end
-
-	currency_by_peer[peer_id] = currency_by_peer[peer_id] + amount
-	self._currency_calculations_dirty = true
-end
-
 ExpeditionCurrencyHandler._set_player_currency = function (self, peer_id, amount)
 	local currency_by_peer = self._currency_by_peer
 
@@ -144,35 +139,20 @@ ExpeditionCurrencyHandler._set_player_currency = function (self, peer_id, amount
 	self._currency_calculations_dirty = true
 end
 
-ExpeditionCurrencyHandler.rpc_client_expedition_remove_currency_collected = function (self, channel_id, peer_id, amount_to_deduct)
-	self:_add_player_currency(peer_id, -amount_to_deduct)
-
-	self._currency_calculations_dirty = true
-end
-
-ExpeditionCurrencyHandler.rpc_client_expedition_currency_collected = function (self, channel_id, peer_id, amount, expedition_currency_show_notification)
-	self:_add_player_currency(peer_id, amount)
-
-	if expedition_currency_show_notification then
-		self:_show_collected_materials_notification(peer_id, amount)
-	end
-end
-
-ExpeditionCurrencyHandler.rpc_client_expedition_currency_set = function (self, channel_id, peer_id, amount, expedition_currency_show_notification)
+ExpeditionCurrencyHandler.rpc_client_expedition_currency_set = function (self, channel_id, peer_id, amount)
 	self:_set_player_currency(peer_id, amount)
-
-	if expedition_currency_show_notification then
-		self:_show_collected_materials_notification(peer_id, amount)
-	end
 end
 
 ExpeditionCurrencyHandler.hot_join_sync = function (self, channel_id)
-	local expedition_currency_show_notification = false
 	local currency_by_peer = self._currency_by_peer
 
 	for currencyer_peer_id, amount in pairs(currency_by_peer) do
-		RPC.rpc_client_expedition_currency_set(channel_id, currencyer_peer_id, amount, expedition_currency_show_notification)
+		RPC.rpc_client_expedition_currency_set(channel_id, currencyer_peer_id, amount)
 	end
+end
+
+ExpeditionCurrencyHandler.rpc_client_expedition_currency_notification = function (self, channel_id, peer_id, amount)
+	self:_show_collected_materials_notification(peer_id, amount)
 end
 
 ExpeditionCurrencyHandler._show_collected_materials_notification = function (self, peer_id, amount)
@@ -210,14 +190,12 @@ ExpeditionCurrencyHandler.collected_player_currency = function (self, peer_id)
 end
 
 ExpeditionCurrencyHandler.server_deduct_player_currency = function (self, peer_id, amount)
-	local currency_by_peer = self._currency_by_peer
-	local player_currency_amount = currency_by_peer[peer_id]
+	local stored_currency = self._currency_by_peer[peer_id] or 0
+	local currency_amount = stored_currency - amount
 
-	if player_currency_amount and amount <= player_currency_amount then
-		currency_by_peer[peer_id] = player_currency_amount - amount
-		self._currency_calculations_dirty = true
-
-		Managers.state.game_session:send_rpc_clients("rpc_client_expedition_remove_currency_collected", peer_id, amount)
+	if currency_amount >= 0 then
+		Managers.state.game_session:send_rpc_clients("rpc_client_expedition_currency_set", peer_id, currency_amount)
+		self:_set_player_currency(peer_id, currency_amount)
 
 		return true
 	end
@@ -257,6 +235,7 @@ ExpeditionCurrencyHandler.destroy = function (self)
 	local event_manager = Managers.event
 
 	if self._is_server then
+		event_manager:unregister(self, "event_expedition_reached_location")
 		event_manager:unregister(self, "event_expedition_currency_collected")
 		event_manager:unregister(self, "host_game_session_manager_player_joined")
 		event_manager:unregister(self, "multiplayer_session_client_disconnected")

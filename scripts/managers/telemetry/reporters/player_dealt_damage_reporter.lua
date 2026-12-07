@@ -15,8 +15,16 @@ PlayerDealtDamageReporter.report = function (self)
 	Managers.telemetry_events:player_dealt_damage_report(self._reports)
 end
 
+local function same_grudge_marks(g1, g2)
+	if g1 == g2 then
+		return true
+	end
+
+	return g1 ~= nil and g2 ~= nil and table.array_equals(g1, g2)
+end
+
 local function compare_entry(e1, e2)
-	return e1.victim == e2.victim and e1.is_boss == e2.is_boss and e1.attack_type == e2.attack_type and e1.weapon == e2.weapon and e1.damage_profile == e2.damage_profile
+	return e1.victim == e2.victim and e1.is_boss == e2.is_boss and e1.attack_type == e2.attack_type and e1.weapon == e2.weapon and e1.damage_profile == e2.damage_profile and same_grudge_marks(e1.grudge_marks, e2.grudge_marks)
 end
 
 local function extract_data(entry)
@@ -29,6 +37,7 @@ local function extract_data(entry)
 		damage_profile = entry.damage_profile,
 		damage = entry.damage,
 		actual_damage = entry.actual_damage,
+		grudge_marks = entry.grudge_marks,
 	}
 end
 

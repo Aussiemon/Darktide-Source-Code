@@ -268,7 +268,7 @@ CollectiblesManager._show_collectible_notification = function (self, peer_id, co
 				local assisted_player = player_manager:player(assisted_peer_id, 1)
 
 				if assisted_player.remote then
-					helped_string = helped_string .. assisted_player:character_name() .. " "
+					helped_string = helped_string .. assisted_player:name() .. " "
 				end
 			end
 		end

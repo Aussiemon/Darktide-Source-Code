@@ -49,6 +49,9 @@ breed_terror_event_settings.chaos_ogryn_executor = {
 breed_terror_event_settings.chaos_ogryn_houndmaster = {
 	point_cost = math.huge,
 }
+breed_terror_event_settings.chaos_poxwalker_spewer = {
+	point_cost = 6,
+}
 breed_terror_event_settings.chaos_poxwalker_bomber = {
 	point_cost = 6,
 }

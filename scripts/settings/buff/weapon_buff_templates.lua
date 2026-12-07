@@ -33,6 +33,7 @@ local group_keywords = BuffSettings.group_keywords
 local minion_effects_priorities = BuffSettings.minion_effects_priorities
 local damage_efficiencies = AttackSettings.damage_efficiencies
 local damage_types = DamageSettings.damage_types
+local heal_types = DamageSettings.heal_types
 local minion_burning_buff_effects = BurningSettings.buff_effects.minions
 local special_rules = SpecialRulesSettings.special_rules
 local stagger_results = AttackSettings.stagger_results
@@ -43,10 +44,24 @@ local PI = math.pi
 local PI_2 = PI * 2
 local psyker_talent_settings = TalentSettings.psyker_2
 local cryptic_talent_settings = TalentSettings.cryptic
+local dauntless_talent_settings = TalentSettings.dauntless
 local templates = {}
 
 table.make_unique(templates)
 
+templates.melting = {
+	buff_id = "melting",
+	class_name = "buff",
+	duration = 2,
+	max_stacks = 1,
+	max_stacks_cap = 1,
+	predicted = false,
+	refresh_duration_on_stack = false,
+	keep_on_death = function (template, template_data, template_context, t, dt)
+		return true
+	end,
+	minion_effects = minion_burning_buff_effects.melting,
+}
 templates.flamer_assault = {
 	buff_id = "flamer_assault",
 	class_name = "interval_buff",
@@ -60,6 +75,9 @@ templates.flamer_assault = {
 	keywords = {
 		buff_keywords.burning,
 	},
+	conditional_infinite_duration_func = function (template, template_data, template_context, t, dt)
+		return template_context.buff_extension and template_context.buff_extension:has_keyword(buff_keywords.infinite_flamer_assault_debuff) or false
+	end,
 	interval_func = function (template_data, template_context, template)
 		local unit = template_context.unit
 
@@ -498,8 +516,13 @@ templates.shock_mine_interval = {
 		template_data.start_time = FixedFrame.get_latest_fixed_time()
 
 		local owner_unit = template_context.owner_unit
+		local owner_player = owner_unit and Managers.state.player_unit_spawn:owner(owner_unit)
 
-		template_data.player_applying_buff = owner_unit and Managers.state.player_unit_spawn:owner(owner_unit)
+		if owner_player and template_context.is_server then
+			template_data.can_track_stat = true
+			template_data.player_peer_id = owner_player:peer_id()
+			template_data.player_local_id = owner_player:local_player_id()
+		end
 	end,
 	interval_func = function (template_data, template_context, template, dt, t)
 		local is_server = template_context.is_server
@@ -524,16 +547,22 @@ templates.shock_mine_interval = {
 		end
 	end,
 	stop_func = function (template_data, template_context)
-		local player_applying_buff = template_data.player_applying_buff
+		if not template_context.is_server or not template_data.can_track_stat then
+			return
+		end
 
-		if not template_context.is_server or not player_applying_buff then
+		local player_peer_id = template_data.player_peer_id
+		local player_local_id = template_data.player_local_id
+		local owner_player = Managers.player:player(player_peer_id, player_local_id)
+
+		if not owner_player then
 			return
 		end
 
 		local stop_time = FixedFrame.get_latest_fixed_time()
 		local rounded_time_shocked = math.round(stop_time - template_data.start_time)
 
-		Managers.stats:record_private("hook_adamant_time_enemy_electrocuted_by_shockmine", player_applying_buff, rounded_time_shocked)
+		Managers.stats:record_private("hook_adamant_time_enemy_electrocuted_by_shockmine", owner_player, rounded_time_shocked)
 	end,
 	minion_effects = {
 		node_effects = {
@@ -1268,6 +1297,8 @@ templates.taunted = {
 }
 templates.taunted_short = table.clone(templates.taunted)
 templates.taunted_short.duration = 8
+templates.dauntless_taunted = table.clone(templates.taunted)
+templates.dauntless_taunted.duration = dauntless_talent_settings.dauntless_passive_double_tag_taunt.taunt_duration
 templates.in_smoke_fog = {
 	class_name = "buff",
 	hud_icon = "content/ui/textures/icons/buffs/hud/states_dodge_buff_hud",
@@ -1568,6 +1599,17 @@ templates.hit_mass_reduction_debuff = {
 	refresh_duration_on_stack = true,
 	stat_buffs = {
 		[buff_stat_buffs.hit_mass_multiplier_vs_melee] = 0.5,
+	},
+}
+templates.stackable_hit_mass_reduction_debuff = {
+	class_name = "buff",
+	duration = 10,
+	max_stacks = 4,
+	max_stacks_cap = 4,
+	predicted = false,
+	refresh_duration_on_stack = true,
+	stat_buffs = {
+		[buff_stat_buffs.hit_mass_multiplier] = 0.9,
 	},
 }
 templates.exploding_toxin_interval_buff = {
@@ -3009,6 +3051,499 @@ templates.cryptic_discharge_weapon_shock = {
 			},
 		},
 	},
+}
+templates.dauntless_whip_electrocution = {
+	class_name = "interval_buff",
+	max_stacks = 1,
+	max_stacks_cap = 1,
+	predicted = false,
+	refresh_duration_on_stack = false,
+	start_interval_on_apply = true,
+	start_with_frame_offset = true,
+	keywords = {
+		buff_keywords.electrocuted,
+	},
+	interval = dauntless_talent_settings.abilities.whip.shocking.interval,
+	duration = dauntless_talent_settings.abilities.whip.shocking.duration,
+	start_func = function (template_data, template_context)
+		local unit = template_context.unit
+		local unit_data = ScriptUnit.has_extension(unit, "unit_data_system")
+		local breed = unit_data and unit_data:breed()
+		local is_poxwalker_bomber = breed and breed.tags and breed.name == "chaos_poxwalker_bomber"
+
+		template_data.is_poxwalker_bomber = is_poxwalker_bomber
+	end,
+	interval_func = function (template_data, template_context, template, dt, t)
+		local is_server = template_context.is_server
+
+		if not is_server then
+			return
+		end
+
+		local unit = template_context.unit
+		local is_staggered_poxwalker_bomber = template_data.is_poxwalker_bomber and MinionState.is_staggered(unit)
+
+		if HEALTH_ALIVE[unit] and not is_staggered_poxwalker_bomber then
+			local damage_template = DamageProfileTemplates.dauntless_whip_electrocution
+			local owner_unit = template_context.owner_unit
+			local power_level = DEFAULT_POWER_LEVEL
+			local random_radians = math.random_range(0, PI_2)
+			local attack_direction = Vector3(math.sin(random_radians), math.cos(random_radians), 0)
+
+			attack_direction = Vector3.normalize(attack_direction)
+
+			Attack.execute(unit, damage_template, "power_level", power_level, "damage_type", damage_types.electrocution, "attack_type", attack_types.buff, "attacking_unit", HEALTH_ALIVE[owner_unit] and owner_unit, "attack_direction", attack_direction)
+		end
+	end,
+	minion_effects = {
+		ailment_effect = ailment_effects.electrocution,
+		node_effects = {
+			{
+				node_name = "j_spine",
+				vfx = {
+					material_emission = true,
+					orphaned_policy = "destroy",
+					particle_effect = "content/fx/particles/enemies/buff_chainlightning",
+					stop_type = "stop",
+				},
+				sfx = {
+					looping_wwise_start_event = "wwise/events/weapon/play_psyker_chain_lightning_hit",
+					looping_wwise_stop_event = "wwise/events/weapon/stop_psyker_chain_lightning_hit",
+				},
+			},
+		},
+	},
+}
+templates.dauntless_whip_electrocution_upgraded = table.clone(templates.dauntless_whip_electrocution)
+templates.dauntless_whip_electrocution_upgraded.duration = dauntless_talent_settings.abilities.whip_shock_upgrade.duration
+
+local HOLY_MAX_DURATION = 20
+local HOLY_MAX_STACKS = 20
+local HOLY_INTERVAL = 0.4
+local HOLY_STACK_ADDED_SFX = "wwise/events/weapon/play_enemy_holy_damage"
+
+templates.holy = {
+	buff_id = nil,
+	class_name = "interval_buff",
+	damage_percentage = 0.025,
+	interval_stack_removal = true,
+	max_power_level = 200,
+	predicted = false,
+	refresh_duration_on_stack = true,
+	target = buff_targets.minion_only,
+	keywords = {
+		buff_keywords.burning,
+	},
+	conditional_infinite_duration_func = function (template, template_data, template_context, t, dt)
+		return template_context.buff_extension and template_context.buff_extension:has_keyword(buff_keywords.infinite_holy_debuff) or false
+	end,
+	duration = HOLY_MAX_DURATION / HOLY_MAX_STACKS,
+	interval = HOLY_MAX_DURATION / HOLY_MAX_STACKS,
+	attack_interval = HOLY_INTERVAL,
+	max_stacks = HOLY_MAX_STACKS,
+	max_stacks_cap = HOLY_MAX_STACKS,
+	start_func = function (template_data, template_context)
+		template_data.start_time = FixedFrame.get_latest_fixed_time()
+		template_data.attack_interval = template_context.template.attack_interval
+		template_data.damage_percentage = template_context.template.damage_percentage
+		template_data.max_power_level = template_context.template.max_power_level
+		template_data.last_played_stack_added_sound_t = 0
+
+		if not DEDICATED_SERVER then
+			local wwise_world = template_context.wwise_world
+			local node_index = Unit.node(template_context.unit, "j_spine")
+			local node_position = Unit.world_position(template_context.unit, node_index)
+			local wwise_source_id = WwiseWorld.make_manual_source(wwise_world, node_position, Quaternion.identity())
+
+			WwiseWorld.trigger_resource_event(wwise_world, HOLY_STACK_ADDED_SFX, wwise_source_id)
+
+			template_data.wwise_source_id = wwise_source_id
+		end
+	end,
+	stop_func = function (template_data, template_context)
+		if not DEDICATED_SERVER then
+			local wwise_world = template_context.wwise_world
+
+			WwiseWorld.destroy_manual_source(wwise_world, template_data.wwise_source_id)
+		end
+	end,
+	refresh_func = function (template_data, template_context, t, previous_stack_count)
+		if t <= template_data.last_played_stack_added_sound_t or DEDICATED_SERVER then
+			return
+		end
+
+		local wwise_world = template_context.wwise_world
+		local node_index = Unit.node(template_context.unit, "j_spine")
+		local node_position = Unit.world_position(template_context.unit, node_index)
+
+		WwiseWorld.set_source_position(wwise_world, template_data.wwise_source_id, node_position)
+		WwiseWorld.trigger_resource_event(wwise_world, HOLY_STACK_ADDED_SFX, template_data.wwise_source_id)
+
+		template_data.last_played_stack_added_sound_t = t
+	end,
+	interval_func = function (template_data, template_context, template)
+		if not template_context.is_server then
+			return
+		end
+
+		local unit = template_context.unit
+		local health_extension = ScriptUnit.has_extension(unit, "health_system")
+
+		if HEALTH_ALIVE[unit] and health_extension then
+			local damage_template = DamageProfileTemplates.dauntless_holy_damage
+			local damage_type = damage_types.holy
+			local owner_unit = template_context.is_server and template_context.owner_unit
+			local source_item = template_context.is_server and template_context.source_item
+			local unit_current_health = health_extension:current_health()
+			local scaling_power_level = unit_current_health * template_data.damage_percentage
+			local power_level = math.clamp(scaling_power_level, 0, template_data.max_power_level)
+
+			Attack.execute(unit, damage_template, "power_level", power_level, "damage_type", damage_type, "attacking_unit", owner_unit, "item", source_item, "attack_type", attack_types.buff)
+		end
+	end,
+	minion_effects = minion_burning_buff_effects.holy,
+}
+templates.dauntless_in_holy_vapor = {
+	class_name = "interval_buff",
+	duration = nil,
+	max_stacks = 1,
+	max_stacks_cap = 1,
+	predicted = false,
+	skip_tactical_overlay = true,
+	interval = TalentSettings.dauntless.abilities.holy_grenade.interval,
+	holy_max_stacks = TalentSettings.dauntless.abilities.holy_grenade.max_stacks,
+	holy_stacks_to_add = TalentSettings.dauntless.abilities.holy_grenade.stacks_to_add,
+	conditional_keywords = {
+		buff_keywords.concealed,
+		buff_keywords.hud_nameplates_disabled,
+	},
+	start_func = function (template_data, template_context)
+		local owner_player = template_context.owner_player
+		local player_unit = owner_player and owner_player.player_unit
+		local talent_extension = ScriptUnit.has_extension(player_unit, "talent_system")
+
+		template_data.dauntless_holy_grenade_smoke = talent_extension and talent_extension:has_special_rule(special_rules.dauntless_holy_grenade_smoke)
+	end,
+	conditional_keywords_func = function (template_data, template_context)
+		return template_data.dauntless_holy_grenade_smoke
+	end,
+	interval_func = function (template_data, template_context, template)
+		local unit = template_context.unit
+
+		if HEALTH_ALIVE[unit] then
+			local t = FixedFrame.get_latest_fixed_time()
+			local buff_extension = template_context.buff_extension
+			local buff_to_add = "holy"
+
+			if buff_extension then
+				local holy_max_stacks = template_context.template.holy_max_stacks
+				local holy_stacks_to_add = template_context.template.holy_stacks_to_add
+				local current_stacks = template_context.buff_extension:current_stacks(buff_to_add)
+
+				if current_stacks < holy_max_stacks then
+					buff_extension:add_internally_controlled_buff_with_stacks(buff_to_add, holy_stacks_to_add, t, "owner_unit", template_context.owner_unit)
+				elseif current_stacks == holy_max_stacks then
+					buff_extension:refresh_duration_of_stacking_buff(buff_to_add, t)
+				end
+			end
+		end
+	end,
+}
+templates.dauntless_left_holy_vapor = {
+	class_name = "buff",
+	duration = 0.5,
+	hud_icon = "content/ui/textures/icons/buffs/hud/dauntless/dauntless_ability_holy_grenade_smoke",
+	hud_icon_gradient_map = "content/ui/textures/color_ramps/talent_ability",
+	hud_priority = 1,
+	is_negative = false,
+	max_stacks = 1,
+	predicted = false,
+	skip_tactical_overlay = true,
+	target = buff_targets.player_only,
+	conditional_keywords = {
+		buff_keywords.concealed,
+		buff_keywords.hud_nameplates_disabled,
+	},
+	start_func = function (template_data, template_context)
+		local owner_player = template_context.owner_player
+		local player_unit = owner_player and owner_player.player_unit
+		local talent_extension = ScriptUnit.has_extension(player_unit, "talent_system")
+
+		template_data.dauntless_holy_grenade_smoke = talent_extension and talent_extension:has_special_rule(special_rules.dauntless_holy_grenade_smoke)
+	end,
+	conditional_keywords_func = function (template_data, template_context)
+		return template_data.dauntless_holy_grenade_smoke
+	end,
+}
+templates.burn_scaled_on_special_charges = {
+	class_name = "proc_buff",
+	description = "Melee hits inflict Burn, scaling with Special charges.",
+	force_predicted_proc = true,
+	hud_icon = "content/ui/textures/icons/traits/weapon_trait_230",
+	modifier_per_charge = 0.025,
+	predicted = false,
+	show_in_hud_if_slot_is_wielded = true,
+	title = "Stoke the Flames",
+	proc_events = {
+		[buff_proc_events.on_hit] = 1,
+	},
+	target_buff_data = {
+		internal_buff_name = "flamer_assault",
+		max_stacks = 12,
+		num_stacks_on_proc = 1,
+	},
+	conditional_proc_func = ConditionalFunctions.is_item_slot_wielded,
+	check_proc_func = CheckProcFunctions.all(CheckProcFunctions.on_item_match, CheckProcFunctions.on_melee_hit, CheckProcFunctions.on_damaging_attack_result),
+	start_func = BuffUtils.add_debuff_on_hit_start,
+	proc_func = BuffUtils.add_debuff_on_hit_proc,
+	num_stacks_on_proc_func = function (t, params, template_data, template_context)
+		local inventory_component = template_data.inventory_component
+		local wielded_slot = inventory_component.wielded_slot
+
+		if wielded_slot == "none" or not ConditionalFunctions.is_item_slot_wielded(template_data, template_context) then
+			return 0
+		end
+
+		local unit = template_context.unit
+		local item_slot_name = template_context.item_slot_name
+		local unit_data_extension = ScriptUnit.extension(unit, "unit_data_system")
+		local slot_inventory_component = unit_data_extension:read_component(item_slot_name)
+		local num_special_charges = slot_inventory_component.num_special_charges
+
+		return math.floor(num_special_charges * template_context.template.modifier_per_charge)
+	end,
+}
+templates.burn_on_special_hit = {
+	class_name = "proc_buff",
+	force_predicted_proc = true,
+	hide_icon_in_hud = true,
+	predicted = false,
+	proc_events = {
+		[buff_proc_events.on_hit] = 1,
+	},
+	target_buff_data = {
+		internal_buff_name = "flamer_assault",
+		max_stacks = 12,
+		num_stacks_on_proc = 1,
+	},
+	conditional_proc_func = ConditionalFunctions.is_item_slot_wielded,
+	check_proc_func = function (params, template_data, template_context, t)
+		local damage_profile = params.damage_profile
+		local is_special = damage_profile and damage_profile.weapon_special
+
+		return is_special
+	end,
+	start_func = BuffUtils.add_debuff_on_hit_start,
+	proc_func = BuffUtils.add_debuff_on_hit_proc,
+}
+templates.melee_power_bonus_on_block = {
+	active_duration = 0.65,
+	class_name = "proc_buff",
+	description = "Gain Melee Strength bonus after Block for a short period of time.",
+	display_description = "loc_weapon_keyword_melee_power_bonus_on_block_mouseover",
+	display_title = "loc_weapon_keyword_melee_power_bonus_on_block",
+	force_predicted_proc = true,
+	hud_icon = "content/ui/textures/icons/buffs/hud/weapons/weapon_melee_power_bonus_on_block_hud",
+	predicted = false,
+	show_in_hud_if_slot_is_wielded = true,
+	title = "Riposte",
+	proc_events = {
+		[buff_proc_events.on_block] = 1,
+	},
+	proc_stat_buffs = {
+		[buff_stat_buffs.melee_power_level_modifier] = 0.25,
+	},
+	conditional_proc_func = ConditionalFunctions.is_item_slot_wielded,
+}
+templates.melee_power_bonus_on_bless = {
+	class_name = "buff",
+	description = "Gain Melee Strength, Block Cost Reduction, Damage against Infested and Damage against Unyielding for a duration on Special action.",
+	display_description = "loc_weapon_keyword_melee_power_bonus_on_bless_mouseover",
+	display_title = "loc_weapon_keyword_melee_power_bonus_on_bless",
+	duration = 40,
+	hud_icon = "content/ui/textures/icons/buffs/hud/weapons/weapon_melee_power_bonus_on_bless_hud",
+	max_stacks = 1,
+	max_stacks_cap = 1,
+	refresh_duration_on_stack = true,
+	show_in_hud_if_slot_is_wielded = true,
+	title = "Blessed Blade",
+	conditional_stat_buffs = {
+		[buff_stat_buffs.melee_power_level_modifier] = 0.1,
+		[buff_stat_buffs.block_cost_multiplier] = 0.9,
+		[buff_stat_buffs.disgustingly_resilient_damage] = 0.1,
+		[buff_stat_buffs.resistant_damage] = 0.1,
+	},
+	conditional_stat_buffs_func = ConditionalFunctions.is_item_slot_wielded,
+}
+templates.block_cost_reduction_on_bless = {
+	class_name = "buff",
+	description = "Gain Block Cost Reduction and Block Unblockable for a duration on Special action.",
+	display_description = "loc_weapon_keyword_block_cost_reduction_on_bless_mouseover",
+	display_title = "loc_weapon_keyword_block_cost_reduction_on_bless",
+	duration = 40,
+	hud_icon = "content/ui/textures/icons/buffs/hud/weapons/weapon_block_cost_reduction_bonus_on_bless_hud",
+	max_stacks = 1,
+	max_stacks_cap = 1,
+	predicted = false,
+	refresh_duration_on_stack = true,
+	show_in_hud_if_slot_is_wielded = true,
+	title = "Blessed Shield",
+	conditional_stat_buffs = {
+		[buff_stat_buffs.block_cost_multiplier] = 0.5,
+		[buff_stat_buffs.push_cost_multiplier] = 0.75,
+		[buff_stat_buffs.push_radius_multiplier] = 1.25,
+		[buff_stat_buffs.push_impact_modifier] = 0.25,
+	},
+	conditional_stat_buffs_func = ConditionalFunctions.is_item_slot_wielded,
+}
+
+local function _holy_stun_effect_buff_generator(duration, optional_particle_effect_name, optional_looping_wwise_event_start, optional_looping_wwise_event_stop)
+	local particle_effect_name = optional_particle_effect_name or "content/fx/particles/enemies/buff_burning"
+	local looping_wwise_event_start = optional_looping_wwise_event_start or "wwise/events/weapon/play_enemy_on_fire"
+	local looping_wwise_event_stop = optional_looping_wwise_event_stop or "wwise/events/weapon/stop_enemy_on_fire"
+
+	return {
+		class_name = "buff",
+		max_stacks = 1,
+		max_stacks_cap = 1,
+		predicted = false,
+		refresh_duration_on_stack = true,
+		keywords = {
+			buff_keywords.burning,
+		},
+		duration = duration,
+		minion_effects = {
+			node_effects = {
+				{
+					node_name = "j_spine",
+					vfx = {
+						material_emission = true,
+						orphaned_policy = "destroy",
+						stop_type = "stop",
+						particle_effect = particle_effect_name,
+					},
+					sfx = {
+						looping_wwise_start_event = looping_wwise_event_start,
+						looping_wwise_stop_event = looping_wwise_event_stop,
+					},
+				},
+			},
+		},
+	}
+end
+
+templates.holy_stun_effect = _holy_stun_effect_buff_generator(2)
+templates.combatsword_shield_p1_melee_attack_speed_debuff = {
+	class_name = "buff",
+	duration = 6,
+	max_stacks = 5,
+	max_stacks_cap = 5,
+	predicted = false,
+	refresh_duration_on_stack = true,
+	stat_buffs = {
+		[buff_stat_buffs.melee_attack_speed] = -0.05,
+	},
+}
+templates.combatsword_shield_p1_melee_attack_speed_and_damage_debuff = {
+	class_name = "buff",
+	duration = 6,
+	max_stacks = 5,
+	max_stacks_cap = 5,
+	predicted = false,
+	refresh_duration_on_stack = true,
+	stat_buffs = {
+		[buff_stat_buffs.melee_attack_speed] = -0.05,
+		[buff_stat_buffs.melee_damage] = -0.04,
+	},
+}
+templates.dauntless_holy_grenade_dot = {
+	class_name = "interval_buff",
+	duration = 9.5,
+	interval = 0.375,
+	max_stacks = 1,
+	max_stacks_cap = 1,
+	predicted = false,
+	refresh_duration_on_stack = true,
+	keywords = {
+		buff_keywords.bleeding,
+	},
+	interval_func = function (template_data, template_context, template)
+		local unit = template_context.unit
+
+		if HEALTH_ALIVE[unit] then
+			local damage_template = DamageProfileTemplates.bleeding
+			local power_level = 500
+			local source_item = template_context.is_server and template_context.source_item
+			local owner_unit = template_context.is_server and template_context.owner_unit or template_context.unit
+
+			Attack.execute(unit, damage_template, "power_level", power_level, "damage_type", damage_types.bleeding, "attack_type", attack_types.buff, "attacking_unit", owner_unit, "item", source_item)
+		end
+	end,
+	minion_effects = {
+		node_effects = {
+			{
+				node_name = "j_spine",
+				vfx = {
+					material_emission = true,
+					orphaned_policy = "destroy",
+					particle_effect = "content/fx/particles/enemies/buff_bleeding",
+					stop_type = "stop",
+				},
+			},
+		},
+	},
+}
+templates.chainsword_2h_p2_windup_increases_special_power_default_parent = {
+	allow_proc_while_active = true,
+	child_buff_template = "chainsword_2h_p2_windup_increases_special_power_default_child",
+	class_name = "weapon_trait_parent_proc_buff",
+	description = "Windup Desc",
+	display_description = "loc_weapon_keyword_heavy_special_windup_mouseover",
+	display_title = "loc_weapon_keyword_heavy_special_windup",
+	hud_icon = "content/ui/textures/icons/buffs/hud/weapons/weapon_wind_up_power_hud",
+	max_stacks = 4,
+	predicted = false,
+	show_in_hud_if_slot_is_wielded = true,
+	stack_offset = -1,
+	stacks_to_remove = 4,
+	title = "Windup",
+	proc_events = {
+		[buff_proc_events.on_windup_trigger] = 1,
+		[buff_proc_events.on_sweep_finish] = 1,
+		[buff_proc_events.on_action_start] = 1,
+		[buff_proc_events.on_wield] = 1,
+	},
+	specific_check_proc_funcs = {
+		[buff_proc_events.on_windup_trigger] = function (params, template_data, template_context)
+			return ConditionalFunctions.is_item_slot_wielded(template_data, template_context) and ConditionalFunctions.melee_weapon_special_active(template_data, template_context)
+		end,
+		[buff_proc_events.on_action_start] = function (params, template_data, template_context)
+			local action_settings = params.action_settings
+			local kind = action_settings.kind
+
+			return not windup_increases_power_valid_actions[kind]
+		end,
+	},
+	add_child_proc_events = {
+		[buff_proc_events.on_windup_trigger] = 1,
+	},
+	clear_child_stacks_proc_events = {
+		[buff_proc_events.on_sweep_finish] = true,
+		[buff_proc_events.on_action_start] = true,
+		[buff_proc_events.on_wield] = true,
+	},
+	conditional_stat_buffs_func = ConditionalFunctions.is_item_slot_wielded and ConditionalFunctions.melee_weapon_special_active,
+}
+templates.chainsword_2h_p2_windup_increases_special_power_default_child = {
+	class_name = "buff",
+	hide_icon_in_hud = true,
+	max_stacks = 4,
+	predicted = false,
+	stack_offset = -1,
+	conditional_stat_buffs = {
+		[buff_stat_buffs.melee_power_level_modifier] = 0.125,
+	},
+	conditional_stat_buffs_func = ConditionalFunctions.is_item_slot_wielded and ConditionalFunctions.melee_weapon_special_active,
 }
 
 return templates

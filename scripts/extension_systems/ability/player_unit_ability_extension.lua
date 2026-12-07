@@ -5,14 +5,15 @@ local AbilityTemplates = require("scripts/settings/ability/ability_templates/abi
 local ActionHandler = require("scripts/utilities/action/action_handler")
 local BuffSettings = require("scripts/settings/buff/buff_settings")
 local EquippedAbilityEffectScripts = require("scripts/extension_systems/ability/utilities/equipped_ability_effect_scripts")
-local FixedFrame = require("scripts/utilities/fixed_frame")
 local Items = require("scripts/utilities/items")
 local MasterItems = require("scripts/backend/master_items")
 local PlayerAbilities = require("scripts/settings/ability/player_abilities/player_abilities")
 local PlayerCharacterConstants = require("scripts/settings/player_character/player_character_constants")
 local PlayerUnitVisualLoadout = require("scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout")
 local SpecialRulesSettings = require("scripts/settings/ability/special_rules_settings")
+local UiSoundEvents = require("scripts/settings/ui/ui_sound_events")
 local ability_configuration = PlayerCharacterConstants.ability_configuration
+local ability_slot_configuration = PlayerCharacterConstants.ability_slot_configuration
 local ability_types = table.keys(PlayerCharacterConstants.ability_configuration)
 local buff_keywords = BuffSettings.keywords
 local proc_events = BuffSettings.proc_events
@@ -69,11 +70,14 @@ PlayerUnitAbilityExtension.init = function (self, extension_init_context, unit, 
 	self._previous_num_max_ability_resource = Script.new_map(3)
 	self._skip_giving_extra_max_charges_player_respawn = Script.new_map(3)
 	self._last_num_charges_used = {}
+	self._stat_resource_counter = {}
 
 	local action_handler = ActionHandler:new(unit, AbilityActionHandlerData)
 
 	for i = 1, #ability_types do
 		action_handler:add_component(ability_types[i] .. "_action")
+
+		self._stat_resource_counter[ability_types[i]] = 0
 	end
 
 	self._action_handler = action_handler
@@ -193,7 +197,7 @@ PlayerUnitAbilityExtension.extensions_ready = function (self, world, unit)
 	action_handler:extensions_ready(world, unit)
 	action_handler:set_action_context(action_context)
 
-	self._pause_cooldown_context = {
+	self._pause_resource_regen_context = {
 		is_server = self._is_server,
 		unit = unit,
 		unit_data_extension = unit_data_extension,
@@ -368,6 +372,10 @@ end
 
 PlayerUnitAbilityExtension.ability_is_equipped = function (self, ability_type)
 	return self._equipped_abilities[ability_type]
+end
+
+PlayerUnitAbilityExtension.equipped_ability_name = function (self, ability_type)
+	return self._equipped_abilities_component[ability_type]
 end
 
 PlayerUnitAbilityExtension.ability_slot_by_ability_name = function (self, name)
@@ -564,6 +572,11 @@ PlayerUnitAbilityExtension.can_wield = function (self, slot_name, previous_check
 				local can_be_wielded_when_depleted = ability.can_be_wielded_when_depleted
 				local can_be_previously_wielded_to = not previous_check or ability.can_be_previously_wielded_to
 				local can_use_ability = self:can_use_ability(ability_type)
+				local is_ability_disabled = not self:ability_enabled(ability_type)
+
+				if is_ability_disabled then
+					return false
+				end
 
 				return can_use_ability and can_be_previously_wielded_to or can_be_wielded_when_depleted and can_be_previously_wielded_to
 			end
@@ -707,6 +720,29 @@ PlayerUnitAbilityExtension.has_enough_ability_charge_percentage = function (self
 	return charge_percentage_needed <= remaining_charges_percentage_value
 end
 
+PlayerUnitAbilityExtension.has_enough_ability_resource_percentage = function (self, ability_type, resource_percentage_needed)
+	local max_ability_resource = self:max_ability_resource(ability_type)
+
+	if max_ability_resource <= 0 then
+		return false
+	end
+
+	local resource_needed = resource_percentage_needed * max_ability_resource
+
+	return self:has_enough_ability_resource(ability_type, resource_needed)
+end
+
+PlayerUnitAbilityExtension.has_enough_ability_resource = function (self, ability_type, resource_needed)
+	local remaining_ability_resource = self:remaining_ability_resource(ability_type)
+	local stat_buffs = self._buff_extension:stat_buffs()
+	local ability_resource_flat_consumed_stat_buff = stat_buffs[ability_type .. "_resource_flat_consumed"] or 0
+	local ability_resource_consumed_modifier_stat_buff = stat_buffs[ability_type .. "_resource_consumed_modifier"] or 1
+	local ability_resource_consumed_multiplier_stat_buff = stat_buffs[ability_type .. "_resource_consumed_multiplier"] or 1
+	local target_resource_consumption = (resource_needed + ability_resource_flat_consumed_stat_buff) * ability_resource_consumed_modifier_stat_buff * ability_resource_consumed_multiplier_stat_buff
+
+	return target_resource_consumption <= remaining_ability_resource, target_resource_consumption
+end
+
 PlayerUnitAbilityExtension.remaining_ability_charges = function (self, ability_type)
 	local enabled = self:ability_enabled(ability_type)
 
@@ -773,7 +809,7 @@ PlayerUnitAbilityExtension._update_ability_resources = function (self, t, dt)
 
 	local ability_components = self._ability_components
 	local equipped_abilities = self._equipped_abilities
-	local pause_cooldown_context = self._pause_cooldown_context
+	local pause_resource_regen_context = self._pause_resource_regen_context
 	local stat_buffs = self._buff_extension:stat_buffs()
 
 	for ability_type, ability in pairs(equipped_abilities) do
@@ -831,10 +867,10 @@ PlayerUnitAbilityExtension._update_ability_resources = function (self, t, dt)
 		local is_ability_resource_regen_paused = self:is_ability_resource_regen_paused(ability_type)
 
 		if is_ability_resource_regen_paused then
-			local pause_cooldown_settings = ability.pause_cooldown_settings
-			local pause_fulfilled_func = pause_cooldown_settings and pause_cooldown_settings.pause_fulfilled_func
+			local pause_resource_regen_settings = ability.pause_resource_regen_settings
+			local pause_fulfilled_func = pause_resource_regen_settings and pause_resource_regen_settings.pause_fulfilled_func
 
-			if pause_fulfilled_func and pause_fulfilled_func(pause_cooldown_context, ability_component) then
+			if pause_fulfilled_func and pause_fulfilled_func(pause_resource_regen_context, ability_component) then
 				self:resume_ability_resource_regen(ability_type)
 
 				is_ability_resource_regen_paused = false
@@ -859,13 +895,27 @@ PlayerUnitAbilityExtension._update_ability_resources = function (self, t, dt)
 
 				local ability_resource_flat_regen_stat_buff = stat_buffs[ability_type .. "_resource_flat_regen"] or 0
 				local ability_resource_regen_modifier_stat_buff = stat_buffs[ability_type .. "_resource_regen_modifier"] or 1
-				local resource_regen_per_second = (base_resource_regen_per_second + ability_resource_flat_regen_stat_buff) * ability_resource_regen_modifier_stat_buff
+				local ability_resource_regen_multiplier_stat_buff = stat_buffs[ability_type .. "_resource_regen_multiplier"] or 1
+				local resource_regen_per_second = (base_resource_regen_per_second + ability_resource_flat_regen_stat_buff) * ability_resource_regen_modifier_stat_buff * ability_resource_regen_multiplier_stat_buff
 				local resource_cost_per_second = self:get_ability_resource_cost_per_second(ability_type)
 				local resource_amount_to_regen_per_second = resource_regen_per_second - resource_cost_per_second
 				local resource_amount_to_regen = resource_amount_to_regen_per_second * dt
 				local new_resource_amount = math.clamp(current_resource_amount + resource_amount_to_regen, 0, max_ability_resource)
 
 				ability_component.resource = math.round((new_resource_amount + RESOURCE_AMOUNT_PRECISION_EPSILON) * RESOURCE_AMOUNT_PRECISION)
+
+				local actual_resource_gained = new_resource_amount - current_resource_amount
+
+				self._stat_resource_counter[ability_type] = self._stat_resource_counter[ability_type] + actual_resource_gained
+
+				if self._stat_resource_counter[ability_type] >= 1 then
+					local rest = self._stat_resource_counter[ability_type] % 1
+					local resource_to_record = self._stat_resource_counter[ability_type] - rest
+
+					self._stat_resource_counter[ability_type] = rest
+
+					self:_proc_ability_resource_restored_stat(ability_type, resource_to_record)
+				end
 
 				if uses_charges then
 					local resource_cost_per_charge = self:get_ability_resource_cost_per_charge(ability_type)
@@ -937,7 +987,7 @@ PlayerUnitAbilityExtension.consume_ability_usage_cost = function (self, ability_
 	end
 
 	if self._is_server then
-		Managers.stats:record_private("hook_ability_used", self._player, ability_type)
+		Managers.stats:record_private("hook_ability_used", self._player, ability_type, self._player)
 	end
 
 	local usage_cost_multiplier = optional_usage_cost_multiplier or 1
@@ -979,7 +1029,9 @@ PlayerUnitAbilityExtension.consume_ability_usage_cost = function (self, ability_
 			return target_resource_consumption, 0, remaining_ability_resource
 		end
 
-		return self:consume_ability_resource(target_ability_resource_pool, target_resource_consumption * usage_cost_multiplier)
+		local ignore_stat_buffs = true
+
+		return self:consume_ability_resource(target_ability_resource_pool, target_resource_consumption * usage_cost_multiplier, ignore_stat_buffs)
 	else
 		ferror("Trying to use usage cost type that is not supported: %s", usage_cost_type)
 	end
@@ -995,7 +1047,8 @@ PlayerUnitAbilityExtension.consume_ability_charge_percentage = function (self, a
 
 	local resource_cost_per_charge = self:get_ability_resource_cost_per_charge(ability_type)
 	local target_ability_resource_pool = self:get_target_ability_resource_pool(ability_type)
-	local _, actual_resource_consumed, new_resource_amount = self:consume_ability_resource(target_ability_resource_pool, resource_cost_per_charge * charge_cost_percentage_to_consume)
+	local ignore_stat_buffs = true
+	local _, actual_resource_consumed, new_resource_amount = self:consume_ability_resource(target_ability_resource_pool, resource_cost_per_charge * charge_cost_percentage_to_consume, ignore_stat_buffs)
 	local actual_charge_percentage_consumed = math.floor(actual_resource_consumed / resource_cost_per_charge + EPSILON)
 
 	return charge_cost_percentage_to_consume, actual_charge_percentage_consumed, new_resource_amount
@@ -1024,8 +1077,9 @@ PlayerUnitAbilityExtension.consume_ability_charge = function (self, ability_type
 	local ability_component = ability_components[target_ability_resource_pool]
 	local actual_num_charges_used = math.min(ability_component.num_charges, num_charges_to_consume)
 	local resource_cost_per_charge = self:get_ability_resource_cost_per_charge(ability_type)
+	local ignore_stat_buffs = true
 
-	self:consume_ability_resource(target_ability_resource_pool, actual_num_charges_used * resource_cost_per_charge)
+	self:consume_ability_resource(target_ability_resource_pool, actual_num_charges_used * resource_cost_per_charge, ignore_stat_buffs)
 
 	self._last_num_charges_used[ability_type] = num_charges_to_consume
 
@@ -1039,7 +1093,7 @@ PlayerUnitAbilityExtension.consume_ability_resource_percentage = function (self,
 	return self:consume_ability_resource(ability_type, resource_amount_to_consume)
 end
 
-PlayerUnitAbilityExtension.consume_ability_resource = function (self, ability_type, resource_amount_to_consume)
+PlayerUnitAbilityExtension.consume_ability_resource = function (self, ability_type, resource_amount_to_consume, ignore_stat_buffs)
 	local abilities = self._equipped_abilities
 	local ability_components = self._ability_components
 	local ability_component = ability_components[ability_type]
@@ -1052,16 +1106,28 @@ PlayerUnitAbilityExtension.consume_ability_resource = function (self, ability_ty
 	local stat_buffs = self._buff_extension:stat_buffs()
 	local max_ability_resource = self:max_ability_resource(ability_type)
 	local remaining_ability_resource = self:remaining_ability_resource(ability_type)
-	local ability_resource_flat_consumed_stat_buff = stat_buffs[ability_type .. "_resource_flat_consumed"] or 0
-	local ability_resource_consumed_modifier_stat_buff = stat_buffs[ability_type .. "_resource_consumed_modifier"] or 1
-	local target_resource_consumption = (resource_amount_to_consume + ability_resource_flat_consumed_stat_buff) * ability_resource_consumed_modifier_stat_buff
+	local target_resource_consumption = resource_amount_to_consume
+
+	if not ignore_stat_buffs then
+		local ability_resource_flat_consumed_stat_buff = stat_buffs[ability_type .. "_resource_flat_consumed"] or 0
+		local ability_resource_consumed_modifier_stat_buff = stat_buffs[ability_type .. "_resource_consumed_modifier"] or 1
+		local ability_resource_consumed_multiplier_stat_buff = stat_buffs[ability_type .. "_resource_consumed_multiplier"] or 1
+
+		target_resource_consumption = (target_resource_consumption + ability_resource_flat_consumed_stat_buff) * ability_resource_consumed_modifier_stat_buff * ability_resource_consumed_multiplier_stat_buff
+	end
+
 	local actual_resource_consumed = math.clamp(target_resource_consumption, 0, remaining_ability_resource)
 	local new_resource_amount = math.clamp(remaining_ability_resource - target_resource_consumption, 0, max_ability_resource)
 
 	self:set_ability_resource(ability_type, new_resource_amount)
 
 	if target_resource_consumption > 0 then
+		if not DEDICATED_SERVER and self:_archetype_name() == "dauntless" and target_resource_consumption > 5 then
+			Managers.ui:play_2d_sound(UiSoundEvents.ability_faith_consumed)
+		end
+
 		self:_proc_ability_resource_consumed_event(ability_type, target_resource_consumption, actual_resource_consumed)
+		self:_proc_ability_resource_consumed_stat(ability_type, target_resource_consumption, actual_resource_consumed)
 	end
 
 	local uses_ability_charges = self:uses_ability_charges(ability_type)
@@ -1083,7 +1149,7 @@ PlayerUnitAbilityExtension.consume_ability_resource = function (self, ability_ty
 	return target_resource_consumption, actual_resource_consumed, new_resource_amount
 end
 
-PlayerUnitAbilityExtension.restore_ability_charge_percentage = function (self, ability_type, charge_cost_percentage_to_consume, skip_proc_event)
+PlayerUnitAbilityExtension.restore_ability_charge_percentage = function (self, ability_type, charge_percentage_to_restore, skip_proc_event)
 	local abilities = self._equipped_abilities
 	local ability = abilities[ability_type]
 
@@ -1100,11 +1166,11 @@ PlayerUnitAbilityExtension.restore_ability_charge_percentage = function (self, a
 		resource_cost_per_charge = self:get_ability_resource_cost_per_use(ability_type)
 	end
 
-	local ignore_stat_buffs = true
+	local ignore_stat_buffs = false
 	local target_ability_resource_pool = self:get_target_ability_resource_pool(ability_type)
-	local _, _, new_resource_amount = self:restore_ability_resource(target_ability_resource_pool, resource_cost_per_charge * charge_cost_percentage_to_consume, ignore_stat_buffs, skip_proc_event)
+	local _, _, new_resource_amount = self:restore_ability_resource(target_ability_resource_pool, resource_cost_per_charge * charge_percentage_to_restore, ignore_stat_buffs, skip_proc_event)
 
-	return charge_cost_percentage_to_consume, new_resource_amount
+	return charge_percentage_to_restore, new_resource_amount
 end
 
 PlayerUnitAbilityExtension.restore_ability_charge = function (self, ability_type, num_charges_to_restore, skip_proc_event)
@@ -1115,7 +1181,15 @@ PlayerUnitAbilityExtension.restore_ability_charge = function (self, ability_type
 		return 0
 	end
 
-	local resource_cost_per_charge = self:get_ability_resource_cost_per_charge(ability_type)
+	local uses_ability_charges = self:uses_ability_charges(ability_type)
+	local resource_cost_per_charge
+
+	if uses_ability_charges then
+		resource_cost_per_charge = self:get_ability_resource_cost_per_charge(ability_type)
+	else
+		resource_cost_per_charge = self:get_ability_resource_cost_per_use(ability_type)
+	end
+
 	local ignore_stat_buffs = true
 	local _, _, ability_charges_restored = self:restore_ability_resource(ability_type, resource_cost_per_charge * num_charges_to_restore, ignore_stat_buffs, skip_proc_event)
 
@@ -1146,8 +1220,9 @@ PlayerUnitAbilityExtension.restore_ability_resource = function (self, ability_ty
 		local stat_buffs = self._buff_extension:stat_buffs()
 		local ability_resource_flat_restored_stat_buff = stat_buffs[ability_type .. "_resource_flat_restored"] or 0
 		local ability_resource_restored_modifier_stat_buff = stat_buffs[ability_type .. "_resource_restored_modifier"] or 1
+		local ability_resource_restored_multiplier_stat_buff = stat_buffs[ability_type .. "_resource_restored_multiplier"] or 1
 
-		target_resource_amount_to_restore = (resource_amount_to_restore + ability_resource_flat_restored_stat_buff) * ability_resource_restored_modifier_stat_buff
+		target_resource_amount_to_restore = (resource_amount_to_restore + ability_resource_flat_restored_stat_buff) * ability_resource_restored_modifier_stat_buff * ability_resource_restored_multiplier_stat_buff
 	end
 
 	target_resource_amount_to_restore = math.max(0, target_resource_amount_to_restore)
@@ -1161,6 +1236,8 @@ PlayerUnitAbilityExtension.restore_ability_resource = function (self, ability_ty
 	if target_resource_amount_to_restore > 0 and not skip_proc_event then
 		self:_proc_ability_resource_restored_event(ability_type, target_resource_amount_to_restore, actual_resource_amount_restored)
 	end
+
+	self._stat_resource_counter[ability_type] = self._stat_resource_counter[ability_type] + actual_resource_amount_restored
 
 	local uses_ability_charges = self:uses_ability_charges(target_ability_resource_pool)
 
@@ -1437,8 +1514,9 @@ PlayerUnitAbilityExtension.get_ability_resource_cost_per_use = function (self, a
 	local stat_buffs = self._buff_extension:stat_buffs()
 	local ability_resource_flat_cost_per_use_stat_buff = stat_buffs[ability_type .. "_resource_flat_cost_per_use"] or 0
 	local ability_resource_cost_per_use_modifier_stat_buff = stat_buffs[ability_type .. "_resource_cost_per_use_modifier"] or 1
+	local ability_resource_cost_per_use_multiplier_stat_buff = stat_buffs[ability_type .. "_resource_cost_per_use_multiplier"] or 1
 
-	target_resource_consumption = (target_resource_consumption + ability_resource_flat_cost_per_use_stat_buff) * ability_resource_cost_per_use_modifier_stat_buff
+	target_resource_consumption = (target_resource_consumption + ability_resource_flat_cost_per_use_stat_buff) * ability_resource_cost_per_use_modifier_stat_buff * ability_resource_cost_per_use_multiplier_stat_buff
 
 	return math.max(0, target_resource_consumption)
 end
@@ -1536,6 +1614,10 @@ PlayerUnitAbilityExtension.get_slot_name = function (self, ability_type)
 	return ability_configuration[ability_type]
 end
 
+PlayerUnitAbilityExtension.get_ability_type_from_slot = function (self, slot_name)
+	return ability_slot_configuration[slot_name]
+end
+
 PlayerUnitAbilityExtension.get_current_ability_name = function (self)
 	local name = self._equipped_abilities.combat_ability.name
 
@@ -1555,14 +1637,14 @@ PlayerUnitAbilityExtension.ability_name = function (self, ability_type)
 	return ability.name
 end
 
-PlayerUnitAbilityExtension.ability_pause_cooldown_settings = function (self, ability_type)
+PlayerUnitAbilityExtension.ability_pause_resource_regen_settings = function (self, ability_type)
 	local ability = self._equipped_abilities[ability_type]
 
 	if not ability then
 		return nil
 	end
 
-	return ability.pause_cooldown_settings
+	return ability.pause_resource_regen_settings
 end
 
 PlayerUnitAbilityExtension._proc_ability_charge_replenished_event = function (self, ability_type, num_charges_gained)
@@ -1602,6 +1684,14 @@ PlayerUnitAbilityExtension._proc_ability_resource_restored_event = function (sel
 	end
 end
 
+PlayerUnitAbilityExtension._proc_ability_resource_restored_stat = function (self, ability_type, resource_to_record)
+	if not self._is_server then
+		return
+	end
+
+	Managers.stats:record_private("hook_ability_resource_gained", self._player, ability_type, resource_to_record)
+end
+
 PlayerUnitAbilityExtension._proc_ability_resource_consumed_event = function (self, ability_type, target_resource_consumption, actual_resource_consumed)
 	local proc_event = string.format("on_%s_resource_consumed", ability_type)
 	local param_table = self._buff_extension:request_proc_event_param_table()
@@ -1615,12 +1705,26 @@ PlayerUnitAbilityExtension._proc_ability_resource_consumed_event = function (sel
 	end
 end
 
+PlayerUnitAbilityExtension._proc_ability_resource_consumed_stat = function (self, ability_type, target_resource_consumption, actual_resource_consumed)
+	if not self._is_server then
+		return
+	end
+
+	Managers.stats:record_private("hook_ability_resource_consumed", self._player, ability_type, target_resource_consumption, actual_resource_consumed)
+end
+
 PlayerUnitAbilityExtension._record_ability_charge_gained_stat = function (self, ability_type, num_charges_gained)
 	if not self._is_server then
 		return
 	end
 
 	Managers.stats:record_private("hook_ability_charges_gained", self._player, ability_type, num_charges_gained)
+end
+
+PlayerUnitAbilityExtension._archetype_name = function (self)
+	local profile = self._player:profile()
+
+	return profile.archetype.name
 end
 
 return PlayerUnitAbilityExtension

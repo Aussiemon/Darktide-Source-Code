@@ -6,7 +6,7 @@ local view_settings = {
 	display_name = "loc_torment_progress_view",
 	package = "packages/ui/views/live_events_view/live_event_torment_progress_view/live_event_torment_progress_view",
 	path = "scripts/ui/views/live_events_view/live_event_torment_progress_view/live_event_torment_progress_view",
-	state_bound = false,
+	state_bound = true,
 	use_transition_ui = false,
 }
 

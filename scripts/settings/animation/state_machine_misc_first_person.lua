@@ -96,6 +96,9 @@ state_machine_settings["content/characters/player/ogryn/first_person/animations/
 state_machine_settings["content/characters/player/human/first_person/animations/preacher_relic"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }
+state_machine_settings["content/characters/player/human/first_person/animations/preacher_relic"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
 state_machine_settings["content/characters/player/ogryn/first_person/animations/syringe"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }
@@ -154,6 +157,21 @@ state_machine_settings["content/characters/player/human/first_person/animations/
 	blend_time = DEFAULT_BLEND_TIME,
 }
 state_machine_settings["content/characters/player/ogryn/first_person/animations/traps"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/first_person/animations/dauntless_syringe"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/first_person/animations/neural_whip"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/first_person/animations/dauntless_drone"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/first_person/animations/blessed_grenade"] = {
+	blend_time = DEFAULT_BLEND_TIME,
+}
+state_machine_settings["content/characters/player/human/first_person/animations/prayer_beads"] = {
 	blend_time = DEFAULT_BLEND_TIME,
 }
 

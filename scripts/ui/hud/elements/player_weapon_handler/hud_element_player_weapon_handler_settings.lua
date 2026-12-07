@@ -1,5 +1,14 @@
 ﻿-- chunkname: @scripts/ui/hud/elements/player_weapon_handler/hud_element_player_weapon_handler_settings.lua
 
+local WEAPON_ICON_SIZE = {
+	512,
+	192,
+}
+local WEAPON_ICON_SCALE = 0.5
+local SCALED_WEAPON_ICON_SIZE = {
+	WEAPON_ICON_SIZE[1] * WEAPON_ICON_SCALE,
+	WEAPON_ICON_SIZE[2] * WEAPON_ICON_SCALE,
+}
 local hud_element_player_weapon_handler_settings = {
 	icon_shrink_scale = 0.25,
 	scan_delay = 0,
@@ -13,21 +22,18 @@ local hud_element_player_weapon_handler_settings = {
 		50,
 	},
 	weapon_size = {
-		456,
-		80,
+		200 + SCALED_WEAPON_ICON_SIZE[1],
+		SCALED_WEAPON_ICON_SIZE[2],
 	},
 	weapon_size_small = {
 		150,
-		50,
+		SCALED_WEAPON_ICON_SIZE[2] - 30,
 	},
 	icon_size = {
 		84,
 		84,
 	},
-	weapon_icon_size = {
-		256,
-		96,
-	},
+	weapon_icon_size = SCALED_WEAPON_ICON_SIZE,
 	weapon_spacing = {
 		0,
 		10,

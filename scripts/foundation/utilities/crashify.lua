@@ -50,6 +50,38 @@ Crashify.get_print_property = function (key)
 	return filtered_props[key]
 end
 
+Crashify.report_fsr_upscaling_version = function ()
+	if not IS_WINDOWS or not Application.fsr_upscaling_versions then
+		return
+	end
+
+	if Application.render_config("settings", "upscaling_mode") ~= "fsr2" then
+		if Crashify.get_print_property("fsr_upscaling_version") ~= nil then
+			Crashify.remove_print_property("fsr_upscaling_version")
+		end
+
+		return
+	end
+
+	local ok, versions = pcall(Application.fsr_upscaling_versions)
+
+	if not ok or type(versions) ~= "table" or #versions == 0 then
+		return
+	end
+
+	local index = tonumber(Application.user_setting("render_settings", "fsr_upscaling_version")) or 0
+
+	if index < 0 then
+		index = 0
+	end
+
+	local version_name = versions[index + 1] or versions[1]
+
+	if version_name then
+		Crashify.print_property("fsr_upscaling_version", version_name)
+	end
+end
+
 Crashify.print_breadcrumb = function (crumb, print_func)
 	if crumb == nil then
 		return Application.warning("[Crashify] Breadcrumb can't be nil")

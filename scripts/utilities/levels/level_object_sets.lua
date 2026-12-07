@@ -27,7 +27,7 @@ end
 
 LevelObjectSets.object_sets_from_level = function (level_name, mission_name)
 	local object_sets = {}
-	local num_nested_levels = LevelResource.nested_level_count(level_name, mission_name)
+	local num_nested_levels = LevelResource.nested_level_count(level_name)
 
 	if num_nested_levels > 0 then
 		for ii = 1, num_nested_levels do

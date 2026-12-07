@@ -1,15 +1,18 @@
 ﻿-- chunkname: @scripts/extension_systems/training_grounds/training_grounds_steps.lua
 
 local Ammo = require("scripts/utilities/ammo")
+local ArchetypeTalents = require("scripts/settings/ability/archetype_talents/archetype_talents")
 local Attack = require("scripts/utilities/attack/attack")
 local AttackSettings = require("scripts/settings/damage/attack_settings")
 local Blackboard = require("scripts/extension_systems/blackboard/utilities/blackboard")
+local CharacterSettings = require("scripts/settings/character/character_settings")
 local DamageProfileTemplates = require("scripts/settings/damage/damage_profile_templates")
 local DamageSettings = require("scripts/settings/damage/damage_settings")
 local ExplosionTemplates = require("scripts/settings/damage/explosion_templates")
 local FixedFrame = require("scripts/utilities/fixed_frame")
 local MinionPerception = require("scripts/utilities/minion_perception")
 local MinionSpawnerSpawnPosition = require("scripts/extension_systems/minion_spawner/utilities/minion_spawner_spawn_position")
+local PlayerCharacterConstants = require("scripts/settings/player_character/player_character_constants")
 local PlayerDeath = require("scripts/utilities/player_death")
 local PlayerMovement = require("scripts/utilities/player_movement")
 local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
@@ -23,8 +26,10 @@ local Vo = require("scripts/utilities/vo")
 local WarpCharge = require("scripts/utilities/warp_charge")
 local WeaponTemplate = require("scripts/utilities/weapon/weapon_template")
 local MinionDissolveUtility = require("scripts/extension_systems/scripted_scenario/minion_dissolve_utility")
+local ability_slot_configuration = PlayerCharacterConstants.ability_slot_configuration
 local attack_results = AttackSettings.attack_results
 local attack_types = AttackSettings.attack_types
+local backstory_field_to_options = CharacterSettings.backstory_field_to_options
 local melee_attack_strengths = AttackSettings.melee_attack_strength
 local damage_types = DamageSettings.damage_types
 local MAX_POWER_LEVEL = PowerLevelSettings.max_power_level
@@ -151,9 +156,14 @@ local function _get_relative_position_rotation(reference_unit, relative_position
 	end
 
 	local unit_rotation_yaw_only = Quaternion.from_yaw_pitch_roll(Quaternion.yaw(unit_rotation), 0, 0)
+	local position = unit_position + Quaternion.rotate(unit_rotation_yaw_only, relative_position)
+
+	if relative_look_direction == nil then
+		relative_look_direction = Vector3.normalize(Vector3.flat(unit_position - position))
+	end
+
 	local relative_look_rotation = Quaternion.look(relative_look_direction, Vector3.up())
 	local rotation = Quaternion.multiply(relative_look_rotation, unit_rotation_yaw_only)
-	local position = unit_position + Quaternion.rotate(unit_rotation_yaw_only, relative_position)
 
 	if ground_position then
 		local scenario_system = Managers.state.extension:system("scripted_scenario_system")
@@ -241,6 +251,19 @@ local function _spawn_breed_directional_unit(breed_name, directional_unit_identi
 	local scenario_system = Managers.state.extension:system("scripted_scenario_system")
 	local directional_unit = scenario_system:get_directional_unit(directional_unit_identifier)
 	local position, rotation = Unit.local_position(directional_unit, 1), Unit.local_rotation(directional_unit, 1)
+	local unit = scenario_system:spawn_breed_ramping(breed_name, position, rotation, t, duration, side_id)
+
+	if apply_objective_marker then
+		_add_objective_marker(unit, "training_grounds", true, {
+			ui_target_type = "enemy",
+		})
+	end
+
+	return unit
+end
+
+local function _spawn_breed_position(breed_name, position, rotation, t, duration, apply_objective_marker, side_id)
+	local scenario_system = Managers.state.extension:system("scripted_scenario_system")
 	local unit = scenario_system:spawn_breed_ramping(breed_name, position, rotation, t, duration, side_id)
 
 	if apply_objective_marker then
@@ -751,21 +774,47 @@ steps.dynamic.scenario_data_set = function (key, value)
 	}
 end
 
-steps._condition.archetype_is = function (...)
-	local archetype_names = {
-		...,
-	}
-
+steps.dynamic.prompt = function (prompt_text)
 	return {
-		condition_func = function (scenario_system, player, scenario_data, step_data, t)
-			local player_archetype_name = player:archetype_name()
+		name = "prompt",
+		start_func = function (scenario_system, player, scenario_data, step_data, t)
+			_display_info(prompt_text)
+		end,
+	}
+end
 
-			for i = 1, #archetype_names do
-				if archetype_names[i] == player_archetype_name then
-					return true
+steps.dynamic.set_bot_health = function (health_fraction, optional_toughness_fraction)
+	return {
+		name = "set_bot_health",
+		start_func = function (scenario_system, player, scenario_data, step_data, t)
+			local bot_player = scenario_data.bot_player
+
+			if bot_player then
+				local unit = bot_player.player_unit
+				local health_extension = ScriptUnit.extension(unit, "health_system")
+				local half_health = health_extension:max_health() * 0.5
+				local current_health = health_extension:current_health()
+				local damage_to_deal = math.max(0, current_health - half_health)
+
+				health_extension:add_damage(damage_to_deal, 0)
+
+				if optional_toughness_fraction then
+					local toughness_extension = ScriptUnit.has_extension(player.player_unit, "toughness_system")
+
+					if toughness_extension then
+						local max_toughness = toughness_extension:max_toughness()
+
+						toughness_extension:add_damage(max_toughness * (1 - optional_toughness_fraction))
+					end
 				end
 			end
+		end,
+	}
+end
 
+steps._condition.always_false = function (...)
+	return {
+		condition_func = function ()
 			return false
 		end,
 	}
@@ -793,6 +842,22 @@ steps._condition.archetype_is = function (...)
 	}
 end
 
+steps._condition.ability_is = function (ability_type, ...)
+	local ability_names = table.set({
+		...,
+	})
+
+	return {
+		condition_func = function (scenario_system, player, scenario_data, step_data, t)
+			local unit = player.player_unit
+			local ability_extension = ScriptUnit.extension(unit, "ability_system")
+			local ability_name = ability_extension:equipped_ability_name(ability_type)
+
+			return ability_names[ability_name] ~= nil
+		end,
+	}
+end
+
 steps._condition.scenario_data_equals = function (key, value)
 	return {
 		condition_func = function (scenario_system, player, scenario_data, step_data, t)
@@ -813,6 +878,17 @@ steps._condition.device_in_use = function (device_name)
 	return {
 		condition_func = function (scenario_system, player, scenario_data, step_data, t)
 			return Managers.input:device_in_use(device_name)
+		end,
+	}
+end
+
+steps._condition.backstory_is = function (category, option)
+	return {
+		condition_func = function (scenario_system, player, scenario_data, step_data, t)
+			local profile = player:profile()
+			local backstory = profile.lore.backstory
+
+			return backstory[category] == option
 		end,
 	}
 end
@@ -1100,9 +1176,123 @@ steps.armor_types_heavy_armored_loop = {
 		_dissolve_unit(step_data.enemy_unit, t)
 	end,
 }
-steps.armor_types_prompt = {
+steps.apply_backstory_talents = {
 	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.armor_types)
+		local backstory_talents = {}
+		local lore = player:profile().lore
+
+		if lore then
+			local backstory = lore.backstory
+
+			for backstory_key, value in pairs(backstory) do
+				local option_settings = backstory_field_to_options[backstory_key]
+
+				if option_settings then
+					local option = option_settings[value]
+
+					if option then
+						local select_talents = option.select_talents
+
+						if select_talents then
+							for talent_name, selection_data in pairs(select_talents) do
+								backstory_talents[talent_name] = selection_data
+							end
+						end
+					end
+				end
+			end
+		end
+
+		local profile_synchronizer_host = Managers.profile_synchronization:synchronizer_host()
+		local peer_id = player:peer_id()
+		local local_player_id = player:local_player_id()
+
+		for talent_name, selection_data in pairs(backstory_talents) do
+			profile_synchronizer_host:override_talent(peer_id, local_player_id, talent_name, selection_data)
+		end
+	end,
+	condition_func = function (scenario_system, player, scenario_data, step_data, t)
+		local peer_id = player:peer_id()
+		local local_player_id = player:local_player_id()
+		local profile_synchronizer_host = Managers.profile_synchronization:synchronizer_host()
+
+		if profile_synchronizer_host:is_player_profile_updating(peer_id, local_player_id) then
+			return false
+		end
+
+		local package_synchronizer_host = Managers.package_synchronization:synchronizer_host()
+
+		if not package_synchronizer_host:is_peer_synced(peer_id) then
+			return false
+		end
+
+		local talent_extension = ScriptUnit.extension(player.player_unit, "talent_system")
+		local fixed_t = FixedFrame.get_latest_fixed_time()
+
+		talent_extension:select_new_talents(talent_extension:talents(), fixed_t)
+
+		return true
+	end,
+}
+steps.armor_types_heavy_armored_loop_long = {
+	events = {
+		"tg_on_attack_execute",
+	},
+	start_func = function (scenario_system, player, scenario_data, step_data, t)
+		step_data.hit_count = 0
+		step_data.target_hit_count = 36
+	end,
+	on_event = function (scenario_system, player, scenario_data, step_data, event_name, event_data)
+		local damage_profile = event_data.damage_profile
+		local is_heavy_attack = damage_profile and damage_profile.melee_attack_strength == melee_attack_strengths.heavy
+		local valid_attack_result = _target_damaged_or_died(event_data)
+		local progress_step = is_heavy_attack and valid_attack_result
+
+		if progress_step then
+			step_data.hit_count = step_data.hit_count + 1
+
+			_set_objective_tracker_value("armor_objective_2", step_data.hit_count, true)
+		end
+	end,
+	condition_func = function (scenario_system, player, scenario_data, step_data, t)
+		local condition_met = step_data.hit_count >= step_data.target_hit_count
+
+		if condition_met then
+			return true
+		end
+
+		local enemy_unit = step_data.enemy_unit
+
+		if not HEALTH_ALIVE[enemy_unit] then
+			_dissolve_unit(enemy_unit, t)
+
+			local reference_unit = not step_data.spawned_once and scenario_system:get_directional_unit("player_reset") or player.player_unit
+
+			step_data.spawned_once = true
+
+			local spawned_enemies = _spawn_enemies_relative_position_safe(scenario_system, player, reference_unit, "player_reset", t, DEFAULT_SPAWN_DURATION, DEFAULT_APPLY_MARKER, {
+				{
+					breed_name = "chaos_ogryn_executor",
+					relative_position = Vector3(0, 6, 0),
+					relative_look_direction = -Vector3.forward(),
+				},
+			})
+
+			enemy_unit = spawned_enemies[1]
+
+			local enemy_health_ext = ScriptUnit.has_extension(enemy_unit, "health_system")
+			local max_health = enemy_health_ext:max_health()
+
+			enemy_health_ext:add_damage(max_health * 0.8)
+
+			step_data.enemy_unit = enemy_unit
+		end
+
+		return false
+	end,
+	stop_func = function (scenario_system, player, scenario_data, step_data, t)
+		_set_objective_tracker_value("armor_objective_1", 1, true)
+		_dissolve_unit(step_data.enemy_unit, t)
 	end,
 }
 steps.use_activated_weapon_special_attack = {
@@ -1134,6 +1324,78 @@ steps.use_activated_weapon_special_attack = {
 					{
 						breed_name = "chaos_newly_infected",
 						relative_position = Vector3(0, 6, 0),
+						relative_look_direction = -Vector3.forward(),
+					},
+				})
+
+				step_data.enemy_unit = spawned_enemies[1]
+			end
+		end
+
+		return false
+	end,
+	on_event = function (scenario_system, player, scenario_data, step_data, event_name, event_data)
+		local unit_data_extension = ScriptUnit.has_extension(player.player_unit, "unit_data_system")
+
+		if not unit_data_extension then
+			return
+		end
+
+		local attack_result = event_data.attack_result
+		local inventory_component = unit_data_extension:read_component("inventory")
+		local wielded_slot = inventory_component.wielded_slot
+
+		if wielded_slot == "slot_unarmed" then
+			return
+		end
+
+		local inventory_slot_component = unit_data_extension:read_component(wielded_slot)
+		local weapon_action_component = unit_data_extension:write_component("weapon_action")
+		local special_active = inventory_slot_component.special_active
+		local special_active_at_start = weapon_action_component.special_active_at_start
+		local special_damage = event_data.damage_profile.name == "dual_shivs_throwing_knives"
+		local valid_attack_result = attack_result == attack_results.died or special_damage
+		local progress_step = (special_active or special_active_at_start or special_damage) and valid_attack_result
+
+		if progress_step then
+			step_data.hit_count = step_data.hit_count + 1
+
+			_set_objective_tracker_value("weapon_special", step_data.hit_count, true)
+		end
+	end,
+	stop_func = function (scenario_system, player, scenario_data, step_data, t)
+		_dissolve_unit(step_data.enemy_unit, t)
+	end,
+}
+steps.use_activated_weapon_special_attack_heavy = {
+	events = {
+		"tg_on_attack_execute",
+	},
+	start_func = function (scenario_system, player, scenario_data, step_data, t)
+		step_data.hit_count = 0
+		step_data.target_hit_count = 3
+	end,
+	condition_func = function (scenario_system, player, scenario_data, step_data, t)
+		if step_data.hit_count >= step_data.target_hit_count then
+			return true
+		end
+
+		if not HEALTH_ALIVE[step_data.enemy_unit] then
+			if not step_data.grace_timer then
+				step_data.grace_timer = t + 1
+
+				_dissolve_unit(step_data.enemy_unit, t)
+			elseif t > step_data.grace_timer then
+				step_data.grace_timer = nil
+
+				local reference_unit = not step_data.spawned_once and scenario_system:get_directional_unit("player_reset") or player.player_unit
+
+				step_data.spawned_once = true
+
+				local spawned_enemies = _spawn_enemies_relative_position_safe(scenario_system, player, reference_unit, "player_reset", t, DEFAULT_SPAWN_DURATION, DEFAULT_APPLY_MARKER, {
+					{
+						breed_name = "cultist_berzerker",
+						relative_position = Vector3(0, 8, 0),
 						relative_look_direction = -Vector3.forward(),
 					},
 				})
@@ -1228,11 +1490,6 @@ steps.use_weapon_special_attack = {
 		_dissolve_unit(step_data.enemy_unit, t)
 	end,
 }
-steps.push_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.pushing)
-	end,
-}
 steps.push_enemies_loop = {
 	events = {
 		"tg_on_attack_execute",
@@ -1320,11 +1577,6 @@ steps.push_clean_enemies = {
 				_dissolve_unit(enemies[i], t)
 			end
 		end
-	end,
-}
-steps.push_follow_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.push_follow_up)
 	end,
 }
 steps.push_follow_enemies_loop = {
@@ -1427,11 +1679,6 @@ steps.push_follow_enemies_loop = {
 
 local _camera_pos_hit_target_offset = Vector3Box(0, 0, -0.3)
 
-steps.incoming_supression_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.incoming_suppression)
-	end,
-}
 steps.incoming_suppression_crouch = {
 	start_func = function (scenario_system, player, scenario_data, step_data, t)
 		scenario_system:spawn_attached_units_in_spawn_group("arena_b_cover_behind")
@@ -1680,11 +1927,6 @@ steps.cleanup_incoming_suppression = {
 		end
 	end,
 }
-steps.ranged_suppression_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.ranged_suppression)
-	end,
-}
 steps.ranged_suppression_enemies_loop = {
 	events = {
 		"tg_on_claim_cover_slot",
@@ -1748,21 +1990,6 @@ steps.ranged_suppression_enemies_loop = {
 		for i = 1, #enemies do
 			_dissolve_unit(enemies[i], t)
 		end
-	end,
-}
-steps.veteran_ranger_blitz_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.grunt_blitz)
-	end,
-}
-steps.zealot_maniac_blitz_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.maniac_blitz)
-	end,
-}
-steps.broker_blitz_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.broker_blitz)
 	end,
 }
 steps.stagger_enemies_grenade_loop = {
@@ -1939,11 +2166,6 @@ steps.stun_enemies_grenade_loop = {
 		_despawn_pickup(step_data.grenade_pack_unit)
 	end,
 }
-steps.ranged_grenade_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.ranged_grenade)
-	end,
-}
 steps.kill_enemies_grenade_loop = {
 	events = {
 		"tg_on_attack_execute",
@@ -2029,11 +2251,6 @@ steps.kill_enemies_grenade_loop = {
 		_despawn_pickup(step_data.grenade_pack_unit)
 	end,
 }
-steps.ogryn_bonebreaker_blitz_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.bonebreaker_blitz)
-	end,
-}
 steps.kill_enemies_grenade_loop_ogryn_bonebreaker = {
 	events = {
 		"tg_on_attack_execute",
@@ -2102,11 +2319,6 @@ steps.kill_enemies_grenade_loop_ogryn_bonebreaker = {
 		end
 
 		_despawn_pickup(step_data.grenade_pack_unit)
-	end,
-}
-steps.psyker_biomancer_blitz_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.biomancer_blitz)
 	end,
 }
 steps.psyker_biomancer_blitz_loop = {
@@ -2185,11 +2397,6 @@ steps.psyker_biomancer_blitz_loop = {
 		end
 	end,
 }
-steps.cryptic_servo_skull_order_kill_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.cryptic_servo_skull_order_kill)
-	end,
-}
 steps.cryptic_servo_skull_order_kill_loop = {
 	events = {
 		"tg_on_attack_execute",
@@ -2255,11 +2462,6 @@ steps.cryptic_servo_skull_order_kill_loop = {
 		end
 	end,
 }
-steps.cryptic_servo_skull_hacking_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.cryptic_servo_skull_hacking)
-	end,
-}
 steps.cryptic_servo_skull_hacking_loop = {
 	events = {
 		"tg_hacking_minigame_completed",
@@ -2298,11 +2500,6 @@ steps.cryptic_servo_skull_hacking_loop = {
 		local hacking_station_position = Vector3(2.0312, 0, 0.3813)
 
 		_spawn_despawn_vfx(scenario_system, hacking_station_position)
-	end,
-}
-steps.cryptic_servo_skull_empower_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.cryptic_servo_skull_empower)
 	end,
 }
 steps.cryptic_servo_skull_empower_loop = {
@@ -2469,11 +2666,6 @@ steps.psyker_3_ability_loop = {
 		end
 	end,
 }
-steps.tagging_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.tagging)
-	end,
-}
 steps.sniper_tag_loop = {
 	events = {
 		"tg_on_tag",
@@ -2529,11 +2721,6 @@ steps.sniper_tag_loop = {
 	end,
 	stop_func = function (scenario_system, player, scenario_data, step_data, t)
 		_dissolve_unit(step_data.enemy_unit, t)
-	end,
-}
-steps.adamant_companion_targeting_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.adamant_companion_targeting)
 	end,
 }
 steps.adamant_companion_spawn = {
@@ -2655,11 +2842,6 @@ steps.adamant_companion_targeting_loop = {
 		for i = 1, #enemies do
 			_dissolve_unit(enemies[i], t)
 		end
-	end,
-}
-steps.dodge_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.dodge)
 	end,
 }
 steps.dodge_loop = {
@@ -2853,11 +3035,6 @@ steps.dodge_loop = {
 	stop_func = function (scenario_system, player, scenario_data, step_data, t)
 		_dissolve_unit(step_data.enemy_unit, t)
 		step_data.time_manager:set_local_scale("gameplay", 1)
-	end,
-}
-steps.sprint_slide_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.sprint_slide)
 	end,
 }
 steps.sprint_slide = {
@@ -3181,11 +3358,6 @@ steps.sprint_dodge_cleanup = {
 		end
 	end,
 }
-steps.end_of_tg_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.end_of_tg)
-	end,
-}
 steps.end_of_tg_loop = {
 	start_func = function (scenario_system, player, scenario_data, step_data, t)
 		local reference_unit = scenario_system:get_directional_unit("arena_middle")
@@ -3231,21 +3403,11 @@ steps.end_of_tg_loop = {
 		_remove_objective_marker(reference_unit)
 	end,
 }
-steps.lock_in_melee_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.lock_in_melee)
-	end,
-}
 steps.toughness_damage = {
 	start_func = function (scenario_system, player, scenario_data, step_data, t)
 		local unit = player.player_unit
 
 		Attack.execute(unit, DamageProfileTemplates.melee_fighter_default, "attack_direction", -Vector3.up(), "power_level", 500, "hit_zone_name", "torso", "damage_type", damage_types.minion_melee_blunt)
-	end,
-}
-steps.toughness_pre_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.toughness_pre)
 	end,
 }
 steps.toughness_pre_loop = {
@@ -3335,11 +3497,6 @@ steps.toughness_pre_loop = {
 	end,
 	stop_func = function (scenario_system, player, scenario_data, step_data, t)
 		_dissolve_unit(step_data.enemy, t)
-	end,
-}
-steps.toughness_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.toughness)
 	end,
 }
 steps.toughness_wait_for_kill = {
@@ -3499,7 +3656,76 @@ steps.toughness_spawn_bot = {
 		end
 	end,
 }
-steps.toughness_remove_bot = {
+
+local function _generate_spawn_bot(name, offset)
+	offset = Vector3Box(offset)
+	steps[name] = {
+		start_func = function (scenario_system, player, scenario_data, step_data, t)
+			step_data.bot_local_id = scenario_system:queue_bot_addition()
+		end,
+		condition_func = function (scenario_system, player, scenario_data, step_data, t)
+			local peer_id = Network.peer_id()
+			local local_bot_player_id = step_data.bot_local_id
+			local bot_player = Managers.player:player(peer_id, local_bot_player_id)
+			local bot_is_spawned = bot_player and bot_player.player_unit
+
+			if not bot_is_spawned then
+				return false
+			end
+
+			scenario_data.bot_player = bot_player
+
+			local reference_unit = scenario_system:get_directional_unit("player_reset")
+			local position, rotation = _get_relative_position_rotation(reference_unit, offset:unbox(), nil, DEFAULT_GROUND_POSITION)
+
+			step_data.boxed_position = Vector3Box(position)
+
+			PlayerMovement.teleport_fixed_update(bot_player.player_unit, position, rotation)
+
+			local behavior_extension = ScriptUnit.extension(bot_player.player_unit, "behavior_system")
+
+			behavior_extension:set_hold_position(position, math.huge)
+
+			if not step_data.bot_teleported then
+				local bot_position = POSITION_LOOKUP[bot_player.player_unit]
+
+				if step_data.boxed_position and Vector3.distance(bot_position, Vector3Box.unbox(step_data.boxed_position)) < 1 then
+					step_data.bot_teleported = true
+
+					local bot_unit = bot_player.player_unit
+
+					bot_position = POSITION_LOOKUP[bot_unit]
+
+					_spawn_spawn_vfx(scenario_system, bot_position)
+				else
+					return false
+				end
+			end
+
+			return true
+		end,
+		stop_func = function (scenario_system, player, scenario_data, step_data, t)
+			scenario_data.bot_local_id = step_data.bot_local_id
+
+			local decal_unit = step_data.decal_unit
+
+			if decal_unit then
+				local world = scenario_system:world()
+
+				if step_data.decal_is_linked then
+					World.unlink_unit(world, decal_unit, false)
+				end
+
+				World.destroy_unit(world, decal_unit)
+			end
+		end,
+	}
+end
+
+_generate_spawn_bot("spawn_bot_far", Vector3(0, 18, 0))
+_generate_spawn_bot("spawn_bot_side", Vector3(-2.5, 4, 0))
+
+steps.remove_bot = {
 	start_func = function (scenario_system, player, scenario_data, step_data, t)
 		local bot_local_id = scenario_data.bot_local_id
 		local peer_id = Network.peer_id()
@@ -3511,39 +3737,32 @@ steps.toughness_remove_bot = {
 		scenario_system:queue_bot_removal(bot_local_id)
 	end,
 }
-steps.combat_ability_prompt = {
+steps.spawn_disabling_dog = {
 	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.combat_ability)
-	end,
-}
-steps.combat_ability_prompt_ogryn_bonebreaker = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.combat_ability_bonebreaker)
-	end,
-}
-steps.combat_ability_prompt_psyker_biomancer = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.combat_ability_biomancer)
-	end,
-}
-steps.combat_ability_prompt_zealot_maniac = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.combat_ability_maniac)
-	end,
-}
-steps.combat_ability_prompt_psyker_protectorate = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.combat_ability_protectorate)
-	end,
-}
-steps.combat_ability_prompt_adamant_buff_drone = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.combat_ability_adamant)
-	end,
-}
-steps.combat_ability_prompt_broker = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.combat_ability_broker)
+		local bot_local_id = scenario_data.bot_local_id
+		local peer_id = Network.peer_id()
+		local bot_player = Managers.player:player(peer_id, bot_local_id)
+		local bot_unit = bot_player.player_unit
+		local bot_position = POSITION_LOOKUP[bot_unit]
+		local bot_perception_extension = ScriptUnit.extension(bot_unit, "perception_system")
+
+		bot_perception_extension:set_perception_disabled(true)
+
+		local enemy_unit = _spawn_breed_position("chaos_hound", bot_position, Quaternion.identity(), t, 0, false, 2)
+		local blackboard = BLACKBOARDS[enemy_unit]
+		local perception_component = Blackboard.write_component(blackboard, "perception")
+
+		perception_component.target_unit = bot_unit
+
+		local perception_extension = ScriptUnit.extension(enemy_unit, "perception_system")
+
+		MinionPerception.attempt_aggro(perception_extension)
+
+		local pounce_component = Blackboard.write_component(blackboard, "pounce")
+
+		pounce_component.pounce_target = bot_unit
+		pounce_component.instant_pounce = true
+		scenario_data.hound = enemy_unit
 	end,
 }
 steps.combat_ability_loop_broker = {
@@ -3622,11 +3841,6 @@ steps.combat_ability_loop_broker = {
 		for i = 1, #enemies do
 			_dissolve_unit(enemies[i], t)
 		end
-	end,
-}
-steps.cryptic_cooldown_regen_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.cooldown_regen_cryptic)
 	end,
 }
 steps.cryptic_cooldown_regen_loop = {
@@ -3722,11 +3936,6 @@ steps.cryptic_cooldown_regen_loop = {
 		end
 	end,
 }
-steps.combat_ability_use_prompt_cryptic = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.combat_ability_use_cryptic)
-	end,
-}
 steps.combat_ability_use_loop_cryptic = {
 	events = {
 		"tg_on_combat_ability",
@@ -3764,11 +3973,6 @@ steps.combat_ability_use_loop_cryptic = {
 		if current_scenario then
 			scenario_system:remove_scenario_buff(player.player_unit, "tg_player_remove_two_combat_ability_charge", t)
 		end
-	end,
-}
-steps.combat_ability_prompt_cryptic = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.combat_ability_cryptic_one_charge)
 	end,
 }
 steps.combat_ability_loop_cryptic = {
@@ -3940,7 +4144,6 @@ steps.combat_ability_loop_cryptic = {
 
 		local current_step_index = step_data.current_ability_charges_step_index
 		local current_step_data = step_data.ability_charges_step_data[current_step_index]
-		local explosion_template = event_data.explosion_template
 		local num_hit_units = event_data.num_hit_units
 		local hit_all_enemies = num_hit_units >= #current_step_data.enemies
 
@@ -3981,6 +4184,342 @@ steps.combat_ability_loop_cryptic = {
 
 		if current_step_data and current_step_data.buff_to_add then
 			scenario_system:remove_scenario_buff(player.player_unit, current_step_data.buff_to_add, t)
+		end
+	end,
+}
+steps.ability_loop_dauntless_prayer = {
+	start_func = function (scenario_system, player, scenario_data, step_data, t)
+		local bot_unit = scenario_data.bot_player.player_unit
+		local buff_extension = ScriptUnit.extension(bot_unit, "buff_system")
+
+		step_data.buff_extension = buff_extension
+
+		buff_extension:add_internally_controlled_buff("unkillable", t)
+	end,
+	condition_func = function (scenario_system, player, scenario_data, step_data, t)
+		local success = step_data.buff_extension:has_buff_using_buff_template("dauntless_prayer")
+
+		if success then
+			_set_objective_tracker_value("combat_ability_dauntless_prayer", 1, true)
+		end
+
+		return success
+	end,
+}
+steps.despawn_disabling_dog = {
+	start_func = function (scenario_system, player, scenario_data, step_data, t)
+		local hound = scenario_data.hound
+
+		_dissolve_unit(hound, t)
+	end,
+}
+steps.ability_loop_dauntless_syringe = {
+	start_func = function (scenario_system, player, scenario_data, step_data, t)
+		local bot_unit = scenario_data.bot_player.player_unit
+		local health_extension = ScriptUnit.extension(bot_unit, "health_system")
+
+		step_data.golden_health_at_start = health_extension:golden_health()
+		step_data.health_extension = health_extension
+	end,
+	condition_func = function (scenario_system, player, scenario_data, step_data, t)
+		local golden_health = step_data.health_extension:golden_health()
+
+		if golden_health > step_data.golden_health_at_start then
+			_set_objective_tracker_value("combat_ability_dauntless_syringe", 1, true)
+
+			return true
+		end
+
+		step_data.golden_health_at_start = math.min(golden_health, step_data.golden_health_at_start)
+
+		return false
+	end,
+}
+steps.ability_loop_dauntless_whip_grenade = {
+	events = {
+		"tg_on_attack_execute",
+	},
+	on_event = function (scenario_system, player, scenario_data, step_data, event_name, event_data)
+		if event_data.damage_profile.name == "dauntless_whip" then
+			step_data.num_whipped = step_data.num_whipped + 1
+
+			_set_objective_tracker_value("combat_ability_dauntless_whip", step_data.num_whipped, true)
+		end
+	end,
+	start_func = function (scenario_system, player, scenario_data, step_data, t)
+		step_data.enemies_with_grenade_debuff = {}
+		step_data.unique_grenade_debuff_count = 0
+
+		local reference_unit = scenario_system:get_directional_unit("arena_middle")
+
+		step_data.enemies = _spawn_enemies_relative_position_safe(scenario_system, player, reference_unit, "player_reset", t, DEFAULT_SPAWN_DURATION, DEFAULT_APPLY_MARKER, {
+			{
+				breed_name = "chaos_newly_infected",
+				relative_position = Vector3(-2, 2, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "renegade_melee",
+				relative_position = Vector3(0, 2, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "chaos_newly_infected",
+				relative_position = Vector3(2, 2, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "renegade_gunner",
+				relative_position = Vector3(-2, 0, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "chaos_ogryn_bulwark",
+				relative_position = Vector3(0, 0, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "renegade_gunner",
+				relative_position = Vector3(2, 0, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "renegade_executor",
+				relative_position = Vector3(-2, -2, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "chaos_newly_infected",
+				relative_position = Vector3(0, -2, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "renegade_executor",
+				relative_position = Vector3(2, -2, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "renegade_melee",
+				relative_position = Vector3(1, 1, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+		})
+		step_data.enemy_buffs = {}
+
+		local enemies = step_data.enemies
+
+		for i = 1, #enemies do
+			local enemy_health_ext = ScriptUnit.extension(enemies[i], "health_system")
+
+			enemy_health_ext:add_damage(enemy_health_ext:max_health() * 0.9)
+
+			local buff_ext = ScriptUnit.has_extension(enemies[i], "buff_system")
+			local _, idx = buff_ext:add_externally_controlled_buff("unkillable", t)
+
+			step_data.enemy_buffs[enemies[i]] = idx
+		end
+
+		step_data.num_whipped = 0
+	end,
+	condition_func = function (scenario_system, player, scenario_data, step_data, t)
+		local enemy_units = step_data.enemies
+		local num_unkillable_units = 0
+
+		for i = 1, #enemy_units do
+			local enemy_unit = enemy_units[i]
+			local enemy_buff_extension = ScriptUnit.has_extension(enemy_unit, "buff_system")
+
+			if enemy_buff_extension and enemy_buff_extension:has_buff_using_buff_template("unkillable") then
+				num_unkillable_units = num_unkillable_units + 1
+			end
+		end
+
+		local debuffed_enemies = step_data.enemies_with_grenade_debuff
+
+		for i = 1, #enemy_units do
+			local enemy_unit = enemy_units[i]
+
+			if HEALTH_ALIVE[enemy_unit] and not debuffed_enemies[enemy_unit] then
+				local enemy_buff_extension = ScriptUnit.has_extension(enemy_unit, "buff_system")
+
+				if enemy_buff_extension and enemy_buff_extension:has_buff_using_buff_template("dauntless_in_holy_vapor") then
+					debuffed_enemies[enemy_unit] = true
+					step_data.unique_grenade_debuff_count = math.min(step_data.unique_grenade_debuff_count + 1, TrainingGroundsObjectivesLookup.combat_ability_dauntless_holy_grenade.max_value)
+
+					_set_objective_tracker_value("combat_ability_dauntless_holy_grenade", step_data.unique_grenade_debuff_count, true)
+
+					if num_unkillable_units > 1 then
+						enemy_buff_extension:remove_externally_controlled_buff(step_data.enemy_buffs[enemy_unit])
+
+						step_data.enemy_buffs[enemy_unit] = nil
+						num_unkillable_units = num_unkillable_units - 1
+					end
+				end
+			end
+		end
+
+		local whip_done = step_data.num_whipped >= TrainingGroundsObjectivesLookup.combat_ability_dauntless_whip.max_value
+		local grenade_done = step_data.unique_grenade_debuff_count >= TrainingGroundsObjectivesLookup.combat_ability_dauntless_holy_grenade.max_value
+
+		return whip_done and grenade_done
+	end,
+	stop_func = function (scenario_system, player, scenario_data, step_data, t)
+		local enemies = step_data.enemies
+
+		for i = 1, #enemies do
+			local enemy_unit = enemies[i]
+
+			if step_data.enemy_buffs[enemy_unit] then
+				local buff_ext = ScriptUnit.has_extension(enemy_unit, "buff_system")
+
+				if buff_ext then
+					buff_ext:remove_externally_controlled_buff(step_data.enemy_buffs[enemy_unit])
+
+					step_data.enemy_buffs[enemy_unit] = nil
+				end
+			end
+
+			_dissolve_unit(enemies[i], t)
+		end
+	end,
+}
+steps.ability_loop_dauntless_banner_buff_drone = {
+	events = {
+		"tg_on_attack_execute",
+	},
+	start_func = function (scenario_system, player, scenario_data, step_data, t)
+		step_data.toughness_gained = 0
+		step_data.drone_affected_enemies = {}
+		step_data.drone_affected_count = 0
+
+		local reference_unit = scenario_system:get_directional_unit("arena_middle")
+
+		step_data.enemies = _spawn_enemies_relative_position_safe(scenario_system, player, reference_unit, "player_reset", t, DEFAULT_SPAWN_DURATION, DEFAULT_APPLY_MARKER, {
+			{
+				breed_name = "chaos_newly_infected",
+				relative_position = Vector3(-2, 2, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "renegade_melee",
+				relative_position = Vector3(0, 2, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "chaos_newly_infected",
+				relative_position = Vector3(2, 2, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "renegade_gunner",
+				relative_position = Vector3(-2, 0, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "chaos_ogryn_bulwark",
+				relative_position = Vector3(0, 0, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "renegade_gunner",
+				relative_position = Vector3(2, 0, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "renegade_executor",
+				relative_position = Vector3(-2, -2, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "chaos_newly_infected",
+				relative_position = Vector3(0, -2, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "renegade_executor",
+				relative_position = Vector3(2, -2, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+			{
+				breed_name = "renegade_melee",
+				relative_position = Vector3(1, 1, 0),
+				relative_look_direction = -Vector3.forward(),
+			},
+		})
+		step_data.enemy_buffs = {}
+
+		local enemies = step_data.enemies
+
+		for i = 1, #enemies do
+			local enemy_health_ext = ScriptUnit.extension(enemies[i], "health_system")
+
+			enemy_health_ext:add_damage(enemy_health_ext:max_health() * 0.7)
+
+			local buff_ext = ScriptUnit.has_extension(enemies[i], "buff_system")
+			local _, idx = buff_ext:add_externally_controlled_buff("unkillable", t)
+
+			step_data.enemy_buffs[enemies[i]] = idx
+
+			local perception_extension = ScriptUnit.extension(enemies[i], "perception_system")
+
+			perception_extension:set_perception_disabled(true)
+		end
+
+		local peer_id = Network.peer_id()
+		local bot_local_id = scenario_data.bot_local_id
+		local bot_player = Managers.player:player(peer_id, bot_local_id)
+		local perception_extension = ScriptUnit.extension(bot_player.player_unit, "perception_system")
+
+		perception_extension:set_perception_disabled(true)
+	end,
+	on_event = function (scenario_system, player, scenario_data, step_data, event_name, event_data)
+		local is_buff_drone = table.safe_get(event_data, "damage_profile", "name") == "dauntless_buff_drone"
+
+		if is_buff_drone then
+			local drone_affected_enemies = step_data.drone_affected_enemies
+			local enemy_unit = event_data.attacked_unit
+
+			if HEALTH_ALIVE[enemy_unit] and not drone_affected_enemies[enemy_unit] then
+				drone_affected_enemies[enemy_unit] = true
+				step_data.drone_affected_count = math.min(step_data.drone_affected_count + 1, TrainingGroundsObjectivesLookup.combat_ability_dauntless_buff_drone.max_value)
+
+				_set_objective_tracker_value("combat_ability_dauntless_buff_drone", step_data.drone_affected_count, true)
+			end
+		end
+	end,
+	condition_func = function (scenario_system, player, scenario_data, step_data, t)
+		local buff_extension = ScriptUnit.extension(player.player_unit, "buff_system")
+		local buffs = buff_extension and buff_extension:stat_buffs()
+		local buff_extra_flat = buffs and buffs.toughness_bonus_flat or 0
+
+		if buff_extra_flat > step_data.toughness_gained then
+			step_data.toughness_gained = buff_extra_flat
+
+			_set_objective_tracker_value("combat_ability_dauntless_banner", buff_extra_flat, true)
+		end
+
+		local banner_done = step_data.toughness_gained >= TrainingGroundsObjectivesLookup.combat_ability_dauntless_banner.max_value
+		local drone_done = step_data.drone_affected_count >= TrainingGroundsObjectivesLookup.combat_ability_dauntless_buff_drone.max_value
+
+		return banner_done and drone_done
+	end,
+	stop_func = function (scenario_system, player, scenario_data, step_data, t)
+		local enemies = step_data.enemies
+
+		for i = 1, #enemies do
+			local enemy_unit = enemies[i]
+
+			if step_data.enemy_buffs[enemy_unit] then
+				local buff_ext = ScriptUnit.has_extension(enemy_unit, "buff_system")
+
+				if buff_ext then
+					buff_ext:remove_externally_controlled_buff(step_data.enemy_buffs[enemy_unit])
+
+					step_data.enemy_buffs[enemy_unit] = nil
+				end
+			end
+
+			_dissolve_unit(enemies[i], t)
 		end
 	end,
 }
@@ -4564,16 +5103,6 @@ steps.generic_dissolve_scenario_enemies = {
 		end
 	end,
 }
-steps.weapon_special_prompt_chainsword = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.weapon_special_chainsword)
-	end,
-}
-steps.weapon_special_prompt_dual_shivs = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.weapon_special_dual_shivs)
-	end,
-}
 steps.use_dual_shivs_special_attack = {
 	events = {
 		"tg_on_attack_execute",
@@ -4629,36 +5158,6 @@ steps.use_dual_shivs_special_attack = {
 	end,
 	stop_func = function (scenario_system, player, scenario_data, step_data, t)
 		_dissolve_unit(step_data.enemy_unit, t)
-	end,
-}
-steps.weapon_special_prompt_forcesword = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.weapon_special_forcesword)
-	end,
-}
-steps.weapon_special_prompt_ogrynknife = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.weapon_special_ogrynknife)
-	end,
-}
-steps.weapon_special_prompt_powermaul_p3 = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.weapon_special_powermaul_p3)
-	end,
-}
-steps.m1_chain_attack_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.chain_attack)
-	end,
-}
-steps.chain_attack_heavy_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.chain_attack_heavy)
-	end,
-}
-steps.reviving_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.reviving)
 	end,
 }
 steps.reviving_spawn_bot = {
@@ -4817,16 +5316,6 @@ steps.reviving_wait_for_player_revival = {
 		return false
 	end,
 }
-steps.corruption_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.corruption)
-	end,
-}
-steps.health_station_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.health_station)
-	end,
-}
 steps.reviving_spawn_health_station = {
 	events = {
 		"tg_on_health_station_activated",
@@ -4935,11 +5424,6 @@ steps.reviving_cleanup = {
 		if scenario_data.health_station_unit then
 			Managers.state.unit_spawner:mark_for_deletion(scenario_data.health_station_unit)
 		end
-	end,
-}
-steps.healing_self_and_others_prompt = {
-	start_func = function (scenario_system, player, scenario_data, step_data, t)
-		_display_info(TrainingGroundsInfoLookup.healing_self_and_others)
 	end,
 }
 steps.healing_self_and_others_spawn_bot = {
@@ -5139,7 +5623,10 @@ steps.wait_for_full_ammo = {
 			step_data.ammo_once = true
 
 			_set_objective_tracker_value("healing_objective_4", 1, true)
-			_remove_objective_marker(scenario_data.placed_ammo_kit)
+
+			if ALIVE[scenario_data.placed_ammo_kit] then
+				_remove_objective_marker(scenario_data.placed_ammo_kit)
+			end
 		end
 
 		if #scenario_data.placed_units >= 1 then
@@ -5364,6 +5851,20 @@ steps.ensure_player_healthy = {
 		return true
 	end,
 }
+
+for step_name, func in pairs(table.shallow_copy(steps._condition)) do
+	steps._condition["not_" .. step_name] = function (...)
+		local original_condition_func = func(...).condition_func
+
+		return {
+			name = "not_" .. step_name,
+			condition_func = function (...)
+				return not original_condition_func(...)
+			end,
+		}
+	end
+end
+
 steps.condition_if = {}
 steps.condition_elseif = {}
 

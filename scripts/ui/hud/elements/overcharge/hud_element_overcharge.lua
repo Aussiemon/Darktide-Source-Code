@@ -27,6 +27,8 @@ HudElementOvercharge.init = function (self, parent, draw_layer, start_scale)
 	end
 
 	self._weapon_slots = weapon_slots
+	self._death_warning_alpha_multiplier = 0
+	self._side_by_side_anim_progress = 0
 end
 
 HudElementOvercharge.destroy = function (self, ui_renderer)
@@ -37,6 +39,7 @@ HudElementOvercharge.update = function (self, dt, t, ui_renderer, render_setting
 	HudElementOvercharge.super.update(self, dt, t, ui_renderer, render_settings, input_service)
 	self:_update_warp_charge(dt)
 	self:_update_overheat(dt)
+	self:_update_side_by_side(dt)
 end
 
 HudElementOvercharge._draw_widgets = function (self, dt, t, input_service, ui_renderer, render_settings)
@@ -254,6 +257,29 @@ HudElementOvercharge._update_visibility = function (self, dt, visible, previous_
 	end
 
 	return alpha_multiplier
+end
+
+HudElementOvercharge._update_side_by_side = function (self, dt)
+	local widgets_by_name = self._widgets_by_name
+	local warp_charge_widget = widgets_by_name.warp_charge
+	local overheat_widget = widgets_by_name.overheat
+	local both_visible = warp_charge_widget.visible and overheat_widget.visible
+	local settings = Definitions.side_by_side_settings
+	local previous_progress = self._side_by_side_anim_progress
+	local progress = self:_get_animation_progress(dt, previous_progress, both_visible, settings.anim_speed)
+
+	if progress == previous_progress then
+		return
+	end
+
+	self._side_by_side_anim_progress = progress
+
+	local offset_x = math.easeOutCubic(progress) * settings.offset_x
+
+	warp_charge_widget.offset[1] = -offset_x
+	warp_charge_widget.dirty = true
+	overheat_widget.offset[1] = offset_x
+	overheat_widget.dirty = true
 end
 
 HudElementOvercharge._animate_widget_warnings = function (self, widget, value_fraction, dt)

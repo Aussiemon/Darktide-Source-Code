@@ -1,7 +1,6 @@
 ﻿-- chunkname: @scripts/settings/ability/archetype_talents/talents/broker_talents.lua
 
 local BuffSettings = require("scripts/settings/buff/buff_settings")
-local ExplosionTemplates = require("scripts/settings/damage/explosion_templates")
 local DamageProfileTemplates = require("scripts/settings/damage/damage_profile_templates")
 local PlayerAbilities = require("scripts/settings/ability/player_abilities/player_abilities")
 local SpecialRulesSettings = require("scripts/settings/ability/special_rules_settings")
@@ -10,7 +9,6 @@ local talent_settings = TalentSettings.broker
 local stimm_talent_settings = TalentSettings.broker_stimm
 local special_rules = SpecialRulesSettings.special_rules
 local stat_buffs = BuffSettings.stat_buffs
-local proc_events = BuffSettings.proc_events
 local math_round = math.round
 
 math_round = math_round or function (value)
@@ -598,7 +596,6 @@ archetype_talents.talents = {
 	broker_blitz_flash_grenade = {
 		description = "loc_talent_broker_blitz_flash_grenade_desc",
 		display_name = "loc_talent_broker_blitz_flash_grenade",
-		hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 		icon = "content/ui/textures/icons/talents/broker/broker_talent_blitz_flash_grenade",
 		name = "",
 		format_values = {
@@ -640,7 +637,6 @@ archetype_talents.talents = {
 	broker_blitz_flash_grenade_improved = {
 		description = "loc_talent_broker_blitz_flash_grenade_improved_desc",
 		display_name = "loc_talent_broker_blitz_flash_grenade_improved",
-		hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 		icon = "content/ui/textures/icons/talents/broker/broker_talent_blitz_flash_grenade",
 		name = "",
 		format_values = {
@@ -668,7 +664,6 @@ archetype_talents.talents = {
 	broker_blitz_tox_grenade = {
 		description = "loc_talent_broker_blitz_tox_grenade_desc_02",
 		display_name = "loc_talent_broker_blitz_tox_grenade",
-		hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 		icon = "content/ui/textures/icons/talents/zealot_3/zealot_3_tactical",
 		name = "",
 		format_values = {
@@ -718,7 +713,6 @@ archetype_talents.talents = {
 	broker_blitz_missile_launcher = {
 		description = "loc_talent_broker_blitz_missile_launcher_desc",
 		display_name = "loc_talent_broker_blitz_missile_launcher",
-		hud_icon = "content/ui/materials/icons/abilities/throwables/default",
 		icon = "content/ui/textures/icons/talents/zealot/zealot_blitz_stun_grenade",
 		name = "",
 		format_values = {
@@ -771,6 +765,7 @@ archetype_talents.talents = {
 		coherency = {
 			buff_template_name = "broker_aura_gunslinger",
 			identifier = "broker_aura",
+			is_aura = true,
 			priority = 1,
 		},
 	},
@@ -797,6 +792,7 @@ archetype_talents.talents = {
 		coherency = {
 			buff_template_name = "broker_aura_gunslinger_improved",
 			identifier = "broker_aura",
+			is_aura = true,
 			priority = 1,
 		},
 	},
@@ -815,6 +811,7 @@ archetype_talents.talents = {
 		coherency = {
 			buff_template_name = "broker_coherency_melee_damage",
 			identifier = "broker_aura",
+			is_aura = true,
 			priority = 1,
 		},
 	},
@@ -833,6 +830,7 @@ archetype_talents.talents = {
 		coherency = {
 			buff_template_name = "broker_coherency_critical_chance",
 			identifier = "broker_aura",
+			is_aura = true,
 			priority = 1,
 		},
 	},
@@ -2850,39 +2848,6 @@ archetype_talents.talents = {
 			},
 			special_rule_name = {
 				special_rules.broker_keystone_adrenaline_junkie_restore_toughness,
-			},
-		},
-	},
-	broker_keystone_adrenaline_junkie_sub_6 = {
-		description = "loc_talent_broker_keystone_adrenaline_junkie_sub_6_desc",
-		display_name = "loc_talent_broker_keystone_adrenaline_junkie_sub_6",
-		name = "broker_keystone_adrenaline_junkie_sub_6",
-		format_values = {
-			adrenaline_frenzy = {
-				format_type = "loc_string",
-				value = "loc_talent_broker_keystone_adrenaline_junkie",
-			},
-			reduced_move_penalty = {
-				format_type = "percentage",
-				find_value = {
-					buff_template_name = "broker_keystone_adrenaline_junkie_proc",
-					find_value_type = "buff_template",
-					path = {
-						"conditional_stat_buffs",
-						stat_buffs.alternate_fire_movement_speed_reduction_modifier,
-					},
-				},
-				value_manipulation = function (value)
-					return (1 - value) * 100
-				end,
-			},
-		},
-		special_rule = {
-			identifier = {
-				"broker_keystone_adrenaline_junkie_no_movement_penalty",
-			},
-			special_rule_name = {
-				special_rules.broker_keystone_adrenaline_junkie_no_movement_penalty,
 			},
 		},
 	},

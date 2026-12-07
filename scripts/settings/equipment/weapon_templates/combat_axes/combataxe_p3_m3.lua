@@ -1,5 +1,6 @@
 ﻿-- chunkname: @scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m3.lua
 
+local ActionInputHierarchy = require("scripts/utilities/action/action_input_hierarchy")
 local ActionSweepSettings = require("scripts/settings/equipment/action_sweep_settings")
 local ArmorSettings = require("scripts/settings/damage/armor_settings")
 local BaseTemplateSettings = require("scripts/settings/equipment/weapon_templates/base_template_settings")
@@ -39,6 +40,31 @@ local weapon_template = {}
 
 weapon_template.action_inputs = table.clone(MeleeActionInputSetupMid.action_inputs)
 weapon_template.action_input_hierarchy = table.clone(MeleeActionInputSetupMid.action_input_hierarchy)
+
+local new_start_attack_action_transition = {
+	{
+		input = "attack_cancel",
+		transition = "base",
+	},
+	{
+		input = "light_attack",
+		transition = "base",
+	},
+	{
+		input = "heavy_attack",
+		transition = "base",
+	},
+	{
+		input = "wield",
+		transition = "base",
+	},
+	{
+		input = "block",
+		transition = "base",
+	},
+}
+
+ActionInputHierarchy.update_hierarchy_entry(weapon_template.action_input_hierarchy, "start_attack", new_start_attack_action_transition)
 
 local combat_axe_sweep_box = {
 	0.2,
@@ -194,7 +220,6 @@ weapon_template.actions = {
 		invalid_start_action_for_stat_calculation = true,
 		kind = "windup",
 		start_input = "start_attack",
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -239,6 +264,11 @@ weapon_template.actions = {
 			},
 			block = {
 				action_name = "action_block",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -445,7 +475,6 @@ weapon_template.actions = {
 		anim_event_3p = "attack_swing_charge_left",
 		kind = "windup",
 		start_input = "start_attack",
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -490,6 +519,11 @@ weapon_template.actions = {
 			},
 			block = {
 				action_name = "action_block",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -667,7 +701,6 @@ weapon_template.actions = {
 		anim_event_3p = "attack_swing_charge_right",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -712,6 +745,11 @@ weapon_template.actions = {
 			},
 			block = {
 				action_name = "action_block",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -889,7 +927,6 @@ weapon_template.actions = {
 		anim_event_3p = "attack_swing_charge_left",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -934,6 +971,11 @@ weapon_template.actions = {
 			},
 			block = {
 				action_name = "action_block",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -1035,7 +1077,6 @@ weapon_template.actions = {
 		anim_event_3p = "attack_swing_charge_right",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -1080,6 +1121,11 @@ weapon_template.actions = {
 			},
 			block = {
 				action_name = "action_block",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -1430,16 +1476,7 @@ weapon_template.fx_sources = {
 	_sweep = "fx_sweep",
 }
 weapon_template.crosshair = {
-	crosshair_type_func = function (condition_func_params)
-		local inventory_slot_component = condition_func_params and condition_func_params.inventory_slot_component
-		local special_active = inventory_slot_component and inventory_slot_component.special_active
-
-		if special_active then
-			return "dot_special"
-		end
-
-		return "dot"
-	end,
+	crosshair_type = "dot",
 }
 weapon_template.hit_marker_type = "center"
 weapon_template.keywords = {
@@ -1741,7 +1778,7 @@ weapon_template.weapon_card_data = {
 		icon = "special_attack",
 	},
 }
-weapon_template.special_action_name = "action_special_activate"
+weapon_template.special_action_name = "action_left_heavy_special"
 
 weapon_template.action_inspect_3p_screen_ui_validation = function (wielded_slot_id, item, current_action, current_action_name, player)
 	return current_action_name == "action_inspect_3p"

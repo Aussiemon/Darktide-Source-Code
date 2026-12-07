@@ -4,6 +4,7 @@ local archetype_names = table.enum(unpack({
 	"adamant",
 	"broker",
 	"cryptic",
+	"dauntless",
 	"ogryn",
 	"psyker",
 	"veteran",
@@ -17,6 +18,7 @@ local ui_selection_order = {
 	archetype_names.adamant,
 	archetype_names.broker,
 	archetype_names.cryptic,
+	archetype_names.dauntless,
 }
 local ui_selection_order_lookup = {}
 

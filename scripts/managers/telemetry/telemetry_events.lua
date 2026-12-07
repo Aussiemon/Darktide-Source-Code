@@ -1244,6 +1244,15 @@ TelemetryEvents.player_entered_fork_path = function (self, player, fork_id, path
 	self._manager:register_event(event)
 end
 
+TelemetryEvents.client_mission_pinning_data = function (self, player, number_of_pins)
+	local event = TelemetryEvent:new(SOURCE, player:telemetry_subject(), "client_mission_pinning_data", self:_session_from_player(player))
+
+	event:set_data({
+		num_pins = number_of_pins,
+	})
+	self._manager:register_event(event)
+end
+
 TelemetryEvents.fixed_update_missed_inputs_report = function (self, reports)
 	for player, report in pairs(reports) do
 		local entries = report.entries
@@ -1342,8 +1351,9 @@ TelemetryEvents.memory_usage = function (self, tag)
 		allocators = Application.memory_telemetry(to_track)
 
 		for _, allocator in ipairs(allocators) do
-			allocator.peak = string.format("%d", allocator.peak)
+			allocator.used = string.format("%d", allocator.used)
 			allocator.total = string.format("%d", allocator.total)
+			allocator.peak = string.format("%d", allocator.peak)
 		end
 	end
 
@@ -1432,6 +1442,28 @@ TelemetryEvents.eor_session_stats_toggled = function (self, player, opened)
 
 	event:set_data({
 		opened = opened,
+	})
+	self._manager:register_event(event)
+end
+
+TelemetryEvents.custom_controller_binding_changed = function (self, alias_name, device_type, old_key, new_key, loc_key)
+	local event = self:_create_event("updated_custom_controller_rebind")
+
+	event:set_data({
+		alias_name = alias_name,
+		device_type = device_type,
+		old_key = old_key,
+		new_key = new_key,
+		loc_key = loc_key,
+	})
+	self._manager:register_event(event)
+end
+
+TelemetryEvents.custom_controller_binding_reset = function (self, device_type)
+	local event = self:_create_event("updated_custom_controller_reset")
+
+	event:set_data({
+		device_type = device_type,
 	})
 	self._manager:register_event(event)
 end

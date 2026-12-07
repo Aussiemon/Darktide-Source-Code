@@ -9,33 +9,33 @@ local CheckProcFunctions = require("scripts/settings/buff/helper_functions/check
 local CoherencyUtils = require("scripts/extension_systems/coherency/coherency_utils")
 local DamageProfileTemplates = require("scripts/settings/damage/damage_profile_templates")
 local DamageSettings = require("scripts/settings/damage/damage_settings")
+local Dodge = require("scripts/extension_systems/character_state_machine/character_states/utilities/dodge")
 local EffectTemplates = require("scripts/settings/fx/effect_templates")
 local Explosion = require("scripts/utilities/attack/explosion")
 local ExplosionTemplates = require("scripts/settings/damage/explosion_templates")
 local FixedFrame = require("scripts/utilities/fixed_frame")
 local Health = require("scripts/utilities/health")
-local HordesBuffsData = require("scripts/settings/buff/hordes_buffs/hordes_buffs_data")
 local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
 local PowerLevelSettings = require("scripts/settings/damage/power_level_settings")
 local PushAttack = require("scripts/utilities/attack/push_attack")
+local ReloadStates = require("scripts/extension_systems/weapon/utilities/reload_states")
 local SpecialRulesSettings = require("scripts/settings/ability/special_rules_settings")
 local Sprint = require("scripts/extension_systems/character_state_machine/character_states/utilities/sprint")
+local Stamina = require("scripts/utilities/attack/stamina")
 local Suppression = require("scripts/utilities/attack/suppression")
+local SweepStickyness = require("scripts/utilities/action/sweep_stickyness")
 local TalentSettings = require("scripts/settings/talent/talent_settings")
 local Toughness = require("scripts/utilities/toughness/toughness")
 local WeaponTemplate = require("scripts/utilities/weapon/weapon_template")
-local Stamina = require("scripts/utilities/attack/stamina")
-local SweepStickyness = require("scripts/utilities/action/sweep_stickyness")
-local Dodge = require("scripts/extension_systems/character_state_machine/character_states/utilities/dodge")
 local attack_results = AttackSettings.attack_results
 local attack_types = AttackSettings.attack_types
+local buff_categories = BuffSettings.buff_categories
 local damage_efficiencies = AttackSettings.damage_efficiencies
 local damage_types = DamageSettings.damage_types
-local buff_categories = BuffSettings.buff_categories
 local keywords = BuffSettings.keywords
 local proc_events = BuffSettings.proc_events
-local stat_buffs = BuffSettings.stat_buffs
 local special_rules = SpecialRulesSettings.special_rules
+local stat_buffs = BuffSettings.stat_buffs
 local DEFAULT_POWER_LEVEL = PowerLevelSettings.default_power_level
 local talent_settings = TalentSettings.zealot
 local talent_settings_2 = TalentSettings.zealot_2
@@ -635,7 +635,7 @@ local function _martyrdom_update_func(template_data, template_context, dt, t)
 
 	if health_extension then
 		local max_wounds = health_extension:max_wounds()
-		local max_health = health_extension:max_health()
+		local max_health = health_extension:wound_max_health()
 		local damage_taken = health_extension:damage_taken()
 		local permanent_damage_taken = health_extension:permanent_damage_taken()
 		local current_wounds = Health.calculate_num_segments(math.max(damage_taken, permanent_damage_taken), max_health, max_wounds)
@@ -767,7 +767,6 @@ local max_dist_sqaured = max_dist * max_dist
 local out_of_combat_time = talent_settings_3.passive_1.duration
 local buff_removal_interval_time = talent_settings_3.passive_1.buff_removal_time_modifier
 local toughness_on_max_stacks = talent_settings_3.passive_1.toughness_on_max_stacks
-local toughness_on_max_stacks_small = talent_settings_3.passive_1.toughness_on_max_stacks_small
 local toughness_over_time = talent_settings_3.passive_1.toughness_over_time
 local _fanatic_rage_add_stack
 
@@ -927,6 +926,7 @@ templates.zealot_fanatic_rage_buff = {
 	max_stacks = 1,
 	predicted = false,
 	refresh_duration_on_stack = true,
+	skip_tactical_overlay = true,
 	duration = out_of_combat_time,
 	stat_buffs = {
 		[stat_buffs.critical_strike_chance] = talent_settings_3.passive_1.crit_chance,
@@ -972,9 +972,6 @@ templates.zealot_fanatic_rage_buff = {
 	player_effects = {
 		on_screen_effect = "content/fx/particles/screenspace/screen_zealot_preacher_rage",
 	},
-	related_talents = {
-		"zealot_fanatic_rage",
-	},
 }
 templates.zealot_fanatic_rage_shared = {
 	class_name = "buff",
@@ -1000,9 +997,6 @@ templates.zealot_fanatic_rage_shared = {
 templates.zealot_preacher_damage_vs_disgusting = {
 	class_name = "buff",
 	predicted = false,
-	keywords = {
-		keywords.zealot_toughness,
-	},
 	stat_buffs = {
 		[stat_buffs.disgustingly_resilient_damage] = talent_settings_3.passive_2.damage_vs_disgusting,
 		[stat_buffs.resistant_damage] = talent_settings_3.passive_2.damage_vs_resistant,
@@ -1541,7 +1535,6 @@ templates.zealot_toughness_regen_in_melee = {
 
 		local initial_percentage_toughness = talent_settings.zealot_toughness_in_melee.initial_percentage_toughness
 		local percentage_toughness_per_enemy = talent_settings.zealot_toughness_in_melee.percentage_toughness_per_enemy
-		local percentage_toughness_per_monster = talent_settings.zealot_toughness_in_melee.percentage_toughness_per_enemy
 		local max_percentage_toughness = talent_settings.zealot_toughness_in_melee.max_percentage_toughness
 		local monster_count = talent_settings.zealot_toughness_in_melee.monster_count
 		local player_unit = template_context.unit
@@ -2226,6 +2219,7 @@ templates.zealot_bled_enemies_take_more_damage_effect = {
 	refresh_duration_on_stack = true,
 	duration = talent_settings.zealot_bled_enemies_take_more_damage.duration,
 	max_stacks = talent_settings.zealot_bled_enemies_take_more_damage.max_stacks,
+	max_stacks_cap = talent_settings.zealot_bled_enemies_take_more_damage.max_stacks,
 	stat_buffs = {
 		[stat_buffs.damage_taken_multiplier] = talent_settings.zealot_bled_enemies_take_more_damage.damage_taken_multiplier,
 	},
@@ -3742,8 +3736,9 @@ templates.zealot_recuperate_a_portion_of_damage_taken = {
 	},
 	check_proc_func = function (params, template_data, template_context)
 		local victim_unit = params.attacked_unit
+		local health_damage_amount = params.damage_amount
 
-		return victim_unit == template_context.unit
+		return victim_unit == template_context.unit and health_damage_amount > 0
 	end,
 	start_func = function (template_data, template_context)
 		local duration = talent_settings_2.defensive_3.duration
@@ -3899,9 +3894,6 @@ templates.zealot_stacking_melee_damage_effect = {
 		"zealot_hits_grant_stacking_damage",
 	},
 }
-
-local external_properties = {}
-
 templates.zealot_passive_replenish_throwing_knives_from_melee_kills = {
 	class_name = "proc_buff",
 	predicted = false,
@@ -3941,8 +3933,6 @@ templates.zealot_passive_replenish_throwing_knives_from_melee_kills = {
 			local num_charges_restored = talent_settings_2.throwing_knives.melee_kill_refill_amount
 
 			ability_extension:restore_ability_charge("grenade_ability", num_charges_restored)
-
-			external_properties.indicator_type = "zealot_throwing_knives"
 		end
 	end,
 }
@@ -4424,7 +4414,7 @@ templates.zealot_more_power_when_low_on_stamina = {
 
 		template_data.base_stamina_template = base_stamina_template
 
-		local current_stamina, max_stamina = Stamina.current_and_max_value(unit, stamina_component, base_stamina_template)
+		Stamina.current_and_max_value(unit, stamina_component, base_stamina_template)
 	end,
 	duration_func = function (template_data, template_context)
 		local current_percent = template_data.current_percent or 1
@@ -4689,6 +4679,7 @@ templates.zealot_reload_from_melee = {
 		local unit = template_context.unit
 		local unit_data_extension = ScriptUnit.extension(unit, "unit_data_system")
 
+		template_data.visual_loadout_extension = ScriptUnit.extension(unit, "visual_loadout_system")
 		template_data.inventory_slot_secondary_component = unit_data_extension:write_component("slot_secondary")
 		template_data.ammo_pool = 0
 	end,
@@ -4713,6 +4704,13 @@ templates.zealot_reload_from_melee = {
 		Ammo.transfer_from_reserve_to_clip(inventory_slot_secondary_component, ammo_restored)
 
 		template_data.ammo_pool = template_data.ammo_pool - ammo_restored
+
+		local weapon_template = template_data.visual_loadout_extension:weapon_template_from_slot("slot_secondary")
+		local reload_template = weapon_template.reload_template
+
+		if reload_template then
+			ReloadStates.reset(reload_template, inventory_slot_secondary_component)
+		end
 	end,
 	related_talents = {
 		"zealot_reload_from_melee",
@@ -4822,8 +4820,8 @@ local function _resist_death_heal(on_kill, template_data, template_context)
 
 	local current_wounds = template_data.health_extension:num_wounds()
 	local max_wounds = template_data.health_extension:max_wounds()
-	local permanent_missing_wounds = max_wounds - current_wounds
-	local current_health_percent = template_data.health_extension:current_health_percent()
+	local wound_max_health = template_data.health_extension:wound_max_health()
+	local current_health_percent = (wound_max_health - template_data.health_extension:damage_taken()) / wound_max_health
 	local health_per_wound = 1 / max_wounds
 	local current_health_wound = math.floor(current_health_percent / health_per_wound) + 1
 	local next_wound = math.clamp(current_health_wound, 0, current_wounds)
@@ -4837,7 +4835,7 @@ local function _resist_death_heal(on_kill, template_data, template_context)
 
 	heal_percent = math.min(max_percent - current_health_percent, heal_percent)
 
-	local total_health = template_data.health_extension:max_health()
+	local total_health = wound_max_health
 	local healing_amount = heal_percent * total_health
 
 	template_data.healed_amount = template_data.healed_amount + healing_amount
@@ -4889,7 +4887,7 @@ templates.zealot_resist_death_heal = {
 			return
 		end
 
-		local max_health = health_extension:max_health()
+		local max_health = health_extension:wound_max_health()
 		local heal_percentage = math.round(template_data.healed_amount / max_health)
 		local player_unit_spawn_manager = Managers.state.player_unit_spawn
 		local player = player_unit_spawn_manager:owner(unit)
@@ -4945,9 +4943,9 @@ templates.zealot_resist_death_heal_leech = {
 
 		Managers.stats:record_private("hook_zealot_health_leeched_during_resist_death", player, heal_percentage)
 
-		local leech = talent_settings.zealot_resist_death_subnodes.leech
+		local resist_death_leech = talent_settings.zealot_resist_death_subnodes.leech
 		local damage_dealt = params.damage
-		local health_per_kill = damage_dealt * leech
+		local health_per_kill = damage_dealt * resist_death_leech
 
 		if params.attack_type == attack_types.melee then
 			template_data.heal_amount = template_data.heal_amount + health_per_kill * melee_multiplier
@@ -4957,8 +4955,8 @@ templates.zealot_resist_death_heal_leech = {
 	end,
 }
 
-local leech = talent_settings.zealot_resist_death_subnodes.leech
-local melee_multiplier = talent_settings.zealot_resist_death_subnodes.melee_multiplier
+local resist_death_leech = talent_settings.zealot_resist_death_subnodes.leech
+local resist_death_melee_multiplier = talent_settings.zealot_resist_death_subnodes.melee_multiplier
 
 templates.zealot_resist_death_leech = {
 	class_name = "proc_buff",
@@ -4980,10 +4978,10 @@ templates.zealot_resist_death_leech = {
 		end
 
 		local damage_dealt = params.damage
-		local health_per_kill = damage_dealt * leech
+		local health_per_kill = damage_dealt * resist_death_leech
 
 		if params.attack_type == attack_types.melee then
-			template_data.heal_amount = template_data.heal_amount + health_per_kill * melee_multiplier
+			template_data.heal_amount = template_data.heal_amount + health_per_kill * resist_death_melee_multiplier
 		else
 			template_data.heal_amount = template_data.heal_amount + health_per_kill
 		end
@@ -5156,7 +5154,7 @@ templates.zealot_resist_death_temp = {
 	},
 }
 
-local num_slices = 10
+local RESIST_DEATH_NUM_SLICES = 10
 
 templates.zealot_resist_death_recuperate = {
 	allow_proc_while_active = true,
@@ -5176,8 +5174,9 @@ templates.zealot_resist_death_recuperate = {
 		end
 
 		local victim_unit = params.attacked_unit
+		local health_damage_amount = params.damage_amount
 
-		return victim_unit == template_context.unit
+		return victim_unit == template_context.unit and health_damage_amount > 0
 	end,
 	start_func = function (template_data, template_context)
 		local duration = talent_settings.zealot_resist_death_subnodes.recuperate_duration
@@ -5187,7 +5186,7 @@ templates.zealot_resist_death_recuperate = {
 		template_data.last_update_t = 0
 		template_data.damage_pool = {}
 
-		for i = 1, num_slices do
+		for i = 1, RESIST_DEATH_NUM_SLICES do
 			local damage_pool_slice = {
 				current_damage = 0,
 				ticks = 0,
@@ -5204,7 +5203,7 @@ templates.zealot_resist_death_recuperate = {
 
 		damage_amount = damage_amount * recuperate_percentage
 
-		for i = 1, num_slices do
+		for i = 1, RESIST_DEATH_NUM_SLICES do
 			local slice = damage_pool[i]
 
 			if slice.ticks == 0 then
@@ -5243,7 +5242,7 @@ templates.zealot_resist_death_recuperate = {
 			local active = false
 			local total_heal = 0
 
-			for i = 1, num_slices do
+			for i = 1, RESIST_DEATH_NUM_SLICES do
 				local slice = damage_pool[i]
 				local ticks = slice.ticks
 

@@ -72,7 +72,7 @@ HudElementCrosshair.init = function (self, parent, draw_layer, start_scale, defi
 	event_manager:register(self, "event_update_crosshair_enabled", "event_update_crosshair_enabled")
 	event_manager:register(self, "event_update_hit_indicator_enabled", "event_update_hit_indicator_enabled")
 	event_manager:register(self, "event_update_hit_indicator_duration", "event_update_hit_indicator_duration")
-	event_manager:register(self, "event_update_dot_special_crosshair", "event_update_dot_special_crosshair")
+	event_manager:register(self, "event_update_dot_special_crosshair_enabled", "event_update_dot_special_crosshair_enabled")
 
 	local save_manager = Managers.save
 
@@ -84,7 +84,7 @@ HudElementCrosshair.init = function (self, parent, draw_layer, start_scale, defi
 		self._crosshair_enabled = account_data.interface_settings.crosshair_enabled
 		self._hit_indicator_enabled = account_data.interface_settings.hit_indicator_enabled
 		self._hit_indicator_duration = account_data.interface_settings.hit_indicator_duration
-		self._dot_special_crosshair = account_data.interface_settings.dot_special_crosshair_enabled
+		self._dot_special_crosshair_enabled = account_data.interface_settings.dot_special_crosshair_enabled
 	end
 end
 
@@ -97,7 +97,7 @@ HudElementCrosshair.destroy = function (self, ui_renderer)
 	event_manager:unregister(self, "event_update_crosshair_enabled")
 	event_manager:unregister(self, "event_update_hit_indicator_enabled")
 	event_manager:unregister(self, "event_update_hit_indicator_duration")
-	event_manager:unregister(self, "event_update_dot_special_crosshair")
+	event_manager:unregister(self, "event_update_dot_special_crosshair_enabled")
 	HudElementCrosshair.super.destroy(self, ui_renderer)
 end
 
@@ -150,8 +150,8 @@ HudElementCrosshair.event_update_crosshair_enabled = function (self, value)
 	self:_sync_active_crosshair(crosshair_settings)
 end
 
-HudElementCrosshair.event_update_dot_special_crosshair = function (self, value)
-	self._dot_special_crosshair = value
+HudElementCrosshair.event_update_dot_special_crosshair_enabled = function (self, value)
+	self._dot_special_crosshair_enabled = value
 
 	local crosshair_settings = self:_crosshair_settings()
 
@@ -289,8 +289,25 @@ HudElementCrosshair.update = function (self, dt, t, ui_renderer, render_settings
 
 		if update_function then
 			local draw_hit_indicator = self._hit_indicator_enabled
+			local show_dot_special_crosshair = false
+			local player_extensions = self._parent:player_extensions()
 
-			update_function(self, ui_renderer, self._widget, template, crosshair_settings, dt, t, draw_hit_indicator)
+			if player_extensions then
+				local unit_data_extension = player_extensions.unit_data
+				local inventory_read_component = unit_data_extension:read_component("inventory")
+				local wielded_slot = inventory_read_component.wielded_slot
+				local slot_type = slot_configuration[wielded_slot].slot_type
+
+				if slot_type == "weapon" then
+					local weapon_extension = player_extensions.weapon
+					local condition_func_params = weapon_extension:condition_func_params(wielded_slot)
+
+					show_dot_special_crosshair = self._dot_special_crosshair_enabled and condition_func_params.inventory_slot_component.special_active
+					show_dot_special_crosshair = show_dot_special_crosshair and not crosshair_settings.suppress_weapon_special_indicator
+				end
+			end
+
+			update_function(self, ui_renderer, self._widget, template, crosshair_settings, dt, t, draw_hit_indicator, show_dot_special_crosshair)
 		end
 	end
 end
@@ -339,8 +356,8 @@ HudElementCrosshair._get_current_crosshair_type = function (self, crosshair_sett
 
 		if player_extensions then
 			local unit_data_extension = player_extensions.unit_data
-			local inventory_comp = unit_data_extension:read_component("inventory")
-			local wielded_slot = inventory_comp.wielded_slot
+			local inventory_read_component = unit_data_extension:read_component("inventory")
+			local wielded_slot = inventory_read_component.wielded_slot
 			local slot_type = slot_configuration[wielded_slot].slot_type
 			local crosshair_type_func = crosshair_settings.crosshair_type_func
 
@@ -366,10 +383,6 @@ HudElementCrosshair._get_current_crosshair_type = function (self, crosshair_sett
 	end
 
 	if self._forced_dot_crosshair and (not crosshair_type or crosshair_type == "none") then
-		crosshair_type = "dot"
-	end
-
-	if not self._dot_special_crosshair and crosshair_type == "dot_special" then
 		crosshair_type = "dot"
 	end
 

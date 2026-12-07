@@ -178,7 +178,6 @@ weapon_template.actions = {
 		chain_anim_event_3p = "attack_swing_charge_down_left",
 		kind = "windup",
 		start_input = "start_attack",
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -257,6 +256,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_toggle_special",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -469,7 +473,6 @@ weapon_template.actions = {
 		anim_event_3p = "attack_swing_charge_down",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -548,6 +551,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_toggle_special",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -762,7 +770,6 @@ weapon_template.actions = {
 		chain_anim_event_3p = "attack_swing_charge_down",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -841,6 +848,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_toggle_special",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -968,7 +980,6 @@ weapon_template.actions = {
 		anim_event_3p = "attack_swing_charge_down_right",
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -1047,6 +1058,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_toggle_special",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)
@@ -1263,7 +1279,6 @@ weapon_template.actions = {
 		invalid_start_action_for_stat_calculation = true,
 		kind = "windup",
 		start_input = nil,
-		stop_input = "attack_cancel",
 		total_time = 3,
 		action_movement_curve = {
 			{
@@ -1342,6 +1357,11 @@ weapon_template.actions = {
 			},
 			special_action = {
 				action_name = "action_toggle_special",
+			},
+		},
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "heavy_attack",
 			},
 		},
 		anim_end_event_condition_func = function (unit, data, end_reason)

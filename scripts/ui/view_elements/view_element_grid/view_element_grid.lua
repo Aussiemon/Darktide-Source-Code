@@ -62,7 +62,7 @@ ViewElementGrid.init = function (self, parent, draw_layer, start_scale, optional
 			local gui = self._ui_grid_renderer.gui
 			local gui_retained = self._ui_grid_renderer.gui_retained
 			local resource_renderer_name = self._unique_id
-			local material_name = "content/ui/materials/render_target_masks/ui_render_target_straight_blur"
+			local material_name = self._menu_settings.render_target_material or "content/ui/materials/render_target_masks/ui_render_target_straight_blur"
 
 			self._ui_resource_renderer = Managers.ui:create_renderer(resource_renderer_name, world, true, gui, gui_retained, material_name)
 		else
@@ -270,7 +270,7 @@ ViewElementGrid._setup_grid_gui = function (self, optional_world)
 	local gui = self._ui_grid_renderer.gui
 	local gui_retained = self._ui_grid_renderer.gui_retained
 	local resource_renderer_name = self._unique_id
-	local material_name = "content/ui/materials/render_target_masks/ui_render_target_straight_blur"
+	local material_name = self._menu_settings.render_target_material or "content/ui/materials/render_target_masks/ui_render_target_straight_blur"
 
 	self._ui_resource_renderer = ui_manager:create_renderer(resource_renderer_name, world, true, gui, gui_retained, material_name)
 end

@@ -10,6 +10,10 @@ PromiseContainer.init = function (self)
 end
 
 PromiseContainer.destroy = function (self)
+	if not self._alive_handle.is_alive then
+		return
+	end
+
 	self._alive_handle.is_alive = false
 
 	for promise, _ in pairs(self._promises) do

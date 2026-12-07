@@ -1,6 +1,5 @@
 ﻿-- chunkname: @scripts/ui/view_elements/view_element_wintrack/view_element_wintrack_definitions.lua
 
-local ScrollbarPassTemplates = require("scripts/ui/pass_templates/scrollbar_pass_templates")
 local ButtonPassTemplates = require("scripts/ui/pass_templates/button_pass_templates")
 local UIFontSettings = require("scripts/managers/ui/ui_font_settings")
 local UISoundEvents = require("scripts/settings/ui/ui_sound_events")

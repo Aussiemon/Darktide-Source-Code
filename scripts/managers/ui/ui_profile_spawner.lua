@@ -41,6 +41,23 @@ for ii = 1, #COMPANION_COSMETIC_SLOTS do
 	end
 end
 
+local function _local_rotation_matching_world(unit, node, world_rotation)
+	local parent_node = Unit.scene_graph_parent(unit, node)
+
+	if not parent_node then
+		return world_rotation
+	end
+
+	return Quaternion.multiply(world_rotation, Quaternion.inverse(Unit.world_rotation(unit, parent_node)))
+end
+
+local function _set_preview_item_facing(item_unit, item, world_rotation)
+	local node_name = item.rotation_node_on_preview
+	local node = node_name and Unit.has_node(item_unit, node_name) and Unit.node(item_unit, node_name) or 1
+
+	Unit.set_local_rotation(item_unit, node, _local_rotation_matching_world(item_unit, node, world_rotation))
+end
+
 local function _companion_attach_node(unit_3p)
 	local companion_attach_node = unit_3p and Unit.has_node(unit_3p, "ap_companion") and Unit.node(unit_3p, "ap_companion")
 
@@ -578,6 +595,13 @@ UIProfileSpawner.cb_on_single_slot_item_loaded = function (self, slot_id, item, 
 	local profile_loader = use_loader_version and loading_profile_data.profile_loader or character_spawn_data.profile_loader
 	local profile = use_loader_version and loading_profile_data.profile or character_spawn_data.profile
 	local loadout = profile.loadout
+	local current_item = loadout[slot_id]
+	local current_item_name = current_item and current_item.name
+	local item_name = item and item.name
+
+	if current_item_name ~= item_name then
+		return
+	end
 
 	loadout[slot_id] = item
 
@@ -651,6 +675,10 @@ UIProfileSpawner._sync_profile_changes = function (self)
 						else
 							changed_slots[slot_id] = item
 						end
+					elseif item == equipped_item and loaded_item_name and loaded_item_name ~= item_name then
+						self._single_item_profile_loader:unload_slot(slot_id)
+
+						loading_items[slot_id] = nil
 					end
 				end
 			end
@@ -1009,7 +1037,7 @@ UIProfileSpawner._equip_item_for_spawned_character = function (self, slot_id, it
 		end
 
 		local deform_override_items = {}
-		local profile_wrap_deform_override_item_name = PlayerCharacterBody.wrap_deform_item_name_from_profile(profile)
+		local profile_wrap_deform_override_item_name = PlayerCharacterBody.body_wrap_deform_item_name(profile)
 
 		if profile_wrap_deform_override_item_name then
 			deform_override_items[#deform_override_items + 1] = profile_wrap_deform_override_item_name
@@ -1021,10 +1049,12 @@ UIProfileSpawner._equip_item_for_spawned_character = function (self, slot_id, it
 		for _, parent_slot_name in pairs(parent_slot_names) do
 			local parent_slot_unit_3p = slots[parent_slot_name].unit_3p
 			local parent_item = slots[parent_slot_name].item
-			local parent_item_deform_override_items = parent_item and parent_item.deform_override_items or {}
+			local profile_face_wrap_deform_override_item_names = PlayerCharacterBody.face_wrap_deform_item_names(item, profile)
 
-			for _, deform_override_item in pairs(parent_item_deform_override_items) do
-				deform_override_items[#deform_override_items + 1] = deform_override_item
+			if profile_face_wrap_deform_override_item_names then
+				for jj = 1, #profile_face_wrap_deform_override_item_names do
+					deform_override_items[#deform_override_items + 1] = profile_face_wrap_deform_override_item_names[jj]
+				end
 			end
 
 			if parent_slot_unit_3p then
@@ -1045,16 +1075,34 @@ UIProfileSpawner._equip_item_for_spawned_character = function (self, slot_id, it
 			end
 		end
 
-		local item_deform_override_items = item.deform_override_items or {}
+		local profile_face_wrap_deform_override_item_names = PlayerCharacterBody.face_wrap_deform_item_names(item, profile)
 
-		for _, deform_override_item in pairs(item_deform_override_items) do
-			deform_override_items[#deform_override_items + 1] = deform_override_item
+		if profile_face_wrap_deform_override_item_names then
+			for ii = 1, #profile_face_wrap_deform_override_item_names do
+				deform_override_items[#deform_override_items + 1] = profile_face_wrap_deform_override_item_names[ii]
+			end
 		end
 
 		equipment_component:equip_item(parent_unit_3p, nil, slot, display_item, nil, deform_override_items, breed_name, nil, nil, companion_unit_3p)
 
+		local is_cinematic_view = character_spawn_data.is_cinematic_view
+		local optional_unlink_item_on_inventory_preview = display_item.optional_unlink_item_on_inventory_preview
+
+		if not is_cinematic_view and optional_unlink_item_on_inventory_preview then
+			World.unlink_unit(self._world, slot.unit_3p, true)
+			Unit.disable_animation_state_machine(slot.unit_3p)
+
+			local player_position = Unit.world_position(unit_3p, 1)
+
+			Unit.set_local_position(slot.unit_3p, 1, player_position)
+		end
+
+		if display_item.rotate_with_player_on_preview then
+			_set_preview_item_facing(slot.unit_3p, item, Unit.world_rotation(unit_3p, 1))
+		end
+
 		if slot_dependency_items then
-			equipment_component:equip_slot_dependencies(slots, slot_equip_order, slot_dependency_items, deform_override_items, breed_name, unit_3p, nil, companion_unit_3p)
+			equipment_component:equip_slot_dependencies(profile, slots, slot_equip_order, slot_dependency_items, deform_override_items, unit_3p, nil, companion_unit_3p)
 		end
 
 		if parent_item_unit then
@@ -1151,6 +1199,8 @@ UIProfileSpawner._spawn_character_profile = function (self, profile, profile_loa
 	local equipment_component = EquipmentComponent:new(self._world, self._item_definitions, self._unit_spawner, unit_3p, nil, nil, self._force_highest_lod_step, true)
 	local slots = equipment_component.initialize_equipment(gear_slots, breed_settings, slot_options)
 	local slot_equip_order = PlayerCharacterConstants.slot_equip_order
+	local reference_name = self._reference_name
+	local is_cinematic_view = string.find(reference_name, "MissionIntroView", 1, true) or string.find(reference_name, "EndView", 1, true) or string.find(reference_name, "CutsceneCharacterExtension", 1, true) or string.find(reference_name, "LobbyView", 1, true)
 	local equipped_items = {}
 
 	for ii = 1, #slot_equip_order do
@@ -1196,7 +1246,7 @@ UIProfileSpawner._spawn_character_profile = function (self, profile, profile_loa
 
 			if not skip_slot then
 				local deform_override_items = {}
-				local profile_wrap_deform_override_item_name = PlayerCharacterBody.wrap_deform_item_name_from_profile(profile)
+				local profile_wrap_deform_override_item_name = PlayerCharacterBody.body_wrap_deform_item_name(profile)
 
 				if profile_wrap_deform_override_item_name then
 					deform_override_items[#deform_override_items + 1] = profile_wrap_deform_override_item_name
@@ -1209,10 +1259,12 @@ UIProfileSpawner._spawn_character_profile = function (self, profile, profile_loa
 					local parent_slot = slots[parent_slot_name]
 					local parent_slot_unit_3p = parent_slot and parent_slot.unit_3p
 					local parent_item = parent_slot and parent_slot.item
-					local parent_item_deform_override_items = parent_item and parent_item.deform_override_items or {}
+					local profile_face_wrap_deform_override_item_names = PlayerCharacterBody.face_wrap_deform_item_names(item, profile)
 
-					for _, deform_override_item in pairs(parent_item_deform_override_items) do
-						deform_override_items[#deform_override_items + 1] = deform_override_item
+					if profile_face_wrap_deform_override_item_names then
+						for jj = 1, #profile_face_wrap_deform_override_item_names do
+							deform_override_items[#deform_override_items + 1] = profile_face_wrap_deform_override_item_names[jj]
+						end
 					end
 
 					if parent_slot_unit_3p then
@@ -1232,13 +1284,30 @@ UIProfileSpawner._spawn_character_profile = function (self, profile, profile_loa
 					end
 				end
 
-				local item_deform_override_items = item.deform_override_items or {}
+				local profile_face_wrap_deform_override_item_names = PlayerCharacterBody.face_wrap_deform_item_names(item, profile)
 
-				for _, deform_override_item in pairs(item_deform_override_items) do
-					deform_override_items[#deform_override_items + 1] = deform_override_item
+				if profile_face_wrap_deform_override_item_names then
+					for jj = 1, #profile_face_wrap_deform_override_item_names do
+						deform_override_items[#deform_override_items + 1] = profile_face_wrap_deform_override_item_names[jj]
+					end
 				end
 
 				equipment_component:equip_item(parent_unit_3p, nil, slot, display_item, nil, deform_override_items, breed_name, nil, nil, companion_unit_3p)
+
+				local optional_unlink_item_on_inventory_preview = display_item.optional_unlink_item_on_inventory_preview
+
+				if not is_cinematic_view and optional_unlink_item_on_inventory_preview then
+					World.unlink_unit(self._world, slot.unit_3p, true)
+					Unit.disable_animation_state_machine(slot.unit_3p)
+
+					local player_position = Unit.world_position(unit_3p, 1)
+
+					Unit.set_local_position(slot.unit_3p, 1, player_position)
+				end
+
+				if display_item.rotate_with_player_on_preview then
+					_set_preview_item_facing(slot.unit_3p, item, Unit.world_rotation(unit_3p, 1))
+				end
 			end
 		end
 
@@ -1296,6 +1365,7 @@ UIProfileSpawner._spawn_character_profile = function (self, profile, profile_loa
 		companion_rotation = self._loading_profile_data.companion_data.original_rotation,
 		companion_ignore = companion_ignore,
 		companion_attach_to_character = companion_attach_to_character,
+		is_cinematic_view = is_cinematic_view,
 	}
 
 	self._character_spawn_data = character_spawn_data
@@ -1484,6 +1554,20 @@ UIProfileSpawner._update_input_rotation = function (self, dt)
 	end
 
 	Unit.set_local_rotation(unit_3p, 1, character_rotation)
+
+	local slots = character_spawn_data.slots
+	local is_cinematic_view = character_spawn_data.is_cinematic_view
+
+	if not is_cinematic_view then
+		for _, slot in pairs(slots) do
+			local item_unit = slot.unit_3p
+			local item = slot.item
+
+			if item_unit and item and item.rotate_with_player_on_preview then
+				_set_preview_item_facing(item_unit, item, Unit.world_rotation(unit_3p, 1))
+			end
+		end
+	end
 end
 
 UIProfileSpawner._update_auto_rotation = function (self, dt, t)

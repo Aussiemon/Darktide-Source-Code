@@ -156,7 +156,8 @@ ViewElementMissionBoardObjectivesInfo._update_mission_objective_info_panel = fun
 		if has_circumstance then
 			local category = mission.category
 			local is_story = parent.is_campaign_mission and parent:is_campaign_mission(mission)
-			local unlock_data = parent.get_mission_unlock_data and parent:get_mission_unlock_data(mission.map, category, mission.campaign)
+			local campaign = parent.selected_campaign_id and parent:selected_campaign_id() or mission.campaign
+			local unlock_data = parent.get_mission_unlock_data and parent:get_mission_unlock_data(mission.map, category, campaign)
 			local circumstance = mission.circumstance
 			local circumstance_template = CircumstanceTemplates[circumstance]
 			local circumstance_ui_data = circumstance_template and circumstance_template.ui
@@ -168,8 +169,12 @@ ViewElementMissionBoardObjectivesInfo._update_mission_objective_info_panel = fun
 
 				if unlock_data and unlock_data.unlocked then
 					title = circumstance_ui_data and Localize(circumstance_ui_data.display_name) or "n/a"
-					sub_title = ""
-				elseif unlock_data and unlock_data.unlocked == false then
+
+					local campaign_settings = CampaignSettings[unlock_data.campaign]
+					local show_campaign_name = campaign_settings and campaign_settings.show_name_in_objective_tab
+
+					sub_title = show_campaign_name and Localize(campaign_settings.display_name) or ""
+				else
 					title = Localize("loc_redacted_generic")
 					sub_title = ""
 				end
@@ -194,15 +199,23 @@ ViewElementMissionBoardObjectivesInfo._update_mission_objective_info_panel = fun
 			local title_text_color = is_story and story_mission_colors.selected_color or MissionBoardSettings.adjust_color(Styles.colors.theme_colors.circumstance, 1)
 
 			style.objectives_panel_title.text_color = title_text_color
-			style.objectives_panel_title.horizontal_alignment = "left"
-			style.objectives_panel_title.vertical_alignment = "center"
-			style.objectives_panel_title.text_horizontal_alignment = "left"
-			style.objectives_panel_title.text_vertical_alignment = "center"
-			style.objectives_panel_title.offset = {
-				68,
-				0,
-				5,
-			}
+
+			if is_story then
+				style.objectives_panel_sub_title.text_color = table.shallow_copy(story_mission_colors.corner_color)
+			end
+
+			if sub_title == "" then
+				style.objectives_panel_title.horizontal_alignment = "left"
+				style.objectives_panel_title.vertical_alignment = "center"
+				style.objectives_panel_title.text_horizontal_alignment = "left"
+				style.objectives_panel_title.text_vertical_alignment = "center"
+				style.objectives_panel_title.offset = {
+					68,
+					0,
+					5,
+				}
+			end
+
 			tab_idx = tab_idx + 1
 		end
 
@@ -330,7 +343,8 @@ ViewElementMissionBoardObjectivesInfo._update_mission_objective_info = function 
 				local circumstance = mission.circumstance
 				local circumstance_template = CircumstanceTemplates[circumstance]
 				local circumstance_ui_data = circumstance_template and circumstance_template.ui
-				local unlock_data = parent.get_mission_unlock_data and parent:get_mission_unlock_data(mission.map, category, mission.campaign)
+				local campaign = parent.selected_campaign_id and parent:selected_campaign_id() or mission.campaign
+				local unlock_data = parent.get_mission_unlock_data and parent:get_mission_unlock_data(mission.map, category, campaign)
 				local circumstance_description = "???"
 
 				if is_story then

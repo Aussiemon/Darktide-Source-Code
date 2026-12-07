@@ -504,27 +504,72 @@ local widget_definitions = {
 		original_text = Utf8.upper(Localize("loc_character_creator_continue")),
 	}),
 }
-local archetype_option_frame_definition = UIWidget.create_definition({
-	{
-		pass_type = "texture",
-		style_id = "frame",
-		value = "content/ui/materials/base/ui_default_base",
-		value_id = "frame",
-		style = {
-			hdr = true,
-			horizontal_alignment = "left",
-			vertical_alignment = "bottom",
-			offset = {
-				0,
-				0,
-				2,
-			},
-			material_values = {
-				texture_map = ClassSelectionViewSettings.archetype_frames_textures.mid_1.texture,
+
+local function _create_archetype_option_left_or_right_frame_definition(left_or_right)
+	return UIWidget.create_definition({
+		{
+			pass_type = "texture",
+			style_id = "frame",
+			value = "content/ui/materials/base/ui_default_base",
+			value_id = "frame",
+			style = {
+				hdr = true,
+				horizontal_alignment = "left",
+				vertical_alignment = "bottom",
+				offset = {
+					0,
+					0,
+					2,
+				},
+				material_values = {
+					texture_map = ClassSelectionViewSettings.archetype_frames_textures[left_or_right].texture,
+				},
 			},
 		},
-	},
-}, "archetype_options", nil, ClassSelectionViewSettings.archetype_frames_textures.mid_1.size)
+		{
+			pass_type = "texture",
+			style_id = "candles",
+			value_id = "candles",
+			value = "content/ui/materials/effects/class_selection/character_creator_top_candles_" .. left_or_right,
+			style = {
+				hdr = true,
+				horizontal_alignment = "left",
+				vertical_alignment = "bottom",
+				offset = {
+					0,
+					0,
+					3,
+				},
+			},
+		},
+	}, "archetype_options", nil, ClassSelectionViewSettings.archetype_frames_textures[left_or_right].size)
+end
+
+local archetype_option_frame_definitions = {
+	left = _create_archetype_option_left_or_right_frame_definition("left"),
+	right = _create_archetype_option_left_or_right_frame_definition("right"),
+	mid = UIWidget.create_definition({
+		{
+			pass_type = "texture",
+			style_id = "frame",
+			value = "content/ui/materials/base/ui_default_base",
+			value_id = "frame",
+			style = {
+				hdr = true,
+				horizontal_alignment = "left",
+				vertical_alignment = "bottom",
+				offset = {
+					0,
+					0,
+					2,
+				},
+				material_values = {
+					texture_map = ClassSelectionViewSettings.archetype_frames_textures.mid_1.texture,
+				},
+			},
+		},
+	}, "archetype_options", nil, ClassSelectionViewSettings.archetype_frames_textures.mid_1.size),
+}
 local archetype_option_definition = UIWidget.create_definition({
 	{
 		content_id = "hotspot",
@@ -610,6 +655,48 @@ local archetype_selection_definition = {
 			style = ClassSelectionViewFontStyle.select_style,
 		},
 	}, "archetype_option"),
+	left_candles = UIWidget.create_definition({
+		{
+			pass_type = "texture",
+			style_id = "candles_left",
+			value = "content/ui/materials/effects/class_selection/character_creator_top_candles_left",
+			value_id = "candles_left",
+			style = {
+				hdr = true,
+				horizontal_alignment = "center",
+				vertical_alignment = "top",
+				offset = {
+					0,
+					0,
+					4,
+				},
+			},
+		},
+	}, "archetype_options", nil, {
+		234,
+		420,
+	}),
+	right_candles = UIWidget.create_definition({
+		{
+			pass_type = "texture",
+			style_id = "candles_left",
+			value = "content/ui/materials/effects/class_selection/character_creator_top_candles_right",
+			value_id = "candles_left",
+			style = {
+				hdr = true,
+				horizontal_alignment = "center",
+				vertical_alignment = "top",
+				offset = {
+					0,
+					0,
+					4,
+				},
+			},
+		},
+	}, "archetype_options", nil, {
+		234,
+		420,
+	}),
 }
 local legend_inputs = {
 	{
@@ -681,7 +768,7 @@ return {
 	legend_inputs = legend_inputs,
 	widget_definitions = widget_definitions,
 	scenegraph_definition = scenegraph_definition,
-	archetype_option_frame_definition = archetype_option_frame_definition,
+	archetype_option_frame_definitions = archetype_option_frame_definitions,
 	archetype_option_definition = archetype_option_definition,
 	archetype_selection_definition = archetype_selection_definition,
 	animations = animations,

@@ -21,7 +21,7 @@ DemolitionSynchronizerExtension.init = function (self, extension_init_context, u
 	self._segment_end_delay = 0
 end
 
-DemolitionSynchronizerExtension.setup_from_component = function (self, objective_name, total_segments, shuffle_segments, lock_last_segment, stage_end_delay, segment_end_delay, auto_start)
+DemolitionSynchronizerExtension.setup_from_component = function (self, objective_name, total_segments, shuffle_segments, lock_last_segment, stage_end_delay, segment_end_delay, auto_start, override_group_locality)
 	self._objective_name = objective_name
 	self._total_segments = total_segments
 	self._shuffle_segments = shuffle_segments
@@ -29,7 +29,7 @@ DemolitionSynchronizerExtension.setup_from_component = function (self, objective
 	self._stage_end_delay = stage_end_delay
 	self._segment_end_delay = segment_end_delay
 	self._auto_start = auto_start
-	self._group_id = self._mission_objective_system:register_objective_synchronizer(objective_name, self._unit)
+	self._group_id = self._mission_objective_system:register_objective_synchronizer(objective_name, self._unit, override_group_locality)
 end
 
 DemolitionSynchronizerExtension.hot_join_sync = function (self, sender, channel)

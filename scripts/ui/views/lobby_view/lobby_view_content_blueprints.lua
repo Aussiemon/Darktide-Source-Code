@@ -301,7 +301,7 @@ blueprints.talent = {
 		{
 			pass_type = "texture",
 			style_id = "frame_selected_talent",
-			value = "content/ui/materials/frames/talents/circular_frame_selected",
+			value = "content/ui/materials/frames/talents/nodes/circular_frame_selected",
 			value_id = "frame_selected_talent",
 			style = {
 				horizontal_alignment = "center",
@@ -345,6 +345,7 @@ blueprints.talent = {
 		content.frame_selected_talent = entry.node_type_settings.selected_material
 		content.loadout_id = entry.loadout_id
 		content.icon = entry.loadout.icon
+		content.hotspot.disabled = entry.loadout.talent and entry.loadout.talent.is_dummy_ability or false
 	end,
 }
 

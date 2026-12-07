@@ -27,6 +27,7 @@ chaos_poxwalker_bomber.death = {
 	force_instant_ragdoll = "boolean",
 	fuse_timer = "number",
 	herding_template_name = "string",
+	hit_actor_index = "number",
 	hit_during_death = "boolean",
 	hit_zone_name = "string",
 	is_dead = "boolean",

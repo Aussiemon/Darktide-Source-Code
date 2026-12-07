@@ -510,9 +510,9 @@ CompanionServoSkullAbility.start_shooting_ability = function (companion_unit, ta
 	local ability_percentage_consumed = talent_settings.servo_skull_shooting_tagging.capacitance
 	local current_buff_duration_left_percent = companion_buff_extension:buff_duration_progress(buff_name)
 	local percent_cost = 1 - current_buff_duration_left_percent
-	local total_cooldown_cost = ability_percentage_consumed * percent_cost
+	local total_resource_percent_cost = ability_percentage_consumed * percent_cost
 
-	ability_extension:consume_ability_charge_percentage("combat_ability", total_cooldown_cost)
+	ability_extension:consume_ability_charge_percentage("combat_ability", total_resource_percent_cost)
 
 	local t = Managers.time:time("gameplay")
 

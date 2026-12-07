@@ -27,7 +27,7 @@ local TOUGHNESS_BROKEN_ATTACK_INTENSITIES = {
 local Damage = {}
 local _trigger_player_hurt_vo
 
-Damage.deal_damage = function (unit, breed_or_nil, attacking_unit, attacking_unit_owner_unit, attack_result, attack_type, damage_profile, damage, permanent_damage, tougness_damage, hit_actor, attack_direction, hit_zone_name, herding_template_or_nil, is_critical_strike, damage_type, hit_world_position_or_nil, wounds_shape_or_nil, instakill, damage_absorbed)
+Damage.deal_damage = function (unit, breed_or_nil, attacking_unit, attacking_unit_owner_unit, attack_result, attack_type, damage_profile, damage, permanent_damage, tougness_damage, hit_actor, attack_direction, hit_zone_name, herding_template_or_nil, is_critical_strike, damage_type, hit_world_position_or_nil, wounds_shape_or_nil, instakill, damage_absorbed, remaining_golden_health, absorbed_golden_health)
 	local health_extension = ScriptUnit.extension(unit, "health_system")
 	local toughness_extension = ScriptUnit.has_extension(unit, "toughness_system")
 	local was_alive = health_extension:is_alive()
@@ -116,9 +116,13 @@ Damage.deal_damage = function (unit, breed_or_nil, attacking_unit, attacking_uni
 		end
 	end
 
+	if health_extension and absorbed_golden_health > 0 then
+		health_extension:remove_golden_health(absorbed_golden_health)
+	end
+
 	local attacked_unit_keywords = buff_extension and buff_extension:keywords()
 	local current_health_damage = health_extension:damage_taken()
-	local max_health = health_extension:max_health()
+	local max_health = health_extension.max_health_after_damage and health_extension:max_health_after_damage(damage, permanent_damage) or health_extension:max_health()
 	local remaining_health = max_health - current_health_damage - damage
 	local will_die = remaining_health <= 0
 
@@ -272,7 +276,15 @@ Damage.deal_damage = function (unit, breed_or_nil, attacking_unit, attacking_uni
 		end
 
 		if is_minion and (was_alive or is_dying) then
-			MinionDeath.die(unit, attacking_unit_owner_unit, attack_direction, hit_zone_name, damage_profile, attack_type, herding_template_or_nil, is_critical_strike, damage_type)
+			local hit_actor_index
+
+			if hit_actor then
+				local _, actor_index = Actor.unit(hit_actor)
+
+				hit_actor_index = actor_index
+			end
+
+			MinionDeath.die(unit, attacking_unit_owner_unit, attack_direction, hit_actor_index, hit_zone_name, damage_profile, attack_type, herding_template_or_nil, is_critical_strike, damage_type)
 		elseif is_player then
 			local unit_data_extension = ScriptUnit.has_extension(unit, "unit_data_system")
 			local character_state_component = unit_data_extension:read_component("character_state")

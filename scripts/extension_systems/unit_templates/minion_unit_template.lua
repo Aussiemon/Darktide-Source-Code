@@ -267,6 +267,7 @@ local minion_unit_template = {
 				breed = breed,
 				seed = boss_seed,
 				start_depleted = start_depleted,
+				grudge_marks_config = init_data.optional_grudge_marks_config,
 			})
 		end
 

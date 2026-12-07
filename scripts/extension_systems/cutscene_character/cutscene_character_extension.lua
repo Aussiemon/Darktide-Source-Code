@@ -220,6 +220,18 @@ CutsceneCharacterExtension.assign_player_loadout = function (self, player_unique
 	local mission_template = self._mission_template
 	local face_state_machine_key = mission_template and mission_template.face_state_machine_key
 
+	if cinematic_name == CinematicSceneSettings.CINEMATIC_NAMES.intro_abc then
+		local loadout = profile.loadout
+
+		if loadout then
+			for slot_name, item in pairs(loadout) do
+				if item and item.ignore_item_on_mission_intro then
+					self._profile_spawner:ignore_slot(slot_name)
+				end
+			end
+		end
+	end
+
 	self._profile = profile
 
 	self._profile_spawner:spawn_profile(profile, position, rotation, scale, state_machine, animation_event, face_state_machine_key, face_animation_event, force_highest_mip, disable_hair_state_machine, unit, ignore_state_machine, profile_spawner_companion_data)

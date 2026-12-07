@@ -276,6 +276,7 @@ local function generate_base_template(buff_name, validate_target_func, hud_icon_
 			self_use_if_no_target = false,
 			sprint_ready_up_time = 0.4,
 			start_input = "use_ally",
+			team_notification = true,
 			total_time = 1.2,
 			uninterruptible = true,
 			use_time = 0.1,

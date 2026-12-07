@@ -7,7 +7,7 @@ TalentsService.init = function (self, backend_interface)
 	self._backend_interface = backend_interface
 end
 
-local function _set_backend_response_success(player, extra_data)
+local function _set_backend_response_success(player, ...)
 	local peer_id = player:peer_id()
 	local local_player_id = player:local_player_id()
 	local connection_manager = Managers.connection
@@ -20,7 +20,7 @@ local function _set_backend_response_success(player, extra_data)
 		connection_manager:send_rpc_server("rpc_notify_profile_changed", local_player_id)
 	end
 
-	return extra_data
+	return ...
 end
 
 local function _set_talents_backend_response_fail(result)
@@ -33,7 +33,7 @@ local function _set_talents_backend_response_fail(result)
 	end
 end
 
-TalentsService.set_talents_v2 = function (self, player, talent_info, specialization_talent_info)
+local function _set_talents_for_character(backend, character_id, talent_info, specialization_talent_info)
 	if talent_info then
 		talent_info.packed_talents = TalentLayoutParser.pack_backend_data(talent_info.layout, talent_info.node_tiers)
 	end
@@ -42,11 +42,23 @@ TalentsService.set_talents_v2 = function (self, player, talent_info, specializat
 		specialization_talent_info.packed_talents = TalentLayoutParser.pack_backend_data(specialization_talent_info.layout, specialization_talent_info.node_tiers)
 	end
 
-	local character_id = player:character_id()
-	local backend = self._backend_interface.characters
-	local promise = backend:set_talents_v2(character_id, talent_info, specialization_talent_info)
+	return backend.characters:set_talents_v2(character_id, talent_info, specialization_talent_info)
+end
+
+TalentsService.set_talents_v2 = function (self, player, character_id, talent_info, specialization_talent_info)
+	local promise = _set_talents_for_character(self._backend_interface, character_id, talent_info, specialization_talent_info)
 
 	promise:next(callback(_set_backend_response_success, player), _set_talents_backend_response_fail):catch(function (err)
+		_set_talents_backend_response_fail(err)
+	end)
+
+	return promise
+end
+
+TalentsService.set_talents_for_character = function (self, character_id, talent_info, specialization_talent_info)
+	local promise = _set_talents_for_character(self._backend_interface, character_id, talent_info, specialization_talent_info)
+
+	promise:next(nil, _set_talents_backend_response_fail):catch(function (err)
 		_set_talents_backend_response_fail(err)
 	end)
 

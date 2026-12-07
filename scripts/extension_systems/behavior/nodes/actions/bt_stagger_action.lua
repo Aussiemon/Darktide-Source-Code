@@ -136,6 +136,23 @@ BtStaggerAction.enter = function (self, unit, breed, blackboard, scratchpad, act
 	MinionShield.init_block_timings(scratchpad, action_data, stagger_anim, t)
 
 	scratchpad.anim_driven_locomotion_disabled = false
+
+	if stagger_component.staggered_by_melee_push then
+		scratchpad.was_staggered_by_melee_push = true
+		scratchpad.melee_push_attacker_unit = stagger_component.attacker_unit
+
+		local melee_push_stagger_duration = action_data.melee_push_stagger_duration
+
+		if melee_push_stagger_duration and not scratchpad.melee_push_stagger_end_t then
+			scratchpad.melee_push_stagger_end_t = t + melee_push_stagger_duration
+		end
+	end
+
+	local melee_push_stagger_end_t = scratchpad.melee_push_stagger_end_t
+
+	if melee_push_stagger_end_t then
+		scratchpad.stagger_time = math.min(scratchpad.stagger_time, melee_push_stagger_end_t)
+	end
 end
 
 BtStaggerAction.init_values = function (self, blackboard)
@@ -231,6 +248,10 @@ BtStaggerAction.leave = function (self, unit, breed, blackboard, scratchpad, act
 	local health_extension = ScriptUnit.extension(unit, "health_system")
 
 	health_extension:set_hit_mass(scratchpad.original_hit_mass)
+
+	if destroy then
+		scratchpad.was_staggered_by_melee_push = nil
+	end
 end
 
 BtStaggerAction.run = function (self, unit, breed, blackboard, scratchpad, action_data, dt, t)

@@ -2,21 +2,42 @@
 
 local Definitions = require("scripts/ui/hud/elements/player_ability_handler/hud_element_player_ability_handler_definitions")
 local HudElementPlayerAbility = require("scripts/ui/hud/elements/player_ability/hud_element_player_ability")
+local HudElementPlayerAbilityResourceBar = require("scripts/ui/hud/elements/player_ability/hud_element_player_ability_resource_bar")
+local HudElementAbilityResourceBarSettings = require("scripts/ui/hud/elements/player_ability/hud_element_player_ability_resource_bar_settings")
+local HudElementPlayerAbilityResourceCrosshairBar = require("scripts/ui/hud/elements/player_ability/hud_element_player_ability_resource_crosshair_bar")
 local HudElementPlayerSlotItemAbility = require("scripts/ui/hud/elements/player_ability/hud_element_player_slot_item_ability")
 local HudElementPlayerAbilityHandlerSettings = require("scripts/ui/hud/elements/player_ability_handler/hud_element_player_ability_handler_settings")
 local PlayerCharacterConstants = require("scripts/settings/player_character/player_character_constants")
 local ability_configuration = PlayerCharacterConstants.ability_configuration
 local HudElementPlayerAbilityHandler = class("HudElementPlayerAbilityHandler", "HudElementBase")
 
+local function _dauntless_crosshair_bar_enabled()
+	local save_manager = Managers.save
+	local account_data = save_manager and save_manager:account_data()
+	local interface_settings = account_data and account_data.interface_settings
+	local enabled = interface_settings and interface_settings.dauntless_ability_resource_crosshair_bar_enabled
+
+	return enabled == nil or enabled
+end
+
 HudElementPlayerAbilityHandler.init = function (self, parent, draw_layer, start_scale)
 	HudElementPlayerAbilityHandler.super.init(self, parent, draw_layer, start_scale, Definitions)
 
 	self._parent = parent
 	self._instance_data_tables = {}
+	self._ability_resource_bar_instance_data_tables = {}
 	self._slot_names_array = self:_setup_slot_name_list()
 	self._num_slots = 0
 	self._max_slots = #self._slot_names_array
 	self._scan_delay = HudElementPlayerAbilityHandlerSettings.scan_delay
+	self._scan_delay_duration = 0
+	self._ability_resource_bar_crosshair_enabled = _dauntless_crosshair_bar_enabled()
+
+	self:_register_event("event_update_dauntless_crosshair_bar_enabled", "event_update_dauntless_crosshair_bar_enabled")
+end
+
+HudElementPlayerAbilityHandler.event_update_dauntless_crosshair_bar_enabled = function (self, enabled)
+	self._ability_resource_bar_crosshair_enabled = enabled
 	self._scan_delay_duration = 0
 end
 
@@ -40,6 +61,8 @@ HudElementPlayerAbilityHandler._player_scan = function (self, ui_renderer)
 	local player = parent:player()
 	local instance_data_tables = self._instance_data_tables
 	local num_slots = 0
+	local should_show_ability_resource_bar = false
+	local ability_resource_bar_instance_data_tables = self._ability_resource_bar_instance_data_tables
 	local extensions = parent:player_extensions()
 	local ability_extension = extensions.ability
 	local equipped_abilities = ability_extension:equipped_abilities()
@@ -51,9 +74,14 @@ HudElementPlayerAbilityHandler._player_scan = function (self, ui_renderer)
 	if is_player_alive then
 		for ability_id, ability_settings in pairs(equipped_abilities) do
 			local slot_id = ability_configuration[ability_id]
+
+			should_show_ability_resource_bar = should_show_ability_resource_bar or ability_settings.show_ability_resource_bar
+
 			local setup_settings = setup_settings_by_slot[slot_id]
 			local has_scenegraph = setup_settings ~= nil
 			local should_show = has_scenegraph
+
+			should_show = should_show and (not setup_settings.requires_ability_settings_flag or ability_settings.show_in_ability_hud) and not ability_settings.hide_in_ability_hud
 
 			if should_show then
 				local hud_icon = ability_settings.hud_icon
@@ -89,6 +117,7 @@ HudElementPlayerAbilityHandler._player_scan = function (self, ui_renderer)
 							definition_path = definition_path,
 						}
 
+						data.is_empty = ability_settings.show_empty_in_ability_hud
 						instance_data_tables[ability_id] = data
 						data.instance = HudElementPlayerAbility:new(parent, draw_layer, scale, data)
 					end
@@ -98,6 +127,37 @@ HudElementPlayerAbilityHandler._player_scan = function (self, ui_renderer)
 
 				num_slots = num_slots + 1
 			end
+		end
+
+		local use_ability_resource_crosshair_bar = self._ability_resource_bar_crosshair_enabled
+		local current_resource_bar_data = ability_resource_bar_instance_data_tables.combat_ability
+		local current_ability_resource_bar_style_changed = current_resource_bar_data and current_resource_bar_data.uses_crosshair_bar ~= use_ability_resource_crosshair_bar
+
+		if current_ability_resource_bar_style_changed then
+			current_resource_bar_data.instance:destroy(ui_renderer)
+
+			ability_resource_bar_instance_data_tables.combat_ability = nil
+			force_alignment_update = true
+		end
+
+		if should_show_ability_resource_bar and not ability_resource_bar_instance_data_tables.combat_ability then
+			local data = {
+				ability_type = "combat_ability",
+				player = player,
+				uses_crosshair_bar = use_ability_resource_crosshair_bar,
+			}
+			local resource_bar_class = use_ability_resource_crosshair_bar and HudElementPlayerAbilityResourceCrosshairBar or HudElementPlayerAbilityResourceBar
+
+			data.instance = resource_bar_class:new(parent, draw_layer, scale, data)
+			ability_resource_bar_instance_data_tables.combat_ability = data
+			force_alignment_update = true
+		elseif not should_show_ability_resource_bar and ability_resource_bar_instance_data_tables.combat_ability then
+			local instance = ability_resource_bar_instance_data_tables.combat_ability.instance
+
+			instance:destroy(ui_renderer)
+
+			ability_resource_bar_instance_data_tables.combat_ability = nil
+			force_alignment_update = true
 		end
 
 		local unit_data = extensions.unit_data
@@ -195,7 +255,46 @@ HudElementPlayerAbilityHandler.set_scenegraph_position = function (self, scenegr
 	end
 end
 
+HudElementPlayerAbilityHandler._is_showing_bottom_resource_bar = function (self)
+	local resource_bar_data = self._ability_resource_bar_instance_data_tables.combat_ability
+
+	return resource_bar_data ~= nil and not resource_bar_data.uses_crosshair_bar
+end
+
+HudElementPlayerAbilityHandler._align_abilities_under_resource_bar = function (self)
+	local ui_scenegraph = self._ui_scenegraph
+	local sorted_data = {}
+
+	for _, data in pairs(self._instance_data_tables) do
+		sorted_data[#sorted_data + 1] = data
+	end
+
+	table.sort(sorted_data, function (a, b)
+		return ui_scenegraph[a.scenegraph_id].position[1] < ui_scenegraph[b.scenegraph_id].position[1]
+	end)
+
+	local bar_center_x = HudElementAbilityResourceBarSettings.position_offset[1] - HudElementAbilityResourceBarSettings.area_size[1] * 0.5
+	local spacing = HudElementPlayerAbilityHandlerSettings.resource_bar_ability_spacing
+	local num_abilities = #sorted_data
+
+	for i = 1, num_abilities do
+		local data = sorted_data[i]
+		local scenegraph_settings = ui_scenegraph[data.scenegraph_id]
+		local slot_width = scenegraph_settings.size[1]
+		local center_x = bar_center_x + (i - (num_abilities + 1) * 0.5) * spacing
+		local x = center_x + slot_width * 0.5
+
+		data.instance:set_scenegraph_position("slot", x, scenegraph_settings.position[2], nil, "right", scenegraph_settings.vertical_alignment)
+	end
+end
+
 HudElementPlayerAbilityHandler._align_abilities = function (self)
+	if self:_is_showing_bottom_resource_bar() then
+		self:_align_abilities_under_resource_bar()
+
+		return
+	end
+
 	local ui_scenegraph = self._ui_scenegraph
 	local instance_data_tables = self._instance_data_tables
 
@@ -222,7 +321,16 @@ HudElementPlayerAbilityHandler.destroy = function (self, ui_renderer)
 		instance:destroy(ui_renderer)
 	end
 
+	local ability_resource_bar_instance_data_tables = self._ability_resource_bar_instance_data_tables
+
+	for _, data in pairs(ability_resource_bar_instance_data_tables) do
+		local instance = data.instance
+
+		instance:destroy(ui_renderer)
+	end
+
 	self._instance_data_tables = nil
+	self._ability_resource_bar_instance_data_tables = nil
 
 	HudElementPlayerAbilityHandler.super.destroy(self, ui_renderer)
 end
@@ -237,12 +345,26 @@ HudElementPlayerAbilityHandler.set_visible = function (self, visible, ui_rendere
 			instance:set_visible(visible, ui_renderer, use_retained_mode)
 		end
 	end
+
+	for id, data in pairs(self._ability_resource_bar_instance_data_tables) do
+		local instance = data.instance
+
+		if instance.set_visible then
+			instance:set_visible(visible, ui_renderer, use_retained_mode)
+		end
+	end
 end
 
 HudElementPlayerAbilityHandler.on_resolution_modified = function (self)
 	HudElementPlayerAbilityHandler.super.on_resolution_modified(self)
 
 	for _, data in pairs(self._instance_data_tables) do
+		local instance = data.instance
+
+		instance:on_resolution_modified()
+	end
+
+	for id, data in pairs(self._ability_resource_bar_instance_data_tables) do
 		local instance = data.instance
 
 		instance:on_resolution_modified()
@@ -267,12 +389,24 @@ HudElementPlayerAbilityHandler.update = function (self, dt, t, ui_renderer, rend
 
 		instance:update(dt, t, ui_renderer, render_settings, input_service)
 	end
+
+	for id, data in pairs(self._ability_resource_bar_instance_data_tables) do
+		local instance = data.instance
+
+		instance:update(dt, t, ui_renderer, render_settings, input_service)
+	end
 end
 
 HudElementPlayerAbilityHandler.draw = function (self, dt, t, ui_renderer, render_settings, input_service)
 	HudElementPlayerAbilityHandler.super.draw(self, dt, t, ui_renderer, render_settings, input_service)
 
 	for _, data in pairs(self._instance_data_tables) do
+		local instance = data.instance
+
+		instance:draw(dt, t, ui_renderer, render_settings, input_service)
+	end
+
+	for id, data in pairs(self._ability_resource_bar_instance_data_tables) do
 		local instance = data.instance
 
 		instance:draw(dt, t, ui_renderer, render_settings, input_service)

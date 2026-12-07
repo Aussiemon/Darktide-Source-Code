@@ -44,6 +44,18 @@ local COLOR_BRIGHTNESS_KEY_IDS = Script.new_array(NUM_MAX_WOUNDS)
 local COLOR_TIME_DURATION_KEY = "wound_color_time_duration_0%d"
 local COLOR_TIME_DURATION_KEYS = Script.new_array(NUM_MAX_WOUNDS)
 local COLOR_TIME_DURATION_KEY_IDS = Script.new_array(NUM_MAX_WOUNDS)
+local NUM_DISSOLVE_ENABLE_ENTRIES = 3
+local NUM_DISSOLVE_ENABLE_KEYS = NUM_MAX_WOUNDS / NUM_DISSOLVE_ENABLE_ENTRIES
+local DISSOLVE_ENABLE_KEY = "wound_dissolve_enable_0%d"
+local DISSOLVE_ENABLE_KEYS = Script.new_array(NUM_DISSOLVE_ENABLE_KEYS)
+local DISSOLVE_ENABLE_KEY_IDS = Script.new_array(NUM_DISSOLVE_ENABLE_KEYS)
+
+for i = 1, NUM_DISSOLVE_ENABLE_KEYS do
+	local dissolve_enable_key = string.format(DISSOLVE_ENABLE_KEY, i)
+
+	DISSOLVE_ENABLE_KEYS[i] = dissolve_enable_key
+	DISSOLVE_ENABLE_KEY_IDS[i] = Script.id_string_32(dissolve_enable_key)
+end
 
 for i = 1, NUM_MAX_WOUNDS do
 	local position_key = string.format(POSITION_KEY, i)
@@ -83,6 +95,9 @@ local wound_param_settings = {
 	SHAPE_SCALE_KEY_IDS[1],
 	2,
 	"shape_scales",
+	DISSOLVE_ENABLE_KEY_IDS[1],
+	2,
+	"dissolve_enable",
 }
 local WoundMaterials = {}
 
@@ -103,6 +118,14 @@ WoundMaterials.create_data = function ()
 		shape_scales[key] = Vector3Box()
 	end
 
+	local dissolve_enable_values = Script.new_array(NUM_DISSOLVE_ENABLE_KEYS)
+
+	for i = 1, NUM_DISSOLVE_ENABLE_KEYS do
+		local key = DISSOLVE_ENABLE_KEYS[i]
+
+		dissolve_enable_values[key] = Vector3Box()
+	end
+
 	local wounds_data = Script.new_array(NUM_MAX_WOUNDS)
 
 	for wound_index = 1, NUM_MAX_WOUNDS do
@@ -112,6 +135,9 @@ WoundMaterials.create_data = function ()
 		local shape_scale_key_index = math.ceil(wound_index / NUM_SHAPE_SCALE_ENTRIES)
 		local shape_scale_material_key = SHAPE_SCALE_KEYS[shape_scale_key_index]
 		local shape_scale_index = (wound_index - 1) % NUM_SHAPE_SCALE_ENTRIES + 1
+		local dissolve_enable_key_index = math.ceil(wound_index / NUM_DISSOLVE_ENABLE_ENTRIES)
+		local dissolve_enable_material_key = DISSOLVE_ENABLE_KEYS[dissolve_enable_key_index]
+		local dissolve_enable_index = (wound_index - 1) % NUM_DISSOLVE_ENABLE_ENTRIES + 1
 		local shape_mask_material_key_id = SHAPE_KEY_IDS[wound_index]
 		local color_time_duration_material_key = COLOR_TIME_DURATION_KEY_IDS[wound_index]
 		local color_brightness_material_key_id = COLOR_BRIGHTNESS_KEY_IDS[wound_index]
@@ -129,6 +155,10 @@ WoundMaterials.create_data = function ()
 			shape_scale_index = shape_scale_index,
 			shape_scale_material_key = shape_scale_material_key,
 			shape_scale_material_key_id = SHAPE_SCALE_KEY_IDS[shape_scale_key_index],
+			dissolve_enable = dissolve_enable_values[dissolve_enable_material_key],
+			dissolve_enable_index = dissolve_enable_index,
+			dissolve_enable_material_key = dissolve_enable_material_key,
+			dissolve_enable_material_key_id = DISSOLVE_ENABLE_KEY_IDS[dissolve_enable_key_index],
 			shape_mask_uv_offset = Vector3Box(),
 			color_brightness_value = Vector3Box(),
 			color_time_duration = Vector3Box(),
@@ -202,6 +232,15 @@ WoundMaterials.calculate = function (unit, wounds_config_or_nil, wounds_data, wo
 	local color_time_duration = Vector2(start_time, duration)
 
 	wound_data.color_time_duration:store(color_time_duration)
+
+	local dissolve = wound_settings.dissolve or false
+	local dissolve_enable, dissolve_enable_index = wound_data.dissolve_enable, wound_data.dissolve_enable_index
+
+	if dissolve then
+		dissolve_enable[dissolve_enable_index] = 1
+	else
+		dissolve_enable[dissolve_enable_index] = 0
+	end
 end
 
 local EMPTY_TABLE, INCLUDE_CHILDREN, DO_NOT_INCLUDE_CHILDREN = {}, true, false
@@ -250,6 +289,8 @@ WoundMaterials.apply = function (unit, wounds_data, optional_index, optional_slo
 		wound_param_settings[10] = wound_data.radius_material_key_id
 		wound_param_settings[15] = wound_data.shape_scales
 		wound_param_settings[13] = wound_data.shape_scale_material_key_id
+		wound_param_settings[18] = wound_data.dissolve_enable
+		wound_param_settings[16] = wound_data.dissolve_enable_material_key_id
 
 		_engine_optimized_set_wound_material_paramters(unit, wound_param_settings, INCLUDE_CHILDREN)
 	end

@@ -1,6 +1,10 @@
 ﻿-- chunkname: @scripts/ui/views/main_menu_view/main_menu_view_testify.lua
 
+local DLCUtils = require("scripts/utilities/dlc_utils")
 local ProfileUtils = require("scripts/utilities/profile_utils")
+local _availability_checks = setmetatable({}, {
+	__mode = "k",
+})
 local MainMenuViewTestify = {
 	delete_all_characters = function (main_menu_view)
 		local character_profiles, character_ids = main_menu_view:character_profiles(), {}
@@ -55,6 +59,52 @@ local MainMenuViewTestify = {
 		end
 
 		return Testify.RETRY
+	end,
+	select_available_character = function (main_menu_view)
+		local widgets = main_menu_view._character_list_widgets or {}
+		local profile = main_menu_view._selected_profile
+
+		if #widgets == 0 or not profile then
+			return Testify.RETRY
+		end
+
+		local check = _availability_checks[main_menu_view]
+
+		if not check or check.profile ~= profile then
+			local promise = DLCUtils.is_archetype_available(profile.archetype)
+
+			promise:catch(function ()
+				return
+			end)
+
+			check = {
+				profile = profile,
+				promise = promise,
+			}
+			_availability_checks[main_menu_view] = check
+		end
+
+		if check.promise:is_pending() then
+			return Testify.RETRY
+		end
+
+		_availability_checks[main_menu_view] = nil
+
+		if check.promise:is_fulfilled() and check.promise.value.available then
+			return true
+		end
+
+		for i = 1, #widgets do
+			local widget_profile = widgets[i].content.profile
+
+			if widget_profile and widget_profile.archetype.requires_dlc == nil then
+				main_menu_view:on_character_widget_selected(i)
+
+				return true
+			end
+		end
+
+		return false
 	end,
 	is_any_character_created = function (main_menu_view)
 		local character_profiles = main_menu_view:character_profiles()

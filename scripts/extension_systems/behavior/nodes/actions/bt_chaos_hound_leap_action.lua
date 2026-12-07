@@ -398,8 +398,9 @@ BtChaosHoundLeapAction._check_colliding_players = function (self, unit, scratchp
 			local is_pounced = PlayerUnitStatus.is_pounced(disabled_character_state_component)
 			local character_state_component = hit_unit_data_extension:read_component("character_state")
 			local is_on_ladder = PlayerUnitStatus.is_climbing_ladder(character_state_component)
+			local is_disableable = PlayerUnitStatus.is_disableable(hit_unit)
 
-			if ai_ground_target_units[hit_unit] and not is_pounced and not is_on_ladder then
+			if ai_ground_target_units[hit_unit] and not is_pounced and not is_on_ladder and is_disableable then
 				return hit_unit
 			end
 		until true

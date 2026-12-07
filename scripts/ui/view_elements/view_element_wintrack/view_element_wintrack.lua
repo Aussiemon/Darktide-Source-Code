@@ -1,20 +1,16 @@
 ﻿-- chunkname: @scripts/ui/view_elements/view_element_wintrack/view_element_wintrack.lua
 
-local AchievementUIHelper = require("scripts/managers/achievements/utility/achievement_ui_helper")
 local Definitions = require("scripts/ui/view_elements/view_element_wintrack/view_element_wintrack_definitions")
+local InputUtils = require("scripts/managers/input/input_utils")
 local ItemSlotSettings = require("scripts/settings/item/item_slot_settings")
-local ItemUtils = require("scripts/utilities/items")
-local MasterItems = require("scripts/backend/master_items")
+local ScriptWorld = require("scripts/foundation/utilities/script_world")
+local Text = require("scripts/utilities/ui/text")
 local UIAnimation = require("scripts/managers/ui/ui_animation")
-local UISettings = require("scripts/settings/ui/ui_settings")
+local UIRenderer = require("scripts/managers/ui/ui_renderer")
 local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local UIWidget = require("scripts/managers/ui/ui_widget")
-local ScriptWorld = require("scripts/foundation/utilities/script_world")
-local ViewElementWintrackSettings = require("scripts/ui/view_elements/view_element_wintrack/view_element_wintrack_settings")
-local UIRenderer = require("scripts/managers/ui/ui_renderer")
 local ViewElementWeaponStats = require("scripts/ui/view_elements/view_element_weapon_stats/view_element_weapon_stats")
-local Text = require("scripts/utilities/ui/text")
-local InputUtils = require("scripts/managers/input/input_utils")
+local ViewElementWintrackSettings = require("scripts/ui/view_elements/view_element_wintrack/view_element_wintrack_settings")
 local ViewElementWintrack = class("ViewElementWintrack", "ViewElementBase")
 
 ViewElementWintrack.init = function (self, parent, draw_layer, start_scale, optional_menu_settings, optional_definitions)
@@ -337,7 +333,7 @@ ViewElementWintrack.draw_reward_widgets = function (self, dt, t, input_service, 
 		end
 	end
 
-	UIRenderer.end_pass(ui_resource_renderer)
+	UIRenderer.end_pass(ui_reward_renderer)
 end
 
 ViewElementWintrack.on_resolution_modified = function (self, scale)

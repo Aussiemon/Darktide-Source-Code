@@ -58,6 +58,7 @@ PlayerUnitFirstPersonExtension.init = function (self, extension_init_context, un
 	local movement_state_component = unit_data_extension:read_component("movement_state")
 	local weapon_action_component = unit_data_extension:read_component("weapon_action")
 	local alternate_fire_component = unit_data_extension:read_component("alternate_fire")
+	local block_component = unit_data_extension:read_component("block")
 
 	self._locomotion_component = unit_data_extension:read_component("locomotion")
 	self._recoil_component = unit_data_extension:read_component("recoil")
@@ -156,6 +157,7 @@ PlayerUnitFirstPersonExtension.init = function (self, extension_init_context, un
 		unit = unit,
 		breed = breed,
 		alternate_fire_component = alternate_fire_component,
+		block_component = block_component,
 		character_state_component = character_state_component,
 		movement_state_component = movement_state_component,
 		sprint_character_state_component = sprint_character_state_component,
@@ -363,12 +365,9 @@ PlayerUnitFirstPersonExtension.update = function (self, unit, dt, t)
 		self._spectated_aim_rotation:store(spectated_aim_rotation)
 	end
 
-	if is_in_first_person_mode then
-		self._run_animation_speed_control:update(dt, t)
-		self._look_delta_animation_control:update(dt, t, spectated_aim_rotation)
-		PlayerUnitPeeking.update_first_person_animations(self._first_person_unit, self._1p_peeking_animation_data, dt, t)
-	end
-
+	self._run_animation_speed_control:update(dt, t)
+	self._look_delta_animation_control:update(dt, t, spectated_aim_rotation)
+	PlayerUnitPeeking.update_first_person_animations(self._first_person_unit, self._1p_peeking_animation_data, dt, t)
 	PlayerUnitPeeking.update_third_person_animations(unit, self._3p_peeking_animation_data, dt)
 	self:_update_rotation(unit, dt, t)
 

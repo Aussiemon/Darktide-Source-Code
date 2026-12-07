@@ -85,6 +85,12 @@ conditions.boss_is_aggroed_and_allowed_to_use_bas_ability = function (unit, blac
 	return boss_is_aggroed_and_allowed_to_use_bas_ability
 end
 
+conditions.catapulted = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
+	local catapulted_component = blackboard.catapulted
+
+	return catapulted_component and catapulted_component.is_catapulted
+end
+
 conditions.vortex_grabbed = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
 	local vortex_grabbed_component = blackboard.vortex_grabbed
 	local in_vortex = vortex_grabbed_component.in_vortex
@@ -534,6 +540,13 @@ conditions.should_use_combat_idle = function (unit, blackboard, scratchpad, cond
 	end
 end
 
+conditions.has_instant_pounce_target = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
+	local pounce_component = blackboard.pounce
+	local has_pounce_target = pounce_component.instant_pounce and ALIVE[pounce_component.pounce_target]
+
+	return has_pounce_target
+end
+
 conditions.has_pounce_target = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
 	local pounce_component = blackboard.pounce
 	local has_pounce_target = ALIVE[pounce_component.pounce_target]
@@ -607,9 +620,9 @@ conditions.netgunner_hit_target_with_alt_conditions = function (unit, blackboard
 		local minion_has_loot = game_mode:check_minion_loot(unit)
 
 		return hit_target and minion_has_loot
-	else
-		return false
 	end
+
+	return false
 end
 
 conditions.daemonhost_can_warp_grab = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
@@ -865,6 +878,25 @@ conditions.is_passive = function (unit, blackboard, scratchpad, condition_args, 
 	return is_passive
 end
 
+conditions.chaos_hound_should_roam = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
+	local perception_component = blackboard.perception
+
+	if perception_component.aggro_state == "passive" then
+		return true
+	end
+
+	local summon_component = blackboard.summon_unit
+	local owner_unit = summon_component and summon_component.owner
+
+	if not HEALTH_ALIVE[owner_unit] then
+		return false
+	end
+
+	local has_target_unit = conditions.has_target_unit(unit, blackboard, scratchpad, condition_args, action_data, is_running)
+
+	return not has_target_unit
+end
+
 conditions.can_summon_minions = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
 	local summoned_minions_extension = ScriptUnit.extension(unit, "summon_minions_system")
 	local result = summoned_minions_extension:can_summon_minions(action_data, is_running)
@@ -925,6 +957,10 @@ conditions.beast_of_nurgle_has_consume_target = function (unit, blackboard, scra
 	local is_disabled = PlayerUnitStatus.is_disabled(character_state_component)
 
 	if is_disabled then
+		return false
+	end
+
+	if not PlayerUnitStatus.is_disableable(target_unit) then
 		return false
 	end
 
@@ -1018,13 +1054,107 @@ conditions.beast_of_nurgle_should_vomit = function (unit, blackboard, scratchpad
 	return true
 end
 
-conditions.beast_of_nurgle_has_spit_out_target = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
+conditions.spewer_can_vomit = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
+	local vomit = blackboard.vomit
+	local vomit_cooldown = vomit.vomit_cooldown
+	local t = Managers.time:time("gameplay")
+
+	if t < vomit_cooldown then
+		return false
+	end
+
 	local is_aggroed = conditions.is_aggroed(unit, blackboard, scratchpad, condition_args, action_data, is_running)
 
 	if not is_aggroed then
 		return false
 	end
 
+	if is_running then
+		return true
+	end
+
+	local perception_component = blackboard.perception
+
+	if not perception_component.has_line_of_sight then
+		return false
+	end
+
+	local target_unit = perception_component.target_unit
+	local line_of_sight_id = "eyes"
+	local perception_extension = ScriptUnit.extension(unit, "perception_system")
+	local has_clear_shot = perception_extension:has_line_of_sight_by_id(target_unit, line_of_sight_id)
+
+	if not has_clear_shot then
+		return false
+	end
+
+	local target_distance_z = perception_component.target_distance_z
+
+	if target_distance_z >= 3 then
+		return false
+	end
+
+	local target_distance = perception_component.target_distance
+	local wanted_distance = condition_args.wanted_distance
+
+	if wanted_distance < target_distance then
+		return false
+	end
+
+	return true
+end
+
+conditions.spewer_should_retreat = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
+	local is_aggroed = conditions.is_aggroed(unit, blackboard, scratchpad, condition_args, action_data, is_running)
+
+	if not is_aggroed then
+		return false
+	end
+
+	local vomit = blackboard.vomit
+	local t = Managers.time:time("gameplay")
+
+	if t >= vomit.vomit_cooldown then
+		return false
+	end
+
+	if is_running then
+		return true
+	end
+
+	local perception_component = blackboard.perception
+	local target_distance = perception_component.target_distance
+	local cornered_distance = condition_args.cornered_distance or 1.5
+
+	return cornered_distance < target_distance
+end
+
+conditions.spewer_can_slap = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
+	local is_aggroed = conditions.is_aggroed(unit, blackboard, scratchpad, condition_args, action_data, is_running)
+
+	if not is_aggroed then
+		return false
+	end
+
+	if is_running then
+		return true
+	end
+
+	local vomit = blackboard.vomit
+	local t = Managers.time:time("gameplay")
+
+	if t >= vomit.vomit_cooldown then
+		return false
+	end
+
+	local perception_component = blackboard.perception
+	local target_distance = perception_component.target_distance
+	local slap_distance = condition_args.slap_distance or 3.5
+
+	return target_distance <= slap_distance
+end
+
+conditions.beast_of_nurgle_has_spit_out_target = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
 	local behavior_component = blackboard.behavior
 	local consumed_unit = behavior_component.consumed_unit
 
@@ -1036,7 +1166,25 @@ conditions.beast_of_nurgle_has_spit_out_target = function (unit, blackboard, scr
 		return true
 	end
 
+	local perception_component = blackboard.perception
+
+	if perception_component.lock_target then
+		return false
+	end
+
 	if behavior_component.force_spit_out then
+		return true
+	end
+
+	local has_aggroed_target = perception_component.aggro_state == "aggroed" and HEALTH_ALIVE[perception_component.target_unit]
+
+	if not has_aggroed_target then
+		return true
+	end
+
+	local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
+
+	if not PlayerUnitStatus.is_disableable(consumed_unit) then
 		return true
 	end
 
@@ -1305,6 +1453,12 @@ conditions.beast_of_nurgle_should_eat = function (unit, blackboard, scratchpad, 
 		return false
 	end
 
+	local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
+
+	if not PlayerUnitStatus.is_disableable(target_unit) then
+		return false
+	end
+
 	return true
 end
 
@@ -1326,14 +1480,14 @@ conditions.beast_of_nurgle_wants_to_play_change_target = function (unit, blackbo
 end
 
 conditions.beast_of_nurgle_wants_to_play_alerted = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
-	if is_running then
-		return true
-	end
-
 	local is_aggroed = conditions.is_aggroed(unit, blackboard, scratchpad, condition_args, action_data, is_running)
 
 	if not is_aggroed then
 		return false
+	end
+
+	if is_running then
+		return true
 	end
 
 	local perception_component = blackboard.perception
@@ -1435,6 +1589,10 @@ conditions.chaos_spawn_should_grab = function (unit, blackboard, scratchpad, con
 		return false
 	end
 
+	if not PlayerUnitStatus.is_disableable(target_unit) then
+		return false
+	end
+
 	if is_running then
 		return true
 	end
@@ -1499,6 +1657,17 @@ conditions.poxwalker_bomber_is_dead = function (unit, blackboard, scratchpad, co
 	local t = Managers.time:time("gameplay")
 
 	if fuse_timer > 0 and fuse_timer <= t then
+		return true
+	end
+
+	return false
+end
+
+conditions.poxwalker_spewer_is_dead = function (unit, blackboard, scratchpad, condition_args, action_data, is_running)
+	local death_component = blackboard.death
+	local is_dead = death_component.is_dead
+
+	if is_dead then
 		return true
 	end
 
@@ -1616,7 +1785,6 @@ conditions.berzerker_leap_attack_allowed = function (unit, blackboard, scratchpa
 		return true
 	end
 
-	local AttackIntensity = require("scripts/utilities/attack_intensity")
 	local target_unit = perception_component.target_unit
 	local attack_allowed = AttackIntensity.minion_can_attack(unit, condition_args.attack_type, target_unit)
 

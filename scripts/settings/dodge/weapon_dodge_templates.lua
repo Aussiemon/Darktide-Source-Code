@@ -273,6 +273,29 @@ weapon_dodge_templates.hammer_2h = {
 		lerp_perfect = 1.3,
 	},
 }
+weapon_dodge_templates.maul_2h = {
+	consecutive_dodges_reset = 0,
+	distance_scale = {
+		lerp_basic = 0.75,
+		lerp_perfect = 1,
+	},
+	diminishing_return_distance_modifier = {
+		lerp_basic = 0.4,
+		lerp_perfect = 0.2,
+	},
+	diminishing_return_start = {
+		lerp_basic = 2,
+		lerp_perfect = 5,
+	},
+	diminishing_return_limit = {
+		lerp_basic = 2,
+		lerp_perfect = 3,
+	},
+	speed_modifier = {
+		lerp_basic = 1.1,
+		lerp_perfect = 1.3,
+	},
+}
 weapon_dodge_templates.plasma_rifle = {
 	consecutive_dodges_reset = 0,
 	speed_modifier = 1.2,

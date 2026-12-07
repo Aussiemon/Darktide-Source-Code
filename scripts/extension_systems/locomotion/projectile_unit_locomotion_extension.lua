@@ -367,7 +367,11 @@ end
 
 ProjectileUnitLocomotionExtension._update_manual_physics = function (self, unit, dt, t)
 	local dynamic_actor_id = self._dynamic_actor_id
-	local dynamic_actor = Unit.actor(unit, dynamic_actor_id)
+
+	if dynamic_actor_id then
+		local dynamic_actor = Unit.actor(unit, dynamic_actor_id)
+	end
+
 	local integration_data = self._integration_data
 
 	ProjectileIntegrationData.unbox(integration_data)

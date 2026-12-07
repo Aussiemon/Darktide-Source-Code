@@ -23,6 +23,15 @@ for function_name, func in pairs(MainFlowCallbacks) do
 	end
 end
 
+UIFlowCallbacks.set_unit_material_scalar = function (params)
+	local unit = params.unit
+	local material_name = params.material_name
+	local material_variable_name = params.variable_name
+	local material_scalar = params.scalar or 1
+
+	Unit.set_scalar_for_material(unit, material_name, material_variable_name, material_scalar)
+end
+
 UIFlowCallbacks.clear_return_value = function ()
 	table.clear(flow_return_table)
 end

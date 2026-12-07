@@ -32,9 +32,9 @@ ProfileSynchronizerHost.register_rpcs = function (self, channel_id)
 	self._registered_channel_ids[channel_id] = true
 
 	local rpc_queue_settings = {
-		max_rpcs = 1000,
-		num_rpcs_per_send = 10,
-		time_between_sends = 0,
+		max_args = 4,
+		max_rpcs = 2048,
+		rpcs_per_second = 300,
 	}
 
 	self._rpc_queues[channel_id] = RPCQueue:new(channel_id, rpc_queue_settings)
@@ -198,7 +198,7 @@ ProfileSynchronizerHost.finalize_initial_sync = function (self, channel_id, prof
 	for i = 1, #profile_local_player_ids do
 		local profile_local_player_id = profile_local_player_ids[i]
 
-		if self:_is_player_profile_updating(profile_peer_id, profile_local_player_id) then
+		if self:is_player_profile_updating(profile_peer_id, profile_local_player_id) then
 			peer_states[profile_peer_id][profile_local_player_id] = SYNC_STATES.syncing_need_resync
 		end
 
@@ -269,7 +269,7 @@ end
 
 ProfileSynchronizerHost.override_slot = function (self, peer_id, local_player_id, slot_name, item_name)
 	local player = Managers.player:player(peer_id, local_player_id)
-	local new_profile = table.clone_instance(player:profile())
+	local new_profile = table.safe_get(self._profile_updates, peer_id, local_player_id) or table.clone_instance(player:profile())
 	local loadout_item_ids = new_profile.loadout_item_ids
 
 	loadout_item_ids[slot_name] = item_name and item_name .. slot_name or nil
@@ -279,6 +279,15 @@ ProfileSynchronizerHost.override_slot = function (self, peer_id, local_player_id
 	loadout_item_data[slot_name] = {
 		id = item_name,
 	}
+
+	self:override_singleplay_profile(peer_id, local_player_id, new_profile)
+end
+
+ProfileSynchronizerHost.override_talent = function (self, peer_id, local_player_id, talent_name, talent_data)
+	local player = Managers.player:player(peer_id, local_player_id)
+	local new_profile = table.safe_get(self._profile_updates, peer_id, local_player_id) or table.clone_instance(player:profile())
+
+	new_profile.runtime_talents[talent_name] = talent_data
 
 	self:override_singleplay_profile(peer_id, local_player_id, new_profile)
 end
@@ -426,7 +435,7 @@ ProfileSynchronizerHost.is_player_synced_to_peer = function (self, peer_id, play
 	return sync_state == SYNC_STATES.synced
 end
 
-ProfileSynchronizerHost._is_player_profile_updating = function (self, peer_id, local_player_id)
+ProfileSynchronizerHost.is_player_profile_updating = function (self, peer_id, local_player_id)
 	local profile_updates = self._profile_updates[peer_id]
 
 	if not profile_updates then

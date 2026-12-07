@@ -9,25 +9,40 @@ local QUERY_MATERIAL_CONTEXTS = {
 	"surface_material",
 }
 
-MaterialQuery.query_material = function (physics_world, from, to, debug_name)
-	local ray_vector = to - from
-	local range = Vector3.length(ray_vector)
+MaterialQuery.query_material = function (from, to, debug_name, optional_cb)
+	local material_system = Managers.state.extension and Managers.state.extension:system("material_system")
 
-	if range == 0 then
-		return false
+	if material_system then
+		if optional_cb then
+			material_system:cast_material(from, to, callback(MaterialQuery._material_query_result, Vector3Box(from), Vector3Box(to), debug_name, optional_cb))
+		else
+			return MaterialQuery._material_query_result(Vector3Box(from), Vector3Box(to), debug_name, nil, material_system:cast_material(from, to))
+		end
 	end
+end
 
-	local direction = ray_vector / range
-	local hit, position, _, normal, hit_actor = PhysicsWorld.raycast(physics_world, from, direction, range, "closest", "types", "both", "collision_filter", "filter_ground_material_check")
-	local hit_unit = hit and Actor.unit(hit_actor)
+MaterialQuery._material_query_result = function (from, to, debug_name, optional_cb, hit, position, _, normal, hit_actor)
+	from = from:unbox()
+	to = to:unbox()
+
+	local result, material, hit_unit
+
+	hit_unit = hit and Actor.unit(hit_actor) or nil
 
 	if hit_unit then
-		local material, material_id = MaterialQuery.query_unit_material(hit_unit, position, -normal)
+		local material_id
 
-		return true, material, position, normal, hit_unit, hit_actor
+		material, material_id = MaterialQuery.query_unit_material(hit_unit, position, -normal)
+		result = true
 	else
-		return false
+		result, material, position, normal, hit_actor = false
 	end
+
+	if optional_cb then
+		optional_cb(result, material, position, normal, hit_unit, hit_actor)
+	end
+
+	return result, material, position, normal, hit_unit, hit_actor
 end
 
 local _query_material_buffer = {}

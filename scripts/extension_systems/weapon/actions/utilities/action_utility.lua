@@ -35,6 +35,10 @@ ActionUtility.is_within_trigger_time = function (time_in_action, dt, first_trigg
 	if first_trigger_frame then
 		return true
 	elseif past_first_trigger and trigger_interval then
+		if trigger_interval == math.huge then
+			return true
+		end
+
 		local trigger_interval_fixed = FixedFrame.clamp_to_fixed_time(trigger_interval)
 		local time_since_first_trigger_fixed = time_in_action - first_trigger_time_fixed
 		local time_since_last_trigger = time_since_first_trigger_fixed % (trigger_interval_fixed + dt)

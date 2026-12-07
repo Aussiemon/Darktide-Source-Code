@@ -80,6 +80,7 @@ DialogueExtension.init = function (self, extension_init_context, unit, extension
 		is_pounced_down = "false",
 		is_warp_grabbed = "false",
 		player_level = 0,
+		player_relationship = "liked",
 		story_stage = "none",
 		voice_fx_preset = 0,
 		voice_template = "none",
@@ -537,6 +538,10 @@ DialogueExtension.trigger_networked_dialogue_event = function (self, event_name,
 
 		local _, go_id = Managers.state.unit_spawner:game_object_id_or_level_index(self._unit)
 
+		if DevParameters.dialogue_last_played_query then
+			Log.info("DialogueExtension", "Client authored dialogue event: '%s'", event_name)
+		end
+
 		Managers.state.game_session:send_rpc_server("rpc_trigger_dialogue_event", go_id, index_concept, array_event_data, array_event_data_is_number)
 	end
 end
@@ -671,6 +676,11 @@ DialogueExtension.play_event = function (self, event)
 
 	if event_type == "resource_event" then
 		local sound_event = event.sound_event
+
+		if DialogueSettings.self_events[sound_event] and not self._local_player then
+			return
+		end
+
 		local wwise_source_id = self._wwise_source_id or self._dialogue_system_wwise:make_unit_auto_source(self._play_unit, self._voice_node)
 
 		WwiseWorld.set_switch(self._wwise_world, self._wwise_voice_switch_group, self._wwise_voice_switch_value, wwise_source_id)
@@ -799,8 +809,8 @@ DialogueExtension.play_local_vo_event = function (self, rule_name, wwise_route_k
 
 	local dialogue_system = self._dialogue_system
 	local wwise_route = WwiseRouting[wwise_route_key]
-	local dialog_sequence_events = dialogue_system:_create_sequence_events_table(pre_wwise_event, wwise_route, sound_event, post_wwise_event)
-	local event_id = self:play_event(dialog_sequence_events[1])
+	local dialogue_sequence_events = dialogue_system:_create_sequence_events_table(pre_wwise_event, wwise_route, sound_event, post_wwise_event)
+	local event_id = self:play_event(dialogue_sequence_events[1])
 	local unit = self._unit
 	local speaker_name = self:get_context().voice_template
 	local dialogue = self:request_empty_dialogue_table()
@@ -813,7 +823,7 @@ DialogueExtension.play_local_vo_event = function (self, rule_name, wwise_route_k
 	dialogue.wwise_route = wwise_route_key
 	dialogue.is_audible = true
 	dialogue.subtitle_distance = wwise_route.subtitle_distance
-	dialogue.dialogue_sequence = dialog_sequence_events
+	dialogue.dialogue_sequence = dialogue_sequence_events
 	dialogue_system._playing_units[unit] = self
 
 	table.insert(dialogue_system._playing_dialogues_array, 1, dialogue)

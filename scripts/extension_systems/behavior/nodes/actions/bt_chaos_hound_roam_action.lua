@@ -27,6 +27,7 @@ BtChaosHoundRoamAction.enter = function (self, unit, breed, blackboard, scratchp
 
 	scratchpad.summon_component = summon_component
 	scratchpad.owner_unit = summon_component.owner
+	scratchpad.unit = unit
 
 	local speed = action_data.speed
 
@@ -78,22 +79,37 @@ BtChaosHoundRoamAction.leave = function (self, unit, breed, blackboard, scratchp
 	scratchpad.navigation_extension:set_enabled(false)
 end
 
+local ARRIVE_DISTANCE = 2.5
+local STUCK_SPEED_SQ = 0.25
+local STUCK_RECOVER_TIME = 1.5
+
 BtChaosHoundRoamAction.run = function (self, unit, breed, blackboard, scratchpad, action_data, dt, t)
 	local navigation_extension = scratchpad.navigation_extension
 	local unit_position = POSITION_LOOKUP[unit]
 	local wanted_position = scratchpad.current_goal_position:unbox()
 	local distance = Vector3.distance(unit_position, wanted_position)
-	local stuck = scratchpad.stuck_t
+	local behavior_component, is_in_stagger = scratchpad.behavior_component, scratchpad.stagger_duration and t <= scratchpad.stagger_duration
+	local is_moving = behavior_component.move_state == "moving" and not is_in_stagger
+	local current_speed_sq = Vector3.length_squared(scratchpad.locomotion_extension:current_velocity())
 
-	if distance < 6 then
-		self:_get_random_position(scratchpad, navigation_extension, t)
-		self:_move_to(scratchpad, navigation_extension)
-	elseif stuck < t then
+	if is_moving and current_speed_sq < STUCK_SPEED_SQ then
+		if not scratchpad.stuck_recover_t then
+			scratchpad.stuck_recover_t = t + STUCK_RECOVER_TIME
+		end
+	else
+		scratchpad.stuck_recover_t = nil
+	end
+
+	local velocity_stuck = scratchpad.stuck_recover_t and t >= scratchpad.stuck_recover_t
+	local reached_goal = distance < ARRIVE_DISTANCE or navigation_extension:has_reached_destination()
+
+	if reached_goal or velocity_stuck or t > scratchpad.stuck_t then
+		scratchpad.stuck_recover_t = nil
+
 		self:_get_random_position(scratchpad, navigation_extension, t)
 		self:_move_to(scratchpad, navigation_extension)
 	end
 
-	local behavior_component, is_in_stagger = scratchpad.behavior_component, scratchpad.stagger_duration and t <= scratchpad.stagger_duration
 	local should_start_idle, should_be_idling = MinionMovement.should_start_idle(scratchpad, behavior_component)
 
 	if (should_start_idle or should_be_idling) and not is_in_stagger then
@@ -164,12 +180,11 @@ BtChaosHoundRoamAction._start_move_anim = function (self, unit, scratchpad, acti
 	scratchpad.behavior_component.move_state = "moving"
 end
 
-local DEFAULT_RADIUS = {
-	-15,
-	15,
-}
+local ROAM_MIN_RADIUS, ROAM_MAX_RADIUS = 4, 15
 local NAV_MESH_ABOVE, NAV_MESH_BELOW = 5, 5
+local NAV_HORIZONTAL_SEARCH = 5
 local DEFAULT_TRIES = 6
+local TWO_PI = math.two_pi
 
 BtChaosHoundRoamAction._get_random_position = function (self, scratchpad, navigation_extension, t)
 	local owner_unit = scratchpad.owner_unit
@@ -182,26 +197,28 @@ BtChaosHoundRoamAction._get_random_position = function (self, scratchpad, naviga
 		end
 	end
 
-	local last_owner_position = scratchpad.summon_component.last_owner_position:unbox()
+	local roam_center = scratchpad.summon_component.last_owner_position:unbox()
 
-	if last_owner_position then
-		local nav_world, _ = scratchpad.navigation_extension:nav_world(), scratchpad.navigation_extension:traverse_logic()
-		local wanted_position
+	roam_center = Vector3.length_squared(roam_center) == 0 and POSITION_LOOKUP[scratchpad.unit] or roam_center
 
-		for i = 1, DEFAULT_TRIES do
-			local range_x, range_y = math.random_range(DEFAULT_RADIUS[1], DEFAULT_RADIUS[2]), math.random_range(DEFAULT_RADIUS[1], DEFAULT_RADIUS[2])
-			local target_position = Vector3(last_owner_position[1] + range_x, last_owner_position[2] + range_y, last_owner_position[3])
+	local nav_world = navigation_extension:nav_world()
+	local traverse_logic = navigation_extension:traverse_logic()
 
-			wanted_position = NavQueries.position_on_mesh(nav_world, target_position, NAV_MESH_ABOVE, NAV_MESH_BELOW)
+	for _ = 1, DEFAULT_TRIES do
+		local radius = math.random_range(ROAM_MIN_RADIUS, ROAM_MAX_RADIUS)
+		local angle = math.random() * TWO_PI
+		local target_position = roam_center + Vector3(math.cos(angle) * radius, math.sin(angle) * radius, 0)
+		local wanted_position = NavQueries.position_on_mesh_guaranteed(nav_world, target_position, NAV_MESH_ABOVE, NAV_MESH_BELOW, traverse_logic, NAV_HORIZONTAL_SEARCH)
 
-			if wanted_position then
-				scratchpad.current_goal_position = Vector3Box(wanted_position)
+		if wanted_position then
+			scratchpad.current_goal_position = Vector3Box(wanted_position)
 
-				break
-			else
-				scratchpad.current_goal_position = Vector3Box(last_owner_position)
-			end
+			break
 		end
+	end
+
+	if not scratchpad.current_goal_position then
+		scratchpad.current_goal_position = Vector3Box(POSITION_LOOKUP[scratchpad.unit])
 	end
 
 	scratchpad.stuck_t = t + 10

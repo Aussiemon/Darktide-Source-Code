@@ -11,19 +11,14 @@ local InputUtils = require("scripts/managers/input/input_utils")
 local NodeLayout = require("scripts/ui/views/node_builder_view_base/utilities/node_layout")
 local ProfileUtils = require("scripts/utilities/profile_utils")
 local TalentBuilderViewSettings = require("scripts/ui/views/talent_builder_view/talent_builder_view_settings")
+local TalentBuilderViewChoiceBlueprints = require("scripts/ui/views/talent_builder_view/talent_builder_view_choice_blueprints")
 local TalentBuilderViewSummaryBlueprints = require("scripts/ui/views/talent_builder_view/talent_builder_view_summary_blueprints")
 local TalentBuilderViewTutorialBlueprints = require("scripts/ui/views/talent_builder_view/talent_builder_view_tutorial_blueprints")
 local TalentLayoutParser = require("scripts/ui/views/talent_builder_view/utilities/talent_layout_parser")
 local Text = require("scripts/utilities/ui/text")
-local UiSettings = require("scripts/settings/ui/ui_settings")
 local UISoundEvents = require("scripts/settings/ui/ui_sound_events")
 local UIWidget = require("scripts/managers/ui/ui_widget")
 local ViewElementGrid = require("scripts/ui/view_elements/view_element_grid/view_element_grid")
-local loadout_ability_widget_name_list = {
-	"loadout_slot_ability",
-	"loadout_slot_tactical",
-	"loadout_slot_aura",
-}
 local base_loadout_presentation_order = {
 	"ability",
 	"blitz",
@@ -35,16 +30,15 @@ local class_loadout = {
 	pocketable = {},
 	aura = {},
 }
-local base_loadout_to_type = {
-	ability = "ability",
-	aura = "aura",
-	blitz = "tactical",
-}
 local start_node_base_loadout = {
 	ability = {},
 	blitz = {},
 	aura = {},
 	iconics = {},
+}
+local target_slot_to_loadout_id = {
+	slot_combat_ability = "ability",
+	slot_grenade_ability = "blitz",
 }
 local TalentBuilderView = class("TalentBuilderView", "NodeBuilderViewBase")
 
@@ -82,9 +76,24 @@ TalentBuilderView.on_enter = function (self)
 	self._talent_hover_data = {}
 
 	TalentBuilderView.super.on_enter(self)
+
+	if not self:has_widget("loadout_slot_ability") then
+		local loadout_widgets, loadout_widget_order = self._definitions.create_loadout_widgets(self._active_layout)
+
+		self._loadout_widget_order = loadout_widget_order
+
+		for i = 1, #loadout_widget_order do
+			local widget_name = loadout_widget_order[i]
+			local widget = self:_create_widget(widget_name, loadout_widgets[widget_name])
+
+			self._widgets[#self._widgets + 1] = widget
+		end
+	end
+
 	self:_register_event("event_on_profile_preset_changed", "event_on_profile_preset_changed")
 
 	self._widgets_by_name.summary_window.content.visible = false
+	self._widgets_by_name.choice_window.content.visible = false
 	self._widgets_by_name.summary_button.style.text.text_horizontal_alignment = "center"
 	self._widgets_by_name.summary_button.style.text.text_vertical_alignment = "top"
 	self._widgets_by_name.summary_button.content.hotspot.pressed_callback = callback(self, "cb_on_talent_summary_pressed")
@@ -119,7 +128,7 @@ TalentBuilderView.on_enter = function (self)
 					local selection_data = profile.selected_nodes[widget_name]
 
 					if selection_data then
-						talents[widget_name] = selection_data
+						talents[widget_name] = table.clone_instance(selection_data)
 					end
 				end
 			end
@@ -147,7 +156,7 @@ TalentBuilderView.on_enter = function (self)
 			local selection_data = profile.selected_nodes[widget_name]
 
 			if selection_data then
-				node_widget_tiers[widget_name] = selection_data
+				node_widget_tiers[widget_name] = table.clone_instance(selection_data)
 			end
 		end
 	end
@@ -197,8 +206,16 @@ TalentBuilderView.on_enter = function (self)
 		self:_set_scenegraph_position("layout_background", active_layout.base_offset_x, nil, nil, nil, nil)
 	end
 
-	self._widgets_by_name.archetype_middle_coin.content.visible = start_centered
-	self._widgets_by_name.layout_background.content.visible = not start_centered
+	local node_backgrounds_by_name = TalentBuilderViewSettings.archetype_node_backgrounds_by_name
+	local node_background = node_backgrounds_by_name[active_layout.archetype_name] or nil
+
+	self._widgets_by_name.archetype_node_background.content.visible = node_background ~= nil
+
+	local middle_coins_by_name = TalentBuilderViewSettings.archetype_middle_coins_by_name
+	local middle_coin = middle_coins_by_name[active_layout.archetype_name] or nil
+
+	self._widgets_by_name.archetype_middle_coin.content.visible = middle_coin ~= nil
+	self._widgets_by_name.layout_background.content.visible = middle_coin == nil and node_background == nil
 	self._starts_centered = start_centered
 end
 
@@ -223,6 +240,10 @@ TalentBuilderView.on_exit = function (self)
 	end
 
 	Managers.event:trigger("event_player_talent_node_updated", self._node_widget_tiers)
+
+	self._choice_grid = nil
+	self._pending_choice_widget = nil
+
 	TalentBuilderView.super.on_exit(self)
 end
 
@@ -355,8 +376,54 @@ TalentBuilderView._target_slot_by_widget = function (self, widget)
 	local content = widget.content
 	local node_data = content.node_data
 	local target_slot = node_data.target_slot
+	local choices = node_data.choices
+
+	if choices then
+		local selection_data = self._node_widget_tiers[widget.name]
+		local choice = selection_data and selection_data.choice or 0
+		local choice_data = choices[choice]
+
+		target_slot = choice_data and choice_data.target_slot or target_slot
+	end
 
 	return target_slot
+end
+
+TalentBuilderView._is_target_slot_taken = function (self, target_slot, ignore_widget_name)
+	local widgets_by_name = self._widgets_by_name
+
+	for widget_name, _ in pairs(self._node_widget_tiers) do
+		local widget = widget_name ~= ignore_widget_name and widgets_by_name[widget_name]
+
+		if widget and self:_target_slot_by_widget(widget) == target_slot then
+			return true
+		end
+	end
+
+	return false
+end
+
+TalentBuilderView._is_choice_available = function (self, node_data, choice)
+	local target_slot = choice.target_slot
+
+	return not target_slot or not self:_is_target_slot_taken(target_slot, node_data.widget_name)
+end
+
+TalentBuilderView._node_availability_status = function (self, node, can_always_afford)
+	local status = TalentBuilderView.super._node_availability_status(self, node, can_always_afford)
+	local choices = node.choices
+
+	if status == NodeBuilderViewBase.NODE_STATUS.available and choices and #choices > 0 then
+		for i = 1, #choices do
+			if self:_is_choice_available(node, choices[i]) then
+				return status
+			end
+		end
+
+		return NodeBuilderViewBase.NODE_STATUS.locked
+	end
+
+	return status
 end
 
 TalentBuilderView._is_further_in_layout = function (self, widget, other_widget)
@@ -510,14 +577,30 @@ TalentBuilderView.on_archetype_name_changed = function (self, archetype_name)
 		end
 	end
 
+	local archetype = Archetypes[archetype_name]
 	local widgets_by_name = self._widgets_by_name
 
-	widgets_by_name.info_banner.style.badge.material_values.badge = UiSettings.archetype_badge_texture_by_name[archetype_name]
+	widgets_by_name.info_banner.style.badge.material_values.badge = archetype.archetype_badge
 	widgets_by_name.info_banner.content.play_badge_effect_anim = true
 
 	local talent_archetype_background = TalentBuilderViewSettings.archetype_backgrounds_by_name[archetype_name]
 
 	widgets_by_name.layout_background.content.image = talent_archetype_background
+
+	local talent_archetype_middle_coin = TalentBuilderViewSettings.archetype_middle_coins_by_name[archetype_name]
+
+	if talent_archetype_middle_coin then
+		widgets_by_name.archetype_middle_coin.content.image = talent_archetype_middle_coin
+	end
+
+	local talent_archetype_node_background = TalentBuilderViewSettings.archetype_node_backgrounds_by_name[archetype_name]
+
+	if talent_archetype_node_background then
+		widgets_by_name.archetype_node_background.content.image = talent_archetype_node_background
+		widgets_by_name.archetype_node_background.content.visible = true
+	else
+		widgets_by_name.archetype_node_background.content.visible = false
+	end
 end
 
 TalentBuilderView._refresh_all_nodes = function (self)
@@ -592,11 +675,12 @@ TalentBuilderView._scroll_to_height = function (self, height)
 	local final_y = math.clamp(height, -math.max(background_height - screen_height * render_inverse_scale), 0)
 
 	self:_set_scenegraph_position(scenegraph_id, nil, final_y)
-	self:_set_scenegraph_position("scroll_background", nil, final_y, nil, nil, nil, self._ui_overlay_scenegraph)
 
 	if scenegraph_settings then
 		scenegraph_settings.y = final_y
 	end
+
+	self:_sync_scroll_background_to_layout()
 end
 
 TalentBuilderView._background_scrolled_amount = function (self)
@@ -606,6 +690,19 @@ TalentBuilderView._background_scrolled_amount = function (self)
 	local _, scenegraph_position_y, _ = self:_scenegraph_position(scenegraph_id)
 
 	return scenegraph_position_y
+end
+
+TalentBuilderView._sync_scroll_background_to_layout = function (self)
+	local overlay_scenegraph = self._ui_overlay_scenegraph
+	local overlay_scale = RESOLUTION_LOOKUP.scale
+	local scale_ratio = overlay_scale > 0 and self._nodes_render_scale / overlay_scale or 1
+	local target_y = self:_background_scrolled_amount() * scale_ratio
+
+	if self._scroll_background_synced_y ~= target_y then
+		self._scroll_background_synced_y = target_y
+
+		self:_set_scenegraph_position("scroll_background", nil, target_y, nil, nil, nil, overlay_scenegraph)
+	end
 end
 
 TalentBuilderView._get_node_definition_by_type = function (self, node_type)
@@ -685,13 +782,13 @@ TalentBuilderView._draw_connection_between_widgets = function (self, ui_renderer
 	local parent_node_widget = widgets_by_name[parent_node_name]
 	local parent_node_requirements = parent_node.requirements
 	local children_unlock_points = parent_node_requirements and parent_node_requirements.children_unlock_points or 0
-	local parent_tier = node_widget_tiers[parent_node_name]
+	local parent_tier = node_widget_tiers[parent_node_name] and node_widget_tiers[parent_node_name].tier
 	local parent_points_spent = (parent_tier or 0) * parent_node.cost
 	local child_status = self:_node_availability_status(child_node) or TalentBuilderView.NODE_STATUS.available
 	local child_node_name = child_node.widget_name
 	local child_widget = widgets_by_name[child_node_name]
 	local child_unlocked = node_widget_tiers[child_node_name]
-	local should_draw_connector = not child_node.only_draw_connector_when_parent_chosen or (parent_tier or 0) > 0
+	local should_draw_connector = not child_node.only_draw_connector_when_parent_chosen or (parent_tier and parent_tier.tier or 0) > 0
 	local points_available = self:_points_available()
 	local is_orphaned = parent_node_widget.content.orphaned
 
@@ -874,8 +971,13 @@ TalentBuilderView.update = function (self, dt, t, input_service)
 		self:_close_summary_window()
 	end
 
+	if self._close_choice_grid_next_frame then
+		self:_close_choice_window()
+	end
+
 	self._summary_window_hovered = self._widgets_by_name.summary_window.content.hotspot.is_hover
 	self._summary_button_hovered = self._widgets_by_name.summary_button.content.hotspot.is_hover
+	self._choice_window_hovered = self._widgets_by_name.choice_window.content.hotspot.is_hover
 
 	local resolution_modified = RESOLUTION_LOOKUP.modified
 
@@ -887,6 +989,9 @@ TalentBuilderView.update = function (self, dt, t, input_service)
 	end
 
 	local pass_input, pass_draw = TalentBuilderView.super.update(self, dt, t, input_service)
+
+	self:_sync_scroll_background_to_layout()
+
 	local widgets_by_name = self._widgets_by_name
 
 	widgets_by_name.talent_points.content.text = self:_points_available()
@@ -926,6 +1031,7 @@ TalentBuilderView.update = function (self, dt, t, input_service)
 	end
 
 	self:_update_node_widgets_blocked_symbol_state()
+	self:_update_choice_tooltip()
 
 	if self:_is_handling_popup_window() then
 		pass_input = false
@@ -947,7 +1053,7 @@ TalentBuilderView.draw = function (self, dt, t, input_service, layer)
 end
 
 TalentBuilderView.draw_layout = function (self, dt, t, input_service, layer)
-	TalentBuilderView.super.draw_layout(self, dt, t, input_service, layer)
+	return TalentBuilderView.super.draw_layout(self, dt, t, input_service, layer)
 end
 
 TalentBuilderView._allowed_node_input = function (self)
@@ -1001,15 +1107,38 @@ TalentBuilderView._handle_input = function (self, input_service, dt, t)
 		if self._tutorial_window_open_animation_id and self:_is_animation_completed(self._tutorial_window_open_animation_id) then
 			self._tutorial_window_open_animation_id = nil
 		end
-	elseif not self._setup_summery_grid_next_frame then
-		if input_service:get(self._summery_window_input_action) then
-			if not self._summary_grid then
-				self._setup_summery_grid_next_frame = self._player_mode
-			else
-				self:_close_summary_window()
+	else
+		if not self._setup_summery_grid_next_frame then
+			if input_service:get(self._summery_window_input_action) then
+				if not self._summary_grid then
+					self._setup_summery_grid_next_frame = self._player_mode
+				else
+					self:_close_summary_window()
+				end
+			elseif self._summary_grid and (input_service:get("back") or input_service:get("left_pressed") and not self._summary_window_hovered and not self._summary_button_hovered) then
+				self._close_summery_grid_next_frame = true
 			end
-		elseif self._summary_grid and (input_service:get("back") or input_service:get("left_pressed") and not self._summary_window_hovered and not self._summary_button_hovered) then
-			self._close_summery_grid_next_frame = true
+		end
+
+		if self._choice_grid then
+			if input_service:get("back") or input_service:get("right_pressed") or input_service:get("left_pressed") and not self._choice_window_hovered then
+				self._close_choice_grid_next_frame = true
+			elseif not self._using_cursor_navigation then
+				if input_service:get("navigate_left_continuous") then
+					self:_select_available_choice(-1)
+				elseif input_service:get("navigate_right_continuous") then
+					self:_select_available_choice(1)
+				end
+
+				if input_service:get("confirm_pressed") then
+					local selected_widget = self._choice_grid:selected_grid_widget()
+					local confirm_callback = selected_widget and selected_widget.content.confirm_callback
+
+					if confirm_callback then
+						confirm_callback()
+					end
+				end
+			end
 		end
 	end
 
@@ -1192,8 +1321,8 @@ TalentBuilderView._update_gamepad_cursor = function (self, dt, t, input_service)
 			local ui_overlay_scenegraph = self._ui_overlay_scenegraph
 			local widgets_by_name = self._widgets_by_name
 
-			for i = 1, #loadout_ability_widget_name_list do
-				local widget_name = loadout_ability_widget_name_list[i]
+			for i = 1, #self._loadout_widget_order do
+				local widget_name = self._loadout_widget_order[i]
 				local widget = widgets_by_name[widget_name]
 
 				if widget then
@@ -1272,6 +1401,18 @@ TalentBuilderView._on_navigation_input_changed = function (self)
 		self._widgets_by_name.gamepad_cursor.visible = false
 	end
 
+	if self._choice_grid then
+		if not self._using_cursor_navigation then
+			local selected_index = self._choice_grid:selected_grid_index()
+
+			if not selected_index or not self._choice_grid:widget_by_index(selected_index) then
+				self:_select_available_choice()
+			end
+		else
+			self._choice_grid:select_grid_index(nil)
+		end
+	end
+
 	self:_update_summery_button_text()
 	self:_update_tutorial_button_texts()
 end
@@ -1323,6 +1464,8 @@ TalentBuilderView._play_select_sound_for_node_widget = function (self, widget)
 
 		if node_type == "ability" then
 			self:_play_sound(UISoundEvents.talent_node_select_ability)
+		elseif node_type == "ability_choice" then
+			self:_play_sound(UISoundEvents.talent_node_select_ability)
 		elseif node_type == "aura" then
 			self:_play_sound(UISoundEvents.talent_node_select_aura)
 		elseif node_type == "keystone" then
@@ -1349,11 +1492,324 @@ TalentBuilderView._on_node_widget_left_pressed = function (self, widget, optiona
 		return
 	end
 
+	if node_data.choices and #node_data.choices > 0 then
+		local already_spent, max_points = self:_node_points_by_widget(widget)
+
+		already_spent = already_spent or 0
+
+		if already_spent < (max_points or 1) and self:_node_availability_status(node_data) == NodeBuilderViewBase.NODE_STATUS.available then
+			self:_show_node_choice_popup(widget)
+
+			return false
+		end
+	end
+
 	local success = TalentBuilderView.super._on_node_widget_left_pressed(self, widget, optional_choice)
 
 	if success then
 		self:_play_sound(UISoundEvents.talent_node_click)
 	end
+end
+
+TalentBuilderView._show_node_choice_popup = function (self, widget)
+	local node_data = widget.content.node_data
+
+	self._pending_choice_widget = widget
+
+	if not self._choice_grid then
+		local definitions = self._definitions
+		local grid_scenegraph_id = "choice_grid"
+		local scenegraph_definition = definitions.scenegraph_definition
+		local grid_scenegraph = scenegraph_definition[grid_scenegraph_id]
+		local grid_size = grid_scenegraph.size
+		local grid_settings = {
+			enable_gamepad_scrolling = true,
+			hide_background = true,
+			hide_dividers = true,
+			no_resource_rendering = true,
+			scrollbar_horizontal_offset = 18,
+			scrollbar_width = 7,
+			title_height = 0,
+			widget_icon_load_margin = 0,
+			grid_spacing = {
+				0,
+				0,
+			},
+			grid_size = grid_size,
+			mask_size = {
+				grid_size[1] + 20,
+				grid_size[2],
+			},
+		}
+		local layer = (self._draw_layer or 0) + 400
+
+		self._choice_grid = self:_add_element(ViewElementGrid, "choice_grid", layer, grid_settings, grid_scenegraph_id)
+
+		self:_update_element_position("choice_grid", self._choice_grid)
+		self._choice_grid:set_empty_message("")
+	end
+
+	local title_widget = self._widgets_by_name.choice_window
+	local talent_name = node_data.talent
+	local active_layout = self._active_layout
+	local archetype_name = active_layout and active_layout.archetype_name
+	local archetype = archetype_name and Archetypes[archetype_name]
+	local talent = type(talent_name) == "table" and talent_name
+
+	if not talent and archetype then
+		talent = archetype.talents[talent_name]
+	end
+
+	local value_color = Color.ui_terminal(255, true)
+	local talent_title = talent and TalentLayoutParser.talent_title(talent, 0, value_color) or node_data.widget_name or ""
+	local choices = node_data.choices
+	local has_target_slots = true
+
+	for i = 1, #choices do
+		if not choices[i].target_slot then
+			has_target_slots = false
+
+			break
+		end
+	end
+
+	local settings_by_node_type = TalentBuilderViewSettings.settings_by_node_type
+	local node_type_settings = settings_by_node_type[node_data.type]
+	local node_gradient_color = node_data.gradient_color
+	local gradient_map = node_gradient_color and node_gradient_color ~= "not_selected" and node_gradient_color or node_type_settings and node_type_settings.gradient_map
+	local window_content = title_widget.content
+
+	window_content.title = has_target_slots and Localize("loc_talent_dauntless_slot_title") or talent_title
+	window_content.talent_name = talent_title
+	window_content.instruction = has_target_slots and Localize("loc_talent_dauntless_slot_description") or ""
+	window_content.talent_icon_visible = node_data.icon ~= nil
+	window_content.visible = true
+
+	local talent_icon_material_values = title_widget.style.talent_icon.material_values
+
+	talent_icon_material_values.icon = node_data.icon
+	talent_icon_material_values.frame = node_type_settings and node_type_settings.frame
+	talent_icon_material_values.icon_mask = node_type_settings and node_type_settings.icon_mask
+	talent_icon_material_values.gradient_map = gradient_map
+	self._choice_talent_hover_data = talent and {
+		cost = 0,
+		talent = talent,
+		type = node_data.type,
+	} or nil
+	self._choice_hovered_data = nil
+
+	local num_choices = #choices
+	local slot_size = TalentBuilderViewSettings.choice_slot_size
+	local slot_spacing = TalentBuilderViewSettings.choice_slot_spacing
+	local grid_width = TalentBuilderViewSettings.choice_grid_size[1]
+	local row_width = num_choices * slot_size[1] + (num_choices - 1) * slot_spacing
+	local side_padding = math.max(math.floor((grid_width - row_width) * 0.5), 0)
+	local layout = {}
+
+	if side_padding > 0 then
+		layout[#layout + 1] = {
+			widget_type = "dynamic_spacing",
+			size = {
+				side_padding,
+				slot_size[2],
+			},
+		}
+	end
+
+	for i = 1, num_choices do
+		local choice = choices[i]
+		local loadout_id = choice.target_slot and target_slot_to_loadout_id[choice.target_slot]
+		local loadout = loadout_id and class_loadout[loadout_id]
+		local slot_talent = loadout and loadout.talent
+
+		if i > 1 then
+			layout[#layout + 1] = {
+				widget_type = "dynamic_spacing",
+				size = {
+					slot_spacing,
+					slot_size[2],
+				},
+			}
+		end
+
+		layout[#layout + 1] = {
+			widget_type = "choice_slot",
+			choice = choice,
+			choice_index = i,
+			icon = loadout and loadout.icon,
+			frame = node_type_settings and node_type_settings.frame,
+			icon_mask = node_type_settings and node_type_settings.icon_mask,
+			gradient_map = node_type_settings and node_type_settings.gradient_map,
+			hover_data = slot_talent and {
+				cost = 0,
+				talent = slot_talent,
+				type = node_data.type,
+			} or nil,
+			disabled = not self:_is_choice_available(node_data, choice),
+		}
+	end
+
+	local left_click_callback = callback(self, "_on_node_choice_confirmed")
+
+	self._choice_grid:present_grid_layout(layout, TalentBuilderViewChoiceBlueprints, left_click_callback)
+	self._choice_grid:set_handle_grid_navigation(false)
+
+	if not self._using_cursor_navigation then
+		self:_select_available_choice()
+	end
+
+	self:_play_sound(UISoundEvents.summary_popup_enter)
+end
+
+TalentBuilderView._select_available_choice = function (self, optional_direction)
+	local choice_grid = self._choice_grid
+	local grid_widgets = choice_grid:widgets()
+	local num_widgets = #grid_widgets
+	local selected_index = optional_direction and choice_grid:selected_grid_index()
+	local start_index, end_index, step = 1, num_widgets, 1
+
+	if selected_index then
+		step = optional_direction
+		start_index = selected_index + step
+		end_index = step > 0 and num_widgets or 1
+	end
+
+	for i = start_index, end_index, step do
+		local element = grid_widgets[i].content.element
+
+		if element and element.widget_type == "choice_slot" and not element.disabled then
+			choice_grid:select_grid_index(i)
+
+			return
+		end
+	end
+end
+
+TalentBuilderView.ui_renderer = function (self)
+	return self._ui_renderer
+end
+
+TalentBuilderView._on_node_choice_confirmed = function (self, widget, element)
+	local pending_widget = self._pending_choice_widget
+
+	if not pending_widget then
+		self._close_choice_grid_next_frame = true
+
+		return
+	end
+
+	if element.disabled then
+		return
+	end
+
+	local optional_choice = element.choice_index or nil
+	local success = TalentBuilderView.super._on_node_widget_left_pressed(self, pending_widget, optional_choice)
+
+	if success then
+		self:_play_sound(UISoundEvents.talent_node_click)
+	end
+
+	self._close_choice_grid_next_frame = true
+end
+
+TalentBuilderView._close_choice_window = function (self)
+	if self._choice_grid then
+		self:_remove_element("choice_grid")
+
+		self._choice_grid = nil
+		self._widgets_by_name.choice_window.content.visible = false
+		self._choice_window_hovered = false
+
+		self:_play_sound(UISoundEvents.summary_popup_exit)
+	end
+
+	self._pending_choice_widget = nil
+	self._choice_talent_hover_data = nil
+
+	if self._choice_hovered_data and self._selected_node then
+		self:_set_selected_node(self._selected_node)
+	end
+
+	self._choice_hovered_data = nil
+	self._widgets_by_name.tooltip.offset[3] = 0
+	self._close_choice_grid_next_frame = false
+end
+
+TalentBuilderView._update_choice_tooltip = function (self)
+	local hovered_data, anchor_x, anchor_y, anchor_width, anchor_height
+	local choice_grid = self._choice_grid
+
+	if choice_grid and not self._close_choice_grid_next_frame then
+		local window_widget = self._widgets_by_name.choice_window
+
+		if window_widget.content.talent_hotspot.is_hover and self._choice_talent_hover_data then
+			hovered_data = self._choice_talent_hover_data
+
+			local window_position = self:_scenegraph_world_position(window_widget.scenegraph_id)
+			local window_width = self:_scenegraph_size(window_widget.scenegraph_id)
+			local icon_style = window_widget.style.talent_icon
+
+			anchor_width, anchor_height = icon_style.size[1], icon_style.size[2]
+			anchor_x = window_position[1] + (window_width - anchor_width) * 0.5 + icon_style.offset[1]
+			anchor_y = window_position[2] + icon_style.offset[2]
+		else
+			local grid_widgets = choice_grid:widgets()
+
+			for i = 1, #grid_widgets do
+				local grid_widget = grid_widgets[i]
+				local hotspot = grid_widget.content.hotspot
+				local element = grid_widget.content.element
+
+				if hotspot and element and element.hover_data and (hotspot.is_hover or hotspot.is_selected) then
+					hovered_data = element.hover_data
+
+					local grid_position = self:_scenegraph_world_position("choice_grid")
+					local slot_size = TalentBuilderViewSettings.choice_slot_size
+
+					anchor_width, anchor_height = slot_size[1], slot_size[2]
+					anchor_x = grid_position[1] + grid_widget.offset[1]
+					anchor_y = grid_position[2] + grid_widget.offset[2]
+
+					break
+				end
+			end
+		end
+
+		if hovered_data then
+			if hovered_data ~= self._choice_hovered_data then
+				self:_setup_tooltip_info(hovered_data, nil, true)
+
+				self._widgets_by_name.tooltip.alpha_multiplier = 0
+			end
+
+			local ui_overlay_scenegraph = self._ui_overlay_scenegraph
+			local tooltip_widget = self._widgets_by_name.tooltip
+			local tooltip_width, tooltip_height = self:_scenegraph_size(tooltip_widget.scenegraph_id, ui_overlay_scenegraph)
+			local tooltip_x, tooltip_y = self:_scenegraph_position(tooltip_widget.scenegraph_id, ui_overlay_scenegraph)
+			local inverse_scale = RESOLUTION_LOOKUP.inverse_scale
+			local screen_width = RESOLUTION_LOOKUP.width * inverse_scale
+			local screen_height = RESOLUTION_LOOKUP.height * inverse_scale
+			local margin = 10
+			local x = anchor_x - tooltip_width - margin
+
+			if x < 0 then
+				x = math.min(anchor_x + anchor_width + margin, screen_width - tooltip_width)
+			end
+
+			local y = anchor_y + (anchor_height - tooltip_height) * 0.5
+			local tooltip_offset = tooltip_widget.offset
+
+			tooltip_offset[1] = x - tooltip_x
+			tooltip_offset[2] = math.clamp(y, 0, math.max(screen_height - tooltip_height, 0)) - tooltip_y
+			tooltip_offset[3] = 700
+		end
+	end
+
+	if not hovered_data and self._choice_hovered_data then
+		self._widgets_by_name.tooltip.offset[3] = 0
+	end
+
+	self._choice_hovered_data = hovered_data
 end
 
 TalentBuilderView._on_node_widget_right_pressed = function (self, widget)
@@ -1526,6 +1982,7 @@ TalentBuilderView._update_button_statuses = function (self, dt, t)
 	local input_blocked = self._input_blocked
 	local draw_tooltip = (self._can_draw_tooltip or self._selected_node_index ~= nil) and not handling_popup_window and not input_blocked
 
+	draw_tooltip = draw_tooltip or self._choice_hovered_data ~= nil and not input_blocked and not self._choice_hovered_data.talent.is_dummy_ability
 	widgets_by_name.tooltip.content.visible = draw_tooltip
 	widgets_by_name.tooltip.alpha_multiplier = draw_tooltip and (self._tooltip_alpha_multiplier or 0) or 0
 
@@ -1541,12 +1998,20 @@ TalentBuilderView._update_button_statuses = function (self, dt, t)
 
 	widgets_by_name.summary_button.content.hotspot.disabled = handling_popup_window or input_blocked
 	widgets_by_name.loadout_slot_aura.content.hotspot.disabled = handling_popup_window or input_blocked
-	widgets_by_name.loadout_slot_ability.content.hotspot.disabled = handling_popup_window or input_blocked
-	widgets_by_name.loadout_slot_tactical.content.hotspot.disabled = handling_popup_window or input_blocked
+
+	local combat_ability_talent = widgets_by_name.loadout_slot_ability.content.talent
+	local should_hide_combat_ability_slot = combat_ability_talent and combat_ability_talent.is_dummy_ability or false
+
+	widgets_by_name.loadout_slot_ability.content.hotspot.disabled = handling_popup_window or input_blocked or should_hide_combat_ability_slot
+
+	local grenade_ability_talent = widgets_by_name.loadout_slot_tactical.content.talent
+	local should_hide_grenade_ability_slot = grenade_ability_talent and grenade_ability_talent.is_dummy_ability or false
+
+	widgets_by_name.loadout_slot_tactical.content.hotspot.disabled = handling_popup_window or input_blocked or should_hide_grenade_ability_slot
 end
 
 TalentBuilderView._is_handling_popup_window = function (self)
-	return (self._summary_grid or self._tutorial_grid) and true or false
+	return (self._summary_grid or self._tutorial_grid or self._choice_grid) and true or false
 end
 
 TalentBuilderView._on_node_hover_enter = function (self, node)
@@ -1595,7 +2060,7 @@ TalentBuilderView._setup_tooltip_info = function (self, node, instant_tooltip, i
 	local is_locked = node_status == NodeBuilderViewBase.NODE_STATUS.locked
 	local max_points = node.max_points or 0
 	local selection_data = self._node_widget_tiers[node.widget_name]
-	local tier = is_base_talent_tooltip and 1 or selection_data
+	local tier = is_base_talent_tooltip and 1 or selection_data and selection_data.tier
 	local points_spent = (tier or 0) * node.cost
 	local text_vertical_offset = 14
 
@@ -1920,7 +2385,11 @@ TalentBuilderView._setup_start_node_tooltip_info = function (self, node)
 			local title = TalentLayoutParser.talent_title(talent, 1, value_color) or ""
 			local description = TalentLayoutParser.talent_description(talent, 1, value_color) or ""
 
-			description_parts[#description_parts + 1] = Text.apply_color_to_text(title, sub_header_color) .. "\n" .. description
+			if title ~= "" then
+				description_parts[#description_parts + 1] = Text.apply_color_to_text(title, sub_header_color) .. "\n" .. description
+			else
+				description_parts[#description_parts + 1] = description
+			end
 		end
 	end
 
@@ -1987,29 +2456,30 @@ TalentBuilderView._update_base_talent_loadout_presentation = function (self)
 	local settings_by_node_type = TalentBuilderViewSettings.settings_by_node_type
 	local widgets_by_name = self._widgets_by_name
 
-	for i = 1, #loadout_ability_widget_name_list do
-		local widget_name = loadout_ability_widget_name_list[i]
-		local widget = widgets_by_name[widget_name]
-		local widget_style = widget.style
-		local widget_content = widget.content
-		local style_id = "icon"
-		local talent_widget_style = widget_style[style_id]
-		local talent_style_material_values = talent_widget_style.material_values
-		local loadout_id = base_loadout_presentation_order[i]
-		local loadout = class_loadout[loadout_id]
-		local node_type = base_loadout_to_type[loadout_id]
+	if self._loadout_widget_order then
+		for i = 1, #self._loadout_widget_order do
+			local widget_name = self._loadout_widget_order[i]
+			local widget = widgets_by_name[widget_name]
+			local widget_style = widget.style
+			local widget_content = widget.content
+			local style_id = "icon"
+			local talent_widget_style = widget_style[style_id]
+			local talent_style_material_values = talent_widget_style.material_values
+			local loadout_id = base_loadout_presentation_order[i]
+			local loadout = class_loadout[loadout_id]
+			local node_type = widget_content.node_type
 
-		widget_content.talent = loadout.talent
-		widget_content.node_type = node_type
-		widget_content.node_cost = 0
-		talent_style_material_values.icon = loadout.icon
+			widget_content.talent = loadout.talent
+			widget_content.node_cost = 0
+			talent_style_material_values.icon = loadout.icon
 
-		local node_gradient_color = widget_content.gradient_color or "not_selected"
+			local node_gradient_color = widget_content.gradient_color or "not_selected"
 
-		if not node_gradient_color or node_gradient_color == "not_selected" then
-			talent_style_material_values.gradient_map = settings_by_node_type[node_type].gradient_map
-		else
-			talent_style_material_values.gradient_map = node_gradient_color
+			if not node_gradient_color or node_gradient_color == "not_selected" then
+				talent_style_material_values.gradient_map = settings_by_node_type[node_type].gradient_map
+			else
+				talent_style_material_values.gradient_map = node_gradient_color
+			end
 		end
 	end
 end
@@ -2020,8 +2490,8 @@ TalentBuilderView._handle_base_talent_loadout_hover = function (self)
 	local hovered_base_talent_widget
 	local gamepad_selected_base_widget = self._gamepad_selected_base_widget
 
-	for i = 1, #loadout_ability_widget_name_list do
-		local widget_name = loadout_ability_widget_name_list[i]
+	for i = 1, #self._loadout_widget_order do
+		local widget_name = self._loadout_widget_order[i]
 		local widget = widgets_by_name[widget_name]
 		local widget_content = widget.content
 		local hotspot_content = widget_content.hotspot
@@ -2049,6 +2519,44 @@ TalentBuilderView._handle_base_talent_loadout_hover = function (self)
 	end
 
 	self._hovered_base_talent_widget = hovered_base_talent_widget
+end
+
+TalentBuilderView._update_scenegraph_positions = function (self)
+	TalentBuilderView.super._update_scenegraph_positions(self)
+
+	local background_widget = self._widgets_by_name.archetype_node_background
+	local widgets = self._node_widgets
+
+	if not background_widget.content.visible or #widgets == 0 then
+		return
+	end
+
+	local min_x, min_y = math.huge, math.huge
+	local max_x, max_y = -math.huge, -math.huge
+
+	for i = 1, #widgets do
+		local scenegraph_id = widgets[i].scenegraph_id
+		local x, y = self:_scenegraph_position(scenegraph_id)
+		local width, height = self:_scenegraph_size(scenegraph_id)
+
+		min_x = math.min(min_x, x)
+		min_y = math.min(min_y, y)
+		max_x = math.max(max_x, x + width)
+		max_y = math.max(max_y, y + height)
+	end
+
+	local scenegraph_id = background_widget.scenegraph_id
+	local width, height = max_x - min_x, max_y - min_y
+	local background_width, background_height = self:_scenegraph_size(scenegraph_id)
+	local background_x, background_y = self:_scenegraph_position(scenegraph_id)
+
+	if width ~= background_width or height ~= background_height then
+		self:_set_scenegraph_size(scenegraph_id, width, height)
+	end
+
+	if min_x ~= background_x or min_y ~= background_y then
+		self:_set_scenegraph_position(scenegraph_id, min_x, min_y)
+	end
 end
 
 TalentBuilderView._update_node_widgets = function (self, dt, t)
@@ -2121,14 +2629,6 @@ TalentBuilderView._setup_talents_summary_grid = function (self)
 
 				if talent then
 					local node_type = node.type
-					local widget = widgets_by_name[node_name]
-					local target_slot = self:_target_slot_by_widget(widget)
-
-					if target_slot == "slot_combat_ability" then
-						node_type = "ability"
-					elseif target_slot == "slot_grenade_ability" then
-						node_type = "tactical"
-					end
 
 					nodes_to_present[#nodes_to_present + 1] = {
 						widget_name = node.widget_name,
@@ -2138,9 +2638,12 @@ TalentBuilderView._setup_talents_summary_grid = function (self)
 						cost = node.cost,
 					}
 
-					if node_type == "ability" then
+					local widget = widgets_by_name[node_name]
+					local target_slot = self:_target_slot_by_widget(widget)
+
+					if node_type == "ability" or node_type == "ability_choice" and target_slot == "slot_combat_ability" then
 						ability_added = true
-					elseif node_type == "tactical" then
+					elseif node_type == "tactical" or node_type == "ability_choice" and target_slot == "slot_grenade_ability" then
 						blitz_added = true
 					elseif node_type == "aura" then
 						aura_added = true
@@ -2150,9 +2653,6 @@ TalentBuilderView._setup_talents_summary_grid = function (self)
 		end
 
 		local base_class_loadout = {
-			ability = {},
-			blitz = {},
-			aura = {},
 			iconics = {},
 		}
 		local player = self._preview_player
@@ -2174,35 +2674,41 @@ TalentBuilderView._setup_talents_summary_grid = function (self)
 		end
 
 		if not ability_added then
-			local talent = base_class_loadout.ability.talent
+			local loadout_slot_ability_widget = widgets_by_name.loadout_slot_ability
+			local is_dummy_ability = loadout_slot_ability_widget.content.talent and loadout_slot_ability_widget.content.talent.is_dummy_ability
 
-			nodes_to_present[#nodes_to_present + 1] = {
-				points_spent = 1,
-				type = "ability",
-				talent = talent,
-				icon = base_class_loadout.ability.icon,
-			}
+			if not is_dummy_ability then
+				nodes_to_present[#nodes_to_present + 1] = {
+					points_spent = 1,
+					type = loadout_slot_ability_widget.content.node_type,
+					talent = loadout_slot_ability_widget.content.talent,
+					icon = loadout_slot_ability_widget.style.icon.material_values.icon,
+				}
+			end
 		end
 
 		if not blitz_added then
-			local talent = base_class_loadout.blitz.talent
+			local loadout_slot_ability_widget = widgets_by_name.loadout_slot_tactical
+			local is_dummy_ability = loadout_slot_ability_widget.content.talent and loadout_slot_ability_widget.content.talent.is_dummy_ability
 
-			nodes_to_present[#nodes_to_present + 1] = {
-				points_spent = 1,
-				type = "tactical",
-				talent = talent,
-				icon = base_class_loadout.blitz.icon,
-			}
+			if not is_dummy_ability then
+				nodes_to_present[#nodes_to_present + 1] = {
+					points_spent = 1,
+					type = loadout_slot_ability_widget.content.node_type,
+					talent = loadout_slot_ability_widget.content.talent,
+					icon = loadout_slot_ability_widget.style.icon.material_values.icon,
+				}
+			end
 		end
 
 		if not aura_added then
-			local talent = base_class_loadout.aura.talent
+			local loadout_slot_ability_widget = widgets_by_name.loadout_slot_aura
 
 			nodes_to_present[#nodes_to_present + 1] = {
 				points_spent = 1,
-				type = "aura",
-				talent = talent,
-				icon = base_class_loadout.aura.icon,
+				type = loadout_slot_ability_widget.content.node_type,
+				talent = loadout_slot_ability_widget.content.talent,
+				icon = loadout_slot_ability_widget.style.icon.material_values.icon,
 			}
 		end
 
@@ -2216,7 +2722,7 @@ TalentBuilderView._setup_talents_summary_grid = function (self)
 			local b_talent = b.talent
 
 			if has_same_sort_order and a_talent and b_talent then
-				return Localize(a_talent.display_name) < Localize(b_talent.display_name)
+				return Localize(a_talent.display_name or "") < Localize(b_talent.display_name or "")
 			end
 
 			return (a_type_settings and a_type_settings.sort_order or math.huge) < (b_type_settings and b_type_settings.sort_order or math.huge)
@@ -2227,7 +2733,7 @@ TalentBuilderView._setup_talents_summary_grid = function (self)
 		for index, data in ipairs(nodes_to_present) do
 			local widget_name = data.widget_name
 			local selection_data = node_widget_tiers[widget_name]
-			local points_spent = data.points_spent or (selection_data or 0) * (data.cost or 0)
+			local points_spent = data.points_spent or (selection_data and selection_data.tier or 0) * (data.cost or 0)
 			local talent = type(data.talent) == "table" and data.talent
 
 			if not talent then

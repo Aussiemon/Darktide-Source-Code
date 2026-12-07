@@ -101,6 +101,21 @@ local particles = {
 				[hit_effect_types.prop_train_cogitator] = "content/fx/particles/impacts/weapons/chainsword/chainsword_grinding_sparks_loop_01",
 				[hit_effect_types.prop_electrical_fusebox_01] = "content/fx/particles/impacts/weapons/chainsword/chainsword_grinding_sparks_loop_01",
 			},
+			chainsword_2h_p2_m1 = {
+				default = "content/fx/particles/impacts/flesh/blood_chainsword_loop_01",
+				[armor_types.unarmored] = "content/fx/particles/impacts/flesh/blood_chainsword_loop_01",
+				[armor_types.resistant] = "content/fx/particles/impacts/flesh/blood_chainsword_loop_01",
+				[armor_types.player] = "content/fx/particles/impacts/flesh/blood_chainsword_loop_01",
+				[armor_types.berserker] = "content/fx/particles/impacts/flesh/blood_chainsword_loop_01",
+				[armor_types.armored] = "content/fx/particles/impacts/flesh/blood_chainsword_loop_01",
+				[armor_types.super_armor] = "content/fx/particles/impacts/weapons/chainsword/chainsword_grinding_sparks_loop_01",
+				[armor_types.disgustingly_resilient] = "content/fx/particles/impacts/flesh/poxwalker_blood_chainsword_loop_01",
+				[armor_types.void_shield] = "content/fx/particles/impacts/weapons/chainsword/chainsword_grinding_void_shield_01",
+				[hit_effect_types.prop_druglab_tank] = "content/fx/particles/impacts/weapons/chainsword/chainsword_grinding_sparks_loop_01",
+				[hit_effect_types.prop_ice_chunk] = "content/fx/particles/impacts/weapons/chainsword/chainsword_grinding_sparks_loop_01",
+				[hit_effect_types.prop_train_cogitator] = "content/fx/particles/impacts/weapons/chainsword/chainsword_grinding_sparks_loop_01",
+				[hit_effect_types.prop_electrical_fusebox_01] = "content/fx/particles/impacts/weapons/chainsword/chainsword_grinding_sparks_loop_01",
+			},
 			chainaxe_p1_m1 = {
 				default = "content/fx/particles/impacts/flesh/blood_chainsword_loop_01",
 				[armor_types.unarmored] = "content/fx/particles/impacts/flesh/blood_chainsword_loop_01",
@@ -182,7 +197,7 @@ local particles = {
 			plasmagun_p1_m2 = "content/fx/particles/weapons/rifles/plasma_gun/plasma_reload",
 		},
 	},
-	ranged_charging = {
+	ranged_charging_loop = {
 		no_default = true,
 		switch = {
 			"wielded_weapon_template",
@@ -198,6 +213,24 @@ local particles = {
 			plasmagun_p1_m2 = "content/fx/particles/weapons/rifles/plasma_gun/plasma_gun_charge",
 			psyker_chain_lightning = "content/fx/particles/abilities/chainlightning_charge_loop",
 			psyker_smite = "content/fx/particles/abilities/psyker_smite_chargeup_hands_01",
+		},
+	},
+	ranged_charging_start = {
+		no_default = true,
+		switch = {
+			"wielded_weapon_template",
+		},
+		particles = {
+			meltagun_p1_m1 = "content/fx/particles/weapons/rifles/meltagun/meltagun_charge_start",
+		},
+	},
+	ranged_post_fire = {
+		no_default = true,
+		switch = {
+			"wielded_weapon_template",
+		},
+		particles = {
+			meltagun_p1_m1 = "content/fx/particles/weapons/rifles/meltagun/meltagun_post_fire_exhaust",
 		},
 	},
 	ranged_charging_done = {
@@ -279,6 +312,10 @@ local particles = {
 			"wielded_weapon_template",
 		},
 		particles = {
+			combatsword_p4_m1 = "content/fx/particles/abilities/dauntless/dauntless_blessing_sword_glow",
+			combatsword_shield_p1_m1 = "content/fx/particles/abilities/dauntless/dauntless_blessing_shield_glow",
+			combatsword_shield_p1_m2 = "content/fx/particles/abilities/dauntless/dauntless_blessing_shield_glow",
+			crossbow_p1_m1 = "content/fx/particles/abilities/dauntless/dauntless_blessing_crossbow_bolt_glow",
 			powermaul_p1_m1 = "content/fx/particles/weapons/shock_maul/powermaul_1h_activate_mesh",
 			powermaul_p1_m2 = "content/fx/particles/weapons/shock_maul/powermaul_1h_activate_mesh",
 			powermaul_p2_m1 = "content/fx/particles/weapons/shock_maul/powermaul_1h_activate_mesh",
@@ -372,7 +409,7 @@ local particles = {
 			},
 		},
 	},
-	wind_slash_stage_interfacing = {
+	weapon_special_stage_interfacing = {
 		no_default = true,
 		switch = {
 			"wielded_weapon_template",
@@ -406,7 +443,7 @@ local particles = {
 			},
 		},
 	},
-	wind_slash_stage_loop = {
+	weapon_special_stage_loop = {
 		no_default = true,
 		switch = {
 			"wielded_weapon_template",
@@ -416,20 +453,84 @@ local particles = {
 			forcesword_2h_p1_m2 = "content/fx/particles/weapons/foce_sword/forcesword_2h_stage2_loop",
 		},
 	},
+	power_weapon_sweep_loop = {
+		no_default = true,
+		switch = {
+			"wielded_weapon_template",
+			"state",
+			"step",
+		},
+		particles = {
+			maul_2h_p1_m1 = {
+				on_cooldown = {
+					[1] = "content/fx/particles/weapons/mace/mace_maul_smoke_sweep_trail",
+				},
+				charges_available = {
+					"content/fx/particles/weapons/mace/mace_maul_smoke_sweep_trail",
+					"content/fx/particles/weapons/mace/mace_maul_smoke_sweep_trail_02",
+					"content/fx/particles/weapons/mace/mace_maul_smoke_sweep_trail_02",
+					"content/fx/particles/weapons/mace/mace_maul_smoke_sweep_trail_02",
+				},
+			},
+		},
+	},
+	power_weapon_sweep_end = {
+		no_default = true,
+		switch = {
+			"wielded_weapon_template",
+			"state",
+			"step",
+		},
+		particles = {
+			maul_2h_p1_m1 = {
+				on_cooldown = {
+					[1] = "content/fx/particles/weapons/mace/mace_maul_smoke_sweep_end",
+				},
+				charges_available = {
+					"content/fx/particles/weapons/mace/mace_maul_smoke_sweep_end",
+					"content/fx/particles/weapons/mace/mace_maul_smoke_sweep_end_02",
+					"content/fx/particles/weapons/mace/mace_maul_smoke_sweep_end_03",
+					"content/fx/particles/weapons/mace/mace_maul_smoke_sweep_end_04",
+				},
+			},
+		},
+	},
 	power_weapon_charges_loop = {
 		no_default = true,
 		switch = {
 			"wielded_weapon_template",
 			"state",
+			"step",
 		},
 		particles = {
 			ogryn_powermaul_p1_m1 = {
-				charges_available = "content/fx/particles/weapons/hammers/thunder_hammer_activate_linger",
-				on_cooldown = "content/fx/particles/weapons/power_maul/power_maul_ogryn_special_sparks_smoke",
+				on_cooldown = {
+					[1] = "content/fx/particles/weapons/power_maul/power_maul_ogryn_special_sparks_smoke",
+				},
+				charges_available = {
+					[1] = "content/fx/particles/weapons/hammers/thunder_hammer_activate_linger",
+					[2] = "content/fx/particles/weapons/hammers/thunder_hammer_activate_linger",
+				},
 			},
 			powermaul_2h_p1_m2 = {
-				charges_available = "content/fx/particles/weapons/power_maul/2h_power_maul_activated_linger",
-				on_cooldown = "content/fx/particles/weapons/power_maul/power_maul_ogryn_special_sparks_smoke",
+				on_cooldown = {
+					[1] = "content/fx/particles/weapons/power_maul/power_maul_ogryn_special_sparks_smoke",
+				},
+				charges_available = {
+					[1] = "content/fx/particles/weapons/power_maul/2h_power_maul_activated_linger",
+					[2] = "content/fx/particles/weapons/power_maul/2h_power_maul_activated_linger",
+				},
+			},
+			maul_2h_p1_m1 = {
+				on_cooldown = {
+					[1] = "content/fx/particles/weapons/mace/mace_maul_smoke_loop_1",
+				},
+				charges_available = {
+					"content/fx/particles/weapons/mace/mace_maul_smoke_loop_1",
+					"content/fx/particles/weapons/mace/mace_maul_smoke_loop_2",
+					"content/fx/particles/weapons/mace/mace_maul_smoke_loop_3",
+					"content/fx/particles/weapons/mace/mace_maul_smoke_loop_4",
+				},
 			},
 		},
 	},
@@ -445,6 +546,7 @@ local particles = {
 			chainsword_2h_p1_m1 = "content/fx/particles/weapons/swords/chainsword/chainsword_weapon_special_activate_smoke",
 			chainsword_2h_p1_m2 = "content/fx/particles/weapons/swords/chainsword/chainsword_weapon_special_activate_smoke",
 			chainsword_2h_p1_m3 = "content/fx/particles/weapons/swords/chainsword/chainsword_weapon_special_activate_smoke",
+			chainsword_2h_p2_m1 = "content/fx/particles/weapons/swords/chainsword/chainsword_weapon_special_activate_smoke",
 			chainsword_p1_m1 = "content/fx/particles/weapons/swords/chainsword/chainsword_weapon_special_activate_smoke",
 			chainsword_p1_m2 = "content/fx/particles/weapons/swords/chainsword/chainsword_weapon_special_activate_smoke",
 			chainsword_p1_m3 = "content/fx/particles/weapons/swords/chainsword/chainsword_weapon_special_activate_smoke",
@@ -515,10 +617,23 @@ local particles = {
 		no_default = true,
 		switch = {
 			"wielded_weapon_template",
+			"step",
 		},
 		particles = {
-			ogryn_powermaul_p1_m1 = "content/fx/particles/weapons/power_maul/power_maul_ogryn_cooldown_ready_01",
-			powermaul_2h_p1_m2 = "content/fx/particles/weapons/power_maul/2h_power_maul_cooldown_ready",
+			ogryn_powermaul_p1_m1 = {
+				[1] = "content/fx/particles/weapons/power_maul/power_maul_ogryn_cooldown_ready_01",
+				[2] = "content/fx/particles/weapons/power_maul/power_maul_ogryn_cooldown_ready_01",
+			},
+			powermaul_2h_p1_m2 = {
+				[1] = "content/fx/particles/weapons/power_maul/2h_power_maul_cooldown_ready",
+				[2] = "content/fx/particles/weapons/power_maul/2h_power_maul_cooldown_ready",
+			},
+			maul_2h_p1_m1 = {
+				"content/fx/particles/weapons/mace/mace_maul_smoke_threshold_reached",
+				"content/fx/particles/weapons/mace/mace_maul_smoke_threshold_reached",
+				"content/fx/particles/weapons/mace/mace_maul_smoke_threshold_reached",
+				"content/fx/particles/weapons/mace/mace_maul_smoke_threshold_reached",
+			},
 		},
 	},
 	chain_lightning_hand = {
@@ -582,6 +697,60 @@ local particles = {
 			psyker_chain_lightning = "content/fx/particles/abilities/chainlightning/protectorate_chainlightning_impact_looping",
 		},
 	},
+	beam_body_main = {
+		switch = {
+			"wielded_weapon_template",
+			"camera_mode",
+		},
+		particles = {
+			default = {
+				default = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_3p",
+				first_person = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_1p",
+				third_person = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_3p",
+			},
+			meltagun_p1_m1 = {
+				default = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_3p",
+				first_person = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_1p",
+				third_person = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_3p",
+			},
+		},
+	},
+	beam_body_start = {
+		switch = {
+			"wielded_weapon_template",
+			"camera_mode",
+		},
+		particles = {
+			default = {
+				default = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_muzzle_3p",
+				first_person = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_muzzle_1p",
+				third_person = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_muzzle_3p",
+			},
+			meltagun_p1_m1 = {
+				default = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_muzzle_3p",
+				first_person = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_muzzle_1p",
+				third_person = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_muzzle_3p",
+			},
+		},
+	},
+	beam_impact_surface = {
+		switch = {
+			"wielded_weapon_template",
+		},
+		particles = {
+			default = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_end",
+			meltagun_p1_m1 = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_end",
+		},
+	},
+	beam_impact_minion = {
+		switch = {
+			"wielded_weapon_template",
+		},
+		particles = {
+			default = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_end",
+			meltagun_p1_m1 = "content/fx/particles/weapons/rifles/meltagun/meltagun_beam_end",
+		},
+	},
 	sweep_trail_extra = {
 		no_default = true,
 		switch = {
@@ -618,7 +787,9 @@ local particles = {
 			"wielded_weapon_template",
 		},
 		particles = {
+			dauntless_prayer = "content/fx/particles/abilities/dauntless/dauntless_prayer_ability_hands_glow",
 			flamer_p1_m1 = "content/fx/particles/weapons/rifles/zealot_flamer/zealot_flamer_pilot_light",
+			flamer_pistol_p1_m1 = "content/fx/particles/weapons/rifles/zealot_flamer/zealot_flamer_pilot_light",
 			grimoire_pocketable = "content/fx/particles/interacts/grimoire_idle",
 			powermaul_p1_m1 = "content/fx/particles/weapons/shock_maul/powermaul_1h_looping_mesh",
 			powermaul_p1_m2 = "content/fx/particles/weapons/shock_maul/powermaul_1h_looping_mesh",

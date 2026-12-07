@@ -22,5 +22,12 @@ projectile_locomotion_settings.MAX_SYNCHRONIZE_COUNTER = 0
 projectile_locomotion_settings.NUM_BUFFERED_SNAPSHOTS = 5
 projectile_locomotion_settings.MIN_TIME_IN_ENGINE_PHYSICS_BEFORE_SLEEP = 1
 projectile_locomotion_settings.MIN_TRAVEL_DISTANCE_TO_INTEGRATE = 0.0035
+projectile_locomotion_settings.MIN_SPEED_AFTER_BOUNCE = 0.3
+projectile_locomotion_settings.PREDICTION_HISTORY_SIZE = 64
+projectile_locomotion_settings.PREDICTION_MAX_EXTRAPOLATION_TIME = 0.5
+projectile_locomotion_settings.PREDICTION_SMOOTHING_RATE = 12
+projectile_locomotion_settings.PREDICTION_RECONCILE_POSITION_RATE = 8
+projectile_locomotion_settings.PREDICTION_VELOCITY_DIVERGENCE_THRESHOLD = 2
+projectile_locomotion_settings.PREDICTION_OFFSET_EPSILON = 0.001
 
 return settings("ProjectileLocomotionSettings", projectile_locomotion_settings)

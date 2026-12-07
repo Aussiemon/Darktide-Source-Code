@@ -16,8 +16,9 @@ DecoderSynchronizer.init = function (self, unit, is_server)
 		local stall_once_per_device = self:get_data(unit, "stall_once_per_device")
 		local setup_only = self:get_data(unit, "setup_only")
 		local progress_in_minigame = self:get_data(unit, "progress_in_minigame")
+		local override_group_locality = self:get_data(unit, "override_objective_group_locality")
 
-		decoder_synchronizer_extension:setup_from_component(objective_name, auto_start, min_time_until_stalling, max_time_until_stalling, num_active_units, stall_once_per_device, setup_only, progress_in_minigame)
+		decoder_synchronizer_extension:setup_from_component(objective_name, auto_start, min_time_until_stalling, max_time_until_stalling, num_active_units, stall_once_per_device, setup_only, progress_in_minigame, override_group_locality)
 
 		self._decoder_synchronizer_extension = decoder_synchronizer_extension
 	end
@@ -58,6 +59,23 @@ DecoderSynchronizer.component_data = {
 		ui_name = "Objective Name",
 		ui_type = "text_box",
 		value = "default",
+	},
+	override_objective_group_locality = {
+		ui_name = "Override Objective Group Locality",
+		ui_type = "combo_box",
+		value = false,
+		options_keys = {
+			"No Override",
+			"Global",
+			"Level",
+			"Sublevel",
+		},
+		options_values = {
+			false,
+			"global",
+			"level",
+			"sub_level",
+		},
 	},
 	automatic_start = {
 		ui_name = "Auto Start On Mission Start",

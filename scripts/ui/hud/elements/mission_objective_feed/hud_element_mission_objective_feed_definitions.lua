@@ -3,10 +3,12 @@
 local Date = require("scripts/foundation/utilities/date")
 local ColorUtilities = require("scripts/utilities/ui/colors")
 local HudElementMissionObjectiveFeedSettings = require("scripts/ui/hud/elements/mission_objective_feed/hud_element_mission_objective_feed_settings")
+local MasterItems = require("scripts/backend/master_items")
 local Promise = require("scripts/foundation/utilities/promise")
 local Text = require("scripts/utilities/ui/text")
 local UIFontSettings = require("scripts/managers/ui/ui_font_settings")
 local UIHudSettings = require("scripts/settings/ui/ui_hud_settings")
+local UISettings = require("scripts/settings/ui/ui_settings")
 local UIWidget = require("scripts/managers/ui/ui_widget")
 local UIWorkspaceSettings = require("scripts/settings/ui/ui_workspace_settings")
 local WalletSettings = require("scripts/settings/wallet_settings")
@@ -1145,6 +1147,8 @@ local live_event_counter = UIWidget.create_definition({
 local _global_reward_counter_currency_text_width = 140
 local _global_reward_counter_default_height = 50
 local _global_reward_counter_max_interpolation_time = 67
+local _global_reward_counter_item_icon_size = 20
+local _global_reward_counter_item_icon_spacing = 4
 local live_event_global_reward_counter = UIWidget.create_definition({
 	{
 		pass_type = "text",
@@ -1203,6 +1207,29 @@ local live_event_global_reward_counter = UIWidget.create_definition({
 	},
 	{
 		pass_type = "texture",
+		style_id = "item_reward_icon",
+		value = "content/ui/materials/backgrounds/default_square",
+		value_id = "item_reward_icon",
+		style = {
+			horizontal_alignment = "right",
+			vertical_alignment = "top",
+			offset = {
+				0,
+				0,
+				6,
+			},
+			size = {
+				_global_reward_counter_item_icon_size,
+				_global_reward_counter_item_icon_size,
+			},
+			color = HudElementMissionObjectiveFeedSettings.colors_by_category.overarching.header_text,
+		},
+		visibility_function = function (content)
+			return content.has_item_reward
+		end,
+	},
+	{
+		pass_type = "texture",
 		style_id = "bar_background",
 		value = "content/ui/materials/backgrounds/default_square",
 		style = {
@@ -1225,7 +1252,7 @@ local live_event_global_reward_counter = UIWidget.create_definition({
 			color = HudElementMissionObjectiveFeedSettings.colors_by_category.overarching.bar_background,
 		},
 		visibility_function = function (content)
-			return not content.all_claimed
+			return not content.all_claimed and not content.show_claim_prompt
 		end,
 	},
 	{
@@ -1256,7 +1283,7 @@ local live_event_global_reward_counter = UIWidget.create_definition({
 			},
 		},
 		visibility_function = function (content)
-			return not content.all_claimed
+			return not content.all_claimed and not content.show_claim_prompt
 		end,
 	},
 	{
@@ -1315,6 +1342,7 @@ local live_event_global_reward_counter = UIWidget.create_definition({
 		self._stat_category = context.stat_category
 		self._title = Localize(context.title)
 		self._claim_title = Localize("loc_objective_hub_contracts")
+		self._completed_text = Localize("loc_wintracks_tab_completed")
 		self.content.title = self._title
 
 		local title_style = self.style.title
@@ -1346,6 +1374,7 @@ local live_event_global_reward_counter = UIWidget.create_definition({
 		self.content.progress_text = ""
 		self.content.has_currency_reward = false
 		self.content.currency_reward = ""
+		self.content.has_item_reward = false
 		self.content.show_claim_prompt = false
 		self.content.all_claimed = false
 		self._next_tier_stat_required = 0
@@ -1481,6 +1510,8 @@ local live_event_global_reward_counter = UIWidget.create_definition({
 		self._all_claimed = false
 		self.content.has_currency_reward = false
 		self.content.currency_reward = ""
+		self.content.has_item_reward = false
+		self.style.currency_reward.offset[1] = 0
 
 		local backend_track = self._backend_track
 		local tiers = backend_track and backend_track.tiers
@@ -1527,18 +1558,38 @@ local live_event_global_reward_counter = UIWidget.create_definition({
 		local rewards = next_tier.rewards
 
 		if rewards then
+			local found_currency = false
+			local found_item = false
+
 			for _, reward in pairs(rewards) do
-				if reward.type == "currency" then
+				if not found_currency and reward.type == "currency" then
+					found_currency = true
+
 					local currency_settings = WalletSettings[reward.currency]
 
 					if currency_settings and currency_settings.string_symbol then
 						self.content.currency_reward = string.format("%s %s", Text.format_currency(reward.amount or 0), currency_settings.string_symbol)
 						self.content.has_currency_reward = true
 					end
+				elseif not found_item and reward.type == "item" and reward.id and MasterItems.item_exists(reward.id) then
+					local master_item = MasterItems.get_item(reward.id)
+					local icon = master_item and UISettings.item_type_material_lookup[master_item.item_type]
 
+					if icon then
+						found_item = true
+						self.content.item_reward_icon = icon
+						self.content.has_item_reward = true
+					end
+				end
+
+				if found_currency and found_item then
 					break
 				end
 			end
+		end
+
+		if self.content.has_item_reward then
+			self.style.currency_reward.offset[1] = -(_global_reward_counter_item_icon_size + _global_reward_counter_item_icon_spacing)
 		end
 	end,
 	_get_interpolated_stat = function (self, t)
@@ -1550,7 +1601,8 @@ local live_event_global_reward_counter = UIWidget.create_definition({
 		end
 
 		local interpolation_time = t - (self._interpolation_start_time or t)
-		local p = math.clamp01(interpolation_time / _global_reward_counter_max_interpolation_time)
+		local max_interpolation_time = _global_reward_counter_max_interpolation_time
+		local p = math.clamp01(interpolation_time / max_interpolation_time)
 
 		return math.ceil(math.lerp(prev, target, p))
 	end,
@@ -1562,10 +1614,11 @@ local live_event_global_reward_counter = UIWidget.create_definition({
 			content.visible = not self._hide_when_all_claimed
 			content.all_claimed = true
 			content.has_currency_reward = false
+			content.has_item_reward = false
 			self._can_claim = false
 			content.show_claim_prompt = false
 			content.title = self._title
-			content.progress_text = Text.format_currency(content.current or 0)
+			content.progress_text = self._completed_text
 			style.progress_text.text_horizontal_alignment = "left"
 
 			return

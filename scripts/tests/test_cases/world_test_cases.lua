@@ -353,3 +353,21 @@ WorldTestCases.check_isolated_islands = function (case_settings)
 		TestifySnippets.exit_to_main_menu_and_wait()
 	end)
 end
+
+WorldTestCases.leave_expedition_mid_gameplay = function ()
+	Testify:run_case(function (dt, t)
+		TestifySnippets.load_mission("exp_wastes")
+		Testify:make_request("expedition_wait_until_location_ready")
+
+		local probe = Testify:make_request("expedition_probe_level_door_through_leave")
+
+		Testify.expect:is_true("expedition_level_door_found", probe ~= nil, "exp_wastes has a door in a spawned expedition level")
+
+		if not probe then
+			return
+		end
+
+		TestifySnippets.exit_to_main_menu_and_wait()
+		Testify.expect:is_true("door_probed_after_leave", probe.num_updates_after_leave > 0, "Gameplay kept updating after leaving the expedition, with its level door still valid")
+	end)
+end

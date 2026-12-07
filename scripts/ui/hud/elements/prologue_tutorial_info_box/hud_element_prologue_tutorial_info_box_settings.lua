@@ -50,14 +50,15 @@ local hud_element_prologue_tutorial_info_box_settings = {
 		font_type = "proxima_nova_bold",
 		line_spacing = 1.2,
 		text_horizontal_alignment = "left",
-		text_vertical_alignment = "center",
+		text_vertical_alignment = "top",
+		vertical_alignment = "top",
 		size = {
 			525,
 			50,
 		},
 		offset = {
 			35,
-			20,
+			0,
 			1,
 		},
 		text_color = Color.terminal_text_header(255, true),
@@ -68,7 +69,7 @@ local hud_element_prologue_tutorial_info_box_settings = {
 		font_type = "proxima_nova_bold",
 		line_spacing = 1.2,
 		text_horizontal_alignment = "left",
-		text_vertical_alignment = "center",
+		text_vertical_alignment = "top",
 		vertical_alignment = "top",
 		size = {
 			400,
@@ -76,7 +77,7 @@ local hud_element_prologue_tutorial_info_box_settings = {
 		},
 		offset = {
 			35,
-			80,
+			0,
 			5,
 		},
 		text_color = Color.terminal_text_body(255, true),
@@ -95,7 +96,7 @@ local hud_element_prologue_tutorial_info_box_settings = {
 		},
 		offset = {
 			35,
-			20,
+			0,
 			4,
 		},
 		text_color = Color.terminal_text_header(255, true),

@@ -32,6 +32,172 @@ local groups = {
 		limit = 1,
 	},
 }
+local max_number_of_tags = {
+	breed = 4,
+	default = 1,
+}
+local tag_cluster_layout = {
+	layout_by_count = {
+		{
+			marker_size_multiplier = 1,
+			marker_offsets = {
+				{
+					0,
+					0,
+					0,
+				},
+			},
+			arrow_offsets = {
+				right = {
+					0,
+					0,
+					0,
+				},
+				left = {
+					0,
+					0,
+					0,
+				},
+				up = {
+					0,
+					0,
+					0,
+				},
+				down = {
+					0,
+					0,
+					0,
+				},
+			},
+		},
+		{
+			marker_size_multiplier = 0.5,
+			marker_offsets = {
+				{
+					-15,
+					-7.5,
+					0,
+				},
+				{
+					15,
+					-7.5,
+					0,
+				},
+			},
+			arrow_offsets = {
+				right = {
+					0,
+					-15,
+					0,
+				},
+				left = {
+					0,
+					-15,
+					0,
+				},
+				up = {
+					0,
+					0,
+					0,
+				},
+				down = {
+					0,
+					-15,
+					0,
+				},
+			},
+		},
+		{
+			marker_size_multiplier = 0.3333333333333333,
+			marker_offsets = {
+				{
+					-15,
+					-22.5,
+					0,
+				},
+				{
+					15,
+					-22.5,
+					0,
+				},
+				{
+					0,
+					-45,
+					0,
+				},
+			},
+			arrow_offsets = {
+				right = {
+					0,
+					-45,
+					0,
+				},
+				left = {
+					0,
+					-45,
+					0,
+				},
+				up = {
+					0,
+					-45,
+					0,
+				},
+				down = {
+					0,
+					-15,
+					0,
+				},
+			},
+		},
+		{
+			marker_size_multiplier = 0.25,
+			marker_offsets = {
+				{
+					-15,
+					-26.25,
+					0,
+				},
+				{
+					15,
+					-26.25,
+					0,
+				},
+				{
+					0,
+					-45,
+					0,
+				},
+				{
+					0,
+					-7.5,
+					0,
+				},
+			},
+			arrow_offsets = {
+				right = {
+					0,
+					-35,
+					0,
+				},
+				left = {
+					0,
+					-35,
+					0,
+				},
+				up = {
+					0,
+					-45,
+					0,
+				},
+				down = {
+					0,
+					-15,
+					0,
+				},
+			},
+		},
+	},
+}
 local replies = {
 	ok = {
 		description = "loc_reply_smart_tag_ok",
@@ -481,7 +647,8 @@ local templates = {
 		replies = {
 			replies.ok,
 		},
-		voice_tag_concept = vo_concepts.on_demand_vo_tag_item,
+		voice_tag_concept = vo_concepts.on_demand_com_wheel,
+		voice_tag_id = vo_trigger_ids.com_wheel_vo_over_here,
 	},
 	health_station_without_battery_over_here = {
 		group = "health_station",
@@ -512,7 +679,6 @@ local templates = {
 		replies = {
 			replies.ok,
 		},
-		voice_tag_concept = vo_concepts.on_demand_vo_tag_item,
 	},
 	live_event_objective_over_here = {
 		display_name = "loc_smart_tag_type_attention",
@@ -539,6 +705,12 @@ local templates = {
 		sound_enter_others = UiSoundEvents.smart_tag_location_threat_enter_others,
 		replies = {
 			replies.ok,
+		},
+		disallowed_by_own_tags = {
+			dauntless_enemy_companion_target = true,
+			enemy_companion_target = true,
+			enemy_over_here_veteran = true,
+			servo_skull_enemy_companion_target = true,
 		},
 		start = function (tag, tagger_unit)
 			local breed = tag:breed()
@@ -584,7 +756,6 @@ local templates = {
 		end,
 	},
 	enemy_over_here_veteran = {
-		can_override = true,
 		display_name = "loc_smart_tag_type_threat",
 		group = "enemy",
 		lifetime = 25,
@@ -593,9 +764,6 @@ local templates = {
 		voice_tag_concept = vo_concepts.on_demand_vo_tag_enemy,
 		sound_enter_tagger = UiSoundEvents.smart_tag_location_threat_enter,
 		sound_enter_others = UiSoundEvents.smart_tag_location_threat_enter_others,
-		replies = {
-			replies.ok,
-		},
 		start = function (tag, tagger_unit)
 			local breed = tag:breed()
 
@@ -653,6 +821,8 @@ end
 
 local smart_tag_settings = {
 	groups = groups,
+	max_number_of_tags = max_number_of_tags,
+	cluster_layout = tag_cluster_layout,
 	replies = replies,
 	templates = templates,
 }

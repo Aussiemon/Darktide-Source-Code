@@ -11,6 +11,15 @@ MutatorModifyPacing.init = function (self, is_server, network_event_delegate, mu
 	local init_modify_pacing = template.init_modify_pacing
 
 	if self._is_server and init_modify_pacing then
+		local counts_by_difficulty = init_modify_pacing.num_monsters_by_difficulty
+
+		if counts_by_difficulty then
+			local settings = table.clone(init_modify_pacing)
+
+			settings.num_monsters_override = Managers.state.difficulty:get_table_entry_by_difficulty(counts_by_difficulty)
+			init_modify_pacing = settings
+		end
+
 		Managers.state.pacing:add_pacing_modifiers(init_modify_pacing)
 	end
 

@@ -53,7 +53,6 @@ else
 	SaveManager = require("scripts/managers/save/save_manager")
 end
 
-local ScriptWorld = require("scripts/foundation/utilities/script_world")
 local ServerMetricsManager = require("scripts/managers/server_metrics/server_metrics_manager")
 local ServerMetricsManagerDummy = require("scripts/managers/server_metrics/server_metrics_manager_dummy")
 local SocialManager = require("scripts/managers/social/social_manager")
@@ -338,14 +337,7 @@ StateGame.on_recover = function (self)
 end
 
 StateGame.on_suspend = function (self)
-	local error_state = CLASSES.StateError
-	local params = {}
-	local exit_params = {
-		on_suspend = true,
-	}
-
-	self._sm:force_change_state(error_state, params, exit_params)
-	Managers.event:trigger("on_suspend")
+	self._pending_suspend_cleanup = true
 
 	if Managers.party_immaterium then
 		Managers.party_immaterium:reset()
@@ -357,6 +349,10 @@ StateGame.on_suspend = function (self)
 end
 
 StateGame.on_resume = function (self)
+	if self._pending_suspend_cleanup then
+		self._suspend_cleanup_delay_frames = 1
+	end
+
 	Managers.backend:on_resume()
 	Managers.telemetry_events:game_resumed()
 	Managers.telemetry:post_batch()
@@ -377,12 +373,32 @@ StateGame.on_activate = function (self, is_active)
 end
 
 StateGame.update = function (self, dt)
+	Managers.world:finish_all_physics_queries()
+
 	local network_is_active = Network.is_active()
 
 	UPDATE_RESOLUTION_LOOKUP()
 	Managers.time:update(dt)
 
 	local t = Managers.time:time("main")
+
+	if self._pending_suspend_cleanup and self._suspend_cleanup_delay_frames ~= nil then
+		if self._suspend_cleanup_delay_frames > 0 then
+			self._suspend_cleanup_delay_frames = self._suspend_cleanup_delay_frames - 1
+		else
+			local error_state = CLASSES.StateError
+			local params = {}
+			local exit_params = {
+				on_suspend = true,
+			}
+
+			self._sm:force_change_state(error_state, params, exit_params)
+			Managers.event:trigger("on_suspend")
+
+			self._pending_suspend_cleanup = nil
+			self._suspend_cleanup_delay_frames = nil
+		end
+	end
 
 	Promise.update(dt, t)
 	Managers.account:update(dt, t)
@@ -394,8 +410,6 @@ StateGame.update = function (self, dt)
 		Managers.save:update()
 		Managers.ps5_uds:update(dt)
 	end
-
-	Managers.world:join_physics()
 
 	if GameParameters.testify then
 		Testify:poll_requests_through_handler(StateGameTestify, self)
@@ -502,6 +516,8 @@ StateGame.update = function (self, dt)
 	FlowCallbacks.clear_return_value()
 
 	self._update_running = false
+
+	Managers.world:start_physics_queries()
 end
 
 local time_name = "main"

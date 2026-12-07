@@ -13,10 +13,13 @@ PlayerHuskHealthExtension.init = function (self, extension_init_context, unit, e
 	self._is_dead = false
 	self._is_knocked_down = false
 	self._health = 0
+	self._golden_health = 0
+	self._max_golden_health = 0
 	self._damage = 0
 	self._permanent_damage = 0
 	self._knocked_down_health = 0
 	self._knocked_down_damage = 0
+	self._wound_max_health = 0
 	self._unit = unit
 	self._is_local_unit = extension_init_data.is_local_unit
 	self._max_wounds = extension_init_data.wounds
@@ -37,11 +40,14 @@ PlayerHuskHealthExtension.fixed_update = function (self, unit, dt, t)
 	local game_object_id = self._game_object_id
 
 	self._health = GameSession.game_object_field(game_session, game_object_id, "health")
+	self._golden_health = GameSession.game_object_field(game_session, game_object_id, "golden_health")
+	self._max_golden_health = GameSession.game_object_field(game_session, game_object_id, "max_golden_health")
 	self._damage = GameSession.game_object_field(game_session, game_object_id, "damage")
 	self._permanent_damage = GameSession.game_object_field(game_session, game_object_id, "permanent_damage")
 	self._knocked_down_health = GameSession.game_object_field(game_session, game_object_id, "knocked_down_health")
 	self._knocked_down_damage = GameSession.game_object_field(game_session, game_object_id, "knocked_down_damage")
 	self._max_wounds = GameSession.game_object_field(game_session, game_object_id, "max_wounds")
+	self._wound_max_health = GameSession.game_object_field(game_session, game_object_id, "wound_max_health")
 end
 
 PlayerHuskHealthExtension.is_alive = function (self)
@@ -68,6 +74,22 @@ PlayerHuskHealthExtension.current_health_permanent = function (self)
 	local damage_taken = self:permanent_damage_taken()
 
 	return math.max(0, max_health - damage_taken)
+end
+
+PlayerHuskHealthExtension.add_golden_health = function (self, amount)
+	return
+end
+
+PlayerHuskHealthExtension.remove_golden_health = function (self, amount)
+	return self._golden_health
+end
+
+PlayerHuskHealthExtension.golden_health = function (self)
+	return self._golden_health
+end
+
+PlayerHuskHealthExtension.max_golden_health = function (self)
+	return self._max_golden_health
 end
 
 PlayerHuskHealthExtension.current_health_percent = function (self)
@@ -98,7 +120,7 @@ PlayerHuskHealthExtension.permanent_damage_taken = function (self)
 end
 
 PlayerHuskHealthExtension.permanent_damage_taken_percent = function (self)
-	local max_health = self:max_health()
+	local max_health = self:wound_max_health()
 	local permanent_damage = self:permanent_damage_taken()
 
 	if max_health <= 0 then
@@ -157,7 +179,7 @@ PlayerHuskHealthExtension.should_die = function (self)
 		return true
 	end
 
-	local max_health = self:max_health()
+	local max_health = self:wound_max_health()
 	local permanent_damage = self:permanent_damage_taken()
 
 	if max_health <= 0 then
@@ -209,10 +231,18 @@ end
 PlayerHuskHealthExtension.num_wounds = function (self)
 	local permanent_damage = self:permanent_damage_taken()
 	local max_wounds = self:max_wounds()
-	local max_health = self:max_health()
+	local max_health = self:wound_max_health()
 	local num_wounds = Health.calculate_num_segments(permanent_damage, max_health, max_wounds)
 
 	return num_wounds
+end
+
+PlayerHuskHealthExtension.wound_max_health = function (self)
+	if self._is_knocked_down then
+		return self:max_health()
+	end
+
+	return self._wound_max_health
 end
 
 PlayerHuskHealthExtension.max_wounds = function (self)

@@ -5,7 +5,6 @@ local MissionCleanupUtilies = require("scripts/game_states/game/gameplay_sub_sta
 local MissionTemplates = require("scripts/settings/mission/mission_templates")
 local StateGameplayTestify = GameParameters.testify and require("scripts/game_states/game/state_gameplay_testify")
 local TaskbarFlash = require("scripts/utilities/taskbar_flash")
-local ScriptWorld = require("scripts/foundation/utilities/script_world")
 local UnitSpawnerManager = require("scripts/foundation/managers/unit_spawner/unit_spawner_manager")
 local RUN_CLIENT_RPCS = {
 	"rpc_sync_clock",
@@ -64,12 +63,8 @@ GameplayStateRun.on_exit = function (self, exit_params)
 
 	local on_shutdown = exit_params and exit_params.on_shutdown
 	local world = shared_state.world
-	local is_physics_thread_locked = ScriptWorld.is_physics_thread_locked(world)
 
-	if is_physics_thread_locked then
-		ScriptWorld.physics_fetch_queries(world)
-	end
-
+	Managers.world:finish_physics_queries(world)
 	MissionCleanupUtilies.cleanup(shared_state, gameplay_state, nil, on_shutdown)
 	self:_unregister_run_network_events(is_server)
 end
@@ -103,6 +98,11 @@ GameplayStateRun.update = function (self, main_dt, main_t)
 		Managers.state.nav_mesh:update(dt, t)
 		Managers.state.main_path:update(dt, t)
 		Managers.state.blood:update(dt, t)
+
+		if not DEDICATED_SERVER then
+			Managers.state.ragdoll_pinning:update(dt, t)
+		end
+
 		Managers.state.decal:update(dt, t)
 		Managers.state.cinematic:update(dt, t)
 		Managers.state.network_story:update(dt, t)
@@ -173,14 +173,7 @@ GameplayStateRun.post_update = function (self, main_dt, main_t)
 	end
 
 	Managers.state.unit_spawner:commit_and_remove_pending_units()
-
-	local wants_single_threaded_physics = Managers.state.game_mode:wants_single_threaded_physics()
-
-	if wants_single_threaded_physics then
-		ScriptWorld.physics_run_and_fetch_queries(world)
-	else
-		ScriptWorld.physics_run_queries(world)
-	end
+	Managers.world:request_physics_queries(world)
 
 	if not is_server then
 		shared_state.clock_handler_client:post_update(main_dt)

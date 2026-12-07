@@ -300,7 +300,8 @@ PlayerInfo.character_name = function (self)
 	if self:is_blocked() then
 		return Localize("loc_blocking_player")
 	else
-		local user_has_restrictions = Managers.account:user_has_restriction()
+		local account_manager = Managers.account
+		local user_has_restrictions = account_manager:user_has_restriction() or account_manager:user_generated_content_restricted()
 		local is_own_player = self:is_own_player()
 		local profile = self:profile()
 

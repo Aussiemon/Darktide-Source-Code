@@ -45,7 +45,7 @@ local settings = {
 		},
 	},
 	hud_settings = {
-		player_composition = "party",
+		player_composition = "party_and_game_session_players",
 	},
 	hotkeys = {
 		hotkey_system = "system_view",
@@ -56,6 +56,9 @@ local settings = {
 	default_init_scripted_scenario = {
 		alias = "training_grounds",
 		name = "default",
+	},
+	flying_navigation = {
+		enable = false,
 	},
 }
 

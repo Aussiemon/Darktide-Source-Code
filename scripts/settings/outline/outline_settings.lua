@@ -14,7 +14,7 @@ end
 
 templates.MinionOutlineExtension = {
 	special_target = {
-		priority = 3,
+		priority = 5,
 		material_layers = {
 			"minion_outline_combat_ability",
 			"minion_outline_combat_ability_reversed_depth",
@@ -22,14 +22,14 @@ templates.MinionOutlineExtension = {
 		visibility_check = _minion_alive_check,
 	},
 	psyker_marked_target = {
-		priority = 1,
+		priority = 3,
 		material_layers = {
 			"minion_outline_psyker",
 		},
 		visibility_check = _minion_alive_check,
 	},
 	smart_tagged_enemy = {
-		priority = 3,
+		priority = 5,
 		material_layers = {
 			"minion_outline",
 			"minion_outline_reversed_depth",
@@ -61,7 +61,7 @@ templates.MinionOutlineExtension = {
 		end,
 	},
 	veteran_smart_tag = {
-		priority = 1,
+		priority = 2,
 		material_layers = {
 			"minion_outline",
 			"minion_outline_reversed_depth",
@@ -73,8 +73,8 @@ templates.MinionOutlineExtension = {
 		},
 		visibility_check = _minion_alive_check,
 	},
-	adamant_smart_tag = {
-		priority = 2,
+	companion_order_target = {
+		priority = 4,
 		material_layers = {
 			"minion_outline",
 			"minion_outline_reversed_depth",
@@ -87,7 +87,7 @@ templates.MinionOutlineExtension = {
 		visibility_check = _minion_alive_check,
 	},
 	adamant_mark_target = {
-		priority = 2,
+		priority = 3,
 		material_layers = {
 			"minion_outline",
 			"minion_outline_reversed_depth",
@@ -100,7 +100,7 @@ templates.MinionOutlineExtension = {
 		visibility_check = _minion_alive_check,
 	},
 	hordes_tagged_remaining_target = {
-		priority = 4,
+		priority = 6,
 		material_layers = {
 			"minion_outline",
 			"minion_outline_reversed_depth",
@@ -113,7 +113,7 @@ templates.MinionOutlineExtension = {
 		visibility_check = _minion_alive_check,
 	},
 	broker_proximity_target = {
-		priority = 2,
+		priority = 3,
 		material_layers = {
 			"minion_outline",
 			"minion_outline_reversed_depth",
@@ -136,6 +136,19 @@ templates.MinionOutlineExtension = {
 			0.467,
 			0.38,
 			0.671,
+		},
+		visibility_check = _minion_alive_check,
+	},
+	grudge_mark_affected = {
+		priority = 7,
+		material_layers = {
+			"minion_outline",
+			"minion_outline_reversed_depth",
+		},
+		color = {
+			0.9764705882352941,
+			0.8431372549019608,
+			0.49411764705882355,
 		},
 		visibility_check = _minion_alive_check,
 	},

@@ -16,6 +16,10 @@ SmartTag.init = function (self, tag_id, template, tagger_unit, target_unit, targ
 	self._replies = replies or {}
 	self._is_server = is_server
 	self._tagger_player = Managers.state.player_unit_spawn:owner(tagger_unit)
+	self._marker_offset = Vector3Box(Vector3.zero())
+	self._marker_arrow_offsets = nil
+	self._marker_size_multiplier = 1
+	self._is_cluster_primary = true
 
 	if target_unit then
 		local unit_data_extension = ScriptUnit.has_extension(target_unit, "unit_data_system")
@@ -37,6 +41,7 @@ SmartTag.destroy = function (self)
 	self._target_unit = nil
 	self._target_location = nil
 	self._replies = nil
+	self._marker_offset = nil
 end
 
 SmartTag.id = function (self)
@@ -196,6 +201,38 @@ end
 
 SmartTag.set_target_unit_outline = function (self, wanted_target_unit_outline)
 	self._target_unit_outline = wanted_target_unit_outline
+end
+
+SmartTag.set_marker_offset = function (self, offset)
+	self._marker_offset = Vector3Box(offset)
+end
+
+SmartTag.marker_offset = function (self)
+	return self._marker_offset
+end
+
+SmartTag.set_marker_arrow_offsets = function (self, offsets)
+	self._marker_arrow_offsets = offsets
+end
+
+SmartTag.marker_arrow_offsets = function (self)
+	return self._marker_arrow_offsets
+end
+
+SmartTag.set_marker_size_multiplier = function (self, multiplier)
+	self._marker_size_multiplier = multiplier
+end
+
+SmartTag.marker_size_multiplier = function (self)
+	return self._marker_size_multiplier
+end
+
+SmartTag.set_is_cluster_primary = function (self, is_primary)
+	self._is_cluster_primary = is_primary
+end
+
+SmartTag.is_cluster_primary = function (self)
+	return self._is_cluster_primary
 end
 
 return SmartTag

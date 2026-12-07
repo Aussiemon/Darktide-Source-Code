@@ -345,11 +345,19 @@ PlayerHuskVisualLoadoutExtension._equip_item_to_slot = function (self, slot_name
 	local profile = player:profile()
 	local parent_unit_3p = self._unit
 	local parent_unit_1p = self._first_person_unit
-	local deform_override_items = item.deform_override_items and table.clone(item.deform_override_items) or {}
-	local profile_wrap_deform_override_item_name = PlayerCharacterBody.wrap_deform_item_name_from_profile(profile)
+	local deform_override_items = {}
+	local profile_wrap_deform_override_item_name = PlayerCharacterBody.body_wrap_deform_item_name(profile)
 
 	if profile_wrap_deform_override_item_name then
 		deform_override_items[#deform_override_items + 1] = profile_wrap_deform_override_item_name
+	end
+
+	local profile_face_wrap_deform_override_item_names = PlayerCharacterBody.face_wrap_deform_item_names(item, profile)
+
+	if profile_face_wrap_deform_override_item_names then
+		for ii = 1, #profile_face_wrap_deform_override_item_names do
+			deform_override_items[#deform_override_items + 1] = profile_face_wrap_deform_override_item_names[ii]
+		end
 	end
 
 	local unit_data_extension = ScriptUnit.extension(self._unit, "unit_data_system")
@@ -514,6 +522,12 @@ PlayerHuskVisualLoadoutExtension.resolve_gear_decal = function (self, decal_alia
 	return PlayerCharacterDecals.resolve_decal(decal_alias, properties, optional_external_properties)
 end
 
+PlayerHuskVisualLoadoutExtension.send_slot_component_event = function (self, slot_name, event_name, ...)
+	local slot = self._equipment[slot_name]
+
+	EquipmentComponent.send_component_event(slot, event_name, ...)
+end
+
 PlayerHuskVisualLoadoutExtension.profile_properties = function (self)
 	return self._profile_properties
 end
@@ -534,6 +548,53 @@ PlayerHuskVisualLoadoutExtension.unit_and_attachments_from_slot = function (self
 	local slot = self._equipment[slot_name]
 
 	return slot.unit_1p, slot.unit_3p, slot.attachments_by_unit_1p, slot.attachments_by_unit_3p
+end
+
+PlayerHuskVisualLoadoutExtension._unit_and_node_from_node_name = function (self, slot_name, node_name)
+	local node_unit_1p, node_index_1p, node_unit_3p, node_index_3p
+	local slot = self._equipment[slot_name]
+	local unit_1p = slot.unit_1p
+	local unit_3p = slot.unit_3p
+	local attachments_1p = slot.attachments_by_unit_1p and slot.attachments_by_unit_1p[unit_1p]
+	local attachments_3p = slot.attachments_by_unit_3p and slot.attachments_by_unit_3p[unit_3p]
+
+	if unit_1p and Unit.has_node(unit_1p, node_name) then
+		node_unit_1p = unit_1p
+		node_index_1p = Unit.node(unit_1p, node_name)
+	elseif attachments_1p then
+		local num_attachments = #attachments_1p
+
+		for i = num_attachments, 1, -1 do
+			local unit = attachments_1p[i]
+
+			if Unit.has_node(unit, node_name) then
+				node_unit_1p = unit
+				node_index_1p = Unit.node(unit, node_name)
+
+				break
+			end
+		end
+	end
+
+	if unit_3p and Unit.has_node(unit_3p, node_name) then
+		node_unit_3p = unit_3p
+		node_index_3p = Unit.node(unit_3p, node_name)
+	elseif attachments_3p then
+		local num_attachments = #attachments_3p
+
+		for i = num_attachments, 1, -1 do
+			local unit = attachments_3p[i]
+
+			if Unit.has_node(unit, node_name) then
+				node_unit_3p = unit
+				node_index_3p = Unit.node(unit, node_name)
+
+				break
+			end
+		end
+	end
+
+	return node_unit_1p, node_index_1p, node_unit_3p, node_index_3p
 end
 
 PlayerHuskVisualLoadoutExtension.item_in_slot = function (self, slot_name)

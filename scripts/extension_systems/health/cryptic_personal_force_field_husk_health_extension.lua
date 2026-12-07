@@ -139,6 +139,22 @@ CrypticPersonalForceFieldHuskHealthExtension.max_wounds = function (self)
 	return 1
 end
 
+CrypticPersonalForceFieldHuskHealthExtension.add_golden_health = function (self, amount)
+	return
+end
+
+CrypticPersonalForceFieldHuskHealthExtension.remove_golden_health = function (self, amount)
+	return 0
+end
+
+CrypticPersonalForceFieldHuskHealthExtension.max_golden_health = function (self)
+	return 0
+end
+
+CrypticPersonalForceFieldHuskHealthExtension.golden_health = function (self)
+	return 0
+end
+
 implements(CrypticPersonalForceFieldHuskHealthExtension, HealthExtensionInterface)
 
 return CrypticPersonalForceFieldHuskHealthExtension

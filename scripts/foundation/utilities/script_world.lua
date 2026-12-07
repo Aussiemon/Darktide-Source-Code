@@ -645,11 +645,4 @@ ScriptWorld.physics_fetch_queries = function (world)
 	World.set_data(world, "physics_thread_locked", false)
 end
 
-ScriptWorld.physics_run_and_fetch_queries = function (world)
-	local physics_world = World.get_data(world, "physics_world")
-
-	PhysicsWorld.run_queries(physics_world)
-	PhysicsWorld.fetch_queries(physics_world)
-end
-
 return ScriptWorld

@@ -1,6 +1,7 @@
 ﻿-- chunkname: @scripts/settings/liquid_area/liquid_area_templates/prop_liquid_area_templates.lua
 
 local LiquidSpread = require("scripts/extension_systems/liquid_area/utilities/liquid_spread")
+local LiquidTypes = require("scripts/extension_systems/liquid_area/liquid_types")
 local templates = {
 	prop_fire = {
 		cell_size = 0.75,
@@ -17,6 +18,7 @@ local templates = {
 		start_pressure = 40,
 		vfx_name_filled = "content/fx/particles/liquid_area/fire_lingering",
 		vfx_name_rim = "content/fx/particles/liquid_area/fire_lingering_edge",
+		liquid_type = LiquidTypes.fire,
 		spread_function = LiquidSpread.pour,
 	},
 	prop_corruptor = {
@@ -29,6 +31,7 @@ local templates = {
 		max_liquid = 60,
 		start_pressure = 15,
 		vfx_name_filled = "content/fx/particles/liquid_area/corruptor_nurgle_goo",
+		liquid_type = LiquidTypes.corruption,
 		spread_function = LiquidSpread.pour,
 	},
 	prop_filtration_tank = {
@@ -41,6 +44,7 @@ local templates = {
 		spawn_brush_size = 1,
 		start_pressure = 20,
 		vfx_name_filled = "content/fx/particles/liquid_area/druglab_tank_goo",
+		liquid_type = LiquidTypes.goo,
 		spread_function = LiquidSpread.pour,
 	},
 	prop_druglab_tank = {
@@ -53,6 +57,7 @@ local templates = {
 		spawn_brush_size = 1,
 		start_pressure = 45,
 		vfx_name_filled = "content/fx/particles/liquid_area/druglab_tank_goo",
+		liquid_type = LiquidTypes.goo,
 		spread_function = LiquidSpread.pour,
 	},
 }

@@ -4,8 +4,8 @@ local AchievementBreedGroups = require("scripts/settings/achievements/achievemen
 local AchievementClassGroups = require("scripts/settings/achievements/achievement_class_groups")
 local AchievementFlags = require("scripts/settings/achievements/achievement_flags")
 local AchievementMissionGroups = require("scripts/settings/achievements/achievement_mission_groups")
-local AchievementTypes = require("scripts/managers/achievements/achievement_types")
 local AchievementTweakData = require("scripts/managers/achievements/achievement_tweak_data")
+local AchievementTypes = require("scripts/managers/achievements/achievement_types")
 local AchievementWeaponGroups = require("scripts/settings/achievements/achievement_weapon_groups")
 local MissionBuffsAllowed = require("scripts/managers/mission_buffs/mission_buffs_allowed_buffs")
 local MissionTypes = require("scripts/settings/mission/mission_types")
@@ -2135,6 +2135,64 @@ do
 		}
 	end
 
+	local function _generate_main_talent_stats(archetype, category_challenges, icon)
+		local complete_mission_with_all_main_talents_stats = {}
+		local num_complete_mission_with_all_main_talents_stats = 0
+
+		for _, target_talent in ipairs(AchievementTweakData[archetype .. "_all_main_talents"]) do
+			local stat_name = string.format(archetype .. "_completed_missions_using_%s", target_talent.talent_id)
+
+			complete_mission_with_all_main_talents_stats[stat_name] = {
+				increasing = true,
+				target = 1,
+			}
+			num_complete_mission_with_all_main_talents_stats = num_complete_mission_with_all_main_talents_stats + 1
+		end
+
+		achievement_definitions[archetype .. "_complete_mission_with_all_main_talents"] = {
+			type = AchievementTypesLookup.multi_stat,
+			title = "loc_achievement_" .. archetype .. "_complete_mission_with_all_main_talents_name",
+			description = "loc_achievement_" .. archetype .. "_complete_mission_with_all_main_talents_description",
+			icon = icon,
+			target = num_complete_mission_with_all_main_talents_stats,
+			stats = complete_mission_with_all_main_talents_stats,
+			category = category_challenges,
+			flags = {
+				AchievementFlags.use_checkboxes,
+			},
+			loc_variables = {},
+		}
+	end
+
+	local function _generate_game_mode_stats(archetype, category_challenges, icon)
+		achievement_definitions[archetype .. "_win_in_all_game_modes"] = {
+			target = 3,
+			type = AchievementTypesLookup.multi_stat,
+			title = "loc_achievement_" .. archetype .. "_win_in_all_game_modes_name",
+			description = "loc_achievement_" .. archetype .. "_win_in_all_game_modes_description",
+			icon = icon,
+			stats = {
+				[archetype .. "_win_in_game_mode_coop"] = {
+					increasing = true,
+					target = 1,
+				},
+				[archetype .. "_win_in_game_mode_expeditions"] = {
+					increasing = true,
+					target = 1,
+				},
+				[archetype .. "_win_in_game_mode_hordes"] = {
+					increasing = true,
+					target = 1,
+				},
+			},
+			category = category_challenges,
+			flags = {
+				AchievementFlags.use_checkboxes,
+			},
+			loc_variables = {},
+		}
+	end
+
 	do
 		local category_name = "cryptic"
 		local category_progression = "cryptic_progression"
@@ -2335,7 +2393,7 @@ do
 			flags = {},
 		}
 		achievement_definitions.cryptic_melee_weapons_mastery = {
-			description = "loc_achievement_cryptic_weapons_mastery_description",
+			description = "loc_achievement_weapons_mastery_group_description",
 			icon = "content/ui/textures/icons/achievements/class_achievements/cryptic/achievement_icon_cryptic_0018",
 			target = 3,
 			title = "loc_achievement_cryptic_melee_weapons_mastery_name",
@@ -2361,7 +2419,7 @@ do
 			loc_variables = {},
 		}
 		achievement_definitions.cryptic_ranged_weapons_mastery = {
-			description = "loc_achievement_cryptic_weapons_mastery_description",
+			description = "loc_achievement_weapons_mastery_group_description",
 			icon = "content/ui/textures/icons/achievements/class_achievements/cryptic/achievement_icon_cryptic_0019",
 			target = 3,
 			title = "loc_achievement_cryptic_ranged_weapons_mastery_name",
@@ -2427,82 +2485,8 @@ do
 			flags = {},
 		}
 
-		local _cryptic_all_main_talents = {
-			{
-				talent_id = "discharge",
-				talent_name = "cryptic_discharge",
-			},
-			{
-				talent_id = "precision_stance",
-				talent_name = "cryptic_precision_stance",
-			},
-			{
-				talent_id = "chordclaw",
-				talent_name = "cryptic_chordclaw",
-			},
-			{
-				talent_id = "servo_skull",
-				talent_name = "cryptic_servo_skull_improved",
-			},
-			{
-				talent_id = "force_field",
-				talent_name = "cryptic_grenade_ability_force_field",
-			},
-			{
-				talent_id = "arc_grenade",
-				talent_name = "cryptic_grenade_ability_arc_grenade",
-			},
-			{
-				talent_id = "power_generation_keystone",
-				talent_name = "cryptic_redline",
-			},
-			{
-				talent_id = "dissector_keystone",
-				talent_name = "cryptic_dissector",
-			},
-			{
-				talent_id = "overload_keystone",
-				talent_name = "cryptic_overload_keystone",
-			},
-			{
-				talent_id = "toughness_regen_aura",
-				talent_name = "cryptic_coherency_regen_aura_improved",
-			},
-			{
-				talent_id = "blitz_aura",
-				talent_name = "cryptic_ammo_aura",
-			},
-			{
-				talent_id = "weapon_improved_aura",
-				talent_name = "cryptic_aura_weapon_improved",
-			},
-		}
-		local _cryptic_complete_mission_with_all_main_talents_stats = {}
-		local _num_cryptic_complete_mission_with_all_main_talents_stats = 0
+		_generate_main_talent_stats("cryptic", category_challenges, "content/ui/textures/icons/achievements/class_achievements/cryptic/achievement_icon_cryptic_0023")
 
-		for _, target_talent in ipairs(_cryptic_all_main_talents) do
-			local stat_name = string.format("cryptic_completed_missions_using_%s", target_talent.talent_id)
-
-			_cryptic_complete_mission_with_all_main_talents_stats[stat_name] = {
-				increasing = true,
-				target = 1,
-			}
-			_num_cryptic_complete_mission_with_all_main_talents_stats = _num_cryptic_complete_mission_with_all_main_talents_stats + 1
-		end
-
-		achievement_definitions.cryptic_complete_mission_with_all_main_talents = {
-			description = "loc_achievement_cryptic_complete_mission_with_all_main_talents_description",
-			icon = "content/ui/textures/icons/achievements/class_achievements/cryptic/achievement_icon_cryptic_0023",
-			title = "loc_achievement_cryptic_complete_mission_with_all_main_talents_name",
-			type = AchievementTypesLookup.multi_stat,
-			target = _num_cryptic_complete_mission_with_all_main_talents_stats,
-			stats = _cryptic_complete_mission_with_all_main_talents_stats,
-			category = category_challenges,
-			flags = {
-				AchievementFlags.use_checkboxes,
-			},
-			loc_variables = {},
-		}
 		achievement_definitions.cryptic_force_field_ranged_attacks_protection = {
 			description = "loc_achievement_cryptic_force_field_ranged_attacks_protection_description",
 			icon = "content/ui/textures/icons/achievements/class_achievements/cryptic/achievement_icon_cryptic_0024",
@@ -2516,32 +2500,9 @@ do
 			},
 			flags = {},
 		}
-		achievement_definitions.cryptic_win_in_all_game_modes = {
-			description = "loc_achievement_cryptic_win_in_all_game_modes_description",
-			icon = "content/ui/textures/icons/achievements/class_achievements/cryptic/achievement_icon_cryptic_0025",
-			target = 3,
-			title = "loc_achievement_cryptic_win_in_all_game_modes_name",
-			type = AchievementTypesLookup.multi_stat,
-			stats = {
-				cryptic_win_in_game_mode_coop = {
-					increasing = true,
-					target = 1,
-				},
-				cryptic_win_in_game_mode_expeditions = {
-					increasing = true,
-					target = 1,
-				},
-				cryptic_win_in_game_mode_hordes = {
-					increasing = true,
-					target = 1,
-				},
-			},
-			category = category_challenges,
-			flags = {
-				AchievementFlags.use_checkboxes,
-			},
-			loc_variables = {},
-		}
+
+		_generate_game_mode_stats("cryptic", category_challenges, "content/ui/textures/icons/achievements/class_achievements/cryptic/achievement_icon_cryptic_0025")
+
 		achievement_definitions.cryptic_win_using_overload_keystone_and_abilities_combo = {
 			description = "loc_achievement_cryptic_win_using_overload_keystone_and_abilities_combo_description",
 			icon = "content/ui/textures/icons/achievements/class_achievements/cryptic/achievement_icon_cryptic_0026",
@@ -2652,7 +2613,310 @@ do
 	end
 
 	do
-		local category_progression = "veteran_progression"
+		local category_name = "dauntless"
+		local category_progression = "dauntless_progression"
+		local category_abilities = "dauntless_abilites"
+		local category_challenges = "dauntless_challenges"
+		local base_achievement_icons = {
+			class_group = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0009",
+			class_group_legacy = "content/ui/textures/icons/achievements/achievement_icon_0096",
+			group_rank_and_difficulty = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0007",
+			group_rank_and_difficulty_b = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0008",
+			mission_easy_difficulty = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0005",
+			mission_medium_difficulty = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0006",
+			missions = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0003",
+			missions_objective = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0004",
+			rank = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0002",
+		}
+		local legacy_group_class_targets = {
+			{
+				"dauntless_whip_total_staggers",
+				"dauntless_devotion_holy",
+			},
+			{
+				"dauntless_double_tag_taunt",
+				"dauntless_win_in_all_game_modes",
+				"group_class_dauntless_2_1",
+			},
+			{
+				"dauntless_devotion_burn",
+				"dauntless_ability_resource_big_spender",
+				"group_class_dauntless_2_2",
+			},
+		}
+		local rework_group_class_targets = {
+			{
+				"rank_dauntless_2_4",
+				"missions_dauntless_2_objective_1",
+				"missions_dauntless_2_1",
+			},
+			{
+				"group_class_dauntless_2_1_rework",
+				"rank_dauntless_2_5",
+				"missions_dauntless_2_objective_2",
+				"missions_dauntless_2_2",
+			},
+			{
+				"group_class_dauntless_2_2_rework",
+				"rank_dauntless_2_6",
+				"missions_dauntless_2_objective_3",
+				"missions_dauntless_2_3",
+				"dauntless_melee_weapons_mastery",
+				"dauntless_ranged_weapons_mastery",
+			},
+		}
+
+		_generate_base_archetype_penances("dauntless", category_name, category_progression, category_abilities, base_achievement_icons, legacy_group_class_targets, rework_group_class_targets)
+
+		achievement_definitions.dauntless_keystone_spell_slinger = {
+			description = "loc_achievement_dauntless_keystone_spell_slinger_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0010",
+			target = 2,
+			title = "loc_achievement_dauntless_keystone_spell_slinger_name",
+			type = AchievementTypesLookup.multi_stat,
+			stats = {
+				dauntless_spell_slinger_primary = {
+					increasing = true,
+					target = 70,
+				},
+				dauntless_spell_slinger_secondary = {
+					increasing = true,
+					target = 30,
+				},
+			},
+			category = category_abilities,
+			flags = {},
+			loc_variables = {
+				primary_target = 70,
+				secondary_target = 30,
+				keystone = Localize("loc_dauntless_keystone_spell_slinger_name"),
+			},
+		}
+		achievement_definitions.dauntless_keystone_radiance = {
+			description = "loc_achievement_dauntless_keystone_radiance_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0011",
+			stat_name = "dauntless_keystone_radiance_activated",
+			target = 100,
+			title = "loc_achievement_dauntless_keystone_radiance_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+			loc_variables = {
+				keystone = Localize("loc_dauntless_keystone_radiance_name"),
+			},
+		}
+		achievement_definitions.dauntless_keystone_auto_chastise = {
+			description = "loc_achievement_dauntless_keystone_magic_shield_description_02",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0012",
+			stat_name = "dauntless_keystone_auto_chastise_time_spent",
+			target = 1000,
+			title = "loc_achievement_dauntless_keystone_magic_shield_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+			loc_variables = {
+				keystone = Localize("loc_dauntless_keystone_magic_shield_name"),
+			},
+		}
+		achievement_definitions.dauntless_melee_weapons_mastery = {
+			description = "loc_achievement_weapons_mastery_group_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0013",
+			target = 4,
+			title = "loc_achievement_dauntless_melee_weapons_mastery_name",
+			type = AchievementTypesLookup.multi_stat,
+			stats = {
+				mastery_track_reached_20_combatsword_p4 = {
+					increasing = true,
+					target = 1,
+				},
+				mastery_track_reached_20_combatsword_shield_p1 = {
+					increasing = true,
+					target = 1,
+				},
+				mastery_track_reached_20_maul_2h_p1 = {
+					increasing = true,
+					target = 1,
+				},
+				mastery_track_reached_20_chainsword_2h_p2 = {
+					increasing = true,
+					target = 1,
+				},
+			},
+			category = category_challenges,
+			flags = {
+				AchievementFlags.use_checkboxes,
+			},
+		}
+		achievement_definitions.dauntless_ranged_weapons_mastery = {
+			description = "loc_achievement_weapons_mastery_group_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0014",
+			target = 2,
+			title = "loc_achievement_dauntless_ranged_weapons_mastery_name",
+			type = AchievementTypesLookup.multi_stat,
+			stats = {
+				mastery_track_reached_20_crossbow_p1 = {
+					increasing = true,
+					target = 1,
+				},
+				mastery_track_reached_20_flamer_pistol_p1 = {
+					increasing = true,
+					target = 1,
+				},
+			},
+			category = category_challenges,
+			flags = {
+				AchievementFlags.use_checkboxes,
+			},
+		}
+
+		_generate_main_talent_stats("dauntless", category_challenges, "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0015")
+		_generate_game_mode_stats("dauntless", category_challenges, "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0016")
+
+		achievement_definitions.dauntless_whip_total_staggers = {
+			description = "loc_achievement_dauntless_whip_total_staggers_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0017",
+			stat_name = "dauntless_whip_total_staggers",
+			target = 750,
+			title = "loc_achievement_dauntless_whip_total_staggers_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+		}
+		achievement_definitions.dauntless_banner_total_toughness_replenished = {
+			description = "loc_achievement_dauntless_banner_total_toughness_replenished_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0018",
+			stat_name = "dauntless_banner_total_toughness_replenished",
+			target = 8000,
+			title = "loc_achievement_dauntless_banner_total_toughness_replenished_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+		}
+		achievement_definitions.dauntless_prayer_protect_allies = {
+			description = "loc_achievement_dauntless_prayer_protect_allies_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0019",
+			stat_name = "dauntless_prayer_protect_allies",
+			target = 300,
+			title = "loc_achievement_dauntless_prayer_protect_allies_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+		}
+		achievement_definitions.dauntless_buff_drone_total_buffs_applied = {
+			description = "loc_achievement_dauntless_buff_drone_total_buffs_applied_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0020",
+			stat_name = "dauntless_buff_drone_total_buffs_applied",
+			target = 80,
+			title = "loc_achievement_dauntless_buff_drone_total_buffs_applied_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+		}
+		achievement_definitions.dauntless_syringe_total_heal = {
+			description = "loc_achievement_dauntless_syringe_total_heal_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0021",
+			stat_name = "dauntless_syringe_total_heal",
+			target = 1500,
+			title = "loc_achievement_dauntless_syringe_total_heal_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+		}
+		achievement_definitions.dauntless_holy_grenade_extinguish_fire = {
+			description = "loc_achievement_dauntless_holy_grenade_extinguish_fire_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0022",
+			stat_name = "dauntless_holy_grenade_extinguish_fire",
+			target = 1,
+			title = "loc_achievement_dauntless_holy_grenade_extinguish_fire_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+		}
+		achievement_definitions.dauntless_devotion_aura = {
+			description = "loc_achievement_dauntless_devotion_aura_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0023",
+			stat_name = "dauntless_aura_restored_team_health",
+			target = 7500,
+			title = "loc_achievement_dauntless_devotion_aura_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+			loc_variables = {
+				aura_name = Localize("loc_dauntless_aura_base_name"),
+			},
+		}
+		achievement_definitions.dauntless_devotion_burn = {
+			description = "loc_achievement_dauntless_devotion_burn_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0024",
+			stat_name = "dauntless_devotion_burn_enemies",
+			target = 2500,
+			title = "loc_achievement_dauntless_devotion_burn_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+		}
+		achievement_definitions.dauntless_devotion_holy = {
+			description = "loc_achievement_dauntless_devotion_holy_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0025",
+			stat_name = "dauntless_devotion_apply_holy",
+			target = 2500,
+			title = "loc_achievement_dauntless_devotion_holy_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+			loc_variables = {
+				holy = Localize("loc_term_glossary_dauntless_holy_debuff"),
+			},
+		}
+		achievement_definitions.dauntless_double_tag_taunt = {
+			description = "loc_achievement_dauntless_double_tag_taunt_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0027",
+			stat_name = "dauntless_double_tag_taunt",
+			target = 100,
+			title = "loc_achievement_dauntless_double_tag_taunt_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+			loc_variables = {
+				double_tag_talent = Localize("loc_dauntless_passive_double_tag_taunt_name"),
+			},
+		}
+		achievement_definitions.dauntless_ability_resource_regen = {
+			description = "loc_achievement_dauntless_ability_resource_regen_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0029",
+			stat_name = "dauntless_ability_resource_regen",
+			target = 37500,
+			title = "loc_achievement_dauntless_ability_resource_regen_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+		}
+		achievement_definitions.dauntless_ability_resource_big_spender = {
+			description = "loc_achievement_dauntless_ability_resource_big_spender_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0030",
+			stat_name = "dauntless_ability_resource_big_spender",
+			title = "loc_achievement_dauntless_ability_resource_big_spender_name",
+			type = AchievementTypesLookup.increasing_stat,
+			target = AchievementTweakData.dauntless_ability_resource_big_spender.target,
+			category = category_abilities,
+			flags = {},
+			loc_variables = {
+				max_faith_cost = AchievementTweakData.dauntless_ability_resource_big_spender.max_faith_cost,
+			},
+		}
+		achievement_definitions.dauntless_ability_resource_small_spender = {
+			description = "loc_achievement_dauntless_ability_resource_small_spender_description",
+			icon = "content/ui/textures/icons/achievements/class_achievements/dauntless/achievement_icon_dauntless_0031",
+			stat_name = "dauntless_ability_resource_small_spender",
+			target = 45000,
+			title = "loc_achievement_dauntless_ability_resource_small_spender_name",
+			type = AchievementTypesLookup.increasing_stat,
+			category = category_abilities,
+			flags = {},
+		}
+	end
+
+	do
 		local category_abilities = "veteran_abilites"
 		local category_challenges = "veteran_challenges"
 
@@ -2731,7 +2995,6 @@ do
 	end
 
 	do
-		local category_progression = "zealot_progression"
 		local category_abilities = "zealot_abilites"
 		local category_challenges = "zealot_challenges"
 
@@ -2815,7 +3078,6 @@ do
 	end
 
 	do
-		local category_progression = "psyker_progression"
 		local category_abilities = "psyker_abilites"
 		local category_challenges = "psyker_challenges"
 
@@ -2898,7 +3160,6 @@ do
 		}
 	end
 
-	local category_progression = "ogryn_progression"
 	local category_abilities = "ogryn_abilites"
 	local category_challenges = "ogryn_challenges"
 
@@ -3622,9 +3883,6 @@ do
 			horde = true,
 			operations = true,
 		}
-		local temp_hidden_zones_for_destructible = {
-			depths = true,
-		}
 
 		do
 			local function _add_mission_objective_family(id, icon)
@@ -3792,12 +4050,6 @@ do
 			end
 
 			if not excluded_zones_for_destructible[zone.name] then
-				local flags_to_use = temp_hidden_zones_for_destructible[zone.name] and {
-					AchievementFlags.hide_missing,
-					AchievementFlags.hide_progress,
-					AchievementFlags.hide_from_carousel,
-				} or {}
-
 				target_family("mission_zone_" .. zone.name .. "_destructible_{index:%d}", {
 					description = "loc_achievement_zone_mission_destructibles_description",
 					title = "loc_achievement_zone_mission_destructibles_name",
@@ -3805,7 +4057,7 @@ do
 					icon = zone.icon.destructible,
 					stat_name = string.format("zone_%s_destructible", zone.name),
 					category = zone.category,
-					flags = flags_to_use,
+					flags = {},
 					loc_variables = {
 						zone_name = Localize(zone.local_variable),
 					},
@@ -5038,6 +5290,7 @@ do
 			"rank_adamant_2_6",
 			"rank_broker_2_6",
 			"rank_cryptic_2_6",
+			"rank_dauntless_2_6",
 		}),
 		category = category_name,
 		flags = {},
@@ -5046,7 +5299,7 @@ do
 		4,
 	})
 
-	local function _generate_class_meta_targets()
+	local function _generate_class_meta_targets(max_target)
 		local target = {
 			5,
 			15,
@@ -5055,12 +5308,31 @@ do
 			45,
 		}
 
-		return function (index, config)
-			return target[index]
+		for i = #target, 1, -1 do
+			if max_target < target[i] then
+				target[i] = max_target
+
+				if target[i] == target[i + 1] then
+					table.remove(target, i + 1)
+				end
+			else
+				break
+			end
 		end
+
+		return function (index)
+			return target[index]
+		end, #target
 	end
 
 	for _, class in ipairs(AchievementClassGroups.classes) do
+		local target, num_targets = _generate_class_meta_targets(#class.achievements)
+		local configs = {}
+
+		for i = 1, num_targets do
+			configs[i] = class.achievements
+		end
+
 		family({
 			description = "loc_achievement_class_meta_description",
 			title = "loc_achievement_class_meta_name",
@@ -5076,16 +5348,12 @@ do
 			},
 		}, {
 			id = "group_mission_class_" .. class.name .. "_completion_{index:%d}",
-			target = _generate_class_meta_targets(),
+			target = target,
 			achievements = function (self, config)
 				return table.set(config)
 			end,
 		}, {
-			class.achievements,
-			class.achievements,
-			class.achievements,
-			class.achievements,
-			class.achievements,
+			unpack(configs),
 		})
 	end
 end
@@ -5627,4 +5895,4 @@ for id, definition in pairs(achievement_definitions) do
 	end
 end
 
-return settings("AchievementDefinitions", achievement_definitions)
+return settings("AchievementDefinitionsOld", achievement_definitions)

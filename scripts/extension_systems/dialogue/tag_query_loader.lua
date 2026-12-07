@@ -154,10 +154,6 @@ TagQueryLoader.try_remove_invalid_rules_from_group = function (self, rule_group_
 	for i = 1, num_invalid_rules do
 		local rule_name = invalid_rules[i]
 
-		if DevParameters.dialogue_enable_loading_logs then
-			Log.info("DialogueSystemDebug", "%q is removing rule %q", rule_group_name, rule_name)
-		end
-
 		tagquery_database:remove_rule(rule_name, rule_group_name)
 	end
 end
@@ -174,12 +170,6 @@ TagQueryLoader.load_file = function (self, filename, rule_group_name)
 	self.tagquery_database:set_rule_group_conditions(rule_group_name)
 	file_function()
 	self.tagquery_database:set_rule_group_conditions(nil)
-
-	if DevParameters.dialogue_enable_loading_logs then
-		local rules_read = self.tagquery_database:num_rules() - num_rules_before
-
-		Log.info("DialogueSystemDebug", "Loaded file %q. Read %d rules.", filename, rules_read)
-	end
 end
 
 TagQueryLoader.unload_file = function (self, filename, rule_group_name)
@@ -191,12 +181,6 @@ TagQueryLoader.unload_file = function (self, filename, rule_group_name)
 
 		setfenv(file_function, self.unload_file_environment)
 		file_function()
-
-		if DevParameters.dialogue_enable_loading_logs then
-			local rules_read = num_rules_before - self.tagquery_database:num_rules()
-
-			Log.info("DialogueSystemDebug", "Unloaded file %q. Removed %d rules.", filename, rules_read)
-		end
 	end
 end
 

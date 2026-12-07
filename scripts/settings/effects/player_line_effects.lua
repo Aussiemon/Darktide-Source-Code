@@ -486,6 +486,80 @@ local line_effects = {
 			},
 		},
 	},
+	crossbow_bolt_trail = {
+		keep_aligned = true,
+		moving_sfx = {
+			distance_offset = 2,
+			duration = 0.8,
+			early_stop_event_alias = "flyby_stop",
+			event_alias = "flyby",
+			husk_only = true,
+		},
+		emitters = {
+			default = {
+				{
+					emitter_type = "fill",
+					particle_length = 5,
+					vfx = "content/fx/particles/weapons/rifles/crossbow/crossbow_smoke_trail",
+				},
+			},
+			critical_strike = {
+				{
+					emitter_type = "fill",
+					particle_length = 5,
+					vfx = "content/fx/particles/weapons/rifles/crossbow/crossbow_smoke_trail",
+				},
+				{
+					emitter_type = "fill",
+					particle_length = 5,
+					vfx = "content/fx/particles/weapons/rifles/autogun/autogun_smoke_trail_3p",
+				},
+			},
+		},
+	},
+	crossbow_holy_bolt_trail = {
+		keep_aligned = true,
+		moving_sfx = {
+			distance_offset = 2,
+			duration = 0.8,
+			early_stop_event_alias = "flyby_stop",
+			event_alias = "flyby",
+			husk_only = true,
+		},
+		emitters = {
+			default = {
+				{
+					emitter_type = "fill",
+					particle_length = 5,
+					vfx = "content/fx/particles/weapons/rifles/crossbow/crossbow_smoke_trail",
+				},
+				{
+					emitter_type = "fill",
+					particle_length = 5,
+					start_offset_distance = 1,
+					vfx = "content/fx/particles/weapons/rifles/crossbow/crossbow_holy_trail",
+				},
+			},
+			critical_strike = {
+				{
+					emitter_type = "fill",
+					particle_length = 5,
+					vfx = "content/fx/particles/weapons/rifles/crossbow/crossbow_holy_trail",
+				},
+				{
+					emitter_type = "fill",
+					particle_length = 5,
+					vfx = "content/fx/particles/weapons/rifles/crossbow/crossbow_holy_trail",
+				},
+				{
+					emitter_type = "fill",
+					particle_length = 5,
+					start_offset_distance = 1,
+					vfx = "content/fx/particles/weapons/rifles/crossbow/crossbow_holy_trail_extra",
+				},
+			},
+		},
+	},
 }
 
 return line_effects

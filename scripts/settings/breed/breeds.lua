@@ -37,6 +37,7 @@ end
 
 _create_breed_entry("scripts/settings/breed/breeds/chaos/chaos_armored_hound_breed")
 _create_breed_entry("scripts/settings/breed/breeds/chaos/chaos_armored_infected_breed")
+_create_breed_entry("scripts/settings/breed/breeds/chaos/chaos_poxwalker_spewer_breed")
 _create_breed_entry("scripts/settings/breed/breeds/chaos/chaos_beast_of_nurgle_breed")
 _create_breed_entry("scripts/settings/breed/breeds/chaos/chaos_daemonhost_breed")
 _create_breed_entry("scripts/settings/breed/breeds/chaos/chaos_daemonhost_torment_breed")

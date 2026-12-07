@@ -75,6 +75,21 @@ templates.weapon_trait_bespoke_crowbar_p1_consecutive_hits_increases_stagger = {
 				},
 			},
 		},
+		stagger_duration = {
+			format_type = "percentage",
+			prefix = "+",
+			find_value = {
+				buff_template_name = "weapon_trait_bespoke_crowbar_p1_consecutive_hits_increases_stagger_parent",
+				find_value_type = "trait_override",
+				path = {
+					"stat_buffs",
+					stat_buffs.stagger_duration_multiplier,
+				},
+			},
+			value_manipulation = function (value)
+				return (value - 1) * 100
+			end,
+		},
 		time = {
 			format_type = "number",
 			find_value = {
@@ -101,21 +116,25 @@ templates.weapon_trait_bespoke_crowbar_p1_consecutive_hits_increases_stagger = {
 			{
 				stat_buffs = {
 					[stat_buffs.melee_impact_modifier] = 0.14,
+					[stat_buffs.stagger_duration_multiplier] = 1.025,
 				},
 			},
 			{
 				stat_buffs = {
 					[stat_buffs.melee_impact_modifier] = 0.16,
+					[stat_buffs.stagger_duration_multiplier] = 1.05,
 				},
 			},
 			{
 				stat_buffs = {
 					[stat_buffs.melee_impact_modifier] = 0.18,
+					[stat_buffs.stagger_duration_multiplier] = 1.075,
 				},
 			},
 			{
 				stat_buffs = {
 					[stat_buffs.melee_impact_modifier] = 0.2,
+					[stat_buffs.stagger_duration_multiplier] = 1.1,
 				},
 			},
 		},

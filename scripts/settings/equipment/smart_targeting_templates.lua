@@ -2,6 +2,7 @@
 
 local Range = require("scripts/utilities/range")
 local CompanionServoSkullSettings = require("scripts/settings/companion/companion_servo_skull_settings")
+local TalentSettings = require("scripts/settings/talent/talent_settings")
 
 local function _degrees_to_radians(degrees)
 	return degrees * 0.0174532925
@@ -378,6 +379,7 @@ smart_targeting_templates.smite = {
 			chaos_plague_ogryn = 5,
 			chaos_poxwalker = 1,
 			chaos_poxwalker_bomber = 20,
+			chaos_poxwalker_spewer = 20,
 			chaos_spawn = 5,
 			companion_dog = 1,
 			cultist_assault = 1,
@@ -458,6 +460,7 @@ smart_targeting_templates.chain_lightning_single_target = {
 			chaos_plague_ogryn = 5,
 			chaos_poxwalker = 1,
 			chaos_poxwalker_bomber = 20,
+			chaos_poxwalker_spewer = 20,
 			chaos_spawn = 5,
 			companion_dog = 1,
 			cultist_assault = 1,
@@ -532,6 +535,28 @@ smart_targeting_templates.target_ally = {
 		falloff_func = Range.power_4,
 		min_angle = _degrees_to_radians(3),
 		max_angle = _degrees_to_radians(15),
+	},
+}
+smart_targeting_templates.dauntless_syringe_target_ally_close = {
+	precision_target = {
+		collision_filter = "filter_player_unit",
+		min_range = 0.5,
+		max_range = TalentSettings.dauntless.abilities.syringe.min_lunge_distance,
+		min_angle = _degrees_to_radians(0.05),
+		max_angle = _degrees_to_radians(0.1),
+		wanted_target = TORSO,
+		wanted_target_fallback = HEAD,
+	},
+}
+smart_targeting_templates.dauntless_syringe_target_ally_lunge = {
+	precision_target = {
+		collision_filter = "filter_player_unit",
+		min_range = 1,
+		max_range = TalentSettings.dauntless.abilities.syringe.max_lunge_distance,
+		min_angle = _degrees_to_radians(0.05),
+		max_angle = _degrees_to_radians(0.1),
+		wanted_target = TORSO,
+		wanted_target_fallback = HEAD,
 	},
 }
 smart_targeting_templates.target_servo_skull_target = {
@@ -641,6 +666,7 @@ smart_targeting_templates.smart_tag_target = {
 			chaos_plague_ogryn = 30,
 			chaos_poxwalker = 1,
 			chaos_poxwalker_bomber = 60,
+			chaos_poxwalker_spewer = 60,
 			chaos_spawn = 30,
 			companion_dog = 1,
 			cultist_assault = 1,

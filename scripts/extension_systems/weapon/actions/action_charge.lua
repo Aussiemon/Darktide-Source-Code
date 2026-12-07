@@ -15,7 +15,10 @@ ActionCharge.init = function (self, action_context, action_params, action_settin
 	local action_module_charge_component = unit_data_extension:write_component("action_module_charge")
 
 	self._action_module_charge_component = action_module_charge_component
-	self._charge_module = ActionModules.charge:new(self._is_server, physics_world, player_unit, first_person_unit, action_module_charge_component, action_settings)
+
+	local charge_module_class_name = action_settings.charge_module_class_name or "charge"
+
+	self._charge_module = ActionModules[charge_module_class_name]:new(self._is_server, physics_world, player_unit, first_person_unit, action_module_charge_component, action_context, action_params, action_settings)
 	self._action_settings = action_settings
 
 	local weapon = action_params.weapon
@@ -54,7 +57,7 @@ end
 
 ActionCharge.fixed_update = function (self, dt, t, time_in_action, frame, ignore_update_charge_module)
 	if not ignore_update_charge_module then
-		self._charge_module:fixed_update(dt, t)
+		self._charge_module:fixed_update(dt, t, time_in_action, nil, nil)
 	end
 end
 
@@ -65,7 +68,7 @@ ActionCharge.finish = function (self, reason, data, t, time_in_action)
 	local ignore_reset = action_settings.ignore_reset
 	local reset_charge_action_kinds = action_settings.reset_charge_action_kinds
 
-	self._charge_module:finish(reason, data, t, false, ignore_reset, reset_charge_action_kinds)
+	self._charge_module:finish(reason, data, t, time_in_action, false, ignore_reset, reset_charge_action_kinds)
 
 	if reason ~= "new_interrupting_action" then
 		self._weapon_tweak_templates_component.spread_template_name = self._weapon_template.spread_template or "none"

@@ -90,6 +90,7 @@ local views = {
 			"content/levels/ui/character_create/character_create",
 			"content/levels/ui/character_create_cryptic/character_create_cryptic",
 			"content/levels/ui/forgeworld_selection/forgeworld_selection",
+			"content/levels/ui/devotion_selection/devotion_selection",
 		},
 		enter_sound_events = {
 			UISoundEvents.character_appearence_enter,
@@ -270,6 +271,7 @@ local views = {
 			"content/levels/ui/class_selection/class_selection_adamant/class_selection_adamant",
 			"content/levels/ui/class_selection/class_selection_broker/class_selection_broker",
 			"content/levels/ui/class_selection/class_selection_cryptic/class_selection_cryptic",
+			"content/levels/ui/class_selection/class_selection_dauntless/class_selection_dauntless",
 			"content/levels/ui/class_selection/class_selection_ogryn/class_selection_ogryn",
 			"content/levels/ui/class_selection/class_selection_psyker/class_selection_psyker",
 			"content/levels/ui/class_selection/class_selection_veteran/class_selection_veteran",
@@ -479,7 +481,6 @@ local views = {
 		package = "packages/ui/views/barber_vendor_background_view/barber_vendor_background_view",
 		path = "scripts/ui/views/barber_vendor_background_view/barber_vendor_background_view",
 		preload_in_hub = "not_ps5_nor_lockhart",
-		preload_in_mission = "not_ps5_nor_lockhart",
 		state_bound = true,
 		use_transition_ui = true,
 		levels = {
@@ -661,7 +662,6 @@ local views = {
 		package = "packages/ui/views/mission_voting_view/mission_voting_view",
 		path = "scripts/ui/views/mission_voting_view/mission_voting_view",
 		preload_in_hub = "not_ps5",
-		preload_in_mission = "not_ps5_nor_lockhart",
 		state_bound = true,
 		throttle_frame_rate = false,
 		enter_sound_events = {
@@ -859,6 +859,7 @@ _declare_view("premium_currency_purchase_view", require("scripts/ui/views/premiu
 _declare_view("player_survey_view", require("scripts/ui/views/player_survey_view/player_survey_view_declaration_settings"))
 _declare_view("live_event_skulls_guns_progress_view", require("scripts/ui/views/live_events_view/live_event_skulls_guns_progress_view/live_event_skulls_guns_progress_view_declaration_settings"))
 _declare_view("live_event_torment_progress_view", require("scripts/ui/views/live_events_view/live_event_torment_progress_view/live_event_torment_progress_view_declaration_settings"))
+_declare_view("live_event_saints_grudge_progress_view", require("scripts/ui/views/live_events_view/live_event_saints_grudge_progress_view/live_event_saints_grudge_progress_view_declaration_settings"))
 
 for view_name, settings in pairs(views) do
 	settings.name = view_name

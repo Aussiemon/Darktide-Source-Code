@@ -4,7 +4,6 @@ require("scripts/extension_systems/weapon/actions/action_ability_base")
 
 local BuffSettings = require("scripts/settings/buff/buff_settings")
 local ShoutAbility = require("scripts/extension_systems/ability/utilities/shout_ability")
-local PlayerUnitVisualLoadout = require("scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout")
 local Toughness = require("scripts/utilities/toughness/toughness")
 local Vo = require("scripts/utilities/vo")
 local proc_events = BuffSettings.proc_events

@@ -11,6 +11,7 @@ MissionObjectiveTargetExtension.init = function (self, extension_init_context, u
 	self._add_marker_on_registration = false
 	self._add_marker_on_objective_start = true
 	self._enabled_only_during_mission = false
+	self._override_group_locality = false
 	self._registered_objective = nil
 
 	local mission_objective_system = Managers.state.extension:system("mission_objective_system")
@@ -19,9 +20,18 @@ MissionObjectiveTargetExtension.init = function (self, extension_init_context, u
 	self._objective_group_id = mission_objective_system:get_objective_group_id_from_unit(unit)
 end
 
-MissionObjectiveTargetExtension.setup_from_component = function (self, objective_name, ui_target_type, objective_stage, register_self, add_marker_on_registration, add_marker_on_objective_start, enabled_only_during_mission)
+MissionObjectiveTargetExtension.setup_from_component = function (self, objective_name, ui_target_type, objective_stage, register_self, add_marker_on_registration, add_marker_on_objective_start, enabled_only_during_mission, override_group_locality)
 	self._objective_name = objective_name
-	self._objective_group_id = self._mission_objective_system:get_override_group_id_from_objective(objective_name) or self._objective_group_id
+	self._override_group_locality = override_group_locality
+
+	local override_group_id = self._mission_objective_system:get_override_group_id_from_objective(objective_name)
+
+	if override_group_id ~= nil then
+		self._objective_group_id = override_group_id
+	else
+		self._objective_group_id = self._mission_objective_system:get_objective_group_id_from_unit(self._unit, override_group_locality)
+	end
+
 	self._ui_target_type = ui_target_type
 	self._objective_stage = objective_stage
 	self._add_marker_on_registration = add_marker_on_registration
@@ -33,9 +43,18 @@ MissionObjectiveTargetExtension.setup_from_component = function (self, objective
 	end
 end
 
-MissionObjectiveTargetExtension.setup_from_external = function (self, objective_name, ui_target_type, objective_stage, add_marker_on_registration, add_marker_on_objective_start, enabled_only_during_mission, sync_to_clients)
+MissionObjectiveTargetExtension.setup_from_external = function (self, objective_name, ui_target_type, objective_stage, add_marker_on_registration, add_marker_on_objective_start, enabled_only_during_mission, sync_to_clients, override_group_locality)
 	self._objective_name = objective_name or self._objective_name
-	self._objective_group_id = self._mission_objective_system:get_override_group_id_from_objective(objective_name) or self._objective_group_id
+	self._override_group_locality = override_group_locality or self._override_group_locality
+
+	local override_group_id = self._mission_objective_system:get_override_group_id_from_objective(objective_name)
+
+	if override_group_id ~= nil then
+		self._objective_group_id = override_group_id
+	else
+		self._objective_group_id = self._mission_objective_system:get_objective_group_id_from_unit(self._unit, self._override_group_locality)
+	end
+
 	self._ui_target_type = ui_target_type or self._ui_target_type
 	self._objective_stage = objective_stage or self._objective_stage
 
@@ -73,7 +92,7 @@ MissionObjectiveTargetExtension._setup = function (self)
 
 		self._registered_objective = objective_name
 
-		self._mission_objective_system:register_objective_unit(objective_name, unit, objective_stage)
+		self._mission_objective_system:register_objective_unit(objective_name, unit, objective_stage, self._override_group_locality)
 
 		if self._is_server and self._add_marker_on_registration then
 			self:add_unit_marker()

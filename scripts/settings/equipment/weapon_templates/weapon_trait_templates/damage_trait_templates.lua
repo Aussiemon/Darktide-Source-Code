@@ -113,6 +113,96 @@ damage_trait_templates.default_dps_stat = {
 		},
 	},
 }
+damage_trait_templates.crossbow_dps_stat = {
+	{
+		"armor_damage_modifier_ranged",
+		"near",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 0.75,
+			min = 0.25,
+		},
+	},
+	{
+		"armor_damage_modifier_ranged",
+		"far",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 0.75,
+			min = 0.25,
+		},
+	},
+	{
+		"armor_damage_modifier_ranged",
+		"near",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 0.75,
+			min = 0.25,
+		},
+	},
+	{
+		"armor_damage_modifier_ranged",
+		"far",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 0.75,
+			min = 0.25,
+		},
+	},
+	{
+		"power_distribution",
+		"attack",
+		{
+			max = 0.75,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		1,
+		"power_distribution",
+		"attack",
+		{
+			max = 0.75,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		2,
+		"power_distribution",
+		"attack",
+		{
+			max = 0.75,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		3,
+		"power_distribution",
+		"attack",
+		{
+			max = 0.75,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		"default_target",
+		"power_distribution",
+		"attack",
+		{
+			max = 0.75,
+			min = 0.25,
+		},
+	},
+}
 damage_trait_templates.high_bot_dps_stat = {
 	{
 		"armor_damage_modifier_ranged",
@@ -1000,6 +1090,92 @@ damage_trait_templates.powermaul_p2_armor_pierce_stat = {
 		armor_types.super_armor,
 		{
 			max = 0.9,
+			min = 0.1,
+		},
+	},
+}
+damage_trait_templates.combatsword_shield_p1_armor_pierce_stat = {
+	{
+		"targets",
+		1,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.armored,
+		{
+			max = 0.6,
+			min = 0.1,
+		},
+	},
+	{
+		"targets",
+		1,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.super_armor,
+		{
+			max = 0.8,
+			min = 0.1,
+		},
+	},
+	{
+		"targets",
+		2,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.armored,
+		{
+			max = 0.6,
+			min = 0.1,
+		},
+	},
+	{
+		"targets",
+		2,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.super_armor,
+		{
+			max = 0.8,
+			min = 0.1,
+		},
+	},
+	{
+		"targets",
+		"default_target",
+		"armor_damage_modifier",
+		"attack",
+		armor_types.armored,
+		{
+			max = 0.6,
+			min = 0.1,
+		},
+	},
+	{
+		"targets",
+		"default_target",
+		"armor_damage_modifier",
+		"attack",
+		armor_types.super_armor,
+		{
+			max = 0.8,
+			min = 0.1,
+		},
+	},
+	{
+		"armor_damage_modifier",
+		"attack",
+		armor_types.armored,
+		{
+			max = 0.6,
+			min = 0.1,
+		},
+	},
+	{
+		"armor_damage_modifier",
+		"attack",
+		armor_types.super_armor,
+		{
+			max = 0.8,
 			min = 0.1,
 		},
 	},
@@ -6345,6 +6521,658 @@ damage_trait_templates.galvanic_rifle_p1_m1_finesse_stat = {
 		{
 			max = 0.7,
 			min = 0.2,
+		},
+	},
+}
+damage_trait_templates.combatsword_shield_p1_m2_cleave_damage_and_targets_stat = {
+	{
+		"targets",
+		2,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		2,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		2,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		2,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		3,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		3,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		3,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		3,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		4,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		4,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		4,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		4,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		5,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		5,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		5,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		5,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		6,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		6,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		6,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		6,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		7,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		7,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		7,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		7,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		"default_target",
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		"default_target",
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		"default_target",
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		"default_target",
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"cleave_distribution",
+		"attack",
+		{
+			max = 1,
+			min = 0,
+		},
+	},
+	{
+		"cleave_distribution",
+		"impact",
+		{
+			max = 1,
+			min = 0,
+		},
+	},
+}
+damage_trait_templates.combatsword_p4_m1_cleave_damage_and_targets_stat = {
+	{
+		"targets",
+		2,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		2,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		2,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		2,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		3,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		3,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		3,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		3,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		4,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		4,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		4,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		4,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		5,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		5,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		5,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		5,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		6,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		6,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		6,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		6,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		7,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		7,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		7,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		7,
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		"default_target",
+		"armor_damage_modifier",
+		"attack",
+		armor_types.unarmored,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		"default_target",
+		"armor_damage_modifier",
+		"attack",
+		armor_types.disgustingly_resilient,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		"default_target",
+		"armor_damage_modifier",
+		"attack",
+		armor_types.berserker,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"targets",
+		"default_target",
+		"armor_damage_modifier",
+		"attack",
+		armor_types.resistant,
+		{
+			max = 1,
+			min = 0.25,
+		},
+	},
+	{
+		"cleave_distribution",
+		"attack",
+		{
+			max = 1,
+			min = 0,
+		},
+	},
+	{
+		"cleave_distribution",
+		"impact",
+		{
+			max = 1,
+			min = 0,
 		},
 	},
 }

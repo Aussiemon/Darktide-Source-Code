@@ -88,8 +88,11 @@ local function _fetch_backend_profile(backend_interface, character_id)
 end
 
 local function _new_character_to_profile(backend_interface, character)
-	return Managers.data_service.gear:fetch_gear():next(function (gear_list)
-		local profile = ProfileUtils.character_to_profile(character, gear_list, nil)
+	local character_progression_promise = backend_interface.progression:get_progression("character", character.id)
+
+	return Promise.all(Managers.data_service.gear:fetch_gear(), character_progression_promise):next(function (results)
+		local gear_list, character_progression = unpack(results, 1, 2)
+		local profile = ProfileUtils.character_to_profile(character, gear_list, character_progression)
 
 		return profile
 	end)
@@ -213,6 +216,16 @@ end
 
 ProfilesService.set_character_height = function (self, character_id, value)
 	return self._backend_interface.characters:set_character_height(character_id, value):next(function ()
+		return Promise.resolved(character_id)
+	end):catch(function (error)
+		Managers.error:report_error(BackendError:new(error))
+
+		return Promise.rejected({})
+	end)
+end
+
+ProfilesService.set_character_body_build = function (self, character_id, value)
+	return self._backend_interface.characters:set_character_body_build(character_id, value):next(function ()
 		return Promise.resolved(character_id)
 	end):catch(function (error)
 		Managers.error:report_error(BackendError:new(error))

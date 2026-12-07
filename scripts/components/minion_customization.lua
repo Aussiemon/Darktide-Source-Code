@@ -160,6 +160,8 @@ MinionCustomization._spawn_items = function (self, items)
 
 						Unit.set_vector4_for_materials(item_unit, "emissive_color_intensity", Color(0, 0, 0, 0), true)
 					end
+
+					Unit.flow_event(item_unit, "attached_minion")
 				end
 			else
 				Log.error("MinionCustomization", "Item definition for %s missing", item_name)

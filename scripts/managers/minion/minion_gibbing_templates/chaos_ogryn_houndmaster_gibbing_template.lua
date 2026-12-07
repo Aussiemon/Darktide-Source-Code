@@ -73,6 +73,11 @@ local head_phosphor = table.clone(head_full)
 
 head_phosphor.stump_settings.vfx = SharedGibbingTemplates.vfx.phosphor_stump
 
+local head_explosion_holy = table.clone(head_sever)
+
+head_explosion_holy.stump_settings.vfx = SharedGibbingTemplates.vfx.explosion_holy
+head_explosion_holy.stump_settings.sfx = SharedGibbingTemplates.sfx.explosion_holy
+
 local limb_segment = table.clone(SharedGibbingTemplates.limb_segment)
 
 limb_segment.gib_settings.vfx = SharedGibbingTemplates.vfx.blood_gushing
@@ -914,16 +919,17 @@ local gibbing_template = {
 	name = name,
 	head = {
 		default = head_sever,
+		arc = head_arc,
 		ballistic = head_full,
 		boltshell = head_full,
 		crushing = head_crush,
+		explosion_holy = head_explosion_holy,
 		laser = head_full,
-		sawing = head_sever,
+		phosphor = head_phosphor,
 		plasma = head_full,
+		sawing = head_sever,
 		warp = head_warp,
 		warp_shard = head_warp_shard,
-		arc = head_arc,
-		phosphor = head_phosphor,
 	},
 	upper_left_arm = {
 		default = {

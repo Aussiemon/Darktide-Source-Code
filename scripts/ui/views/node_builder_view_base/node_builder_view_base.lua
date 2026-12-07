@@ -560,7 +560,7 @@ NodeBuilderViewBase._refresh_all_nodes = function (self)
 
 			return a_step_count < b_step_count
 		else
-			local a_tier, b_tier = a_selection_data, b_selection_data
+			local a_tier, b_tier = a_selection_data and a_selection_data.tier, b_selection_data and b_selection_data.tier
 
 			return (a_tier or -1) > (b_tier or -1)
 		end
@@ -866,7 +866,7 @@ NodeBuilderViewBase._points_spent_in_group = function (self, group_name)
 
 		if node.group_name == group_name then
 			local node_widget_name = node.widget_name
-			local tier = node_widget_tiers[node_widget_name] or 0
+			local tier = node_widget_tiers[node_widget_name] and node_widget_tiers[node_widget_name].tier or 0
 
 			points_spent = points_spent + tier * node.cost
 		end
@@ -888,7 +888,7 @@ NodeBuilderViewBase._points_spent_on_node_in_exclusive_group = function (self, g
 			local selection_data = node_widget_tiers[node_widget_name]
 
 			if selection_data then
-				local tier = selection_data
+				local tier = selection_data.tier
 
 				return node.widget_name, tier * node.cost
 			end
@@ -899,7 +899,7 @@ end
 NodeBuilderViewBase._node_availability_status = function (self, node, can_always_afford)
 	local widget_name = node.widget_name
 	local node_widget_tiers = self._node_widget_tiers
-	local node_tier = node_widget_tiers[widget_name] or 0
+	local node_tier = node_widget_tiers[widget_name] and node_widget_tiers[widget_name].tier or 0
 	local points_available = self:_points_available()
 	local can_afford = can_always_afford or points_available >= node.cost
 	local max_points = node.max_points or 0
@@ -986,7 +986,7 @@ NodeBuilderViewBase._node_availability_status = function (self, node, can_always
 				if parent_node then
 					local parent_requirement = parent_node.requirements
 					local children_unlock_points = parent_requirement.children_unlock_points or 0
-					local parent_tier = node_widget_tiers[parent_name]
+					local parent_tier = node_widget_tiers[parent_name] and node_widget_tiers[parent_name].tier
 					local parent_points_spent = (parent_tier or 0) * parent_node.cost
 
 					if all_parents_chosen and (not parent_tier or parent_points_spent < children_unlock_points) then
@@ -1017,7 +1017,7 @@ NodeBuilderViewBase._node_points_by_widget = function (self, widget)
 	local max_points = node.max_points or 0
 	local cost = node.cost
 	local selection_data = self._node_widget_tiers[name]
-	local points = selection_data and selection_data * cost or nil
+	local points = selection_data and selection_data.tier * cost or nil
 
 	return points, max_points
 end
@@ -1029,7 +1029,7 @@ NodeBuilderViewBase._node_tiers_by_widget = function (self, widget)
 	local max_points = node.max_points or 0
 	local cost = node.cost
 	local selection_data = self._node_widget_tiers[name]
-	local tiers = selection_data and selection_data or 0
+	local tiers = selection_data and selection_data.tier or 0
 	local max_tiers = cost == 0 and 1 or math.floor(max_points / cost)
 
 	return tiers, max_tiers
@@ -1100,7 +1100,11 @@ NodeBuilderViewBase._add_node_point_on_widget = function (self, widget, amount_t
 		return false
 	end
 
-	tiers[name] = (tiers[name] or 0) + amount_to_add
+	tiers[name] = tiers[name] or {
+		tier = 0,
+	}
+	tiers[name].tier = tiers[name].tier + amount_to_add
+	tiers[name].choice = optional_choice or 0
 
 	local instant_tooltip = true
 
@@ -1193,18 +1197,18 @@ end
 NodeBuilderViewBase._remove_node_point_on_widget = function (self, widget, skip_tooltip_update)
 	local node_data = widget.content.node_data
 	local name = node_data.widget_name
-	local current_tier = self._node_widget_tiers[name]
+	local current_tier = self._node_widget_tiers[name] and self._node_widget_tiers[name].tier
 
 	if current_tier == 1 then
 		self._node_widget_tiers[name] = nil
 		widget.content.highlighted = false
 	elseif current_tier then
-		self._node_widget_tiers[name] = math.max(self._node_widget_tiers[name] - 1, 0)
+		self._node_widget_tiers[name].tier = math.max(self._node_widget_tiers[name].tier - 1, 0)
 	end
 
 	local node_type = node_data.type
 
-	if node_type == "aura" or node_type == "tactical" or node_type == "ability" then
+	if node_type == "ability" or node_type == "ability_choice" or node_type == "aura" or node_type == "tactical" then
 		self:_remove_node_points_on_child_nodes_of_node(node_data)
 	end
 
@@ -1238,7 +1242,7 @@ NodeBuilderViewBase._remove_node_points_on_child_nodes_of_node = function (self,
 
 		if child_node then
 			local child_node_type = child_node.type
-			local valid = (node_type == "ability" or node_type == "ability_modifier") and child_node_type == "ability_modifier" or (node_type == "tactical" or node_type == "tactical_modifier") and child_node_type == "tactical_modifier" or (node_type == "aura" or node_type == "aura_modifier") and child_node_type == "aura_modifier"
+			local valid = (node_type == "ability" or node_type == "ability_modifier") and child_node_type == "ability_modifier" or (node_type == "ability_choice" or node_type == "ability_choice_modifier") and child_node_type == "ability_choice_modifier" or (node_type == "tactical" or node_type == "tactical_modifier") and child_node_type == "tactical_modifier" or (node_type == "aura" or node_type == "aura_modifier") and child_node_type == "aura_modifier"
 
 			if valid then
 				local child_widget_name = child_node.widget_name
@@ -1752,7 +1756,7 @@ NodeBuilderViewBase._draw_node_widgets = function (self, ui_renderer, screen_hei
 			local scenegraph_id = widget.scenegraph_id
 			local node_widget_world_position = self:_scenegraph_world_position(scenegraph_id)
 
-			if node_widget_world_position[2] < screen_height * inverse_scale then
+			if self._screenshot_mode or node_widget_world_position[2] < screen_height * inverse_scale then
 				UIWidget.draw(widget, ui_renderer)
 			end
 		end
@@ -1854,7 +1858,7 @@ NodeBuilderViewBase._draw_layout_node_connections = function (self, dt, t, input
 							local distance = math.distance_2d(child_widget_world_position[1] + child_widget_width * 0.5 + child_connector_offset_x, child_widget_world_position[2] + child_widget_height * 0.5 + child_connector_offset_y, node_widget_world_position[1] + node_widget_width * 0.5 + connector_offset_x, node_widget_world_position[2] + node_widget_height * 0.5 + connector_offset_y)
 							local angle = math.angle(child_widget_world_position[1] + child_widget_width * 0.5 + child_connector_offset_x, child_widget_world_position[2] + child_widget_height * 0.5 + child_connector_offset_y, node_widget_world_position[1] + node_widget_width * 0.5 + connector_offset_x, node_widget_world_position[2] + node_widget_height * 0.5 + connector_offset_y)
 							local inverse_scale = render_settings.inverse_scale or 1
-							local visible = math.min(child_widget_world_position[2], node_widget_world_position[2]) < screen_height * inverse_scale
+							local visible = self._screenshot_mode or math.min(child_widget_world_position[2], node_widget_world_position[2]) < screen_height * inverse_scale
 							local drawn = self:_draw_connection_between_widgets(ui_renderer, visible, dt, node, child_node, offset_x, offset_y, distance, angle, connection_index)
 
 							parent_frame_connection_draw_list[child_node_name] = drawn
@@ -1876,7 +1880,7 @@ NodeBuilderViewBase._draw_connection_between_widgets = function (self, ui_render
 	local parent_node_requirements = parent_node.requirements
 	local parent_node_widget = self._widgets_by_name[parent_node_name]
 	local children_unlock_points = parent_node_requirements and parent_node_requirements.children_unlock_points or 0
-	local parent_tier = node_widget_tiers[parent_node_name]
+	local parent_tier = node_widget_tiers[parent_node_name] and node_widget_tiers[parent_node_name].tier
 	local parent_points_spent = (parent_tier or 0) * parent_node.cost
 	local child_status = self:_node_availability_status(child_node) or NODE_STATUS.available
 	local child_node_name = child_node.widget_name

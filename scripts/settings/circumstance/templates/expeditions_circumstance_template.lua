@@ -14,7 +14,7 @@ local circumstance_templates = {
 			"mutator_exp_dummy_sand_vortex",
 		},
 		mission_overrides = {},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"spawn_sand_vortex",
 		},
 	},
@@ -31,24 +31,8 @@ local circumstance_templates = {
 			"mutator_exp_dummy_nurgle_flies",
 		},
 		mission_overrides = {},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"spawn_nurgle_flies",
-		},
-	},
-	expedition_toxic_gas = {
-		dialogue_id = "circumstance_vo_exp_toxic_gas",
-		theme_tag = "darkness",
-		ui = {
-			background = "content/ui/materials/backgrounds/mutators/havoc_mutator_nurgle",
-			description = "loc_expedition_sand_vortex_description",
-			display_name = "loc_expedition_sand_vortex_name",
-			happening_display_name = "loc_expedition_sand_vortex_name",
-			icon = "content/ui/materials/icons/circumstances/nurgle_manifestation_01",
-		},
-		mutators = {},
-		mission_overrides = {},
-		expedition_events = {
-			"toxic_gas",
 		},
 	},
 	circ_exp_rotten_armor_darkness = {
@@ -83,7 +67,7 @@ local circumstance_templates = {
 			"mutator_exp_rotten_armor_trickle_horde",
 			"mutator_only_traitor_guard_faction",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"lightning_strikes_looping",
 		},
 	},
@@ -120,7 +104,7 @@ local circumstance_templates = {
 			"mutator_more_encampments",
 			"mutator_darkness_los",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"lightning_strikes_targeted_random_player_looping",
 		},
 	},
@@ -167,7 +151,7 @@ local circumstance_templates = {
 		mutators = {
 			"mutator_exp_dummy_sand_vortex",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"spawn_sand_vortex",
 		},
 	},
@@ -179,7 +163,7 @@ local circumstance_templates = {
 			"mutator_exp_dummy_lightning_storm",
 			"mutator_darkness_los",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"lightning_strikes_targeted_random_player_looping",
 		},
 	},
@@ -188,7 +172,7 @@ local circumstance_templates = {
 		mutators = {
 			"mutator_exp_dummy_nurgle_flies",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"spawn_nurgle_flies",
 		},
 	},
@@ -215,7 +199,7 @@ local circumstance_templates = {
 			"exp_mutator_chaos_hounds",
 			"mutator_exp_dummy_sand_vortex",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"spawn_sand_vortex",
 		},
 	},
@@ -227,7 +211,7 @@ local circumstance_templates = {
 			"mutator_exp_dummy_sand_vortex",
 			"mutator_darkness_los",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"spawn_sand_vortex",
 		},
 	},
@@ -240,8 +224,16 @@ local circumstance_templates = {
 			"mutator_darkness_los",
 			"mutator_corrupted_enemies",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"lightning_strikes_targeted_random_player_looping",
+		},
+	},
+	exps_darkdogs = {
+		dialogue_id = "circumstance_vo_darkness",
+		theme_tag = "darkness",
+		mutators = {
+			"exp_mutator_chaos_hounds",
+			"mutator_darkness_los",
 		},
 	},
 	exps_auric = {
@@ -288,7 +280,7 @@ local circumstance_templates = {
 			"mutator_reduced_ramp_duration_low",
 			"mutator_auric_tension_modifier",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"spawn_sand_vortex",
 		},
 	},
@@ -305,7 +297,7 @@ local circumstance_templates = {
 			"mutator_reduced_ramp_duration_low",
 			"mutator_auric_tension_modifier",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"lightning_strikes_targeted_random_player_looping",
 		},
 	},
@@ -319,7 +311,7 @@ local circumstance_templates = {
 			"mutator_reduced_ramp_duration_low",
 			"mutator_auric_tension_modifier",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"spawn_nurgle_flies",
 		},
 	},
@@ -366,7 +358,7 @@ local circumstance_templates = {
 			"mutator_reduced_ramp_duration_low",
 			"mutator_auric_tension_modifier",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"spawn_sand_vortex",
 		},
 	},
@@ -383,7 +375,7 @@ local circumstance_templates = {
 			"mutator_reduced_ramp_duration_low",
 			"mutator_auric_tension_modifier",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"spawn_sand_vortex",
 		},
 	},
@@ -401,8 +393,21 @@ local circumstance_templates = {
 			"mutator_reduced_ramp_duration_low",
 			"mutator_auric_tension_modifier",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"lightning_strikes_targeted_random_player_looping",
+		},
+	},
+	exps_darkdogs_au = {
+		dialogue_id = "circumstance_vo_darkness",
+		theme_tag = "darkness",
+		mutators = {
+			"exp_mutator_chaos_hounds",
+			"mutator_darkness_los",
+			"mutator_waves_of_specials",
+			"mutator_add_resistance",
+			"mutator_increase_terror_event_points",
+			"mutator_reduced_ramp_duration_low",
+			"mutator_auric_tension_modifier",
 		},
 	},
 }

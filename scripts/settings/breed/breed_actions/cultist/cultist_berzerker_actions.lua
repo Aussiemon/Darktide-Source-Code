@@ -799,6 +799,12 @@ local action_data = {
 			"mutator_stimmed_minion_blue",
 		},
 	},
+	catapulted = {
+		anim_event = "stagger_explosion_front",
+		gravity = 9.82,
+		max_air_time = 2,
+		min_air_time = 0.15,
+	},
 	vortex_grabbed = {
 		ignore_rotate_towards_target = false,
 		anim_events = {

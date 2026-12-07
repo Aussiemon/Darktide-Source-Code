@@ -40,7 +40,7 @@ ChargeEffects.fixed_update = function (self, unit, dt, t, frame)
 		self:_run_looping_sfx(frame)
 	end
 
-	self:_play_charged_done_effects()
+	self:_play_charge_done_effects()
 end
 
 ChargeEffects.update = function (self, unit, dt, t)
@@ -71,8 +71,6 @@ ChargeEffects._run_looping_sfx = function (self, frame)
 	if not charge_effects then
 		return
 	end
-
-	local action_settings = Action.current_action_settings_from_component(self._weapon_action_component, self._weapon_actions)
 
 	self._looping_sound_alias = charge_effects.looping_sound_alias
 
@@ -108,6 +106,8 @@ ChargeEffects._start_effects = function (self, t)
 			self._should_fade_kill = not not charge_effects.should_fade_kill
 		end
 
+		self:_play_charge_start_effects(charge_effects)
+
 		self._effects_running = true
 	end
 
@@ -130,7 +130,37 @@ ChargeEffects._stop_effects = function (self)
 	self._is_charge_done_sound_played = false
 end
 
-ChargeEffects._play_charged_done_effects = function (self)
+ChargeEffects._play_charge_start_effects = function (self, charge_effects)
+	if not charge_effects then
+		return
+	end
+
+	local fx_extension = self._fx_extension
+	local fx_sources = self._fx_sources
+	local charge_start_source_name = charge_effects.charge_start_source_name
+
+	if charge_start_source_name and not self._effects_running then
+		local sync_to_clients = false
+		local external_properties
+		local charge_start_source = fx_sources[charge_start_source_name]
+		local charge_start_sound_alias = charge_effects.charge_start_sound_alias
+
+		if charge_start_sound_alias then
+			fx_extension:trigger_gear_wwise_event_with_source(charge_start_sound_alias, external_properties, charge_start_source, sync_to_clients, false)
+		end
+
+		local charge_start_effect_alias = charge_effects.charge_start_effect_alias
+
+		if charge_start_effect_alias then
+			local link = true
+			local orphaned_policy = "destroy"
+
+			fx_extension:spawn_gear_particle_effect_with_source(charge_start_effect_alias, external_properties, charge_start_source, link, orphaned_policy)
+		end
+	end
+end
+
+ChargeEffects._play_charge_done_effects = function (self)
 	local fx_extension = self._fx_extension
 	local action_settings = Action.current_action_settings_from_component(self._weapon_action_component, self._weapon_actions)
 	local charge_effects = action_settings and action_settings.charge_effects or self._weapon_template_charge_effects

@@ -4116,6 +4116,52 @@ damage_templates.forcesword_explosion_outer = {
 		default_target = {},
 	},
 }
+damage_templates.rotflies = {
+	disorientation_type = "corruption_tick",
+	ignore_depleting_toughness = true,
+	ignore_mood_effects = true,
+	ignore_toughness_broken_disorient = true,
+	ogryn_disorientation_type = "corruption_tick",
+	permanent_damage_ratio = 1,
+	stagger_category = "melee",
+	toughness_disorientation_type = "toughness_corruption",
+	toughness_multiplier = 7,
+	armor_damage_modifier = {
+		attack = {
+			[armor_types.unarmored] = 0,
+			[armor_types.armored] = 0,
+			[armor_types.resistant] = 0,
+			[armor_types.player] = 1,
+			[armor_types.berserker] = 0,
+			[armor_types.super_armor] = 0,
+			[armor_types.disgustingly_resilient] = 0,
+			[armor_types.void_shield] = 0,
+		},
+		impact = {
+			[armor_types.unarmored] = 0,
+			[armor_types.armored] = 0,
+			[armor_types.resistant] = 0,
+			[armor_types.player] = 1,
+			[armor_types.berserker] = 0,
+			[armor_types.super_armor] = 0,
+			[armor_types.disgustingly_resilient] = 0,
+			[armor_types.void_shield] = 0,
+		},
+	},
+	power_distribution = {
+		attack = 1,
+		impact = 0,
+	},
+	cleave_distribution = {
+		attack = 1,
+		impact = 0,
+	},
+	targets = {
+		default_target = {
+			boost_curve = PowerLevelSettings.boost_curves.default,
+		},
+	},
+}
 
 return {
 	base_templates = damage_templates,

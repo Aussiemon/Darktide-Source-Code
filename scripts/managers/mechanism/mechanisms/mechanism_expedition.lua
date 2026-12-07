@@ -147,6 +147,8 @@ end
 
 MechanismExpedition._setup_expeditions_template = function (self, template_name, layout_seed, circumstance_name, node_id, optional_settings_version)
 	self:_fetch_expedition_template(template_name, node_id, optional_settings_version):next(function (backend_template)
+		self:_convert_backend_template(backend_template)
+
 		local local_template = ExpeditionTemplates[template_name]
 		local use_local_expedition_template = not backend_template or backend_template.use_local == nil or backend_template.use_local
 
@@ -164,6 +166,98 @@ MechanismExpedition._setup_expeditions_template = function (self, template_name,
 			Log.info("MechanismExpedition", "Using backend expedition template for template name: %s, version %s, node_id: %s", template_name, expedition_template.version or "unknown", tostring(node_id or "nil"))
 		end
 	end)
+end
+
+MechanismExpedition._convert_backend_template = function (self, backend_template)
+	if not backend_template then
+		return
+	end
+
+	local pacing_settings = backend_template.pacing_settings
+
+	if pacing_settings then
+		local progress_base_rate = pacing_settings.progress_base_rate
+
+		if type(progress_base_rate) == "table" then
+			pacing_settings.progress_base_rate = progress_base_rate.numerator / progress_base_rate.denominator
+		end
+
+		local progress_rate_per_second = pacing_settings.progress_rate_per_second
+
+		if type(progress_rate_per_second) == "table" then
+			pacing_settings.progress_rate_per_second = progress_rate_per_second.numerator / progress_rate_per_second.denominator
+		end
+	end
+
+	local section_location_levels = backend_template.section_location_levels
+
+	if section_location_levels then
+		local converted = {}
+
+		for key, value in pairs(section_location_levels) do
+			if type(key) == "string" then
+				local index = tonumber(key)
+
+				if index then
+					section_location_levels[key] = nil
+					converted[index] = value
+				end
+			else
+				converted[key] = value
+			end
+		end
+
+		backend_template.section_location_levels = converted
+	end
+
+	local section_level_slot_distributions = backend_template.section_level_slot_distributions
+
+	if section_level_slot_distributions then
+		local converted = {}
+
+		for key, value in pairs(section_level_slot_distributions) do
+			if type(key) == "string" then
+				local index = tonumber(key)
+
+				if index then
+					section_level_slot_distributions[key] = nil
+					converted[index] = value
+				end
+			else
+				converted[key] = value
+			end
+		end
+
+		backend_template.section_level_slot_distributions = converted
+	end
+
+	local loot_settings = backend_template.loot_settings
+
+	if loot_settings then
+		if loot_settings.reward_tag_budget_value_modifiers then
+			loot_settings.reward_tag_budget_modifiers = loot_settings.reward_tag_budget_value_modifiers
+		elseif loot_settings.reward_tag_budget_modifiers then
+			local reward_tag_budget_modifiers = loot_settings.reward_tag_budget_modifiers
+
+			for tag, array in pairs(reward_tag_budget_modifiers) do
+				reward_tag_budget_modifiers[tag] = array.max
+			end
+		end
+	end
+
+	local scrap_settings = backend_template.scrap_settings
+
+	if scrap_settings then
+		if scrap_settings.reward_tag_budget_value_modifiers then
+			scrap_settings.reward_tag_budget_modifiers = scrap_settings.reward_tag_budget_value_modifiers
+		elseif scrap_settings.reward_tag_budget_modifiers then
+			local reward_tag_budget_modifiers = scrap_settings.reward_tag_budget_modifiers
+
+			for tag, array in pairs(reward_tag_budget_modifiers) do
+				reward_tag_budget_modifiers[tag] = array.max
+			end
+		end
+	end
 end
 
 MechanismExpedition._setup_levels_spawner = function (self, expedition_template, layout_seed, optional_layout_config_name, circumstance_name)
@@ -193,6 +287,8 @@ MechanismExpedition._setup_levels_spawner = function (self, expedition_template,
 
 	local levels_spawner = ExpeditionSpawner:new(expedition_template, expedition)
 
+	levels_spawner:acquire()
+
 	self._levels_spawner = levels_spawner
 end
 
@@ -210,7 +306,12 @@ MechanismExpedition.destroy = function (self)
 	end
 
 	self._promise_container:delete()
-	self._levels_spawner:destroy()
+
+	if self._levels_spawner then
+		self._levels_spawner:release()
+
+		self._levels_spawner = nil
+	end
 end
 
 MechanismExpedition.sync_data = function (self, channel_id)
@@ -393,9 +494,7 @@ MechanismExpedition._check_state_change = function (self, state, data)
 				Managers.grpc:create_empty_party(Managers.connection.combined_hash):next(function (response)
 					Log.info("MechanismExpedition", "response:%s", table.tostring(response))
 
-					local voting_template = "stay_in_party"
-
-					return Managers.voting:start_voting(voting_template, {
+					return Managers.voting:start_voting("stay_in_party", {
 						new_party_id = response.party_id,
 						new_party_invite_token = response.invite_token,
 					}):next(function (voting_id)

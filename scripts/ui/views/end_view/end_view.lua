@@ -414,10 +414,7 @@ EndView._stay_in_party_voting_started = function (self)
 
 	if all_is_same_party and voting_id then
 		Managers.voting:cast_vote(voting_id, STAY_IN_PARTY.no)
-
-		local log_message = "everyone is same party, voting NO to merge"
-
-		Log.info("STAY_IN_PARTY_VOTING", log_message)
+		Log.info("STAY_IN_PARTY_VOTING", "everyone is same party, voting NO to merge")
 
 		return
 	end

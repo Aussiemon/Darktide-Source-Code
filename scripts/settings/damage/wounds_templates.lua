@@ -27,6 +27,10 @@ local plasma_blue = {
 	0.6,
 	1,
 }
+local melta_orange = {
+	0.01,
+	0.85,
+}
 local phosphor_white = {
 	0.95,
 	1,
@@ -58,6 +62,14 @@ local flash_quick = {
 local flash_slow = {
 	0.5,
 	0.6,
+}
+local melting_light = {
+	0.75,
+	1,
+}
+local melting_heavy = {
+	1.5,
+	1.75,
 }
 local linger_light = {
 	2.5,
@@ -162,6 +174,36 @@ wounds_templates.ballistic = {
 		},
 	},
 }
+wounds_templates.crossbow_bolt = {
+	[attack_results.damaged] = {
+		default = {
+			default_shape = shapes.lasgun,
+			[shapes.lasgun] = {
+				shape_scaling = false,
+				radius = {
+					1.25,
+					1.75,
+				},
+				color_brightness = standard_ranged,
+				duration = flash_quick,
+			},
+		},
+	},
+	[attack_results.died] = {
+		default = {
+			default_shape = shapes.lasgun,
+			[shapes.lasgun] = {
+				shape_scaling = false,
+				radius = {
+					1.25,
+					1.75,
+				},
+				color_brightness = standard_ranged,
+				duration = flash_quick,
+			},
+		},
+	},
+}
 wounds_templates.stubber = {
 	[attack_results.damaged] = {
 		default = {
@@ -218,6 +260,38 @@ wounds_templates.plasma = {
 				},
 				color_brightness = plasma_blue,
 				duration = linger_heavy,
+			},
+		},
+	},
+}
+wounds_templates.melta = {
+	[attack_results.damaged] = {
+		default = {
+			default_shape = shapes.default,
+			[shapes.default] = {
+				dissolve = true,
+				shape_scaling = true,
+				radius = {
+					2,
+					2,
+				},
+				color_brightness = melta_orange,
+				duration = melting_light,
+			},
+		},
+	},
+	[attack_results.died] = {
+		default = {
+			default_shape = shapes.default,
+			[shapes.default] = {
+				dissolve = true,
+				shape_scaling = true,
+				radius = {
+					5,
+					8,
+				},
+				color_brightness = melta_orange,
+				duration = melting_heavy,
 			},
 		},
 	},

@@ -180,7 +180,12 @@ local PlayerManagerTestify = {
 						Attack.execute(parent_unit, damage_profile, "instakill", true, "hit_world_position", Unit.world_position(parent_unit, 1))
 					end
 
-					local rotation = Quaternion.look(target_position - player_position)
+					local flat_direction = Vector3.flat(target_position - player_position)
+					local rotation
+
+					if Vector3.length_squared(flat_direction) > 0.0001 then
+						rotation = Quaternion.look(flat_direction)
+					end
 
 					PlayerMovement.teleport(player, target_position, rotation)
 
@@ -229,7 +234,7 @@ local PlayerManagerTestify = {
 	wait_for_item_equipped = function (_, data, time, timeout)
 		local TIMEOUT = type(timeout) == "number" and timeout or 0.4
 
-		if type(time) == "number" and TIMEOUT < os.clock() - time then
+		if type(time) == "number" and TIMEOUT < Application.time_since_launch() - time then
 			return
 		end
 

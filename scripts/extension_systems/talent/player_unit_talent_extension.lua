@@ -87,6 +87,12 @@ PlayerUnitTalentExtension.talents = function (self)
 	return self._talents
 end
 
+PlayerUnitTalentExtension.has_talent = function (self, talent_name)
+	local talents = self._talents
+
+	return talents[talent_name] ~= nil
+end
+
 PlayerUnitTalentExtension.has_special_rule = function (self, special_rule_name)
 	local active_special_rules = self._active_special_rules
 

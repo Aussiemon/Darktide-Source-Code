@@ -6,10 +6,10 @@ local ForceWeaponWindSlashStageEffects = class("ForceWeaponWindSlashStageEffects
 local _set_intensity, _unit_components
 local _external_properties = {}
 local PARTICLE_STAGE_SCREENSPACE_ALIAS_FX = "wind_slash_stage_screen_space"
-local PARTICLE_STAGE_ALIAS_FX = "wind_slash_stage_interfacing"
-local PARTICLE_STAGE_LOOP_FX = "wind_slash_stage_loop"
-local SOUND_STAGE_ALIAS_FX = "wind_slash_stage_interfacing"
-local SOUND_STAGE_LOOP_FX = "wind_slash_stage_loop"
+local PARTICLE_STAGE_ALIAS_FX = "weapon_special_stage_interfacing"
+local PARTICLE_STAGE_LOOP_FX = "weapon_special_stage_loop"
+local SOUND_STAGE_ALIAS_FX = "weapon_special_stage_interfacing"
+local SOUND_STAGE_LOOP_FX = "weapon_special_stage_loop"
 local FX_SOURCE_NAME = "_special_active"
 local STAGE_RANKING = {
 	high = 3,

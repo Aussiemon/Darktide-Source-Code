@@ -100,7 +100,7 @@ Block.is_blocking = function (target_unit, attacking_unit, attack_type, weapon_t
 	return can_block
 end
 
-Block.attack_is_blockable = function (damage_profile, optional_target_unit, optional_weapon_template, optional_buff_extension)
+Block.attack_is_blockable = function (damage_profile, attack_type, optional_target_unit, optional_weapon_template, optional_buff_extension)
 	if not damage_profile.unblockable then
 		return true, nil
 	end
@@ -124,7 +124,39 @@ Block.attack_is_blockable = function (damage_profile, optional_target_unit, opti
 		end
 	end
 
+	local target_unit_ability_extension = ScriptUnit.has_extension(optional_target_unit, "ability_system")
+
+	if optional_buff_extension and target_unit_ability_extension then
+		local is_melee_attack = attack_type == attack_types.melee
+		local target_unit_stat_buffs = optional_buff_extension:stat_buffs()
+		local block_melee_unblockable_combat_ability_resource_cost = target_unit_stat_buffs and target_unit_stat_buffs.block_melee_unblockable_combat_ability_resource_cost or 0
+
+		if is_melee_attack and block_melee_unblockable_combat_ability_resource_cost > 0 then
+			return true, "combat_ability_resource"
+		end
+	end
+
 	return false, nil
+end
+
+Block.try_pay_blocking_cost_requirement = function (blocking_cost_requirement, damage_profile, attack_type, optional_target_unit, optional_buff_extension)
+	if blocking_cost_requirement == "combat_ability_resource" then
+		local target_unit_ability_extension = ScriptUnit.has_extension(optional_target_unit, "ability_system")
+		local target_unit_stat_buffs = optional_buff_extension:stat_buffs()
+		local is_melee_attack = attack_type == attack_types.melee
+		local block_melee_unblockable_combat_ability_resource_cost = target_unit_stat_buffs and target_unit_stat_buffs.block_melee_unblockable_combat_ability_resource_cost or 0
+		local has_enough_ability_resource = target_unit_ability_extension:has_enough_ability_resource("combat_ability", block_melee_unblockable_combat_ability_resource_cost)
+
+		if is_melee_attack and has_enough_ability_resource then
+			target_unit_ability_extension:consume_ability_resource("combat_ability", block_melee_unblockable_combat_ability_resource_cost)
+
+			return true
+		else
+			return false
+		end
+	end
+
+	return true
 end
 
 Block.attempt_block_break = function (target_unit, attacking_unit, hit_world_position, attack_type, attack_direction, weapon_template, damage_profile)
@@ -135,7 +167,7 @@ Block.attempt_block_break = function (target_unit, attacking_unit, hit_world_pos
 	local block_cost = math.huge
 
 	if stamina_template then
-		local block_buff_modifier = _block_buff_modifier(buff_extension, attack_type)
+		local block_buff_modifier = _block_buff_modifier(buff_extension, attack_type, damage_profile)
 		local block_damage_modifier = damage_profile.block_cost_multiplier or 1
 		local block_modifier = block_buff_modifier * block_damage_modifier
 		local block_angles = _get_block_angles(weapon_template, attack_type)
@@ -272,15 +304,16 @@ Block.update_perfect_blocking = function (t, perfect_block_ends_at_t, block_comp
 	end
 end
 
-function _block_buff_modifier(buff_extension, attack_type)
+function _block_buff_modifier(buff_extension, attack_type, damage_profile)
 	if not buff_extension then
 		return 1
 	end
 
 	local stat_buffs = buff_extension:stat_buffs()
 	local block_cost_multiplier = stat_buffs[stat_buff_types.block_cost_multiplier] or 1
+	local block_unblockable_cost_multiplier = damage_profile.unblockable and stat_buffs[stat_buff_types.block_unblockable_cost_multiplier] or 1
 	local block_cost_modifier = stat_buffs[stat_buff_types.block_cost_modifier] or 1
-	local block_cost_buff_modifier = block_cost_multiplier * block_cost_modifier
+	local block_cost_buff_modifier = block_cost_multiplier * block_unblockable_cost_multiplier * block_cost_modifier
 	local is_ranged = attack_type == attack_types.ranged
 	local ranged_block_cost_multipier = is_ranged and stat_buffs[stat_buff_types.block_cost_ranged_multiplier] or 1
 	local ranged_block_cost_modifier = is_ranged and stat_buffs[stat_buff_types.block_cost_ranged_modifier] or 1

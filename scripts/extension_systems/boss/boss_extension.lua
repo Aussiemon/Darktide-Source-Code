@@ -2,6 +2,7 @@
 
 local BossExtension = class("BossExtension")
 local BossNameTemplates = require("scripts/settings/boss/boss_name_templates")
+local GrudgeMarksUtils = require("scripts/settings/boss/grudge_marks/grudge_marks_utils")
 local _setup_twins_special_names
 
 BossExtension.init = function (self, extension_init_context, unit, extension_init_data, game_session, game_object_id)
@@ -29,6 +30,8 @@ BossExtension.init = function (self, extension_init_context, unit, extension_ini
 		self._boss_is_depleted_interrupter = true
 	end
 
+	self._override_grudge_marks_config = extension_init_data.grudge_marks_config
+
 	local boss_template = breed.boss_template
 
 	if not self._is_server and boss_template then
@@ -51,6 +54,8 @@ end
 
 BossExtension.extensions_ready = function (self)
 	local breed = self._breed
+
+	self:_init_grudge_marks(self._unit, breed)
 
 	if not breed.trigger_boss_health_bar_on_aggro and not breed.trigger_boss_health_bar_on_damaged and not breed.boss_health_bar_disabled then
 		self:start_boss_encounter()
@@ -163,6 +168,51 @@ end
 
 BossExtension.is_weakened = function (self)
 	return self._is_weakened
+end
+
+BossExtension._init_grudge_marks = function (self, unit, breed)
+	if not self._is_server then
+		return
+	end
+
+	if breed.tags.lord then
+		return
+	end
+
+	local pacing_manager = Managers.state.pacing
+	local use_debug_grudge_marks = false
+
+	if pacing_manager:grudge_marks_promise_pending() and not use_debug_grudge_marks then
+		return
+	end
+
+	local override_config = self._override_grudge_marks_config
+	local grudge_marks_config = override_config or pacing_manager:get_grudge_marks_config()
+	local optional_backend_templates
+
+	if pacing_manager:should_use_grudge_marks_backend_data() and not override_config and not use_debug_grudge_marks then
+		grudge_marks_config, optional_backend_templates = pacing_manager:get_grudge_marks_backend_data()
+	end
+
+	self._grudge_marks_data = GrudgeMarksUtils.apply_grudge_marks(unit, breed, grudge_marks_config, self._seed, optional_backend_templates)
+
+	local grudge_marks_data = self._grudge_marks_data
+
+	if grudge_marks_data then
+		local grudge_mark_names = {}
+
+		for i = 1, #grudge_marks_data do
+			grudge_mark_names[i] = grudge_marks_data[i].name
+		end
+
+		table.sort(grudge_mark_names)
+
+		self._grudge_mark_names = grudge_mark_names
+	end
+end
+
+BossExtension.grudge_mark_names = function (self)
+	return self._grudge_mark_names
 end
 
 BossExtension.set_empowered = function (self, prefix)

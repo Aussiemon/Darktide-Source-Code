@@ -18,6 +18,7 @@ package_prioritization_templates.default = {
 		"slot_body_face_scar",
 		"slot_body_face_tattoo",
 		"slot_body_face",
+		"slot_body_hair_color_secondary",
 		"slot_body_hair_color",
 		"slot_body_hair",
 		"slot_body_legs",

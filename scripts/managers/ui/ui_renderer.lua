@@ -98,7 +98,7 @@ UIRenderer.create_ui_renderer = function (world, gui, gui_retained, name, render
 		render_pass_flag = render_target and "render_pass" or StrictNil,
 		base_render_pass = render_target and name or StrictNil,
 		render_target = render_target or StrictNil,
-		render_target_material = render_target_material,
+		render_target_material = render_target_material or StrictNil,
 		current_clipping_rect = StrictNil,
 		debug_startpoint_direction = StrictNil,
 		debug_startpoint = StrictNil,
@@ -107,7 +107,15 @@ UIRenderer.create_ui_renderer = function (world, gui, gui_retained, name, render
 	})
 end
 
-UIRenderer.destroy = function (self, world)
+UIRenderer.destroy_target_material = function (self)
+	if self.render_target_material then
+		Gui.destroy_material(self.gui, self.render_target_material)
+
+		self.render_target_material = nil
+	end
+end
+
+UIRenderer.destroy = function (self, world, destroy_gui)
 	local video_players = self.video_players
 
 	for reference_name, video_player in pairs(video_players) do
@@ -120,9 +128,9 @@ UIRenderer.destroy = function (self, world)
 		self.gui_retained = nil
 	end
 
-	if self.render_target then
-		Renderer.destroy_resource(self.render_target)
-	else
+	UIRenderer.destroy_target_material(self)
+
+	if destroy_gui then
 		World.destroy_gui(world or self.world, self.gui)
 
 		self.gui = nil
@@ -133,6 +141,8 @@ UIRenderer.destroy = function (self, world)
 			self.gui_retained = nil
 		end
 	end
+
+	return self.render_target
 end
 
 UIRenderer.create_material = function (self, material_name, retained_mode)

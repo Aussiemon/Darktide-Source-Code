@@ -3,8 +3,13 @@
 local render_settings = require("scripts/settings/options/render_settings")
 local sound_settings = require("scripts/settings/options/sound_settings")
 local interface_settings = require("scripts/settings/options/interface_settings")
+local InputUtils = require("scripts/managers/input/input_utils")
+local CustomControllerLayout = require("scripts/settings/input/custom_controller_layout")
 local custom_settings_view_settings = require("scripts/ui/views/custom_settings_view/custom_settings_view_settings")
 local settings_grid_width = custom_settings_view_settings.settings_grid_width
+local keybind_grid_width = custom_settings_view_settings.keybind_grid_width
+local keybind_value_width = custom_settings_view_settings.keybind_value_width
+local controller_image_size = custom_settings_view_settings.controller_image_size
 local gamma_settings = {
 	{
 		default_value = 1,
@@ -97,6 +102,95 @@ local gamma_settings = {
 		},
 	},
 }
+
+local function _build_customize_controller_widgets()
+	local widgets = {
+		{
+			display_name = "setting_controller_image_layout",
+			id = "controller_layout_image",
+			widget_type = "controller_image",
+			size = controller_image_size,
+		},
+	}
+	local service_type = CustomControllerLayout.SERVICE_TYPE
+	local device_type = CustomControllerLayout.layout_device_type()
+	local devices = {
+		device_type,
+	}
+	local input_manager = Managers.input
+	local alias = input_manager and input_manager:alias_object(service_type)
+
+	if not alias then
+		return widgets
+	end
+
+	local keybind_settings = {}
+	local alias_table = alias:alias_table()
+
+	for alias_name in pairs(alias_table) do
+		if CustomControllerLayout.should_show_in_customize(alias_name, device_type) then
+			local captured_alias_name = alias_name
+			local display_name = alias:description(captured_alias_name)
+			local display_text = CustomControllerLayout.customize_display_name(captured_alias_name)
+
+			keybind_settings[#keybind_settings + 1] = {
+				widget_type = "keybind",
+				alias = alias,
+				alias_name = captured_alias_name,
+				service_type = service_type,
+				display_name = display_name,
+				display_text = display_text,
+				group_name = alias:group(captured_alias_name),
+				sort_order = alias:sort_order(captured_alias_name),
+				devices = devices,
+				size = {
+					keybind_grid_width,
+				},
+				value_width = keybind_value_width,
+				on_activated = function (new_value)
+					local new_key = new_value and InputUtils.make_string(new_value)
+					local saved_layout = CustomControllerLayout.get_saved_layout()
+					local device_layout = saved_layout[device_type]
+					local old_key = device_layout and device_layout[captured_alias_name]
+
+					CustomControllerLayout.swap_alias(device_type, captured_alias_name, new_key)
+
+					if Managers.telemetry_events then
+						Managers.telemetry_events:custom_controller_binding_changed(captured_alias_name, device_type, old_key, new_key, display_name)
+					end
+
+					CustomControllerLayout.apply()
+
+					return true
+				end,
+				get_function = function ()
+					local device_layout = CustomControllerLayout.get_device_layout(device_type)
+					local key_string = device_layout and device_layout[captured_alias_name]
+
+					return CustomControllerLayout.key_info_from_string(key_string)
+				end,
+			}
+		end
+	end
+
+	table.sort(keybind_settings, function (a, b)
+		local a_group = a.group_name or ""
+		local b_group = b.group_name or ""
+
+		if a_group == b_group then
+			return (a.sort_order or math.huge) < (b.sort_order or math.huge)
+		end
+
+		return a_group < b_group
+	end)
+
+	for i = 1, #keybind_settings do
+		widgets[#widgets + 1] = keybind_settings[i]
+	end
+
+	return widgets
+end
+
 local page_templates = {}
 
 page_templates.first_run_page_settings = {
@@ -140,5 +234,18 @@ page_templates.brightness_render_option_settings = {
 		end,
 	},
 }
+
+page_templates.customize_controller_option_settings = function ()
+	CustomControllerLayout.apply()
+
+	return {
+		{
+			grid_alignment = "center",
+			hide_next_button = true,
+			title = Localize("loc_setting_customize_controller_title"),
+			widgets = _build_customize_controller_widgets(),
+		},
+	}
+end
 
 return page_templates

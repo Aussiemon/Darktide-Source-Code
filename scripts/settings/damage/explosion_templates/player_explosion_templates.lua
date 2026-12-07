@@ -2,8 +2,11 @@
 
 local DamageProfileTemplates = require("scripts/settings/damage/damage_profile_templates")
 local DamageSettings = require("scripts/settings/damage/damage_settings")
+local HordesBuffsData = require("scripts/settings/buff/hordes_buffs/hordes_buffs_data")
 local TalentSettings = require("scripts/settings/talent/talent_settings")
 local cryptic_overload_keystone_talent_settings = TalentSettings.cryptic.overload
+local dauntless_keystone_inferno_talent_settings = TalentSettings.dauntless.keystones.inferno
+local dauntless_keystone_radiance_talent_settings = TalentSettings.dauntless.keystones.radiance
 local damage_types = DamageSettings.damage_types
 local explosion_templates = {
 	warp_charge_overload = {
@@ -314,6 +317,70 @@ local explosion_templates = {
 			{
 				event_name = "wwise/events/player/play_player_ability_discharge_light",
 				has_husk_events = true,
+			},
+		},
+	},
+	dauntless_generic_explosion = {
+		min_radius = 4,
+		radius = 4,
+		damage_profile = DamageProfileTemplates.dauntless_generic_explosion,
+		damage_type = damage_types.buff,
+		broadphase_explosion_filter = {
+			"villains",
+		},
+		vfx = {
+			"content/fx/particles/abilities/zealot_relic_pulse_activate",
+		},
+		sfx = {
+			{
+				event_name = "wwise/events/player/play_dauntless_ability_pray_explosion",
+				has_husk_events = true,
+			},
+		},
+	},
+	dauntless_keystone_radiance_aoe_push_explosion = {
+		skip_ragdoll_interaction = true,
+		radius = dauntless_keystone_radiance_talent_settings.explosion_range,
+		min_radius = dauntless_keystone_radiance_talent_settings.explosion_range,
+		damage_profile = DamageProfileTemplates.dauntless_keystone_radiance_aoe_push_explosion,
+		damage_type = damage_types.buff,
+		broadphase_explosion_filter = {
+			"villains",
+		},
+		vfx = {
+			"content/fx/particles/abilities/dauntless/dauntless_keystone_radiance_explosion",
+		},
+		sfx = {
+			{
+				event_name = "wwise/events/player/play_dauntless_ability_pray_explosion",
+				has_husk_events = true,
+			},
+		},
+	},
+	hordes_buff_dauntless_prayer_explodes_on_expire = {
+		on_hit_buff_template_name = "holy",
+		skip_ragdoll_interaction = true,
+		radius = HordesBuffsData.hordes_buff_dauntless_prayer_explodes_on_expire.buff_stats.explosion_range.value,
+		min_radius = HordesBuffsData.hordes_buff_dauntless_prayer_explodes_on_expire.buff_stats.explosion_range.value,
+		damage_profile = DamageProfileTemplates.hordes_buff_dauntless_prayer_explodes_on_expire,
+		damage_type = damage_types.buff,
+		broadphase_explosion_filter = {
+			"villains",
+		},
+		on_hit_buff_num_stacks_per_template = {
+			holy = HordesBuffsData.hordes_buff_dauntless_prayer_explodes_on_expire.buff_stats.stacks.value,
+		},
+		vfx = {
+			"content/fx/particles/abilities/dauntless/hordes_buff_dauntless_prayer_explodes_on_expire",
+		},
+		sfx = {
+			{
+				event_name = "wwise/events/player/play_dauntless_ability_pray_explosion",
+				has_husk_events = true,
+			},
+			{
+				event_name = "wwise/events/player/play_horde_mode_buff_fire_burst",
+				has_husk_events = false,
 			},
 		},
 	},

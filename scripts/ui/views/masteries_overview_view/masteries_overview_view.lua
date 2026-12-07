@@ -733,12 +733,14 @@ end
 MasteriesOverviewView._set_pattern_icon = function (self, mastery_id, is_max_level)
 	local ui_setting_pattern_data = UISettings.weapon_patterns[mastery_id]
 	local pattern_icon_material_values = self._widgets_by_name.mastery_info.style.pattern_icon.material_values
+	local glyphs_icon_material_values = self._widgets_by_name.mastery_info.style.glyphs_icon.material_values
 	local lerp_t = is_max_level and 1 or 0
 
-	pattern_icon_material_values.weapon_texture_complete = ui_setting_pattern_data and ui_setting_pattern_data.overview_icon_texture_complete or FALLBACK_TEXTURE
-	pattern_icon_material_values.weapon_texture_incomplete = ui_setting_pattern_data and ui_setting_pattern_data.overview_icon_texture or FALLBACK_TEXTURE
-	pattern_icon_material_values.weapon_texture_mask = ui_setting_pattern_data and ui_setting_pattern_data.overview_icon_texture_mask or FALLBACK_TEXTURE
+	pattern_icon_material_values.texture_complete = ui_setting_pattern_data and ui_setting_pattern_data.overview_icon_texture_complete or FALLBACK_TEXTURE
+	pattern_icon_material_values.texture_incomplete = ui_setting_pattern_data and ui_setting_pattern_data.overview_icon_texture or FALLBACK_TEXTURE
+	pattern_icon_material_values.texture_mask = ui_setting_pattern_data and ui_setting_pattern_data.overview_icon_texture_mask or FALLBACK_TEXTURE
 	pattern_icon_material_values.lerp_t = lerp_t
+	glyphs_icon_material_values.lerp_t = lerp_t
 end
 
 return MasteriesOverviewView

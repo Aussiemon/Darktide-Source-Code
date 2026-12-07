@@ -12,11 +12,11 @@ local breed_types = BreedSettings.types
 local hit_zone_names = HitZone.hit_zone_names
 local stagger_results = AttackSettings.stagger_results
 local DEFAULT_HEIGHT = BreedSettings.base_player_body_size_heights.ogryn_sized
-local OGRYN_SIZE_VARIATION_RANGE = {
+local SIZE_VARIATION_RANGE = {
 	0.9,
 	0.925,
 }
-local AVERAGE_OGRYN_SIZE = OGRYN_SIZE_VARIATION_RANGE[1] + (OGRYN_SIZE_VARIATION_RANGE[2] - OGRYN_SIZE_VARIATION_RANGE[1]) * 0.5
+local AVERAGE_SIZE = SIZE_VARIATION_RANGE[1] + (SIZE_VARIATION_RANGE[2] - SIZE_VARIATION_RANGE[1]) * 0.5
 local breed_data = {
 	base_unit = "content/characters/player/ogryn/third_person/base",
 	behavior_tree_name = "bot",
@@ -33,9 +33,6 @@ local breed_data = {
 	ladder_whole_movement_anim_distance = 1.4,
 	name = "ogryn",
 	breed_type = breed_types.player,
-	genders = {
-		"male",
-	},
 	hologram_units = {
 		consumed = "content/characters/player/ogryn/attachments_base/shared/see_through_skeleton/see_through_skeleton_bon",
 		default = "content/characters/player/ogryn/attachments_base/shared/see_through_skeleton/see_through_skeleton",
@@ -48,15 +45,15 @@ local breed_data = {
 	},
 	armor_type = armor_types.player,
 	heights = {
-		default = DEFAULT_HEIGHT / AVERAGE_OGRYN_SIZE,
-		sprint = 1.75 / AVERAGE_OGRYN_SIZE,
-		crouch = 1.7 / AVERAGE_OGRYN_SIZE,
-		slide = 1.6 / AVERAGE_OGRYN_SIZE,
-		vault = 1.8 / AVERAGE_OGRYN_SIZE,
+		default = DEFAULT_HEIGHT / AVERAGE_SIZE,
+		sprint = 1.75 / AVERAGE_SIZE,
+		crouch = 1.7 / AVERAGE_SIZE,
+		slide = 1.6 / AVERAGE_SIZE,
+		vault = 1.8 / AVERAGE_SIZE,
 	},
-	size_variation_range = OGRYN_SIZE_VARIATION_RANGE,
-	first_person_pose_scale = AVERAGE_OGRYN_SIZE * 0.8,
-	average_size = AVERAGE_OGRYN_SIZE,
+	size_variation_range = SIZE_VARIATION_RANGE,
+	first_person_pose_scale = AVERAGE_SIZE * 0.8,
+	average_size = AVERAGE_SIZE,
 	fade = {
 		max_distance = 1.2,
 		max_height_difference = 1.2,

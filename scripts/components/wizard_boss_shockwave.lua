@@ -362,6 +362,18 @@ WizardBossShockwave._destroy_render_target = function (self)
 		self._effect_world = nil
 	end
 
+	if self._material_instance then
+		Material.set_resource(self._material_instance, "source", nil)
+
+		self._material_instance = nil
+	end
+
+	if self._ui_world and self._gui then
+		World.destroy_gui(self._ui_world, self._gui)
+
+		self._gui = nil
+	end
+
 	if self._render_target then
 		Renderer.destroy_resource(self._render_target)
 
@@ -369,12 +381,6 @@ WizardBossShockwave._destroy_render_target = function (self)
 	end
 
 	if self._ui_world then
-		if self._gui then
-			World.destroy_gui(self._ui_world, self._gui)
-
-			self._gui = nil
-		end
-
 		if self._viewport_name then
 			ScriptWorld.destroy_viewport(self._ui_world, self._viewport_name)
 		end

@@ -170,10 +170,16 @@ MainPathManager._load_main_path_data = function (self, main_path_resource_name)
 end
 
 MainPathManager.reset = function (self)
-	self:destroy()
+	self:_cleanup_mainpath()
+	self._path:reset()
 end
 
 MainPathManager.destroy = function (self)
+	self:_cleanup_mainpath()
+	self._path:destroy()
+end
+
+MainPathManager._cleanup_mainpath = function (self)
 	if self._main_path_version then
 		self._main_path_version = nil
 
@@ -193,8 +199,6 @@ MainPathManager.destroy = function (self)
 			self._spawn_point_cost_table = nil
 		end
 	end
-
-	self._path:destroy()
 end
 
 MainPathManager.crossroad_road_id = function (self, crossroads_id)
@@ -441,7 +445,7 @@ MainPathManager.update_time_slice_spawn_points = function (self)
 
 						if closest_l then
 							local new_step = spawn_point_positions[closest_l]
-							local group_length = 100
+							local group_length = 1000
 							local group_index = math.min(math.floor(1 + closest_dist / group_length), 5)
 							local group = new_step[group_index]
 

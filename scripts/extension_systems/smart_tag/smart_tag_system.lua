@@ -5,8 +5,8 @@ require("scripts/extension_systems/smart_tag/smart_tag_extension")
 local BuffSettings = require("scripts/settings/buff/buff_settings")
 local LagCompensation = require("scripts/utilities/lag_compensation")
 local NetworkLookup = require("scripts/network_lookup/network_lookup")
-local SmartTagSettings = require("scripts/settings/smart_tag/smart_tag_settings")
 local SmartTag = require("scripts/extension_systems/smart_tag/smart_tag")
+local SmartTagSettings = require("scripts/settings/smart_tag/smart_tag_settings")
 local buff_proc_events = BuffSettings.proc_events
 local SmartTagSystem = class("SmartTagSystem", "ExtensionSystemBase")
 local REMOVE_TAG_REASONS = SmartTag.REMOVE_TAG_REASONS
@@ -49,7 +49,7 @@ local function _tag_target_valid_check(physics_world, tagger_unit, target_unit, 
 	local forward = Quaternion.forward(look_rotation)
 	local to = eye_position + forward * (distance + radius)
 	local rewind_ms = LagCompensation.rewind_miliseconds(true, not tagger_player.remote, tagger_player)
-	local hits = PhysicsWorld.linear_sphere_sweep(physics_world, eye_position, to, radius, AIM_CHECK_MAX_HITS, "types", "both", "collision_filter", AIM_CHECK_FILTER, "rewind_ms", rewind_ms, "report_initial_overlap", true)
+	local hits = PhysicsWorld.linear_sphere_sweep(physics_world, eye_position, to, radius, AIM_CHECK_MAX_HITS, "types", "both", "collision_filter", AIM_CHECK_FILTER, "rewind_ms", rewind_ms, "report_initial_overlap")
 
 	for i = 1, hits and #hits or 0 do
 		if Actor.unit(hits[i].actor) == target_unit then
@@ -213,9 +213,11 @@ SmartTagSystem.on_remove_extension = function (self, unit, extension_name)
 		all_tags[tag_id]:remove_reply(unit)
 	end
 
-	local tag_id = extension:tag_id()
+	local tag_ids = extension:tag_ids()
 
-	if tag_id then
+	for i = 1, #tag_ids do
+		local tag_id = tag_ids[i]
+
 		self:_remove_tag_locally(tag_id, REMOVE_TAG_REASONS.tagged_unit_removed)
 	end
 
@@ -241,6 +243,11 @@ SmartTagSystem.set_tag = function (self, template_name, tagger_unit, target_unit
 
 	if target_unit then
 		local target_extension = self._unit_extension_data[target_unit]
+
+		if not target_extension or not target_extension:can_add_tag() then
+			return
+		end
+
 		local is_level_unit, target_unit_id = Managers.state.unit_spawner:game_object_id_or_level_index(target_unit)
 
 		if is_level_unit then
@@ -308,7 +315,22 @@ SmartTagSystem._can_replace_existing_tag = function (self, tag, interactor_unit,
 		return false
 	end
 
-	return true
+	local tagger_unit = tag:tagger_unit()
+	local existing_template = tag:template()
+	local existing_template_name = existing_template and existing_template.name
+
+	if not existing_template_name then
+		return false
+	end
+
+	local allowed_own_tags = can_override.allowed_own_tags
+	local allowed_other_tags = can_override.allowed_other_tags
+
+	if tagger_unit == interactor_unit then
+		return allowed_own_tags and allowed_own_tags[existing_template_name]
+	end
+
+	return allowed_other_tags and allowed_other_tags[existing_template_name]
 end
 
 SmartTagSystem.set_contextual_unit_tag = function (self, tagger_unit, target_unit, is_double_tag)
@@ -356,7 +378,7 @@ SmartTagSystem.trigger_tag_interaction = function (self, tag_id, interactor_unit
 		if current_tag_unit then
 			self:replace_tag(tag_id, current_tag_unit, target_unit, interactor_unit, template_name)
 
-			return
+			return true
 		end
 	end
 
@@ -364,14 +386,25 @@ SmartTagSystem.trigger_tag_interaction = function (self, tag_id, interactor_unit
 	local existing_template = tag:template()
 
 	if tag:tagger_unit() == interactor_unit then
-		if tag:is_cancelable() then
+		if tag:is_cancelable() and (not new_template or new_template.name == existing_template.name) then
 			self:cancel_tag(tag_id, interactor_unit)
+
+			return true
 		end
-	else
+
+		local disallowed_by_own_tags = new_template and new_template.disallowed_by_own_tags
+		local existing_template_name = existing_template and existing_template.name
+
+		if disallowed_by_own_tags and existing_template_name and disallowed_by_own_tags[existing_template_name] then
+			return true
+		end
+	elseif not target_unit or new_template and new_template.name == existing_template.name then
 		local reply = tag:default_reply()
 
 		if reply then
 			self:reply_tag(tag_id, interactor_unit, reply.name)
+
+			return true
 		end
 	end
 end
@@ -446,29 +479,30 @@ SmartTagSystem.unit_tagged_by_player_unit = function (self, player_unit, optiona
 	end
 end
 
-SmartTagSystem.unit_tag_id = function (self, unit)
+SmartTagSystem.unit_tag_ids = function (self, unit)
 	local extension = self._unit_extension_data[unit]
-	local tag_id = extension and extension:tag_id()
+	local tag_ids = extension and extension:tag_ids()
 
-	return tag_id
+	return tag_ids
 end
 
-SmartTagSystem.unit_tag = function (self, unit)
-	local tag_id = self:unit_tag_id(unit)
+SmartTagSystem.marker_tag = function (self, marker)
+	local unit = marker and marker.unit
 
-	if not tag_id then
+	if not unit then
 		return nil
 	end
 
+	local tag_ids = self:unit_tag_ids(unit)
+
+	if not tag_ids or #tag_ids < 1 then
+		return nil
+	end
+
+	local tag_id = tag_ids[1]
 	local tag = self._all_tags[tag_id]
 
 	return tag
-end
-
-SmartTagSystem.is_unit_tagged = function (self, unit)
-	local tag_id = self:unit_tag_id(unit)
-
-	return tag_id and true or false
 end
 
 SmartTagSystem.tag_by_id = function (self, tag_id)
@@ -546,6 +580,7 @@ SmartTagSystem._create_tag_locally = function (self, tag_id, template_name, tagg
 		local target_extension = self._unit_extension_data[target_unit]
 
 		target_extension:register_tag(tag_id)
+		self:_calculate_tag_ids_offsets(target_extension)
 
 		if self._is_server and tagger_unit then
 			local side_system = Managers.state.extension:system("side_system")
@@ -585,6 +620,12 @@ SmartTagSystem._create_tag_locally = function (self, tag_id, template_name, tagg
 
 	Managers.event:trigger("event_smart_tag_created", tag, is_hotjoin_synced)
 
+	local tagger_player = Managers.state.player_unit_spawn:owner(tagger_unit)
+
+	if tagger_player then
+		Managers.stats:record_private("hook_on_tag", tagger_player, tag)
+	end
+
 	return tag
 end
 
@@ -617,6 +658,7 @@ SmartTagSystem._remove_tag_locally = function (self, tag_id, reason)
 		local target_extension = self._unit_extension_data[target_unit]
 
 		target_extension:unregister_tag(tag_id)
+		self:_calculate_tag_ids_offsets(target_extension)
 
 		if self._is_server and tagger_unit then
 			local side_system = Managers.state.extension:system("side_system")
@@ -772,8 +814,13 @@ SmartTagSystem.rpc_request_set_smart_tag = function (self, channel_id, template_
 
 	if target_unit then
 		local target_extension = self._unit_extension_data[target_unit]
+		local can_tag = not target_extension
 
-		if not target_extension or target_extension:tag_id() and not template.can_override then
+		if can_tag then
+			return
+		end
+
+		if not target_extension:can_add_tag() then
 			return
 		end
 	end
@@ -948,6 +995,49 @@ SmartTagSystem.rpc_smart_tag_reply = function (self, channel_id, tag_id, replier
 	local reply = SmartTagSettings.replies[reply_name]
 
 	self:_add_reply_locally(tag_id, replier_unit, reply)
+end
+
+SmartTagSystem._calculate_tag_ids_offsets = function (self, target_extension)
+	if not target_extension then
+		return
+	end
+
+	local tag_ids = target_extension:tag_ids()
+	local size = #tag_ids
+	local cluster_layout = SmartTagSettings.cluster_layout
+	local layout_by_count = cluster_layout and cluster_layout.layout_by_count
+	local layout = layout_by_count and layout_by_count[size]
+
+	if not layout then
+		return
+	end
+
+	local marker_size_multiplier = layout.marker_size_multiplier
+	local marker_offsets = layout.marker_offsets
+
+	for i = 1, size do
+		local tag_id = tag_ids[i]
+		local tag = self._all_tags[tag_id]
+
+		if tag then
+			tag:set_is_cluster_primary(i == 1)
+			tag:set_marker_size_multiplier(marker_size_multiplier)
+
+			local offset_tuple = marker_offsets and marker_offsets[i]
+
+			offset_tuple = offset_tuple or marker_offsets and marker_offsets[1]
+
+			local x = offset_tuple and offset_tuple[1] or 0
+			local y = offset_tuple and offset_tuple[2] or 0
+			local z = offset_tuple and offset_tuple[3] or 0
+
+			tag:set_marker_offset(Vector3(x, y, z))
+
+			local arrow_offsets = layout.arrow_offsets
+
+			tag:set_marker_arrow_offsets(arrow_offsets)
+		end
+	end
 end
 
 return SmartTagSystem

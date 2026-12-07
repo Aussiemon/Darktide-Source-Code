@@ -36,7 +36,7 @@ local circumstance_templates = {
 			"mutator_more_encampments",
 			"mutator_darkness_los",
 		},
-		expedition_events = {
+		expedition_environmental_modifiers = {
 			"lightning_strikes_looping",
 		},
 	},

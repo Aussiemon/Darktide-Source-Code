@@ -1,0 +1,38 @@
+﻿-- chunkname: @scripts/settings/buff/weapon_traits_buff_templates/weapon_traits_bespoke_meltagun_p1_buff_templates.lua
+
+local BaseWeaponTraitBuffTemplates = require("scripts/settings/buff/weapon_traits_buff_templates/base_weapon_trait_buff_templates")
+local BuffSettings = require("scripts/settings/buff/buff_settings")
+local ConditionalFunctions = require("scripts/settings/buff/helper_functions/conditional_functions")
+local DamageSettings = require("scripts/settings/damage/damage_settings")
+local ExplosionTemplates = require("scripts/settings/damage/explosion_templates")
+local FireStepFunctions = require("scripts/settings/buff/fire_step_functions")
+local keywords = BuffSettings.keywords
+local stat_buffs = BuffSettings.stat_buffs
+local damage_types = DamageSettings.damage_types
+local templates = {}
+
+table.make_unique(templates)
+
+templates.weapon_trait_bespoke_meltagun_p1_faster_reload_on_empty_clip = table.clone(BaseWeaponTraitBuffTemplates.faster_reload_on_empty_clip)
+templates.weapon_trait_bespoke_meltagun_p1_chance_to_explode_elites_on_kill = table.merge(table.clone(BaseWeaponTraitBuffTemplates.chance_to_explode_elites_on_kill), {
+	proc_data = {
+		fire_buff_id = "meltagun_assault",
+		explosion_template = ExplosionTemplates.trait_buff_flamer_p1_minion_explosion,
+		target_damage_type = damage_types.laser,
+		validation_keywords = {
+			keywords.burning,
+		},
+	},
+})
+templates.weapon_trait_bespoke_meltagun_p1_increased_sprint_speed = table.clone(BaseWeaponTraitBuffTemplates.count_as_dodge_vs_ranged_while_sprinting)
+templates.weapon_trait_bespoke_meltagun_p1_toughness_on_close_range_kills = table.clone(BaseWeaponTraitBuffTemplates.toughness_recovery_on_close_kill)
+templates.weapon_trait_bespoke_meltagun_p1_toughness_on_elite_kills = table.clone(BaseWeaponTraitBuffTemplates.toughness_on_elite_kills)
+templates.weapon_trait_bespoke_meltagun_p1_consecutive_hits_increases_ranged_power_parent = table.clone(BaseWeaponTraitBuffTemplates.consecutive_hits_increases_ranged_power_parent)
+templates.weapon_trait_bespoke_meltagun_p1_consecutive_hits_increases_ranged_power_child = table.clone(BaseWeaponTraitBuffTemplates.consecutive_hits_increases_ranged_power_child)
+templates.weapon_trait_bespoke_meltagun_p1_consecutive_hits_increases_ranged_power_parent.child_buff_template = "weapon_trait_bespoke_meltagun_p1_consecutive_hits_increases_ranged_power_child"
+templates.weapon_trait_bespoke_meltagun_p1_reload_speed_on_slide_parent = table.clone(BaseWeaponTraitBuffTemplates.reload_speed_on_close_kill_parent)
+templates.weapon_trait_bespoke_meltagun_p1_reload_speed_on_slide_child = table.clone(BaseWeaponTraitBuffTemplates.reload_speed_on_close_kill_child)
+templates.weapon_trait_bespoke_meltagun_p1_reload_speed_on_slide_parent.child_buff_template = "weapon_trait_bespoke_meltagun_p1_reload_speed_on_slide_child"
+templates.weapon_trait_bespoke_meltagun_p1_count_as_dodge_vs_ranged_on_weakspot = table.clone(BaseWeaponTraitBuffTemplates.count_as_dodge_vs_ranged_on_weakspot)
+
+return templates

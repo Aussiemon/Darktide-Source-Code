@@ -133,9 +133,12 @@ local RewardTemplates = {
 				local id = reward.id
 				local item = MasterItems.get_item(id)
 
-				parent:_request_item_icon(widget, item, parent._ui_renderer)
+				if item then
+					widget.content.item = item
 
-				widget.content.item = item
+					parent:_request_item_icon(widget, item, parent._ui_renderer)
+				end
+
 				widget.content.reward = reward
 				widget.content.tier_xp = tier.target
 			end,
@@ -182,11 +185,13 @@ local RewardTemplates = {
 			init = function (parent, widget, item_id)
 				local item = MasterItems.get_item(item_id)
 
-				parent:_request_item_icon(widget, item, parent._ui_renderer)
+				if item then
+					parent:_request_item_icon(widget, item, parent._ui_renderer)
 
-				widget.content.item = item
-				widget.content.reward = nil
-				widget.content.tier_xp = nil
+					widget.content.item = item
+					widget.content.reward = nil
+					widget.content.tier_xp = nil
+				end
 			end,
 		},
 	},
@@ -682,10 +687,13 @@ local EntryBodyTemplates = {
 						local service_type = "View"
 						local alias_key = Managers.ui:get_input_alias_key("gamepad_secondary_action_pressed", service_type)
 						local input_text = InputUtils.input_text_for_current_input_device(service_type, alias_key)
+						local button_loc_key = content.event_view_button_loc_key and content.event_view_button_loc_key or "loc_skulls_guns_progress_view_open_cta"
 
-						content.event_view_button_text = string.format("%s %s", input_text, Localize("loc_skulls_guns_progress_view_open_cta"))
+						content.event_view_button_text = string.format("%s %s", input_text, Localize(button_loc_key))
 					elseif content.was_gamepad_active and not gamepad_active then
-						content.event_view_button_text = Localize("loc_skulls_guns_progress_view_open_cta")
+						local button_loc_key = content.event_view_button_loc_key and content.event_view_button_loc_key or "loc_skulls_guns_progress_view_open_cta"
+
+						content.event_view_button_text = Localize(button_loc_key)
 					end
 
 					content.was_gamepad_active = gamepad_active
@@ -1414,6 +1422,7 @@ Templates.skulls_guns = {
 				local widget = entry_widgets.entry_body
 
 				widget.content.event_view_button_hotspot.pressed_callback = LiveEventSkullsGunsProgressView.open
+				widget.content.event_view_button_loc_key = "loc_skulls_guns_progress_view_open_cta"
 				widget.content.event_view_button_text = Localize("loc_skulls_guns_progress_view_open_cta")
 
 				return entry_widgets, total_height
@@ -1612,6 +1621,36 @@ Templates.leftover = table.clone_instance(Templates.default)
 
 table.insert(Templates.leftover.pages, 1, leftover_choice_page)
 
+Templates.saints_grudge = {
+	pages = {
+		{
+			composition = {
+				entry_body = EntryBodyTemplates.skulls_guns,
+				rewards = RewardTemplates.default,
+				progress_bar = ProgressBarTemplates.default,
+			},
+			initialize = function (parent, composition, event, event_data, page_index)
+				local entry_widgets, total_height = _default_initialize_function(parent, composition, event, event_data, page_index)
+				local LiveEventSaintsGrudgeProgressView = require("scripts/ui/views/live_events_view/live_event_saints_grudge_progress_view/live_event_saints_grudge_progress_view")
+				local widget = entry_widgets.entry_body
+
+				widget.content.event_view_button_hotspot.pressed_callback = LiveEventSaintsGrudgeProgressView.open
+				widget.content.event_view_button_loc_key = "loc_saints_grudge_progress_view_open_cta"
+				widget.content.event_view_button_text = Localize("loc_saints_grudge_progress_view_open_cta")
+
+				return entry_widgets, total_height
+			end,
+			draw = function (parent, dt, t, ui_renderer, render_settings, input_service, entry_widgets)
+				_default_draw_function(parent, dt, t, ui_renderer, render_settings, input_service, entry_widgets)
+
+				if input_service:get("gamepad_secondary_action_pressed") then
+					entry_widgets.entry_body.content.event_view_button_hotspot.pressed_callback()
+				end
+			end,
+			destroy = _default_destroy_function,
+		},
+	},
+}
 Templates.torment = {
 	pages = {
 		{
@@ -1626,6 +1665,7 @@ Templates.torment = {
 				local widget = entry_widgets.entry_body
 
 				widget.content.event_view_button_hotspot.pressed_callback = LiveEventTormentProgressView.open
+				widget.content.event_view_button_loc_key = "loc_torment_progress_view_open_cta"
 				widget.content.event_view_button_text = Localize("loc_torment_progress_view_open_cta")
 
 				return entry_widgets, total_height

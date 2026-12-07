@@ -31,6 +31,8 @@ ExpeditionMinionLootHandler.init = function (self, expedition_template, is_serve
 	else
 		network_event_delegate:register_session_events(self, unpack(CLIENT_RPCS))
 	end
+
+	Managers.event:register(self, "on_minion_death_event", "on_minion_death_event")
 end
 
 ExpeditionMinionLootHandler._get_breed_loot_settings_by_name = function (self, breed_name)
@@ -146,18 +148,36 @@ ExpeditionMinionLootHandler.steal = function (self, player_unit, unit)
 	end
 end
 
-ExpeditionMinionLootHandler._set_spawn_amount = function (self, unit, spawn_amount)
+ExpeditionMinionLootHandler.on_minion_death_event = function (self, unit, breed)
+	local is_monster_or_captain = breed.tags.monster or breed.tags.captain or breed.tags.cultist_captain
+
+	if is_monster_or_captain then
+		local loot_settings = self._expedition_template.loot_settings.monster_initial_loot_amount_indexed_by_heat
+
+		if not Managers.state.pacing:heat_active() then
+			return
+		end
+
+		self:set_spawn_amount(unit, Managers.state.pacing:get_table_entry_by_heat_stage(loot_settings))
+	end
+end
+
+ExpeditionMinionLootHandler.set_spawn_amount = function (self, unit, spawn_amount)
 	local unit_data_ext = ScriptUnit.extension(unit, "unit_data_system")
 	local breed_name = unit_data_ext:breed().name
 	local breed_id = NetworkLookup.breed_names[breed_name]
+	local loot_by_minion = self._loot_by_minion[unit]
 
-	if not self._loot_by_minion[unit] then
+	if not loot_by_minion then
 		self._loot_by_minion[unit] = {
 			reason = "reward",
 			position = Vector3Box(POSITION_LOOKUP[unit]),
 			amount = spawn_amount,
 			breed_id = breed_id,
 		}
+	else
+		loot_by_minion.amount = loot_by_minion.amount + spawn_amount
+		loot_by_minion.reason = "reward"
 	end
 end
 
@@ -227,29 +247,16 @@ ExpeditionMinionLootHandler.update = function (self, dt, t)
 
 				if HEALTH_ALIVE[unit] then
 					unit_data.position = Vector3Box(POSITION_LOOKUP[unit])
-
-					local blackboard = BLACKBOARDS[unit]
-
-					if blackboard then
-						local perception_component = blackboard.perception
-						local aggro_state = perception_component.aggro_state
-
-						unit_data.last_aggroed_state = aggro_state
-					end
 				else
-					local last_aggroed_state = unit_data.last_aggroed_state
+					local position = unit_data.position:unbox()
+					local nav_world = Managers.state.nav_mesh:nav_world()
+					local nav_position = NavQueries.position_on_mesh_guaranteed(nav_world, position, 0.5, 0.5) or position
 
-					if last_aggroed_state and last_aggroed_state == "aggroed" then
-						local position = unit_data.position:unbox()
-						local nav_world = Managers.state.nav_mesh:nav_world()
-						local nav_position = NavQueries.position_on_mesh_guaranteed(nav_world, position, 0.5, 0.5) or position
-
-						if nav_position then
-							unit_data.position = Vector3Box(nav_position)
-						end
-
-						self:_drop_loot(unit_data)
+					if nav_position then
+						unit_data.position = Vector3Box(nav_position)
 					end
+
+					self:_drop_loot(unit_data)
 
 					loot_data_by_enemy[unit] = nil
 				end
@@ -279,6 +286,8 @@ ExpeditionMinionLootHandler.destroy = function (self)
 	else
 		self._network_event_delegate:unregister_events(unpack(CLIENT_RPCS))
 	end
+
+	Managers.event:unregister(self, "on_minion_death_event")
 end
 
 return ExpeditionMinionLootHandler

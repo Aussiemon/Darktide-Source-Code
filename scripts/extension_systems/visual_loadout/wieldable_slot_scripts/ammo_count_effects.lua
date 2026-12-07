@@ -16,7 +16,8 @@ AmmoCountEffects.init = function (self, context, slot, weapon_template, fx_sourc
 	self._wwise_world = context.wwise_world
 	self._fx_extension = context.fx_extension
 	self._muzzle_fx_source_name = fx_sources._muzzle
-	self._last_clip_size = 0
+	self._clip_size = 0
+	self._ammo_percentage = 1
 	self._inventory_slot_component = unit_data_extension:read_component(slot.name)
 end
 
@@ -29,23 +30,21 @@ AmmoCountEffects.fixed_update = function (self, unit, dt, t, frame)
 end
 
 AmmoCountEffects.update = function (self, unit, dt, t)
-	local inventory_slot_component = self._inventory_slot_component
-	local current_clip = Ammo.current_ammo_in_clips(inventory_slot_component)
+	local current_ammo_percentage = self._ammo_percentage
+	local new_ammo_percentage = self:_source_parameter_value(dt, t)
 
-	if self._last_clip_size ~= current_clip then
+	if new_ammo_percentage and current_ammo_percentage ~= new_ammo_percentage then
 		local muzzle_source, wwise_world = self._fx_extension:sound_source(self._muzzle_fx_source_name), self._wwise_world
-		local max_clip = Ammo.max_ammo_in_clips(inventory_slot_component)
-		local ammo_percentage = max_clip > 0 and current_clip / max_clip * 100 or 0
 
-		WwiseWorld.set_global_parameter(wwise_world, WWISE_PARAMETER_NAME, ammo_percentage)
-		WwiseWorld.set_source_parameter(wwise_world, muzzle_source, WWISE_PARAMETER_NAME, ammo_percentage)
+		WwiseWorld.set_global_parameter(wwise_world, WWISE_PARAMETER_NAME, new_ammo_percentage)
+		WwiseWorld.set_source_parameter(wwise_world, muzzle_source, WWISE_PARAMETER_NAME, new_ammo_percentage)
 
 		if IS_PLAYSTATION and self._is_local_unit then
-			Managers.input.haptic_trigger_effects:set_ammo_count_percentage(ammo_percentage)
+			Managers.input.haptic_trigger_effects:set_ammo_count_percentage(new_ammo_percentage)
 		end
-
-		self._last_clip_size = current_clip
 	end
+
+	self._ammo_percentage = new_ammo_percentage
 end
 
 AmmoCountEffects.update_first_person_mode = function (self, first_person_mode)
@@ -58,6 +57,22 @@ end
 
 AmmoCountEffects.unwield = function (self)
 	return
+end
+
+AmmoCountEffects._source_parameter_value = function (self, dt, t)
+	local inventory_slot_component = self._inventory_slot_component
+	local current_clip_size = Ammo.current_ammo_in_clips(inventory_slot_component)
+
+	if self._clip_size ~= current_clip_size then
+		local max_clip = Ammo.max_ammo_in_clips(inventory_slot_component)
+		local ammo_percentage = max_clip > 0 and current_clip_size / max_clip * 100 or 0
+
+		self._clip_size = current_clip_size
+
+		return ammo_percentage
+	end
+
+	return nil
 end
 
 implements(AmmoCountEffects, WieldableSlotScriptInterface)

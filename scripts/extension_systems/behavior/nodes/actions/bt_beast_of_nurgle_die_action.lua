@@ -4,6 +4,7 @@ require("scripts/extension_systems/behavior/nodes/bt_node")
 
 local Animation = require("scripts/utilities/animation")
 local Blackboard = require("scripts/extension_systems/blackboard/utilities/blackboard")
+local BuffSettings = require("scripts/settings/buff/buff_settings")
 local Explosion = require("scripts/utilities/attack/explosion")
 local MinionDeath = require("scripts/utilities/minion_death")
 local Vo = require("scripts/utilities/vo")
@@ -56,6 +57,7 @@ BtBeastOfNurgleDieAction.init_values = function (self, blackboard)
 	death_component.attack_direction:store(0, 0, 0)
 
 	death_component.hit_zone_name = ""
+	death_component.hit_actor_index = -1
 	death_component.is_dead = false
 	death_component.hit_during_death = false
 	death_component.damage_profile_name = ""
@@ -125,6 +127,27 @@ BtBeastOfNurgleDieAction.run = function (self, unit, breed, blackboard, scratchp
 	return "running"
 end
 
+local function _handle_death_explosion_proc(unit, action_data)
+	local buff_extension = ScriptUnit.has_extension(unit, "buff_system")
+
+	if not buff_extension then
+		return
+	end
+
+	local param_table = buff_extension:request_proc_event_param_table()
+
+	if not param_table then
+		return
+	end
+
+	local explode_position_node = action_data.explode_position_node
+	local position = Unit.world_position(unit, Unit.node(unit, explode_position_node))
+
+	param_table.position = Vector3Box(position)
+
+	buff_extension:add_proc_event(BuffSettings.proc_events.on_beast_of_nurgle_death_explosion, param_table)
+end
+
 BtBeastOfNurgleDieAction._explode = function (self, unit, action_data, blackboard)
 	local explode_position_node = action_data.explode_position_node
 	local position = Unit.world_position(unit, Unit.node(unit, explode_position_node))
@@ -135,6 +158,7 @@ BtBeastOfNurgleDieAction._explode = function (self, unit, action_data, blackboar
 	local explosion_template = action_data.explosion_template
 
 	Explosion.create_explosion(world, physics_world, position, Quaternion.look(impact_normal), unit, explosion_template, power_level, charge_level, attack_type)
+	_handle_death_explosion_proc(unit, action_data)
 end
 
 return BtBeastOfNurgleDieAction

@@ -93,6 +93,7 @@ _check_network_lookup_boundaries("projectile_template_id", "projectile_template_
 _check_network_lookup_boundaries("lookup_4bit", "projectile_template_effects")
 _check_network_lookup_boundaries("lookup_3bit", "force_field_unit_names")
 _check_network_lookup_boundaries("hit_type_id", "surface_hit_types")
+_check_network_lookup_boundaries("explosion_template_id", "explosion_templates")
 _check_network_lookup_boundaries("voting_template_id", "voting_templates")
 _check_network_lookup_boundaries("voting_flow_setting_id", "voting_flow_settings")
 _check_network_lookup_boundaries("lookup_1bit", "weapon_blood_amounts")

@@ -55,6 +55,12 @@ local behavior_tree = {
 	{
 		"BtSelectorNode",
 		{
+			"BtChaosHoundTargetPouncedAction",
+			condition = "has_instant_pounce_target",
+			name = "target_pounced",
+			action_data = action_data.target_pounced,
+		},
+		{
 			"BtSequenceNode",
 			{
 				"BtChaosHoundApproachAction",
@@ -92,7 +98,7 @@ local behavior_tree = {
 	},
 	{
 		"BtChaosHoundRoamAction",
-		condition = "is_passive",
+		condition = "chaos_hound_should_roam",
 		name = "roaming",
 		action_data = action_data.roaming,
 	},

@@ -877,7 +877,11 @@ local PlayerComponentConfig = {
 	action_push = {
 		has_pushed = "bool",
 	},
-	action_flamer_gas = {
+	action_area_damage = {
+		has_started = "bool",
+		last_damage_t = "fixed_frame_offset_start_t_9bit",
+	},
+	action_shoot_flamer_gas = {
 		range = "low_precision_long_distance",
 	},
 	action_aim_projectile = {
@@ -940,6 +944,7 @@ local PlayerComponentConfig = {
 		normal = "Vector3",
 		position = "Vector3",
 		position_valid = "bool",
+		very_low_precision_position = "very_low_precision_position",
 	},
 	action_module_target_finder = {
 		target_unit_1 = "Unit",

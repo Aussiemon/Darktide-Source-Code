@@ -1,8 +1,6 @@
 ﻿-- chunkname: @scripts/utilities/expedition.lua
 
 local CircumstanceTemplates = require("scripts/settings/circumstance/circumstance_templates")
-local LevelGridUtilities = require("scripts/utilities/levels/level_grid")
-local ExpeditionEventSettings = require("scripts/settings/expeditions/expedition_event_settings")
 local ENABLE_LOGS = true
 local Expedition = {}
 local SEED
@@ -593,16 +591,16 @@ Expedition.generate_expedition_layout = function (settings, seed, optional_secti
 
 	SEED = table.shuffle(default_location_levels, SEED)
 
-	local circumstance_event_list, circumstance_theme_tag, circumstance_template
+	local circumstance_environmental_modifier_list, circumstance_theme_tag, circumstance_template
 
 	if circumstance_name and circumstance_name ~= "default" then
 		circumstance_template = CircumstanceTemplates[circumstance_name]
 		circumstance_theme_tag = circumstance_template.theme_tag
-		circumstance_event_list = circumstance_template.expedition_events
+		circumstance_environmental_modifier_list = circumstance_template.expedition_environmental_modifiers
 	end
 
 	local theme_tags = settings.theme_tags
-	local template_events = settings.events
+	local template_environmental_modifiers = settings.environmental_modifiers
 	local store_info = settings.store_info
 	local tags_by_level_name_source = get_tags_by_level_name_source(settings)
 	local available_dsls = get_available_dsls(settings, tags_by_level_name_source)
@@ -704,28 +702,24 @@ Expedition.generate_expedition_layout = function (settings, seed, optional_secti
 	end
 
 	for i = 1, num_sections do
-		local events = circumstance_event_list or {}
+		local environmental_modifiers = circumstance_environmental_modifier_list or {}
 
-		if not circumstance_event_list and template_events then
-			local num_events = settings.max_events_per_location or 1
-			local template_events_copy = table.clone_instance(template_events)
+		if not circumstance_environmental_modifier_list and template_environmental_modifiers then
+			local num_environmental_modifiers = settings.max_environmental_modifiers_per_location or 1
+			local template_environmental_modifiers_copy = table.clone_instance(template_environmental_modifiers)
 
-			for j = 1, num_events do
-				if #template_events_copy == 0 then
+			for j = 1, num_environmental_modifiers do
+				if #template_environmental_modifiers_copy == 0 then
 					break
 				end
 
-				local event_index = Expedition.random(1, #template_events_copy)
+				local environmental_modifier_index = Expedition.random(1, #template_environmental_modifiers_copy)
 
-				events[#events + 1] = template_events_copy[event_index]
+				environmental_modifiers[#environmental_modifiers + 1] = template_environmental_modifiers_copy[environmental_modifier_index]
 
-				table.remove(template_events_copy, event_index)
+				table.remove(template_environmental_modifiers_copy, environmental_modifier_index)
 			end
 		end
-
-		local is_procgen_section = settings.location_types and settings.location_types[i] == "procgen_level"
-
-		is_procgen_section = false
 
 		local available_dsls_for_section = table.clone_instance(available_dsls)
 		local section_slot_tags_by_level_name = table.clone_instance(slot_tags_by_level_name)
@@ -786,7 +780,7 @@ Expedition.generate_expedition_layout = function (settings, seed, optional_secti
 
 		local levels_data = {}
 		local section_instance = {
-			events = events,
+			environmental_modifiers = environmental_modifiers,
 			location_level_name = location_level_name,
 			path_type = path_type,
 			index = i,
@@ -908,7 +902,8 @@ Expedition.generate_expedition_layout = function (settings, seed, optional_secti
 			local level_slot_tags = section_slot_tags_by_level_name[level_name]
 
 			if level_slot_tags then
-				local level_slot_distributions = settings.level_slot_distributions
+				local override_level_slot_distribution = settings.section_level_slot_distributions and settings.section_level_slot_distributions[i]
+				local level_slot_distributions = override_level_slot_distribution or settings.level_slot_distributions
 
 				for _, level_slot_distribution in ipairs(level_slot_distributions) do
 					if table.size(level_slot_tags) == 0 then
@@ -993,7 +988,7 @@ Expedition.generate_expedition_layout = function (settings, seed, optional_secti
 		local connector_level_entrance = connector_levels.entrance
 		local connector_level_exit = connector_levels.exit
 
-		if connector_level_entrance and not is_procgen_section then
+		if connector_level_entrance then
 			for j = #available_location_level_slots_array, 1, -1 do
 				local level_slot_id = available_location_level_slots_array[j]
 				local slot_tags = available_location_level_slots[level_slot_id]
@@ -1014,7 +1009,7 @@ Expedition.generate_expedition_layout = function (settings, seed, optional_secti
 			end
 		end
 
-		if connector_level_exit and not is_procgen_section then
+		if connector_level_exit then
 			for j = #available_location_level_slots_array, 1, -1 do
 				local level_slot_id = available_location_level_slots_array[j]
 				local slot_tags = available_location_level_slots[level_slot_id]
@@ -1067,7 +1062,7 @@ Expedition.generate_expedition_layout = function (settings, seed, optional_secti
 			end
 		end
 
-		if not is_procgen_section then
+		do
 			local exit_fillers_level_slot_distribution = {
 				complete_conditions = {
 					max = 10,
@@ -1096,44 +1091,7 @@ Expedition.generate_expedition_layout = function (settings, seed, optional_secti
 			end
 		end
 
-		if table.contains(events, "toxic_gas") then
-			local event_settings = ExpeditionEventSettings.toxic_gas
-			local level_grid_settings = event_settings.level_grid_settings
-
-			settings.level_grid_settings = level_grid_settings
-
-			local gas_settings_by_depth = event_settings.gas_settings_by_depth
-			local grid = LevelGridUtilities.create_level_grid(level_grid_settings)
-			local cells_per_depth = grid.cells_per_depth
-
-			for depth, grid_cells in ipairs(cells_per_depth) do
-				local gas_settings = gas_settings_by_depth[depth]
-				local gas_level_name = gas_settings and gas_settings.level_name
-
-				if gas_level_name then
-					for idx, cell in ipairs(grid_cells) do
-						local cell_size = cell.size
-						local cell_position = cell.position
-						local half_cell_width = cell_size[1] * 0.5
-						local half_cell_height = cell_size[2] * 0.5
-						local delayed_despawn = false
-						local template_type = "toxic_gas"
-						local reference_name = template_type .. "_" .. #generated_layout + 1 .. "_" .. idx
-						local level_data = _add_level(template_type, gas_level_name, reference_name, delayed_despawn)
-						local custom_data = level_data.custom_data
-
-						custom_data.position = {
-							cell_position[1] + Expedition.random(-half_cell_width, half_cell_width),
-							cell_position[2] + Expedition.random(-half_cell_height, half_cell_height),
-							0,
-						}
-						custom_data.level_grid_cell = cell
-					end
-				end
-			end
-		end
-
-		if not is_procgen_section then
+		do
 			local locaction_level_data = _add_level("level", location_level_name)
 
 			locaction_level_data.is_location = true

@@ -55,6 +55,7 @@ BtChaosDaemonhostDieAction.init_values = function (self, blackboard)
 	death_component.attack_direction:store(0, 0, 0)
 
 	death_component.hit_zone_name = ""
+	death_component.hit_actor_index = -1
 	death_component.is_dead = false
 	death_component.hit_during_death = false
 	death_component.damage_profile_name = ""
@@ -88,6 +89,7 @@ BtChaosDaemonhostDieAction._set_death_component = function (self, scratchpad, ac
 	death_component.attack_direction:store(attack_direction)
 
 	death_component.hit_zone_name = values.hit_zone_name
+	death_component.hit_actor_index = -1
 	death_component.damage_profile_name = values.damage_profile_name
 end
 
