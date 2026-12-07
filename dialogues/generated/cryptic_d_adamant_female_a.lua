@@ -111,6 +111,138 @@ local cryptic_d_adamant_female_a = {
 		},
 		randomize_indexes = {},
 	},
+	cryptic_d_adamant_bonding_conversation_07_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_a__cryptic_d_adamant_bonding_conversation_07_b_01",
+		},
+		sound_events_duration = {
+			[1] = 2.698417,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_d_adamant_bonding_conversation_07_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_a__cryptic_d_adamant_bonding_conversation_07_d_01",
+		},
+		sound_events_duration = {
+			[1] = 2.326927,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_d_adamant_bonding_conversation_08_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_a__cryptic_d_adamant_bonding_conversation_08_b_01",
+		},
+		sound_events_duration = {
+			[1] = 4.142729,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_d_adamant_bonding_conversation_08_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_a__cryptic_d_adamant_bonding_conversation_08_d_01",
+		},
+		sound_events_duration = {
+			[1] = 1.42749,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_d_adamant_bonding_conversation_09_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_a__cryptic_d_adamant_bonding_conversation_09_b_01",
+		},
+		sound_events_duration = {
+			[1] = 4.73401,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_d_adamant_bonding_conversation_09_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_a__cryptic_d_adamant_bonding_conversation_09_d_01",
+		},
+		sound_events_duration = {
+			[1] = 1.342208,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_d_adamant_bonding_conversation_10_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_a__cryptic_d_adamant_bonding_conversation_10_a_01",
+		},
+		sound_events_duration = {
+			[1] = 3.604698,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_d_adamant_bonding_conversation_10_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_a__cryptic_d_adamant_bonding_conversation_10_c_01",
+		},
+		sound_events_duration = {
+			[1] = 2.63301,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_d_adamant_bonding_conversation_11_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_a__cryptic_d_adamant_bonding_conversation_11_a_01",
+		},
+		sound_events_duration = {
+			[1] = 2.160042,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_d_adamant_bonding_conversation_11_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_a__cryptic_d_adamant_bonding_conversation_11_c_01",
+		},
+		sound_events_duration = {
+			[1] = 1.435229,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_d_adamant_bonding_conversation_12_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_a__cryptic_d_adamant_bonding_conversation_12_a_01",
+		},
+		sound_events_duration = {
+			[1] = 3.524354,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_d_adamant_bonding_conversation_12_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_a__cryptic_d_adamant_bonding_conversation_12_c_01",
+		},
+		sound_events_duration = {
+			[1] = 4.651385,
+		},
+		randomize_indexes = {},
+	},
 }
 
 return settings("cryptic_d_adamant_female_a", cryptic_d_adamant_female_a)

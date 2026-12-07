@@ -410,6 +410,26 @@ local on_demand_vo_broker_female_c = {
 		},
 		randomize_indexes = {},
 	},
+	smart_tag_vo_enemy_fallback = {
+		randomize_indexes_n = 0,
+		sound_events_n = 3,
+		sound_events = {
+			"loc_broker_female_c__com_wheel_vo_enemy_over_here_01",
+			"loc_broker_female_c__com_wheel_vo_enemy_over_here_02",
+			"loc_broker_female_c__com_wheel_vo_enemy_over_here_03",
+		},
+		sound_events_duration = {
+			1.266146,
+			1.386292,
+			0.91325,
+		},
+		sound_event_weights = {
+			0.3333333,
+			0.3333333,
+			0.3333333,
+		},
+		randomize_indexes = {},
+	},
 	smart_tag_vo_enemy_flamer = {
 		randomize_indexes_n = 0,
 		sound_events_n = 2,
@@ -449,7 +469,7 @@ local on_demand_vo_broker_female_c = {
 		},
 		randomize_indexes = {},
 	},
-	smart_tag_vo_enemy_houndmaster = {
+	smart_tag_vo_enemy_houndmaster_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 2,
 		sound_events = {
@@ -488,7 +508,7 @@ local on_demand_vo_broker_female_c = {
 		},
 		randomize_indexes = {},
 	},
-	smart_tag_vo_enemy_plasma = {
+	smart_tag_vo_enemy_plasma_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 2,
 		sound_events = {
@@ -615,6 +635,23 @@ local on_demand_vo_broker_female_c = {
 		sound_events_duration = {
 			[1] = 1.24475,
 			[2] = 1.198125,
+		},
+		randomize_indexes = {},
+	},
+	smart_tag_vo_pickup_fallback = {
+		randomize_indexes_n = 0,
+		sound_events_n = 2,
+		sound_events = {
+			[1] = "loc_broker_female_c__com_wheel_vo_take_this_a_01",
+			[2] = "loc_broker_female_c__com_wheel_vo_take_this_a_02",
+		},
+		sound_events_duration = {
+			[1] = 0.782167,
+			[2] = 0.71075,
+		},
+		sound_event_weights = {
+			[1] = 0.5,
+			[2] = 0.5,
 		},
 		randomize_indexes = {},
 	},

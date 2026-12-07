@@ -661,14 +661,9 @@ return function ()
 			{
 				"query_context",
 				"killer_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -902,14 +897,9 @@ return function ()
 			{
 				"faction_context",
 				"class_name",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
-					"adamant",
-					"broker",
+					"cryptic",
 				},
 			},
 			{
@@ -1047,14 +1037,9 @@ return function ()
 			{
 				"faction_context",
 				"class_name",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -1154,7 +1139,7 @@ return function ()
 				"class_name",
 				OP.SET_NOT_INCLUDES,
 				args = {
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -1210,14 +1195,9 @@ return function ()
 			{
 				"faction_context",
 				"class_name",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -1290,7 +1270,7 @@ return function ()
 				"class_name",
 				OP.SET_NOT_INCLUDES,
 				args = {
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -1360,14 +1340,9 @@ return function ()
 			{
 				"faction_context",
 				"class_name",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -1453,7 +1428,7 @@ return function ()
 				"class_name",
 				OP.SET_NOT_INCLUDES,
 				args = {
-					"temp",
+					"dauntless",
 				},
 			},
 			{
@@ -1491,14 +1466,9 @@ return function ()
 			{
 				"query_context",
 				"attacking_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -2060,14 +2030,9 @@ return function ()
 			{
 				"query_context",
 				"player_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -2287,14 +2252,9 @@ return function ()
 			{
 				"query_context",
 				"died_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -2528,14 +2488,9 @@ return function ()
 			{
 				"query_context",
 				"speaker_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -2606,14 +2561,9 @@ return function ()
 			{
 				"query_context",
 				"speaker_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -2691,14 +2641,9 @@ return function ()
 			{
 				"query_context",
 				"speaker_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -2764,14 +2709,9 @@ return function ()
 			{
 				"query_context",
 				"speaker_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -2824,14 +2764,9 @@ return function ()
 			{
 				"query_context",
 				"speaker_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -2902,14 +2837,9 @@ return function ()
 			{
 				"query_context",
 				"speaker_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -2980,14 +2910,9 @@ return function ()
 			{
 				"query_context",
 				"speaker_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -3063,14 +2988,9 @@ return function ()
 			{
 				"query_context",
 				"speaker_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -3147,19 +3067,15 @@ return function ()
 					"psyker_start_revive_cryptic",
 					"veteran_start_revive_cryptic",
 					"zealot_start_revive_cryptic",
+					"dauntless_start_revive_disliked",
 				},
 			},
 			{
 				"query_context",
 				"speaker_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -4818,19 +4734,15 @@ return function ()
 					"friendly_fire_from_cryptic_to_psyker",
 					"friendly_fire_from_cryptic_to_veteran",
 					"friendly_fire_from_cryptic_to_zealot",
+					"friendly_fire_from_disliked_to_dauntless",
 				},
 			},
 			{
 				"query_context",
 				"speaker_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{
@@ -5294,14 +5206,9 @@ return function ()
 			{
 				"query_context",
 				"speaker_class",
-				OP.SET_INCLUDES,
+				OP.SET_NOT_INCLUDES,
 				args = {
-					"adamant",
-					"broker",
-					"ogryn",
-					"psyker",
-					"veteran",
-					"zealot",
+					"cryptic",
 				},
 			},
 			{

@@ -551,6 +551,138 @@ local cryptic_c_cryptic_c = {
 		},
 		randomize_indexes = {},
 	},
+	cryptic_c_adamant_bonding_conversation_07_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_adamant_bonding_conversation_07_a_01",
+		},
+		sound_events_duration = {
+			[1] = 1.702958,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_adamant_bonding_conversation_07_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_adamant_bonding_conversation_07_c_01",
+		},
+		sound_events_duration = {
+			[1] = 3.69351,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_adamant_bonding_conversation_08_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_adamant_bonding_conversation_08_a_01",
+		},
+		sound_events_duration = {
+			[1] = 3.477833,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_adamant_bonding_conversation_08_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_adamant_bonding_conversation_08_c_01",
+		},
+		sound_events_duration = {
+			[1] = 3.858354,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_adamant_bonding_conversation_09_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_adamant_bonding_conversation_09_a_01",
+		},
+		sound_events_duration = {
+			[1] = 3.539563,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_adamant_bonding_conversation_09_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_adamant_bonding_conversation_09_c_01",
+		},
+		sound_events_duration = {
+			[1] = 1.494521,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_adamant_bonding_conversation_10_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_adamant_bonding_conversation_10_b_01",
+		},
+		sound_events_duration = {
+			[1] = 2.982375,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_adamant_bonding_conversation_10_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_adamant_bonding_conversation_10_d_01",
+		},
+		sound_events_duration = {
+			[1] = 1.815448,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_adamant_bonding_conversation_11_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_adamant_bonding_conversation_11_b_01",
+		},
+		sound_events_duration = {
+			[1] = 2.908104,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_adamant_bonding_conversation_11_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_adamant_bonding_conversation_11_d_01",
+		},
+		sound_events_duration = {
+			[1] = 1.366479,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_adamant_bonding_conversation_12_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_adamant_bonding_conversation_12_b_01",
+		},
+		sound_events_duration = {
+			[1] = 5.125521,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_adamant_bonding_conversation_12_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_adamant_bonding_conversation_12_d_01",
+		},
+		sound_events_duration = {
+			[1] = 1.251208,
+		},
+		randomize_indexes = {},
+	},
 	cryptic_c_adamant_bonding_conversation_13_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,
@@ -3540,6 +3672,138 @@ local cryptic_c_cryptic_c = {
 		},
 		sound_events_duration = {
 			[1] = 1.947677,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_veteran_bonding_conversation_19_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_veteran_bonding_conversation_19_a_01",
+		},
+		sound_events_duration = {
+			[1] = 2.547354,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_veteran_bonding_conversation_19_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_veteran_bonding_conversation_19_c_01",
+		},
+		sound_events_duration = {
+			[1] = 1.758573,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_veteran_bonding_conversation_20_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_veteran_bonding_conversation_20_a_01",
+		},
+		sound_events_duration = {
+			[1] = 5.762031,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_veteran_bonding_conversation_20_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_veteran_bonding_conversation_20_c_01",
+		},
+		sound_events_duration = {
+			[1] = 4.077167,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_veteran_bonding_conversation_21_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_veteran_bonding_conversation_21_a_01",
+		},
+		sound_events_duration = {
+			[1] = 2.823229,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_veteran_bonding_conversation_21_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_veteran_bonding_conversation_21_c_01",
+		},
+		sound_events_duration = {
+			[1] = 7.311885,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_veteran_bonding_conversation_22_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_veteran_bonding_conversation_22_b_01",
+		},
+		sound_events_duration = {
+			[1] = 1.628479,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_veteran_bonding_conversation_22_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_veteran_bonding_conversation_22_d_01",
+		},
+		sound_events_duration = {
+			[1] = 2.225552,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_veteran_bonding_conversation_23_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_veteran_bonding_conversation_23_b_01",
+		},
+		sound_events_duration = {
+			[1] = 3.707042,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_veteran_bonding_conversation_23_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_veteran_bonding_conversation_23_d_01",
+		},
+		sound_events_duration = {
+			[1] = 2.302052,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_veteran_bonding_conversation_24_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_veteran_bonding_conversation_24_b_01",
+		},
+		sound_events_duration = {
+			[1] = 2.894552,
+		},
+		randomize_indexes = {},
+	},
+	cryptic_c_veteran_bonding_conversation_24_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_cryptic_c__cryptic_c_veteran_bonding_conversation_24_d_01",
+		},
+		sound_events_duration = {
+			[1] = 1.131448,
 		},
 		randomize_indexes = {},
 	},

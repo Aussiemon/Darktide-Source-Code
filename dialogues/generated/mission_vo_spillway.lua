@@ -9347,7 +9347,7 @@ return function ()
 				"psyker_boss_wall_attack_a",
 				OP.TIMEDIFF,
 				OP.GT,
-				10,
+				30,
 			},
 		},
 		on_done = {

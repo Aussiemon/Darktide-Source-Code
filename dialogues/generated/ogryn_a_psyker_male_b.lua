@@ -204,6 +204,50 @@ local ogryn_a_psyker_male_b = {
 		},
 		randomize_indexes = {},
 	},
+	oval_bonding_conversation_dangerous_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_male_b__oval_bonding_conversation_dangerous_b_01",
+		},
+		sound_events_duration = {
+			[1] = 2.356646,
+		},
+		randomize_indexes = {},
+	},
+	oval_bonding_conversation_dangerous_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_male_b__oval_bonding_conversation_dangerous_d_01",
+		},
+		sound_events_duration = {
+			[1] = 4.362917,
+		},
+		randomize_indexes = {},
+	},
+	oval_bonding_conversation_soothing_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_male_b__oval_bonding_conversation_soothing_b_01",
+		},
+		sound_events_duration = {
+			[1] = 4.546396,
+		},
+		randomize_indexes = {},
+	},
+	oval_bonding_conversation_soothing_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_male_b__oval_bonding_conversation_soothing_d_01",
+		},
+		sound_events_duration = {
+			[1] = 4.735188,
+		},
+		randomize_indexes = {},
+	},
 }
 
 return settings("ogryn_a_psyker_male_b", ogryn_a_psyker_male_b)

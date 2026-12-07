@@ -2773,6 +2773,94 @@ local broker_male_a_broker_male_a = {
 		},
 		randomize_indexes = {},
 	},
+	broker_male_a_veteran_bonding_conversation_07_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_07_a_01",
+		},
+		sound_events_duration = {
+			[1] = 2.392458,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_07_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_07_c_01",
+		},
+		sound_events_duration = {
+			[1] = 3.700469,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_09_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_09_a_01",
+		},
+		sound_events_duration = {
+			[1] = 1.959042,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_09_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_09_c_01",
+		},
+		sound_events_duration = {
+			[1] = 1.330385,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_11_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_11_b_01",
+		},
+		sound_events_duration = {
+			[1] = 3.071656,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_11_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_11_d_01",
+		},
+		sound_events_duration = {
+			[1] = 2.412563,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_12_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_12_b_01",
+		},
+		sound_events_duration = {
+			[1] = 1.97974,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_12_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_12_d_01",
+		},
+		sound_events_duration = {
+			[1] = 3.165948,
+		},
+		randomize_indexes = {},
+	},
 	broker_male_a_veteran_bonding_conversation_13_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,
@@ -3166,6 +3254,149 @@ local broker_male_a_broker_male_a = {
 		},
 		sound_events_duration = {
 			[1] = 1.65299,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_31_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_31_a_01",
+		},
+		sound_events_duration = {
+			[1] = 1.913552,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_31_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_31_c_01",
+		},
+		sound_events_duration = {
+			[1] = 3.865281,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_32_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_32_a_01",
+		},
+		sound_events_duration = {
+			[1] = 1.661125,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_32_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_32_c_01",
+		},
+		sound_events_duration = {
+			[1] = 2.681323,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_32_e = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_32_e_01",
+		},
+		sound_events_duration = {
+			[1] = 2.569063,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_33_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_33_a_01",
+		},
+		sound_events_duration = {
+			[1] = 2.23999,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_33_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_33_c_01",
+		},
+		sound_events_duration = {
+			[1] = 1.58426,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_34_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_34_b_01",
+		},
+		sound_events_duration = {
+			[1] = 3.72726,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_34_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_34_d_01",
+		},
+		sound_events_duration = {
+			[1] = 1.613698,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_35_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_35_b_01",
+		},
+		sound_events_duration = {
+			[1] = 4.728635,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_35_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_35_d_01",
+		},
+		sound_events_duration = {
+			[1] = 1.707667,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_36_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_36_b_01",
+		},
+		sound_events_duration = {
+			[1] = 2.549115,
+		},
+		randomize_indexes = {},
+	},
+	broker_male_a_veteran_bonding_conversation_36_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_broker_male_a__broker_male_a_veteran_bonding_conversation_36_d_01",
+		},
+		sound_events_duration = {
+			[1] = 2.100292,
 		},
 		randomize_indexes = {},
 	},

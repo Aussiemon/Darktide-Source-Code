@@ -1706,6 +1706,28 @@ local veteran_female_a_veteran_female_a = {
 		},
 		randomize_indexes = {},
 	},
+	oval_bonding_conversation_fair_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_veteran_female_a__oval_bonding_conversation_fair_a_01",
+		},
+		sound_events_duration = {
+			[1] = 1.551729,
+		},
+		randomize_indexes = {},
+	},
+	oval_bonding_conversation_fair_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_veteran_female_a__oval_bonding_conversation_fair_c_01",
+		},
+		sound_events_duration = {
+			[1] = 2.75325,
+		},
+		randomize_indexes = {},
+	},
 	oval_bonding_conversation_fight_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,

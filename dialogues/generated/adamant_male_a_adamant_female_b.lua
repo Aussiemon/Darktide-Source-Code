@@ -1,6 +1,28 @@
 ﻿-- chunkname: @dialogues/generated/adamant_male_a_adamant_female_b.lua
 
 local adamant_male_a_adamant_female_b = {
+	adamant_to_adamant_bonding_bolt_on_03_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_b__adamant_to_adamant_bonding_bolt_on_03_b_01",
+		},
+		sound_events_duration = {
+			[1] = 4.879844,
+		},
+		randomize_indexes = {},
+	},
+	adamant_to_adamant_bonding_bolt_on_03_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_b__adamant_to_adamant_bonding_bolt_on_03_d_01",
+		},
+		sound_events_duration = {
+			[1] = 4.695063,
+		},
+		randomize_indexes = {},
+	},
 	adamant_to_adamant_bonding_conversation_21_b = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,

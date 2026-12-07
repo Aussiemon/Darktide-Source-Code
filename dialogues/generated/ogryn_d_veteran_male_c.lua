@@ -296,6 +296,28 @@ local ogryn_d_veteran_male_c = {
 		},
 		randomize_indexes = {},
 	},
+	pimlico_bonding_conversation_over_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_veteran_male_c__pimlico_bonding_conversation_over_b_01",
+		},
+		sound_events_duration = {
+			[1] = 4.52349,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_over_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_veteran_male_c__pimlico_bonding_conversation_over_d_01",
+		},
+		sound_events_duration = {
+			[1] = 2.143479,
+		},
+		randomize_indexes = {},
+	},
 	pimlico_bonding_conversation_war_two_b = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,

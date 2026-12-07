@@ -89,6 +89,28 @@ local adamant_male_a_ogryn_d = {
 		},
 		randomize_indexes = {},
 	},
+	adamant_male_a_ogryn_bonding_conversation_35_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_ogryn_d__adamant_male_a_ogryn_bonding_conversation_35_b_01",
+		},
+		sound_events_duration = {
+			[1] = 5.144667,
+		},
+		randomize_indexes = {},
+	},
+	adamant_male_a_ogryn_bonding_conversation_35_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_ogryn_d__adamant_male_a_ogryn_bonding_conversation_35_d_01",
+		},
+		sound_events_duration = {
+			[1] = 3.578667,
+		},
+		randomize_indexes = {},
+	},
 	adamant_male_a_ogryn_bonding_conversation_36_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,
@@ -133,6 +155,28 @@ local adamant_male_a_ogryn_d = {
 		},
 		randomize_indexes = {},
 	},
+	adamant_male_a_ogryn_bonding_conversation_38_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_ogryn_d__adamant_male_a_ogryn_bonding_conversation_38_a_01",
+		},
+		sound_events_duration = {
+			[1] = 4.439333,
+		},
+		randomize_indexes = {},
+	},
+	adamant_male_a_ogryn_bonding_conversation_38_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_ogryn_d__adamant_male_a_ogryn_bonding_conversation_38_c_01",
+		},
+		sound_events_duration = {
+			[1] = 5.061333,
+		},
+		randomize_indexes = {},
+	},
 	adamant_male_a_ogryn_bonding_conversation_39_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,
@@ -152,6 +196,28 @@ local adamant_male_a_ogryn_d = {
 		},
 		sound_events_duration = {
 			[1] = 3.45678,
+		},
+		randomize_indexes = {},
+	},
+	adamant_male_a_ogryn_bonding_conversation_40_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_ogryn_d__adamant_male_a_ogryn_bonding_conversation_40_a_01",
+		},
+		sound_events_duration = {
+			[1] = 3.851333,
+		},
+		randomize_indexes = {},
+	},
+	adamant_male_a_ogryn_bonding_conversation_40_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_ogryn_d__adamant_male_a_ogryn_bonding_conversation_40_c_01",
+		},
+		sound_events_duration = {
+			[1] = 2.853333,
 		},
 		randomize_indexes = {},
 	},

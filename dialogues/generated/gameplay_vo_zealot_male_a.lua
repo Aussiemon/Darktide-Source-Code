@@ -1455,7 +1455,7 @@ local gameplay_vo_zealot_male_a = {
 		},
 		randomize_indexes = {},
 	},
-	enemy_kill_scab_flamer = {
+	enemy_kill_scab_flamer_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 5,
 		sound_events = {
@@ -4381,7 +4381,7 @@ local gameplay_vo_zealot_male_a = {
 		},
 		randomize_indexes = {},
 	},
-	seen_enemy_houndmaster = {
+	seen_enemy_houndmaster_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 4,
 		sound_events = {
@@ -4454,7 +4454,7 @@ local gameplay_vo_zealot_male_a = {
 		},
 		randomize_indexes = {},
 	},
-	seen_enemy_scab_flamer = {
+	seen_enemy_scab_flamer_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 6,
 		sound_events = {

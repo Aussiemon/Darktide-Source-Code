@@ -1348,6 +1348,17 @@ local gameplay_vo_veteran_male_a = {
 		},
 		randomize_indexes = {},
 	},
+	enemy_kill_poxwalker_bomber_ext_02_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_veteran_male_a__enemy_kill_poxwalker_bomber_ext_02_c_01",
+		},
+		sound_events_duration = {
+			[1] = 4.694729,
+		},
+		randomize_indexes = {},
+	},
 	enemy_kill_poxwalker_bomber_ext_03_b = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,
@@ -1493,7 +1504,7 @@ local gameplay_vo_veteran_male_a = {
 		},
 		randomize_indexes = {},
 	},
-	enemy_kill_scab_flamer = {
+	enemy_kill_scab_flamer_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 5,
 		sound_events = {
@@ -4439,7 +4450,7 @@ local gameplay_vo_veteran_male_a = {
 		},
 		randomize_indexes = {},
 	},
-	seen_enemy_houndmaster = {
+	seen_enemy_houndmaster_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 4,
 		sound_events = {
@@ -4512,7 +4523,7 @@ local gameplay_vo_veteran_male_a = {
 		},
 		randomize_indexes = {},
 	},
-	seen_enemy_scab_flamer = {
+	seen_enemy_scab_flamer_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 6,
 		sound_events = {

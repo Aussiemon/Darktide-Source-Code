@@ -14842,6 +14842,7 @@ return function ()
 					"adamant_officer",
 					"explicator",
 					"tech_priest",
+					"dauntless_leader",
 				},
 			},
 			{
@@ -14894,6 +14895,7 @@ return function ()
 					"adamant_officer",
 					"explicator",
 					"tech_priest",
+					"dauntless_leader",
 				},
 			},
 		},

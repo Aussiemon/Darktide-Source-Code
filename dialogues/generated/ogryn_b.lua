@@ -5533,6 +5533,244 @@ return function ()
 	define_rule({
 		category = "conversations_prio_1",
 		database = "ogryn_b",
+		name = "bonding_conversation_hammersmith_weak_a",
+		response = "bonding_conversation_hammersmith_weak_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"team_threat_level",
+				OP.SET_INCLUDES,
+				args = {
+					"low",
+				},
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"ogryn_b",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"psyker_male_a",
+				},
+			},
+			{
+				"faction_memory",
+				"bonding_conversation_hammersmith_weak_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				220,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"bonding_conversation_hammersmith_weak_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"bonding_conversation_hammersmith_weak_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMESET,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_b",
+		name = "bonding_conversation_hammersmith_weak_b",
+		response = "bonding_conversation_hammersmith_weak_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"bonding_conversation_hammersmith_weak_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"psyker_male_a",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"bonding_conversation_hammersmith_weak_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_b",
+		name = "bonding_conversation_hammersmith_weak_c",
+		response = "bonding_conversation_hammersmith_weak_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"bonding_conversation_hammersmith_weak_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"ogryn_b",
+				},
+			},
+			{
+				"user_memory",
+				"bonding_conversation_hammersmith_weak_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_b",
+		name = "bonding_conversation_hammersmith_weak_d",
+		response = "bonding_conversation_hammersmith_weak_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"bonding_conversation_hammersmith_weak_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"psyker_male_a",
+				},
+			},
+			{
+				"user_memory",
+				"bonding_conversation_hammersmith_weak_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_b",
 		name = "bonding_conversation_lex_three_a",
 		response = "bonding_conversation_lex_three_a",
 		wwise_route = 0,
@@ -7474,6 +7712,151 @@ return function ()
 		on_done = {},
 		heard_speak_routing = {
 			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_b",
+		name = "bonding_conversation_metropolitan_civilised_a",
+		response = "bonding_conversation_metropolitan_civilised_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"short_story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				90,
+			},
+			{
+				"global_context",
+				"is_decaying_tension",
+				OP.EQ,
+				"true",
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"ogryn_b",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"psyker_male_a",
+				},
+			},
+			{
+				"faction_memory",
+				"bonding_conversation_metropolitan_civilised_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				100,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"bonding_conversation_metropolitan_civilised_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"bonding_conversation_metropolitan_civilised_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMESET,
+				"0",
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "ogryn_b",
+		name = "bonding_conversation_metropolitan_civilised_b",
+		response = "bonding_conversation_metropolitan_civilised_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"bonding_conversation_metropolitan_civilised_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"psyker_male_a",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"bonding_conversation_metropolitan_civilised_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "disabled",
 		},
 		on_pre_rule_execution = {
 			delay_vo = {
@@ -16024,6 +16407,7 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_b",
 					"veteran_male_c",
+					"dauntless_c",
 				},
 			},
 			{
@@ -16107,6 +16491,7 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_b",
 					"veteran_male_c",
+					"dauntless_c",
 				},
 			},
 		},
@@ -16184,6 +16569,7 @@ return function ()
 					"zealot_female_c",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_b",
 				},
 			},
 			{
@@ -16270,6 +16656,7 @@ return function ()
 					"zealot_female_c",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_b",
 				},
 			},
 		},
@@ -16345,6 +16732,8 @@ return function ()
 					"veteran_male_c",
 					"zealot_female_a",
 					"zealot_male_a",
+					"dauntless_a",
+					"dauntless_c",
 				},
 			},
 			{
@@ -16429,6 +16818,8 @@ return function ()
 					"veteran_male_c",
 					"zealot_female_a",
 					"zealot_male_a",
+					"dauntless_a",
+					"dauntless_c",
 				},
 			},
 		},
@@ -16503,6 +16894,7 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_b",
 					"veteran_male_c",
+					"dauntless_c",
 				},
 			},
 			{
@@ -16586,6 +16978,7 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_b",
 					"veteran_male_c",
+					"dauntless_c",
 				},
 			},
 		},
@@ -16666,6 +17059,7 @@ return function ()
 					"broker_male_b",
 					"broker_male_c",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 			{
@@ -16755,6 +17149,7 @@ return function ()
 					"broker_male_b",
 					"broker_male_c",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 		},
@@ -17133,6 +17528,8 @@ return function ()
 					"broker_male_a",
 					"cryptic_a",
 					"cryptic_b",
+					"dauntless_a",
+					"dauntless_b",
 				},
 			},
 			{
@@ -17218,6 +17615,8 @@ return function ()
 					"broker_male_a",
 					"cryptic_a",
 					"cryptic_b",
+					"dauntless_a",
+					"dauntless_b",
 				},
 			},
 		},
@@ -17441,6 +17840,7 @@ return function ()
 					"adamant_male_a",
 					"adamant_female_a",
 					"cryptic_c",
+					"dauntless_c",
 				},
 			},
 			{
@@ -17522,6 +17922,7 @@ return function ()
 					"adamant_male_a",
 					"adamant_female_a",
 					"cryptic_c",
+					"dauntless_c",
 				},
 			},
 		},
@@ -17599,6 +18000,8 @@ return function ()
 					"adamant_female_c",
 					"cryptic_b",
 					"cryptic_c",
+					"dauntless_b",
+					"dauntless_c",
 				},
 			},
 			{
@@ -17685,6 +18088,8 @@ return function ()
 					"adamant_female_c",
 					"cryptic_b",
 					"cryptic_c",
+					"dauntless_b",
+					"dauntless_c",
 				},
 			},
 		},
@@ -17758,6 +18163,9 @@ return function ()
 					"cryptic_a",
 					"cryptic_c",
 					"cryptic_d",
+					"dauntless_a",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -17840,6 +18248,9 @@ return function ()
 					"cryptic_a",
 					"cryptic_c",
 					"cryptic_d",
+					"dauntless_a",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -17912,6 +18323,8 @@ return function ()
 					"zealot_male_a",
 					"cryptic_a",
 					"cryptic_c",
+					"dauntless_a",
+					"dauntless_c",
 				},
 			},
 			{
@@ -17993,6 +18406,8 @@ return function ()
 					"zealot_male_a",
 					"cryptic_a",
 					"cryptic_c",
+					"dauntless_a",
+					"dauntless_c",
 				},
 			},
 		},
@@ -18059,6 +18474,7 @@ return function ()
 					"ogryn_a",
 					"ogryn_c",
 					"cryptic_d",
+					"dauntless_d",
 				},
 			},
 			{
@@ -18135,6 +18551,7 @@ return function ()
 					"ogryn_b",
 					"ogryn_c",
 					"cryptic_d",
+					"dauntless_d",
 				},
 			},
 		},
@@ -18368,6 +18785,7 @@ return function ()
 					"adamant_male_c",
 					"adamant_female_c",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 			{
@@ -18453,6 +18871,7 @@ return function ()
 					"adamant_male_c",
 					"adamant_female_c",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 		},
@@ -18524,6 +18943,7 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_c",
 					"cryptic_c",
+					"dauntless_c",
 				},
 			},
 			{
@@ -18604,6 +19024,7 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_c",
 					"cryptic_c",
+					"dauntless_c",
 				},
 			},
 		},
@@ -18673,6 +19094,7 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_c",
 					"cryptic_c",
+					"dauntless_c",
 				},
 			},
 			{
@@ -18752,6 +19174,7 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_c",
 					"cryptic_c",
+					"dauntless_c",
 				},
 			},
 		},
@@ -18825,6 +19248,7 @@ return function ()
 					"broker_female_a",
 					"broker_male_a",
 					"cryptic_a",
+					"dauntless_a",
 				},
 			},
 			{
@@ -18907,6 +19331,7 @@ return function ()
 					"broker_female_a",
 					"broker_male_a",
 					"cryptic_a",
+					"dauntless_a",
 				},
 			},
 		},
@@ -18980,6 +19405,7 @@ return function ()
 					"adamant_male_c",
 					"adamant_female_c",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 			{
@@ -19063,6 +19489,7 @@ return function ()
 					"adamant_male_c",
 					"adamant_female_c",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 		},
@@ -19138,6 +19565,7 @@ return function ()
 					"adamant_male_c",
 					"adamant_female_c",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 			{
@@ -19222,6 +19650,7 @@ return function ()
 					"adamant_male_c",
 					"adamant_female_c",
 					"cryptic_b",
+					"dauntless_b",
 				},
 			},
 		},
@@ -19449,6 +19878,7 @@ return function ()
 					"broker_female_a",
 					"broker_male_a",
 					"cryptic_a",
+					"dauntless_a",
 				},
 			},
 			{
@@ -19529,6 +19959,7 @@ return function ()
 					"broker_female_a",
 					"broker_male_a",
 					"cryptic_a",
+					"dauntless_a",
 				},
 			},
 		},
@@ -19600,6 +20031,7 @@ return function ()
 					"broker_female_c",
 					"broker_male_c",
 					"cryptic_d",
+					"dauntless_d",
 				},
 			},
 			{
@@ -19680,6 +20112,7 @@ return function ()
 					"broker_female_c",
 					"broker_male_c",
 					"cryptic_d",
+					"dauntless_d",
 				},
 			},
 		},

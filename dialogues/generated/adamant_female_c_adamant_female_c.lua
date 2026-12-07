@@ -397,6 +397,226 @@ local adamant_female_c_adamant_female_c = {
 		},
 		randomize_indexes = {},
 	},
+	adamant_female_c_ogryn_bonding_conversation_31_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_31_a_01",
+		},
+		sound_events_duration = {
+			[1] = 3.708063,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_31_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_31_c_01",
+		},
+		sound_events_duration = {
+			[1] = 2.773635,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_32_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_32_a_01",
+		},
+		sound_events_duration = {
+			[1] = 4.695229,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_32_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_32_c_01",
+		},
+		sound_events_duration = {
+			[1] = 4.671021,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_33_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_33_a_01",
+		},
+		sound_events_duration = {
+			[1] = 2.451698,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_33_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_33_c_01",
+		},
+		sound_events_duration = {
+			[1] = 2.444969,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_34_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_34_a_01",
+		},
+		sound_events_duration = {
+			[1] = 6.324135,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_34_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_34_c_01",
+		},
+		sound_events_duration = {
+			[1] = 3.26351,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_35_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_35_a_01",
+		},
+		sound_events_duration = {
+			[1] = 3.241208,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_35_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_35_c_01",
+		},
+		sound_events_duration = {
+			[1] = 1.966,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_36_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_36_b_01",
+		},
+		sound_events_duration = {
+			[1] = 3.301875,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_36_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_36_d_01",
+		},
+		sound_events_duration = {
+			[1] = 2.486656,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_37_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_37_b_01",
+		},
+		sound_events_duration = {
+			[1] = 4.234479,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_37_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_37_d_01",
+		},
+		sound_events_duration = {
+			[1] = 4.673229,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_38_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_38_b_01",
+		},
+		sound_events_duration = {
+			[1] = 2.614885,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_38_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_38_d_01",
+		},
+		sound_events_duration = {
+			[1] = 1.874906,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_39_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_39_b_01",
+		},
+		sound_events_duration = {
+			[1] = 2.978385,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_39_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_39_d_01",
+		},
+		sound_events_duration = {
+			[1] = 3.464385,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_40_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_40_b_01",
+		},
+		sound_events_duration = {
+			[1] = 4.060219,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_ogryn_bonding_conversation_40_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_ogryn_bonding_conversation_40_d_01",
+		},
+		sound_events_duration = {
+			[1] = 2.274281,
+		},
+		randomize_indexes = {},
+	},
 	adamant_female_c_psyker_bonding_conversation_01_b = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,
@@ -1604,6 +1824,28 @@ local adamant_female_c_adamant_female_c = {
 		},
 		sound_events_duration = {
 			[1] = 3.472198,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_veteran_bonding_conversation_16_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_veteran_bonding_conversation_16_b_01",
+		},
+		sound_events_duration = {
+			[1] = 3.350333,
+		},
+		randomize_indexes = {},
+	},
+	adamant_female_c_veteran_bonding_conversation_16_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_female_c__adamant_female_c_veteran_bonding_conversation_16_d_01",
+		},
+		sound_events_duration = {
+			[1] = 3.775885,
 		},
 		randomize_indexes = {},
 	},

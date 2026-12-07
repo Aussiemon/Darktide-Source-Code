@@ -1728,6 +1728,72 @@ local psyker_female_a_psyker_female_a = {
 		},
 		randomize_indexes = {},
 	},
+	pimlico_bonding_conversation_accident_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_female_a__pimlico_bonding_conversation_accident_a_01",
+		},
+		sound_events_duration = {
+			[1] = 4.350333,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_accident_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_female_a__pimlico_bonding_conversation_accident_c_01",
+		},
+		sound_events_duration = {
+			[1] = 4.690542,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_accident_e = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_female_a__pimlico_bonding_conversation_accident_e_01",
+		},
+		sound_events_duration = {
+			[1] = 7.413667,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_angel_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_female_a__pimlico_bonding_conversation_angel_a_01",
+		},
+		sound_events_duration = {
+			[1] = 4.950771,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_angel_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_female_a__pimlico_bonding_conversation_angel_c_01",
+		},
+		sound_events_duration = {
+			[1] = 5.54975,
+		},
+		randomize_indexes = {},
+	},
+	pimlico_bonding_conversation_angel_e = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_psyker_female_a__pimlico_bonding_conversation_angel_e_01",
+		},
+		sound_events_duration = {
+			[1] = 6.560417,
+		},
+		randomize_indexes = {},
+	},
 	pimlico_bonding_conversation_daviot_clandestium_02_a = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,

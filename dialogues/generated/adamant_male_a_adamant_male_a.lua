@@ -551,6 +551,28 @@ local adamant_male_a_adamant_male_a = {
 		},
 		randomize_indexes = {},
 	},
+	adamant_male_a_ogryn_bonding_conversation_35_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_male_a_ogryn_bonding_conversation_35_a_01",
+		},
+		sound_events_duration = {
+			[1] = 5.103583,
+		},
+		randomize_indexes = {},
+	},
+	adamant_male_a_ogryn_bonding_conversation_35_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_male_a_ogryn_bonding_conversation_35_c_01",
+		},
+		sound_events_duration = {
+			[1] = 4.189125,
+		},
+		randomize_indexes = {},
+	},
 	adamant_male_a_ogryn_bonding_conversation_36_b = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,
@@ -595,6 +617,28 @@ local adamant_male_a_adamant_male_a = {
 		},
 		randomize_indexes = {},
 	},
+	adamant_male_a_ogryn_bonding_conversation_38_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_male_a_ogryn_bonding_conversation_38_b_01",
+		},
+		sound_events_duration = {
+			[1] = 2.42399,
+		},
+		randomize_indexes = {},
+	},
+	adamant_male_a_ogryn_bonding_conversation_38_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_male_a_ogryn_bonding_conversation_38_d_01",
+		},
+		sound_events_duration = {
+			[1] = 2.584021,
+		},
+		randomize_indexes = {},
+	},
 	adamant_male_a_ogryn_bonding_conversation_39_b = {
 		randomize_indexes_n = 0,
 		sound_events_n = 1,
@@ -614,6 +658,28 @@ local adamant_male_a_adamant_male_a = {
 		},
 		sound_events_duration = {
 			[1] = 3.378563,
+		},
+		randomize_indexes = {},
+	},
+	adamant_male_a_ogryn_bonding_conversation_40_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_male_a_ogryn_bonding_conversation_40_b_01",
+		},
+		sound_events_duration = {
+			[1] = 4.144448,
+		},
+		randomize_indexes = {},
+	},
+	adamant_male_a_ogryn_bonding_conversation_40_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_male_a_ogryn_bonding_conversation_40_d_01",
+		},
+		sound_events_duration = {
+			[1] = 1.961521,
 		},
 		randomize_indexes = {},
 	},
@@ -1318,6 +1384,28 @@ local adamant_male_a_adamant_male_a = {
 		},
 		sound_events_duration = {
 			[1] = 1.648885,
+		},
+		randomize_indexes = {},
+	},
+	adamant_male_a_psyker_bonding_conversation_38_b = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_male_a_psyker_bonding_conversation_38_b_01",
+		},
+		sound_events_duration = {
+			[1] = 5.359896,
+		},
+		randomize_indexes = {},
+	},
+	adamant_male_a_psyker_bonding_conversation_38_d = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_male_a_psyker_bonding_conversation_38_d_01",
+		},
+		sound_events_duration = {
+			[1] = 2.445552,
 		},
 		randomize_indexes = {},
 	},
@@ -4189,6 +4277,138 @@ local adamant_male_a_adamant_male_a = {
 		},
 		sound_events_duration = {
 			[1] = 5.842531,
+		},
+		randomize_indexes = {},
+	},
+	adamant_to_adamant_bonding_bolt_on_01_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_to_adamant_bonding_bolt_on_01_a_01",
+		},
+		sound_events_duration = {
+			[1] = 5.65024,
+		},
+		randomize_indexes = {},
+	},
+	adamant_to_adamant_bonding_bolt_on_01_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_to_adamant_bonding_bolt_on_01_c_01",
+		},
+		sound_events_duration = {
+			[1] = 5.599979,
+		},
+		randomize_indexes = {},
+	},
+	adamant_to_adamant_bonding_bolt_on_02_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_to_adamant_bonding_bolt_on_02_a_01",
+		},
+		sound_events_duration = {
+			[1] = 2.628156,
+		},
+		randomize_indexes = {},
+	},
+	adamant_to_adamant_bonding_bolt_on_02_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_to_adamant_bonding_bolt_on_02_c_01",
+		},
+		sound_events_duration = {
+			[1] = 5.285125,
+		},
+		randomize_indexes = {},
+	},
+	adamant_to_adamant_bonding_bolt_on_02_e = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_to_adamant_bonding_bolt_on_02_e_01",
+		},
+		sound_events_duration = {
+			[1] = 2.414646,
+		},
+		randomize_indexes = {},
+	},
+	adamant_to_adamant_bonding_bolt_on_03_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_to_adamant_bonding_bolt_on_03_a_01",
+		},
+		sound_events_duration = {
+			[1] = 3.339792,
+		},
+		randomize_indexes = {},
+	},
+	adamant_to_adamant_bonding_bolt_on_03_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_to_adamant_bonding_bolt_on_03_c_01",
+		},
+		sound_events_duration = {
+			[1] = 5.855031,
+		},
+		randomize_indexes = {},
+	},
+	adamant_to_adamant_bonding_bolt_on_04_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_to_adamant_bonding_bolt_on_04_a_01",
+		},
+		sound_events_duration = {
+			[1] = 5.624781,
+		},
+		randomize_indexes = {},
+	},
+	adamant_to_adamant_bonding_bolt_on_04_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_to_adamant_bonding_bolt_on_04_c_01",
+		},
+		sound_events_duration = {
+			[1] = 6.409427,
+		},
+		randomize_indexes = {},
+	},
+	adamant_to_adamant_bonding_bolt_on_05_a = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_to_adamant_bonding_bolt_on_05_a_01",
+		},
+		sound_events_duration = {
+			[1] = 1.580146,
+		},
+		randomize_indexes = {},
+	},
+	adamant_to_adamant_bonding_bolt_on_05_c = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_to_adamant_bonding_bolt_on_05_c_01",
+		},
+		sound_events_duration = {
+			[1] = 2.098885,
+		},
+		randomize_indexes = {},
+	},
+	adamant_to_adamant_bonding_bolt_on_05_e = {
+		randomize_indexes_n = 0,
+		sound_events_n = 1,
+		sound_events = {
+			[1] = "loc_adamant_male_a__adamant_to_adamant_bonding_bolt_on_05_e_01",
+		},
+		sound_events_duration = {
+			[1] = 5.292729,
 		},
 		randomize_indexes = {},
 	},

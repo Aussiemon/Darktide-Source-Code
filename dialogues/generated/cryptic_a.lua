@@ -61,6 +61,10 @@ return function ()
 					"zealot_female_c",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -143,6 +147,10 @@ return function ()
 					"zealot_female_c",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -218,6 +226,10 @@ return function ()
 					"psyker_male_c",
 					"veteran_female_c",
 					"veteran_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -302,6 +314,10 @@ return function ()
 					"psyker_male_c",
 					"veteran_female_c",
 					"veteran_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -374,6 +390,10 @@ return function ()
 					"veteran_male_c",
 					"zealot_female_a",
 					"zealot_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -455,6 +475,10 @@ return function ()
 					"veteran_male_c",
 					"zealot_female_a",
 					"zealot_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -530,6 +554,10 @@ return function ()
 					"zealot_male_a",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -614,6 +642,10 @@ return function ()
 					"zealot_male_a",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -688,6 +720,10 @@ return function ()
 					"psyker_male_c",
 					"veteran_female_a",
 					"veteran_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -771,6 +807,10 @@ return function ()
 					"psyker_male_c",
 					"veteran_female_a",
 					"veteran_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -844,6 +884,10 @@ return function ()
 					"veteran_male_c",
 					"zealot_female_a",
 					"zealot_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -926,6 +970,10 @@ return function ()
 					"veteran_male_c",
 					"zealot_female_a",
 					"zealot_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -999,6 +1047,10 @@ return function ()
 					"zealot_female_c",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -1081,6 +1133,10 @@ return function ()
 					"zealot_female_c",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -1152,6 +1208,10 @@ return function ()
 					"ogryn_c",
 					"psyker_female_a",
 					"psyker_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -1232,6 +1292,10 @@ return function ()
 					"ogryn_c",
 					"psyker_female_a",
 					"psyker_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -1302,6 +1366,10 @@ return function ()
 					"psyker_male_a",
 					"veteran_female_c",
 					"veteran_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -1381,6 +1449,10 @@ return function ()
 					"psyker_male_a",
 					"veteran_female_c",
 					"veteran_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -1461,6 +1533,10 @@ return function ()
 					"psyker_male_c",
 					"veteran_female_b",
 					"veteran_male_b",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -1550,6 +1626,10 @@ return function ()
 					"psyker_male_c",
 					"veteran_female_b",
 					"veteran_male_b",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -1626,6 +1706,10 @@ return function ()
 					"psyker_male_c",
 					"zealot_female_a",
 					"zealot_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -1711,6 +1795,10 @@ return function ()
 					"psyker_male_c",
 					"zealot_female_a",
 					"zealot_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -1784,6 +1872,10 @@ return function ()
 					"zealot_male_a",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -1866,6 +1958,10 @@ return function ()
 					"zealot_male_a",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -1934,6 +2030,10 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_a",
 					"veteran_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -2011,6 +2111,10 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_a",
 					"veteran_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -2083,6 +2187,10 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_b",
 					"veteran_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -2164,6 +2272,10 @@ return function ()
 					"veteran_female_c",
 					"veteran_male_b",
 					"veteran_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -2237,6 +2349,10 @@ return function ()
 					"psyker_male_a",
 					"zealot_female_a",
 					"zealot_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -2319,6 +2435,10 @@ return function ()
 					"psyker_male_a",
 					"zealot_female_a",
 					"zealot_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -2393,6 +2513,10 @@ return function ()
 					"zealot_female_c",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -2476,6 +2600,10 @@ return function ()
 					"zealot_female_c",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -2548,6 +2676,10 @@ return function ()
 					"zealot_female_c",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -2625,10 +2757,16 @@ return function ()
 					"ogryn_d",
 					"veteran_female_a",
 					"veteran_male_a",
+					"veteran_female_b",
+					"veteran_male_b",
 					"zealot_female_b",
 					"zealot_female_c",
 					"zealot_male_b",
 					"zealot_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -2708,6 +2846,10 @@ return function ()
 					"psyker_male_c",
 					"veteran_female_b",
 					"veteran_male_b",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -2794,8 +2936,10 @@ return function ()
 					"psyker_female_c",
 					"psyker_male_b",
 					"psyker_male_c",
-					"veteran_female_b",
-					"veteran_male_b",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -2865,6 +3009,10 @@ return function ()
 					"psyker_male_a",
 					"veteran_female_a",
 					"veteran_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -2943,6 +3091,10 @@ return function ()
 					"psyker_male_a",
 					"veteran_female_a",
 					"veteran_male_a",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -3010,6 +3162,10 @@ return function ()
 					"adamant_female_c",
 					"adamant_male_b",
 					"adamant_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 			{
@@ -3086,6 +3242,10 @@ return function ()
 					"adamant_female_c",
 					"adamant_male_b",
 					"adamant_male_c",
+					"dauntless_a",
+					"dauntless_b",
+					"dauntless_c",
+					"dauntless_d",
 				},
 			},
 		},
@@ -4509,6 +4669,1428 @@ return function ()
 			{
 				"user_memory",
 				"cryptic_a_adamant_bonding_conversation_06_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_07_a",
+		response = "cryptic_a_adamant_bonding_conversation_07_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"short_story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				90,
+			},
+			{
+				"global_context",
+				"is_decaying_tension",
+				OP.EQ,
+				"true",
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"adamant_female_a",
+				},
+			},
+			{
+				"faction_memory",
+				"cryptic_a_adamant_bonding_conversation_07_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				100,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_07_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"cryptic_a_adamant_bonding_conversation_07_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMESET,
+				"0",
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_07_b",
+		response = "cryptic_a_adamant_bonding_conversation_07_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_07_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"adamant_female_a",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_07_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_07_c",
+		response = "cryptic_a_adamant_bonding_conversation_07_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_07_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_07_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_07_d",
+		response = "cryptic_a_adamant_bonding_conversation_07_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_07_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"adamant_female_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_07_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_08_a",
+		response = "cryptic_a_adamant_bonding_conversation_08_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"short_story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				90,
+			},
+			{
+				"global_context",
+				"is_decaying_tension",
+				OP.EQ,
+				"true",
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"adamant_female_a",
+				},
+			},
+			{
+				"faction_memory",
+				"cryptic_a_adamant_bonding_conversation_08_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				100,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_08_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"cryptic_a_adamant_bonding_conversation_08_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMESET,
+				"0",
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_08_b",
+		response = "cryptic_a_adamant_bonding_conversation_08_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_08_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"adamant_female_a",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_08_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_08_c",
+		response = "cryptic_a_adamant_bonding_conversation_08_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_08_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_08_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_08_d",
+		response = "cryptic_a_adamant_bonding_conversation_08_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_08_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"adamant_female_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_08_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_09_a",
+		response = "cryptic_a_adamant_bonding_conversation_09_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"short_story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				90,
+			},
+			{
+				"global_context",
+				"is_decaying_tension",
+				OP.EQ,
+				"true",
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"adamant_female_a",
+				},
+			},
+			{
+				"faction_memory",
+				"cryptic_a_adamant_bonding_conversation_09_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				100,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_09_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"cryptic_a_adamant_bonding_conversation_09_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMESET,
+				"0",
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_09_b",
+		response = "cryptic_a_adamant_bonding_conversation_09_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_09_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"adamant_female_a",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_09_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_09_c",
+		response = "cryptic_a_adamant_bonding_conversation_09_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_09_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_09_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_09_d",
+		response = "cryptic_a_adamant_bonding_conversation_09_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_09_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"adamant_female_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_09_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_10_a",
+		response = "cryptic_a_adamant_bonding_conversation_10_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"short_story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				90,
+			},
+			{
+				"global_context",
+				"is_decaying_tension",
+				OP.EQ,
+				"true",
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"adamant_female_a",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"faction_memory",
+				"cryptic_a_adamant_bonding_conversation_10_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				100,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_10_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"cryptic_a_adamant_bonding_conversation_10_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMESET,
+				"0",
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_10_b",
+		response = "cryptic_a_adamant_bonding_conversation_10_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_10_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_10_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_10_c",
+		response = "cryptic_a_adamant_bonding_conversation_10_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_10_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"adamant_female_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_10_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_10_d",
+		response = "cryptic_a_adamant_bonding_conversation_10_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_10_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_10_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_11_a",
+		response = "cryptic_a_adamant_bonding_conversation_11_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"short_story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				90,
+			},
+			{
+				"global_context",
+				"is_decaying_tension",
+				OP.EQ,
+				"true",
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"adamant_female_a",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"faction_memory",
+				"cryptic_a_adamant_bonding_conversation_11_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				100,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_11_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"cryptic_a_adamant_bonding_conversation_11_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMESET,
+				"0",
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_11_b",
+		response = "cryptic_a_adamant_bonding_conversation_11_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_11_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_11_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_11_c",
+		response = "cryptic_a_adamant_bonding_conversation_11_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_11_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"adamant_female_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_11_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_11_d",
+		response = "cryptic_a_adamant_bonding_conversation_11_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_11_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_11_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_12_a",
+		response = "cryptic_a_adamant_bonding_conversation_12_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"short_story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				90,
+			},
+			{
+				"global_context",
+				"is_decaying_tension",
+				OP.EQ,
+				"true",
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"adamant_female_a",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"faction_memory",
+				"cryptic_a_adamant_bonding_conversation_12_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				100,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_12_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"cryptic_a_adamant_bonding_conversation_12_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMESET,
+				"0",
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_12_b",
+		response = "cryptic_a_adamant_bonding_conversation_12_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_12_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_12_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_12_c",
+		response = "cryptic_a_adamant_bonding_conversation_12_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_12_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"adamant_female_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_12_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_adamant_bonding_conversation_12_d",
+		response = "cryptic_a_adamant_bonding_conversation_12_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_adamant_bonding_conversation_12_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_adamant_bonding_conversation_12_b_user",
 				OP.EQ,
 				1,
 			},
@@ -36633,6 +38215,1477 @@ return function ()
 			{
 				"user_memory",
 				"cryptic_a_veteran_bonding_conversation_18_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_19_a",
+		response = "cryptic_a_veteran_bonding_conversation_19_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"short_story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				90,
+			},
+			{
+				"global_context",
+				"is_decaying_tension",
+				OP.EQ,
+				"true",
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"veteran_female_b",
+				},
+			},
+			{
+				"faction_memory",
+				"cryptic_a_veteran_bonding_conversation_19_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				100,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_19_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"cryptic_a_veteran_bonding_conversation_19_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMESET,
+				"0",
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_19_b",
+		response = "cryptic_a_veteran_bonding_conversation_19_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_19_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"veteran_female_b",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_19_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_19_c",
+		response = "cryptic_a_veteran_bonding_conversation_19_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_19_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_19_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_19_d",
+		response = "cryptic_a_veteran_bonding_conversation_19_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_19_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"veteran_female_b",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_19_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_20_a",
+		response = "cryptic_a_veteran_bonding_conversation_20_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"short_story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				90,
+			},
+			{
+				"global_context",
+				"is_decaying_tension",
+				OP.EQ,
+				"true",
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"veteran_female_b",
+				},
+			},
+			{
+				"faction_memory",
+				"cryptic_a_veteran_bonding_conversation_20_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				100,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_20_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"cryptic_a_veteran_bonding_conversation_20_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMESET,
+				"0",
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_20_b",
+		response = "cryptic_a_veteran_bonding_conversation_20_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_20_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"veteran_female_b",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_20_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_20_c",
+		response = "cryptic_a_veteran_bonding_conversation_20_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_20_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_20_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_20_d",
+		response = "cryptic_a_veteran_bonding_conversation_20_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_20_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"veteran_female_b",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_20_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_21_a",
+		response = "cryptic_a_veteran_bonding_conversation_21_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"short_story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				90,
+			},
+			{
+				"global_context",
+				"is_decaying_tension",
+				OP.EQ,
+				"true",
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"veteran_female_b",
+				},
+			},
+			{
+				"faction_memory",
+				"cryptic_a_veteran_bonding_conversation_21_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				100,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_21_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"cryptic_a_veteran_bonding_conversation_21_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMESET,
+				"0",
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_21_b",
+		response = "cryptic_a_veteran_bonding_conversation_21_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_21_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"veteran_female_b",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_21_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_21_c",
+		response = "cryptic_a_veteran_bonding_conversation_21_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_21_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_21_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_21_d",
+		response = "cryptic_a_veteran_bonding_conversation_21_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_21_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"veteran_female_b",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_21_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_22_a",
+		response = "cryptic_a_veteran_bonding_conversation_22_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"team_threat_level",
+				OP.SET_INCLUDES,
+				args = {
+					"low",
+				},
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"veteran_female_b",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"faction_memory",
+				"cryptic_a_veteran_bonding_conversation_22_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				220,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_22_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"cryptic_a_veteran_bonding_conversation_22_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMESET,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_22_b",
+		response = "cryptic_a_veteran_bonding_conversation_22_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_22_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_22_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_22_c",
+		response = "cryptic_a_veteran_bonding_conversation_22_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_22_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"veteran_female_b",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_22_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_22_d",
+		response = "cryptic_a_veteran_bonding_conversation_22_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_22_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_22_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_22_e",
+		response = "cryptic_a_veteran_bonding_conversation_22_e",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_22_d",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"veteran_female_b",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_22_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_23_a",
+		response = "cryptic_a_veteran_bonding_conversation_23_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"team_threat_level",
+				OP.SET_INCLUDES,
+				args = {
+					"low",
+				},
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"veteran_female_b",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"faction_memory",
+				"cryptic_a_veteran_bonding_conversation_23_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				220,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_23_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"cryptic_a_veteran_bonding_conversation_23_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMESET,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_23_b",
+		response = "cryptic_a_veteran_bonding_conversation_23_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_23_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_23_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_23_c",
+		response = "cryptic_a_veteran_bonding_conversation_23_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_23_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"veteran_female_b",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_23_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_23_d",
+		response = "cryptic_a_veteran_bonding_conversation_23_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_23_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_23_b_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "disabled",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_24_a",
+		response = "cryptic_a_veteran_bonding_conversation_24_a",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"story_talk",
+			},
+			{
+				"user_context",
+				"friends_close",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"enemies_close",
+				OP.LT,
+				1,
+			},
+			{
+				"global_context",
+				"team_threat_level",
+				OP.SET_INCLUDES,
+				args = {
+					"low",
+				},
+			},
+			{
+				"global_context",
+				"level_time",
+				OP.GT,
+				0,
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"veteran_female_b",
+				},
+			},
+			{
+				"global_context",
+				"player_voice_profiles",
+				OP.SET_INTERSECTS,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"faction_memory",
+				"cryptic_a_veteran_bonding_conversation_24_a",
+				OP.EQ,
+				0,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				220,
+			},
+			{
+				"faction_memory",
+				"time_since_last_short_conversation",
+				OP.TIMEDIFF,
+				OP.GT,
+				20,
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_24_a_user",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"cryptic_a_veteran_bonding_conversation_24_a",
+				OP.ADD,
+				1,
+			},
+			{
+				"faction_memory",
+				"time_since_last_conversation",
+				OP.TIMESET,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_24_b",
+		response = "cryptic_a_veteran_bonding_conversation_24_b",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_24_a",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+		},
+		on_done = {
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_24_b_user",
+				OP.ADD,
+				1,
+			},
+		},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_24_c",
+		response = "cryptic_a_veteran_bonding_conversation_24_c",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_24_b",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"veteran_female_b",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_24_a_user",
+				OP.EQ,
+				1,
+			},
+		},
+		on_done = {},
+		heard_speak_routing = {
+			target = "players",
+		},
+		on_pre_rule_execution = {
+			delay_vo = {
+				duration = 0.2,
+			},
+		},
+	})
+	define_rule({
+		category = "conversations_prio_1",
+		database = "cryptic_a",
+		name = "cryptic_a_veteran_bonding_conversation_24_d",
+		response = "cryptic_a_veteran_bonding_conversation_24_d",
+		wwise_route = 0,
+		criterias = {
+			{
+				"query_context",
+				"concept",
+				OP.EQ,
+				"heard_speak",
+			},
+			{
+				"query_context",
+				"dialogue_name",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a_veteran_bonding_conversation_24_c",
+				},
+			},
+			{
+				"user_context",
+				"voice_template",
+				OP.SET_INCLUDES,
+				args = {
+					"cryptic_a",
+				},
+			},
+			{
+				"user_memory",
+				"cryptic_a_veteran_bonding_conversation_24_b_user",
 				OP.EQ,
 				1,
 			},
