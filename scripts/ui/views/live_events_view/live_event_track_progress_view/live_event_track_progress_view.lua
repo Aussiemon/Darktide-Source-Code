@@ -763,8 +763,9 @@ LiveEventTrackProgressView._update_entry_progress = function (self, stat_value)
 	local progress_widget = self._entry_widgets.progress
 	local data_entry = self._selected_data_entry
 	local stat_required = data_entry and data_entry.stat_required
+	local hide_progress = data_entry and data_entry.idx and data_entry.first_locked_idx and data_entry.idx > data_entry.first_locked_idx
 
-	if not stat_required then
+	if not stat_required or hide_progress then
 		progress_widget.content.visible = false
 
 		return

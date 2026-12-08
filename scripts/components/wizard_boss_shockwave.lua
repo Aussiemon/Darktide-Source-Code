@@ -355,17 +355,17 @@ WizardBossShockwave.render_target = function (self)
 end
 
 WizardBossShockwave._destroy_render_target = function (self)
+	if self._material_instance then
+		Material.set_resource(self._material_instance, "source", nil)
+
+		self._material_instance = nil
+	end
+
 	if self._effect_id and self._effect_world then
 		World.destroy_particles(self._effect_world, self._effect_id)
 
 		self._effect_id = nil
 		self._effect_world = nil
-	end
-
-	if self._material_instance then
-		Material.set_resource(self._material_instance, "source", nil)
-
-		self._material_instance = nil
 	end
 
 	if self._ui_world and self._gui then

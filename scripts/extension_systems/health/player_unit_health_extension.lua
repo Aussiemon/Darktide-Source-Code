@@ -303,10 +303,12 @@ PlayerUnitHealthExtension.add_damage = function (self, damage_amount, permanent_
 	return actual_damage_dealt
 end
 
-PlayerUnitHealthExtension.add_heal = function (self, heal_amount, heal_type)
+PlayerUnitHealthExtension.add_heal = function (self, heal_amount, heal_type, clamp_to_current_wound)
+	local buff_extension = self._buff_extension
+	local max_health = self:wound_max_health()
+	local max_wounds = self:max_wounds()
 	local damage_taken = self:damage_taken()
 	local permanent_damage_taken = self:permanent_damage_taken()
-	local buff_extension = self._buff_extension
 	local actual_heal_amount
 	local has_prevent_healing_keyword = buff_extension:has_keyword(buff_keywords.prevent_all_healing)
 
@@ -323,8 +325,23 @@ PlayerUnitHealthExtension.add_heal = function (self, heal_amount, heal_type)
 			return 0
 		end
 
-		actual_heal_amount = math.min(permanent_damage_taken, heal_amount)
-		new_permanent_damage = permanent_damage_taken - actual_heal_amount
+		if clamp_to_current_wound then
+			local current_wounds = self:num_wounds()
+			local fixed_permanent_damage_taken
+
+			if current_wounds == max_wounds then
+				fixed_permanent_damage_taken = math.floor(max_health * (1 - current_wounds / max_wounds))
+			else
+				fixed_permanent_damage_taken = math.floor(max_health * (1 - current_wounds / max_wounds) + 1)
+			end
+
+			new_permanent_damage = math.max(0, fixed_permanent_damage_taken, permanent_damage_taken - heal_amount)
+			actual_heal_amount = permanent_damage_taken - new_permanent_damage
+		else
+			actual_heal_amount = math.min(permanent_damage_taken, heal_amount)
+			new_permanent_damage = permanent_damage_taken - actual_heal_amount
+		end
+
 		new_damage = damage_taken
 	else
 		local has_prevent_healing_health_keyword = buff_extension:has_keyword(buff_keywords.prevent_healing_health)
@@ -342,6 +359,20 @@ PlayerUnitHealthExtension.add_heal = function (self, heal_amount, heal_type)
 		local clamped_heal = math.min(damage_taken, heal_amount)
 
 		new_damage = math.max(damage_taken - clamped_heal, permanent_damage_taken)
+
+		if clamp_to_current_wound then
+			local fixed_damage_taken
+			local current_wounds = Health.calculate_num_segments(damage_taken, max_health, max_wounds)
+
+			if current_wounds == max_wounds then
+				fixed_damage_taken = math.floor(max_health * (1 - current_wounds / max_wounds))
+			else
+				fixed_damage_taken = math.floor(max_health * (1 - current_wounds / max_wounds) + 1)
+			end
+
+			new_damage = math.max(new_damage, fixed_damage_taken)
+		end
+
 		actual_heal_amount = damage_taken - new_damage
 	end
 
@@ -377,6 +408,41 @@ PlayerUnitHealthExtension.reduce_permanent_damage = function (self, amount)
 	local new_permanent_damage = math.max(fixed_permanent_damage, permanent_damage_taken - amount)
 
 	self:_set_permanent_damage(new_permanent_damage)
+end
+
+PlayerUnitHealthExtension.can_heal_some_amount = function (self, heal_amount, heal_type, clamp_to_current_wound)
+	local max_health = self:wound_max_health()
+	local max_wounds = self:max_wounds()
+	local damage_taken = self:damage_taken()
+	local permanent_damage_taken = self:permanent_damage_taken()
+	local is_permanent_heal_type = not not DamageSettings.permanent_heal_types[heal_type]
+
+	if not is_permanent_heal_type then
+		if damage_taken <= 0 or damage_taken <= permanent_damage_taken then
+			return false
+		elseif not clamp_to_current_wound then
+			return true
+		end
+	elseif is_permanent_heal_type then
+		if permanent_damage_taken <= 0 then
+			return false
+		elseif not clamp_to_current_wound then
+			return true
+		end
+	end
+
+	local fixed_damage_taken
+	local current_wounds = is_permanent_heal_type and self:num_wounds() or Health.calculate_num_segments(damage_taken, max_health, max_wounds)
+
+	if current_wounds == max_wounds then
+		fixed_damage_taken = math.floor(max_health * (1 - current_wounds / max_wounds))
+	else
+		fixed_damage_taken = math.floor(max_health * (1 - current_wounds / max_wounds) + 1)
+	end
+
+	local target_damage_taken = is_permanent_heal_type and permanent_damage_taken or damage_taken
+
+	return fixed_damage_taken < target_damage_taken
 end
 
 PlayerUnitHealthExtension.on_player_unit_spawn = function (self, spawn_health_percentage)

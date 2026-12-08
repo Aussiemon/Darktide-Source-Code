@@ -27,8 +27,11 @@ local BEAM_UNIT_X_Z_END_VARIATION = 0.9
 local BEAM_MUZZLE_Y_Z = 0.5
 local BEAM_MUZZLE_X = 0.5
 local IMPACT_TYPES = table.enum("minion", "surface")
+local BEAM_SPAWN_OFFSET = 0.15
 local BEAM_UNIT_NAME_1P = "content/fx/meshes/weapons/meltagun_beam_core_1p"
 local BEAM_UNIT_NAME_3P = "content/fx/meshes/weapons/meltagun_beam_core"
+local BEAM_MUZZLE_UNIT_NAME_1P = "content/fx/meshes/weapons/meltagun_muzzle_1p"
+local BEAM_MUZZLE_UNIT_NAME_3P = "content/fx/meshes/weapons/meltagun_muzzle"
 local BEAM_LENGTH_MATERIAL_VARIABLE_NAME = "beam_length"
 local MAX_BEAM_LENGTH_MATERIAL_VARIABLE_NAME = "max_length"
 local BEAM_HIT_DISTANCE_PARTICLE_VARIABLE_NAME = "hit_distance"
@@ -422,7 +425,7 @@ MeltagunBeamEffects._update_beam_effects = function (self, dt, t, time_in_action
 
 	if beam_unit then
 		local scale_lerp_y_t = math.clamp01(time_in_action / BEAM_Y_GROWTH_DURATION)
-		local scale_y = math.lerp(0, length, math.easeOutCubic(scale_lerp_y_t))
+		local scale_y = math.lerp(0, length - BEAM_SPAWN_OFFSET, math.easeOutCubic(scale_lerp_y_t))
 		local extra_x_z_scale = 1
 		local end_t = self._weapon_action_component.end_t
 		local start_t = math.max(0, (end_t or 0) - POST_FIRE_SCALE_TIMING_OFFSET)
@@ -446,6 +449,9 @@ MeltagunBeamEffects._update_beam_effects = function (self, dt, t, time_in_action
 		scale_x_z = scale_x_z * extra_x_z_scale
 
 		local rotation_to_use = Quaternion.lerp(muzzle_rotation, rotation, closeness_fraction)
+
+		beam_spawner_position = beam_spawner_position + Quaternion.forward(rotation_to_use) * BEAM_SPAWN_OFFSET
+
 		local pose = Matrix4x4.from_quaternion_position_scale(rotation_to_use, beam_spawner_position, Vector3(scale_x_z, scale_y, scale_x_z))
 
 		Unit.set_local_pose(beam_unit, 1, pose)
@@ -491,12 +497,47 @@ MeltagunBeamEffects._update_beam_effects = function (self, dt, t, time_in_action
 
 		local rotation_to_use = Quaternion.lerp(muzzle_rotation, rotation, closeness_fraction)
 
-		World.move_particles(world, beam_effect_id, beam_spawner_position, rotation_to_use)
+		World.move_particles(world, beam_effect_id, muzzle_spawner_position, rotation_to_use)
 
 		local opacity_lerp_t = math.clamp01(time_in_action / BEAM_OPACITY_FADE_IN_TIME)
 		local opacity = math.lerp(BEAM_OPACITY_MIN, BEAM_OPACITY_MAX, math.ease_in_sine(opacity_lerp_t))
 
 		World.set_particles_material_scalar(world, beam_effect_id, BEAM_OPACITY_CLOUD_NAME, BEAM_OPACITY_MATERIAL_VARIABLE_NAME, opacity)
+	end
+
+	local beam_muzzle_unit = self._beam_muzzle_unit
+
+	if not beam_muzzle_unit and beam_has_space_to_show then
+		beam_muzzle_unit = World.spawn_unit_ex(world, in_first_person and BEAM_MUZZLE_UNIT_NAME_1P or BEAM_MUZZLE_UNIT_NAME_3P, nil, spawn_pos)
+
+		Unit.set_shader_pass_flag_for_meshes_in_unit_and_childs(beam_muzzle_unit, "custom_fov", in_first_person)
+
+		self._beam_muzzle_unit = beam_muzzle_unit
+	elseif beam_muzzle_unit and not beam_has_space_to_show then
+		self:_destroy_beam_muzzle_unit()
+
+		beam_muzzle_unit = nil
+	end
+
+	local BEAM_MUZZLE_Y_SCALE = 1.3
+	local BEAM_MUZZLE_X_Z_SCALE = 1.15
+	local BEAM_MUZZLE_Y_GROWTH_DURATION = 0.15
+	local BEAM_MUZZLE_X_Z_GROWTH_DURATION = 0.15
+
+	if beam_muzzle_unit then
+		local scale_lerp_y_t = math.clamp01(time_in_action / BEAM_MUZZLE_Y_GROWTH_DURATION)
+		local scale_lerp_x_z_t = math.clamp01(time_in_action / BEAM_MUZZLE_X_Z_GROWTH_DURATION)
+		local scale_y = math.lerp(0, BEAM_MUZZLE_Y_SCALE, math.ease_out_exp(scale_lerp_y_t))
+		local scale_x_z = math.lerp(0, BEAM_MUZZLE_X_Z_SCALE, math.ease_out_back(scale_lerp_x_z_t))
+		local rotation_to_use = Quaternion.lerp(muzzle_rotation, rotation, closeness_fraction)
+		local pose = Matrix4x4.from_quaternion_position_scale(rotation_to_use, muzzle_spawner_position, Vector3(scale_x_z, scale_y, scale_x_z))
+
+		Unit.set_local_pose(beam_muzzle_unit, 1, pose)
+		World.update_unit(world, beam_muzzle_unit)
+
+		if not DEDICATED_SERVER and in_first_person and not is_husk then
+			Unit.set_scalar_for_materials(beam_muzzle_unit, MUZZLE_CLOSENESS_SCALING_MATERIAL_VARIABLE_NAME, closeness_fraction, true)
+		end
 	end
 
 	_external_properties.camera_mode = self._is_in_first_person and "first_person" or "third_person"
@@ -536,18 +577,6 @@ MeltagunBeamEffects._update_beam_effects = function (self, dt, t, time_in_action
 		World.move_particles(world, beam_muzzle_effect_id, muzzle_spawner_position, rotation_to_use)
 
 		if in_first_person and not is_husk then
-			if not DEDICATED_SERVER then
-				for ii = 1, NUM_MUZZLE_CLOSENESS_SCALING_MATERIAL_VARIABLE_CLOUD_NAMES do
-					local cloud_name = MUZZLE_CLOSENESS_SCALING_MATERIAL_VARIABLE_CLOUD_NAMES[ii]
-					local beam_mesh = World.get_particles_mesh(world, beam_muzzle_effect_id, cloud_name)
-					local beam_mesh_material = beam_mesh and Mesh.material(beam_mesh, "meltagun_muzzle_base_1p")
-
-					if beam_mesh_material then
-						Material.set_scalar(beam_mesh_material, MUZZLE_CLOSENESS_SCALING_MATERIAL_VARIABLE_NAME, closeness_fraction)
-					end
-				end
-			end
-
 			local close_distance_variable_index = World.find_particles_variable(world, beam_muzzle_effect_name, CLOSE_DISTANCE_DISTANCE_PARTICLE_VARIABLE_NAME)
 
 			World.set_particles_variable(world, beam_muzzle_effect_id, close_distance_variable_index, Vector3(closeness_fraction, 0, 0))
@@ -729,6 +758,14 @@ MeltagunBeamEffects._destroy_main_beam_unit = function (self)
 	end
 end
 
+MeltagunBeamEffects._destroy_beam_muzzle_unit = function (self)
+	if self._beam_muzzle_unit then
+		World.destroy_unit(self._world, self._beam_muzzle_unit)
+
+		self._beam_muzzle_unit = nil
+	end
+end
+
 MeltagunBeamEffects._destroy_main_beam_effect = function (self)
 	if self._beam_effect_id then
 		World.destroy_particles(self._world, self._beam_effect_id)
@@ -747,6 +784,7 @@ end
 
 MeltagunBeamEffects._destroy_beam_effects = function (self)
 	self:_destroy_main_beam_unit()
+	self:_destroy_beam_muzzle_unit()
 	self:_destroy_main_beam_effect()
 	self:_destroy_muzzle_effect()
 

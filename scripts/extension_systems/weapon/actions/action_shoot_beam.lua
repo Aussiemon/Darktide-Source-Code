@@ -69,7 +69,7 @@ ActionShootBeam._do_sphere_sweeps = function (self, position, rotation, power_le
 	local rewind_ms = self:_rewind_ms(is_local_unit, player, position, direction, max_range)
 	local main_beam_hits = _sphere_sweep(physics_world, position, direction, max_range, rewind_ms, main_beam.radius)
 	local stop, stop_position, stop_normal, hit_distance
-	local num_main_beam_hits = #main_beam_hits
+	local num_main_beam_hits = main_beam_hits and #main_beam_hits or 0
 
 	if main_beam_hits and num_main_beam_hits > 0 then
 		for ii = 1, num_main_beam_hits do
@@ -99,7 +99,7 @@ ActionShootBeam._do_sphere_sweeps = function (self, position, rotation, power_le
 
 	if proximity_beam then
 		local proximity_hits = _sphere_sweep(physics_world, position, direction, hit_distance or max_range, rewind_ms, proximity_beam.radius)
-		local num_proximity_hits = #proximity_hits
+		local num_proximity_hits = proximity_hits and #proximity_hits or 0
 
 		if proximity_hits and num_proximity_hits > 0 then
 			for ii = 1, num_proximity_hits do

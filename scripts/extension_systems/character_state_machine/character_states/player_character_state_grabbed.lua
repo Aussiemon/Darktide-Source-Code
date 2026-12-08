@@ -183,6 +183,8 @@ PlayerCharacterStateGrabbed.on_exit = function (self, unit, t, next_state)
 			Managers.telemetry_events:player_exits_captivity(player, rescued_by_player, state_name, time_in_captivity)
 
 			if next_state == "catapulted" then
+				teleport_position = teleport_position or Unit.world_position(unit, 1)
+
 				local mover = Unit.mover(unit)
 				local allowed_move_distance = 1
 				local _, non_colliding_position = Mover.fits_at(mover, teleport_position, allowed_move_distance)

@@ -1,5 +1,6 @@
 ﻿-- chunkname: @scripts/extension_systems/health/player_husk_health_extension.lua
 
+local DamageSettings = require("scripts/settings/damage/damage_settings")
 local Health = require("scripts/utilities/health")
 local HealthExtensionInterface = require("scripts/extension_systems/health/health_extension_interface")
 local PlayerUnitStatus = require("scripts/utilities/attack/player_unit_status")
@@ -187,6 +188,41 @@ PlayerHuskHealthExtension.should_die = function (self)
 	end
 
 	return permanent_damage / max_health > 1 / num_wounds
+end
+
+PlayerHuskHealthExtension.can_heal_some_amount = function (self, heal_amount, heal_type, clamp_to_current_wound)
+	local max_health = self:wound_max_health()
+	local max_wounds = self:max_wounds()
+	local damage_taken = self:damage_taken()
+	local permanent_damage_taken = self:permanent_damage_taken()
+	local is_permanent_heal_type = not not DamageSettings.permanent_heal_types[heal_type]
+
+	if not is_permanent_heal_type then
+		if damage_taken <= 0 or damage_taken <= permanent_damage_taken then
+			return false
+		elseif not clamp_to_current_wound then
+			return true
+		end
+	elseif is_permanent_heal_type then
+		if permanent_damage_taken <= 0 then
+			return false
+		elseif not clamp_to_current_wound then
+			return true
+		end
+	end
+
+	local fixed_damage_taken
+	local current_wounds = is_permanent_heal_type and self:num_wounds() or Health.calculate_num_segments(damage_taken, max_health, max_wounds)
+
+	if current_wounds == max_wounds then
+		fixed_damage_taken = math.floor(max_health * (1 - current_wounds / max_wounds))
+	else
+		fixed_damage_taken = math.floor(max_health * (1 - current_wounds / max_wounds) + 1)
+	end
+
+	local target_damage_taken = is_permanent_heal_type and permanent_damage_taken or damage_taken
+
+	return fixed_damage_taken < target_damage_taken
 end
 
 PlayerHuskHealthExtension.set_unkillable = function (self, should_be_unkillable)
