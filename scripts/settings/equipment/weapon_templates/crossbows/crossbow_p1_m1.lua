@@ -292,6 +292,32 @@ weapon_template.actions = {
 			damage_type = damage_types.crossbow_p1_stake_holy,
 			damage_type_attack_stopped = damage_types.crossbow_p1_stake_stopped_holy,
 		},
+		action_condition_func = function (action_settings, condition_func_params, used_input, t, time_in_action)
+			if not condition_func_params then
+				return true
+			end
+
+			local weapon_extension = condition_func_params.weapon_extension
+			local last_shoot_action_t = weapon_extension.last_shoot_action_t
+			local next_allowed_shoot_action_t = last_shoot_action_t + 0.775
+
+			if next_allowed_shoot_action_t <= t then
+				return true
+			end
+
+			return false
+		end,
+		action_finish_func = function (reason, data, condition_func_params, t)
+			if not condition_func_params then
+				return
+			end
+
+			local weapon_extension = condition_func_params.weapon_extension
+			local weapon_action_component = condition_func_params.weapon_action_component
+			local start_t = weapon_action_component.start_t
+
+			weapon_extension.last_shoot_action_t = start_t
+		end,
 		allowed_chain_actions = {
 			wield = BaseTemplateSettings.generate_wield_chain_actions(),
 			reload = {
@@ -393,6 +419,32 @@ weapon_template.actions = {
 			damage_type = damage_types.crossbow_p1_stake_holy,
 			damage_type_attack_stopped = damage_types.crossbow_p1_stake_stopped,
 		},
+		action_condition_func = function (action_settings, condition_func_params, used_input, t, time_in_action)
+			if not condition_func_params then
+				return true
+			end
+
+			local weapon_extension = condition_func_params.weapon_extension
+			local last_shoot_action_t = weapon_extension.last_shoot_action_t
+			local next_allowed_shoot_action_t = last_shoot_action_t + 0.775
+
+			if next_allowed_shoot_action_t <= t then
+				return true
+			end
+
+			return false
+		end,
+		action_finish_func = function (reason, data, condition_func_params, t)
+			if not condition_func_params then
+				return
+			end
+
+			local weapon_extension = condition_func_params.weapon_extension
+			local weapon_action_component = condition_func_params.weapon_action_component
+			local start_t = weapon_action_component.start_t
+
+			weapon_extension.last_shoot_action_t = start_t
+		end,
 		allowed_chain_actions = {
 			wield = BaseTemplateSettings.generate_wield_chain_actions(),
 			reload = {

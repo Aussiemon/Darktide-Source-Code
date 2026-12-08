@@ -56,6 +56,10 @@ PlayerHubHealthExtension.max_health = function (self, force_knocked_down_health)
 	return self._health
 end
 
+PlayerHubHealthExtension.can_heal_some_amount = function (self, heal_amount, heal_type, clamp_to_current_wound)
+	return false
+end
+
 PlayerHubHealthExtension.add_damage = function (self, damage_amount, permanent_damage, hit_actor, damage_profile, attack_type, attack_direction, attacking_unit)
 	local actual_damage_dealt = 0
 

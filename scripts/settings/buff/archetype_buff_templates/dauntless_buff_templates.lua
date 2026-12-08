@@ -3155,18 +3155,20 @@ templates.dauntless_passive_corruption_heal_on_interval = {
 			return
 		end
 
-		local permanent_damage_taken_percent = template_data.health_extension:permanent_damage_taken_percent()
+		local health_extension = template_data.health_extension
+		local clamp_heal_to_current_wound = true
+		local max_wounds = health_extension:max_wounds()
+		local heal_amount = talent_settings.dauntless_passive_corruption_heal_on_interval.corruption_heal_per_wound * max_wounds
+		local can_heal_some_amount = health_extension:can_heal_some_amount(heal_amount, heal_types.buff_corruption_healing, clamp_heal_to_current_wound)
 
-		if permanent_damage_taken_percent <= 0 then
+		if not can_heal_some_amount then
 			return
 		end
-
-		local max_wounds = template_data.health_extension:max_wounds()
 
 		template_data.ability_extension:consume_ability_resource(COMBAT_ABILITY_TYPE, template_data.ability_resource_cost_per_heal)
 
 		if template_context.is_server then
-			template_data.health_extension:add_heal(talent_settings.dauntless_passive_corruption_heal_on_interval.corruption_heal_per_wound * max_wounds, heal_types.buff_corruption_healing)
+			template_data.health_extension:add_heal(heal_amount, heal_types.buff_corruption_healing, clamp_heal_to_current_wound)
 		end
 	end,
 }

@@ -298,7 +298,11 @@ PlayerUnitStatus.has_corruption_damage = function (health_extension)
 end
 
 PlayerUnitStatus.is_disableable = function (player_unit)
-	local buff_extension = ALIVE[player_unit] and ScriptUnit.extension(player_unit, "buff_system")
+	if not ALIVE[player_unit] then
+		return false
+	end
+
+	local buff_extension = ScriptUnit.has_extension(player_unit, "buff_system")
 
 	return not buff_extension or not buff_extension:has_keyword("undisableable")
 end
