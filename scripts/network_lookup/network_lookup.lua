@@ -197,6 +197,10 @@ NetworkLookup.door_states = {
 	"closed",
 }
 NetworkLookup.effect_templates = _create_lookup({}, EffectTemplates)
+NetworkLookup.effect_template_handler = {
+	"global",
+	"player",
+}
 NetworkLookup.explosion_templates = _create_lookup({}, ExplosionTemplates)
 NetworkLookup.emote_slots = {
 	"slot_animation_emote_1",

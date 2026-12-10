@@ -1304,7 +1304,7 @@ local templates = {
 	{
 		name = "main_story_fm_cargo",
 		validation_func = function (self)
-			return _journey_mission_completed("fm_cargo") and (_last_completed_chapter_is("main_story", "cm_habs") or _last_completed_chapter_is("main_story", "dm_propaganda_1_0") or _last_completed_chapter_is("main_story", "hm_strain_2_0"))
+			return _has_hud() and not is_view_or_popup_active() and _journey_mission_completed("fm_cargo") and (_last_completed_chapter_is("main_story", "cm_habs") or _last_completed_chapter_is("main_story", "dm_propaganda_1_0") or _last_completed_chapter_is("main_story", "hm_strain_2_0"))
 		end,
 		on_activation = function (self)
 			local ui_manager = Managers.ui
@@ -1329,6 +1329,10 @@ local templates = {
 				jump_to_chapter = "fm_cargo_1_1"
 			elseif _last_completed_chapter_is("main_story", "hm_strain_2_0") then
 				jump_to_chapter = "fm_cargo_2_1"
+			end
+
+			if not jump_to_chapter then
+				return
 			end
 
 			Managers.narrative:set_story_to_chapter("main_story", jump_to_chapter)
@@ -1383,6 +1387,10 @@ local templates = {
 				}
 
 				ui_manager:open_view(view_name, nil, true, true, nil, context)
+			end
+
+			if not jump_to_chapter then
+				return
 			end
 
 			Managers.narrative:set_story_to_chapter("main_story", jump_to_chapter)

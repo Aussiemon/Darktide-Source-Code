@@ -38,12 +38,12 @@ FxSystem.init = function (self, extension_system_creation_context, ...)
 	FxSystem.super.init(self, extension_system_creation_context, ...)
 
 	self._physics_world = extension_system_creation_context.physics_world
-	self._effect_templates_handler = EffectTemplatesHandler:new(NetworkConstants.max_template_effect_buffer_index, false)
-	self._player_effect_templates_handler = EffectTemplatesHandler:new(NetworkConstants.max_template_effect_buffer_index, true)
+	self._effect_templates_handler = EffectTemplatesHandler:new("global", NetworkConstants.max_template_effect_buffer_index, false)
+	self._player_effect_templates_handler = EffectTemplatesHandler:new("player", NetworkConstants.max_template_effect_buffer_index, true)
 	self._effect_sequence_handler = EffectSequenceHandler:new()
 
 	if not DEDICATED_SERVER then
-		self._local_effect_templates_handler = EffectTemplatesHandler:new(MAX_NUM_LOCAL_RUNNING_EFFECT_TEMPLATES, true)
+		self._local_effect_templates_handler = EffectTemplatesHandler:new("local", MAX_NUM_LOCAL_RUNNING_EFFECT_TEMPLATES, true)
 	end
 
 	local is_server, game_session = self._is_server, extension_system_creation_context.game_session
@@ -502,28 +502,31 @@ FxSystem.trigger_flow_event = function (self, unit, event_name)
 	Managers.state.game_session:send_rpc_clients("rpc_trigger_flow_event", unit_id, event_id)
 end
 
-FxSystem.rpc_start_template_effect = function (self, channel_id, buffer_index, template_id, optional_unit_id, optional_node, optional_position, optional_player_owner_unit_id, optional_target_unit_id, optional_target_node_idx)
+FxSystem.rpc_start_template_effect = function (self, channel_id, effect_template_handler_lookup_id, buffer_index, template_id, optional_unit_id, optional_node, optional_position, optional_player_owner_unit_id, optional_target_unit_id, optional_target_node_idx)
+	local effect_template_handler_id = NetworkLookup.effect_template_handler[effect_template_handler_lookup_id]
 	local template_name = NetworkLookup.effect_templates[template_id]
 	local template = EffectTemplates[template_name]
 	local optional_unit = Managers.state.unit_spawner:unit(optional_unit_id)
 	local optional_target_unit = Managers.state.unit_spawner:unit(optional_target_unit_id)
 	local optional_player_owner_unit = Managers.state.unit_spawner:unit(optional_player_owner_unit_id)
 	local template_context = self._template_context
-	local effect_templates_handler = not optional_player_owner_unit and self._effect_templates_handler or self._player_effect_templates_handler
+	local effect_templates_handler = effect_template_handler_id == "global" and self._effect_templates_handler or self._player_effect_templates_handler
 
 	effect_templates_handler:start_template_effect_from_rpc(self.unit_to_particle_group_lookup, template_context, buffer_index, template, optional_unit, optional_node, optional_position, optional_player_owner_unit, optional_target_unit, optional_target_node_idx)
 end
 
-FxSystem.rpc_stop_template_effect = function (self, channel_id, buffer_index, is_player_effect)
+FxSystem.rpc_stop_template_effect = function (self, channel_id, effect_template_handler_lookup_id, buffer_index)
+	local effect_template_handler_id = NetworkLookup.effect_template_handler[effect_template_handler_lookup_id]
 	local template_context = self._template_context
-	local effect_templates_handler = not is_player_effect and self._effect_templates_handler or self._player_effect_templates_handler
+	local effect_templates_handler = effect_template_handler_id == "global" and self._effect_templates_handler or self._player_effect_templates_handler
 
 	effect_templates_handler:stop_template_effect_from_rpc(template_context, buffer_index)
 end
 
-FxSystem.rpc_release_template_effect_ownership = function (self, channel_id, buffer_index, is_player_effect)
+FxSystem.rpc_release_template_effect_ownership = function (self, channel_id, effect_template_handler_lookup_id, buffer_index)
+	local effect_template_handler_id = NetworkLookup.effect_template_handler[effect_template_handler_lookup_id]
 	local template_context = self._template_context
-	local effect_templates_handler = not is_player_effect and self._effect_templates_handler or self._player_effect_templates_handler
+	local effect_templates_handler = effect_template_handler_id == "global" and self._effect_templates_handler or self._player_effect_templates_handler
 
 	effect_templates_handler:release_ownership_from_rpc(template_context, buffer_index)
 end

@@ -117,7 +117,7 @@ NarrativeManager._push_dirty_data = function (self, character_data)
 
 	local character_id = character_data.character_id
 
-	if character_id == nil then
+	if not character_id then
 		character_data.is_saving = false
 
 		return
@@ -382,6 +382,11 @@ end
 NarrativeManager.set_story_to_chapter = function (self, story_name, chapter_name)
 	local chapters = Stories[story_name]
 	local chapter_index = self:chapter_index_from_name(story_name, chapter_name)
+
+	if not chapter_index then
+		return false
+	end
+
 	local chapter = chapters[chapter_index]
 	local profile = _player_profile()
 

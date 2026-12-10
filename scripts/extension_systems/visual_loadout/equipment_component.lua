@@ -993,8 +993,9 @@ EquipmentComponent.update_item_visibility = function (equipment, wielded_slot, u
 
 	local arms_slot = equipment.slot_body_arms
 	local arms_unit = arms_slot and arms_slot.equipped and not slot_names_to_hide.slot_body_arms and arms_slot[base_unit_name]
+	local extension_manager = Managers.state.extension
 
-	if arms_unit and unit_alive(arms_unit) and Managers.state.extension then
+	if arms_unit and unit_alive(arms_unit) and extension_manager and extension_manager:has_system("component_system") then
 		local event_name = first_person_mode and "show_first_person_visibility_groups" or "show_third_person_visibility_groups"
 
 		Component.event(arms_unit, event_name)
