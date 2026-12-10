@@ -1591,7 +1591,7 @@ UIManager.event_player_profile_updated = function (self, peer_id, local_player_i
 	local player_manager = Managers.player
 	local player = player_manager:local_player(1)
 
-	if peer_id == player:peer_id() then
+	if player and peer_id == player:peer_id() then
 		self:update_client_loadout_waiting_state(false)
 	end
 end

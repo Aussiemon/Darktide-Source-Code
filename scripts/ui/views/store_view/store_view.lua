@@ -554,6 +554,10 @@ StoreView._destroy_page_panel = function (self)
 end
 
 StoreView.cb_on_aquilas_closed = function (self, success)
+	if self._destroyed then
+		return
+	end
+
 	if success then
 		self:_update_wallets()
 	end

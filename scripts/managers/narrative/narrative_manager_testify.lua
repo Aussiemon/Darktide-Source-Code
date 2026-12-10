@@ -10,6 +10,14 @@ local NarrativeManagerTestify = {
 			end
 		end
 	end,
+	set_story_to_chapter = function (narrative_manager, story_name, chapter_name)
+		return narrative_manager:set_story_to_chapter(story_name, chapter_name)
+	end,
+	last_completed_chapter_name = function (narrative_manager, story_name)
+		local chapter = narrative_manager:last_completed_chapter(story_name)
+
+		return chapter and chapter.name or nil
+	end,
 }
 
 return NarrativeManagerTestify

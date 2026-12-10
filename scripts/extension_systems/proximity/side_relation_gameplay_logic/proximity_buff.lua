@@ -194,9 +194,9 @@ ProximityBuff._remove_buff_from_unit = function (self, unit)
 
 	if self._template_effect_id_by_unit[unit] then
 		if self._is_player_effect_template then
-			self._fx_system:stop_template_effect(self._template_effect_id_by_unit[unit])
-		else
 			self._fx_system:stop_player_template_effect(self._template_effect_id_by_unit[unit])
+		else
+			self._fx_system:stop_template_effect(self._template_effect_id_by_unit[unit])
 		end
 
 		self._template_effect_id_by_unit[unit] = nil

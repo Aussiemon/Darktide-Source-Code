@@ -2,7 +2,8 @@
 
 local EffectTemplatesHandler = class("EffectTemplatesHandler")
 
-EffectTemplatesHandler.init = function (self, max_num_template_effects, allow_template_effects_life_time)
+EffectTemplatesHandler.init = function (self, effect_template_handler_type, max_num_template_effects, allow_template_effects_life_time)
+	self._effect_template_handler_id = effect_template_handler_type
 	self._max_num_template_effects = max_num_template_effects
 	self._allow_template_effects_life_time = allow_template_effects_life_time
 
@@ -83,8 +84,9 @@ EffectTemplatesHandler.add_template_effect = function (self, unit_to_particle_gr
 	local optional_unit_id = Managers.state.unit_spawner:game_object_id(optional_unit)
 	local optional_player_owner_unit_id = Managers.state.unit_spawner:game_object_id(optional_player_owner_unit)
 	local optional_target_unit_id = Managers.state.unit_spawner:game_object_id(optional_target_unit)
+	local effect_template_handler_lookup_id = NetworkLookup.effect_template_handler[self._effect_template_handler_id]
 
-	Managers.state.game_session:send_rpc_clients("rpc_start_template_effect", buffer_index, template_id, optional_unit_id, optional_node_idx, optional_position, optional_player_owner_unit_id, optional_target_unit_id, optional_target_node_idx)
+	Managers.state.game_session:send_rpc_clients("rpc_start_template_effect", effect_template_handler_lookup_id, buffer_index, template_id, optional_unit_id, optional_node_idx, optional_position, optional_player_owner_unit_id, optional_target_unit_id, optional_target_node_idx)
 
 	return global_effect_id
 end
@@ -169,7 +171,10 @@ EffectTemplatesHandler.remove_template_effect = function (self, template_context
 	local player_owner_unit = template_effect.optional_player_owner_unit
 
 	self:stop_template_effect(template_context, template_effect, template)
-	Managers.state.game_session:send_rpc_clients("rpc_stop_template_effect", buffer_index, player_owner_unit ~= nil)
+
+	local effect_template_handler_lookup_id = NetworkLookup.effect_template_handler[self._effect_template_handler_id]
+
+	Managers.state.game_session:send_rpc_clients("rpc_stop_template_effect", effect_template_handler_lookup_id, buffer_index)
 end
 
 EffectTemplatesHandler.stop_template_effect_from_rpc = function (self, template_context, buffer_index)
@@ -237,16 +242,15 @@ EffectTemplatesHandler.release_ownership = function (self, template_context, glo
 	end
 
 	local template = template_effect.template
-	local player_owner_unit = template_effect.optional_player_owner_unit
-	local is_player_effect = player_owner_unit ~= nil
+	local effect_template_handler_lookup_id = NetworkLookup.effect_template_handler[self._effect_template_handler_id]
 
 	if template.exiting then
 		template_effect.template_data.is_exiting = true
 
-		Managers.state.game_session:send_rpc_clients("rpc_release_template_effect_ownership", buffer_index, is_player_effect)
+		Managers.state.game_session:send_rpc_clients("rpc_release_template_effect_ownership", effect_template_handler_lookup_id, buffer_index)
 	else
 		self:stop_template_effect(template_context, template_effect, template)
-		Managers.state.game_session:send_rpc_clients("rpc_stop_template_effect", buffer_index, is_player_effect)
+		Managers.state.game_session:send_rpc_clients("rpc_stop_template_effect", effect_template_handler_lookup_id, buffer_index)
 	end
 end
 
@@ -332,11 +336,12 @@ EffectTemplatesHandler.hot_join_sync = function (self, sender, channel)
 		local optional_target_node_idx = template_effect.optional_target_node_idx
 		local position = template_effect.optional_position:unbox()
 		local optional_position = Vector3.is_valid(position) and position or nil
+		local effect_template_handler_lookup_id = NetworkLookup.effect_template_handler[self._effect_template_handler_id]
 
-		RPC.rpc_start_template_effect(channel, buffer_index, template_id, optional_unit_id, optional_node_idx, optional_position, optional_player_owner_unit_id, optional_target_unit_id, optional_target_node_idx)
+		RPC.rpc_start_template_effect(channel, effect_template_handler_lookup_id, buffer_index, template_id, optional_unit_id, optional_node_idx, optional_position, optional_player_owner_unit_id, optional_target_unit_id, optional_target_node_idx)
 
 		if template_effect.template_data.is_exiting then
-			RPC.rpc_release_template_effect_ownership(channel, buffer_index, optional_player_owner_unit ~= nil)
+			RPC.rpc_release_template_effect_ownership(channel, effect_template_handler_lookup_id, buffer_index)
 		end
 	end
 end

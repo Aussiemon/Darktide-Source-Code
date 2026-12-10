@@ -116,11 +116,11 @@ ActionSmiteTargeting.fixed_update = function (self, dt, t, time_in_action, frame
 		self._overload_module:fixed_update(dt, t)
 
 		if self._charge_after_chain then
-			self._charge_module:fixed_update(dt, t, self._charge_duration, self._charge_after_chain)
+			self._charge_module:fixed_update(dt, t, time_in_action, self._charge_duration, self._charge_after_chain)
 
 			self._charge_after_chain = nil
 		else
-			self._charge_module:fixed_update(dt, t, self._charge_duration)
+			self._charge_module:fixed_update(dt, t, time_in_action, self._charge_duration)
 		end
 	end
 

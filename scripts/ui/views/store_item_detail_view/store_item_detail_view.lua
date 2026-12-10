@@ -2307,6 +2307,10 @@ StoreItemDetailView._update_grid_widgets_on_currency_update = function (self)
 end
 
 StoreItemDetailView.cb_on_aquilas_closed = function (self, success)
+	if self._destroyed then
+		return
+	end
+
 	if success then
 		self:_update_wallets()
 	end

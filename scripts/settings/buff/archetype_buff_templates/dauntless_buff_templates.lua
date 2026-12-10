@@ -5008,12 +5008,12 @@ templates.dauntless_passive_stacking_block_cost_reduction = {
 		template_data.refresh_stacks_t = t + template_context.template.cooldown_duration
 	end,
 	start_func = function (template_data, template_context)
+		template_data.max_effect_stacks = talent_settings.dauntless_passive_stacking_block_cost_reduction.max_stacks
+		template_data.current_stacks = 0
+
 		if not template_context.is_server then
 			return
 		end
-
-		template_data.max_effect_stacks = talent_settings.dauntless_passive_stacking_block_cost_reduction.max_stacks
-		template_data.current_stacks = 0
 
 		local fixed_t = FixedFrame.get_latest_fixed_time()
 		local _, base_buff_index, _ = template_context.buff_extension:add_externally_controlled_buff("dauntless_passive_stacking_block_cost_reduction_effect", fixed_t)

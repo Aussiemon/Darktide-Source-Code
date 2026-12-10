@@ -72,6 +72,36 @@ local BackendManagerTestify = {
 
 		skip_campaign_popup_requested[character_id] = nil
 	end,
+	force_completed_story_missions = function (backend_manager, mission_names)
+		local mission_board_service = Managers.data_service.mission_board
+
+		mission_board_service.get_filtered_missions_data = nil
+
+		local get_filtered_missions_data = mission_board_service.get_filtered_missions_data
+		local completed_by_name = table.set(mission_names)
+
+		mission_board_service.get_filtered_missions_data = function (service)
+			local missions_data = table.clone(get_filtered_missions_data(service))
+			local story_missions = missions_data.story or {}
+
+			missions_data.story = story_missions
+
+			for mission_name, mission_data in pairs(story_missions) do
+				mission_data.completed = completed_by_name[mission_name] == true
+			end
+
+			for mission_name in pairs(completed_by_name) do
+				story_missions[mission_name] = story_missions[mission_name] or {
+					completed = true,
+				}
+			end
+
+			return missions_data
+		end
+	end,
+	clear_forced_completed_story_missions = function (backend_manager)
+		Managers.data_service.mission_board.get_filtered_missions_data = nil
+	end,
 }
 
 return BackendManagerTestify
