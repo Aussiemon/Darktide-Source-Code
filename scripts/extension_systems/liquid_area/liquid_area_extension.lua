@@ -809,6 +809,11 @@ LiquidAreaExtension._calculate_broadphase_size = function (self)
 	local flow = self._flow
 	local Vector3_max, Vector3_min = Vector3.max, Vector3.min
 	local _, first_liquid = next(flow)
+
+	if not first_liquid then
+		return
+	end
+
 	local first_position = first_liquid.position:unbox()
 	local max_position, min_position = first_position, first_position
 	local num_liquid = 0
@@ -1105,6 +1110,8 @@ LiquidAreaExtension.externally_clear_liquid = function (self, clear_pos, radius,
 
 	if removed_any then
 		if next(flow) == nil then
+			self._recalculate_broadphase_size = false
+
 			Managers.state.unit_spawner:mark_for_deletion(self._unit)
 		else
 			self._recalculate_broadphase_size = true

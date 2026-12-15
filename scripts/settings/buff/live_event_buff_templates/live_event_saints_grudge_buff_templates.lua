@@ -314,11 +314,6 @@ templates.live_event_grudge_mark_lifesteal_buff = {
 		end
 
 		next_beam_t_by_unit[attacked_unit] = t + lifesteal_settings.beam_interval
-
-		local fx_system = Managers.state.extension:system("fx_system")
-		local global_effect_id = fx_system:start_template_effect(EffectTemplates.grudge_mark_life_steal_beam, unit, nil, nil, attacked_unit)
-
-		fx_system:release_template_effect_ownership(global_effect_id)
 	end,
 	update_func = function (template_data, template_context, dt, t)
 		local unit = template_context.unit

@@ -107,7 +107,28 @@ damage_templates.light_combatsword_linesman = {
 	armor_damage_modifier = cutting_am,
 	targets = {
 		{
-			armor_damage_modifier = cutting_am,
+			armor_damage_modifier = {
+				attack = {
+					[armor_types.unarmored] = damage_lerp_values.lerp_1_25,
+					[armor_types.armored] = damage_lerp_values.lerp_0_6,
+					[armor_types.resistant] = damage_lerp_values.lerp_0_75,
+					[armor_types.player] = damage_lerp_values.no_damage,
+					[armor_types.berserker] = damage_lerp_values.lerp_1_25,
+					[armor_types.super_armor] = damage_lerp_values.lerp_0_075,
+					[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_1,
+					[armor_types.void_shield] = damage_lerp_values.lerp_0_75,
+				},
+				impact = {
+					[armor_types.unarmored] = damage_lerp_values.lerp_1,
+					[armor_types.armored] = damage_lerp_values.lerp_1,
+					[armor_types.resistant] = damage_lerp_values.lerp_1,
+					[armor_types.player] = damage_lerp_values.lerp_1,
+					[armor_types.berserker] = damage_lerp_values.lerp_1,
+					[armor_types.super_armor] = damage_lerp_values.lerp_1,
+					[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_1,
+					[armor_types.void_shield] = damage_lerp_values.lerp_1,
+				},
+			},
 			boost_curve_multiplier_finesse = {
 				0.75,
 				1.5,
@@ -406,7 +427,28 @@ damage_templates.light_combatsword_p2_special_followup = {
 	armor_damage_modifier = cutting_am,
 	targets = {
 		{
-			armor_damage_modifier = cutting_am,
+			armor_damage_modifier = {
+				attack = {
+					[armor_types.unarmored] = damage_lerp_values.lerp_1_25,
+					[armor_types.armored] = damage_lerp_values.lerp_0_6,
+					[armor_types.resistant] = damage_lerp_values.lerp_0_75,
+					[armor_types.player] = damage_lerp_values.no_damage,
+					[armor_types.berserker] = damage_lerp_values.lerp_1_25,
+					[armor_types.super_armor] = damage_lerp_values.lerp_0_075,
+					[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_1,
+					[armor_types.void_shield] = damage_lerp_values.lerp_0_75,
+				},
+				impact = {
+					[armor_types.unarmored] = damage_lerp_values.lerp_1,
+					[armor_types.armored] = damage_lerp_values.lerp_1,
+					[armor_types.resistant] = damage_lerp_values.lerp_1,
+					[armor_types.player] = damage_lerp_values.lerp_1,
+					[armor_types.berserker] = damage_lerp_values.lerp_1,
+					[armor_types.super_armor] = damage_lerp_values.lerp_1,
+					[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_1,
+					[armor_types.void_shield] = damage_lerp_values.lerp_1,
+				},
+			},
 			boost_curve_multiplier_finesse = {
 				1,
 				2,
@@ -685,7 +727,28 @@ damage_templates.light_combatsword_linesman_p3 = {
 	armor_damage_modifier = cutting_am,
 	targets = {
 		{
-			armor_damage_modifier = cutting_am,
+			armor_damage_modifier = {
+				attack = {
+					[armor_types.unarmored] = damage_lerp_values.lerp_1_25,
+					[armor_types.armored] = damage_lerp_values.lerp_0_6,
+					[armor_types.resistant] = damage_lerp_values.lerp_0_75,
+					[armor_types.player] = damage_lerp_values.no_damage,
+					[armor_types.berserker] = damage_lerp_values.lerp_1_25,
+					[armor_types.super_armor] = damage_lerp_values.lerp_0_075,
+					[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_1,
+					[armor_types.void_shield] = damage_lerp_values.lerp_0_75,
+				},
+				impact = {
+					[armor_types.unarmored] = damage_lerp_values.lerp_1,
+					[armor_types.armored] = damage_lerp_values.lerp_1,
+					[armor_types.resistant] = damage_lerp_values.lerp_1,
+					[armor_types.player] = damage_lerp_values.lerp_1,
+					[armor_types.berserker] = damage_lerp_values.lerp_1,
+					[armor_types.super_armor] = damage_lerp_values.lerp_1,
+					[armor_types.disgustingly_resilient] = damage_lerp_values.lerp_1,
+					[armor_types.void_shield] = damage_lerp_values.lerp_1,
+				},
+			},
 			boost_curve_multiplier_finesse = {
 				1.5,
 				3,
@@ -1415,7 +1478,7 @@ damage_templates.heavy_combatsword_smiter = {
 			armor_damage_modifier = {
 				attack = {
 					[armor_types.unarmored] = damage_lerp_values.lerp_1_1,
-					[armor_types.armored] = damage_lerp_values.lerp_0_6,
+					[armor_types.armored] = damage_lerp_values.lerp_0_75,
 					[armor_types.resistant] = damage_lerp_values.lerp_1_25,
 					[armor_types.player] = damage_lerp_values.no_damage,
 					[armor_types.berserker] = damage_lerp_values.lerp_1,
@@ -1627,6 +1690,14 @@ overrides.heavy_combatsword_p3_smiter = {
 			"attack",
 			"unarmored",
 			damage_lerp_values.lerp_1,
+		},
+		{
+			"targets",
+			1,
+			"armor_damage_modifier",
+			"attack",
+			"armored",
+			damage_lerp_values.lerp_0_6,
 		},
 		{
 			"targets",
